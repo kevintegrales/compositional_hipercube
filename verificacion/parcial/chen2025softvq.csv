@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+chen2025softvq_c2 · rFID (menos es mejor): A = 4.04; B = 1.03,chen2025softvq,"Tabla 3, sección 4.3 (filas VQ-S y SoftVQ-S, 64 tokens, dim 32)",verificada,
+chen2025softvq_c6 · rFID (menos es mejor): A = 1.64; B = 1.03,chen2025softvq,"Tabla 3, sección 4.3 (filas AE-S y SoftVQ-S, 64 tokens, dim 32)",verificada,
+chen2025softvq_c8 · rFID (menos es mejor): A = 1.03; B = 2.03,chen2025softvq,"Tabla 6 (fila Softmax Temp.), apéndice D.1",verificada,"Columnas τ=0.07 → 1.03 y τ=0.001 → 2.03. Nota: en la fila SoftVQ variants de la misma tabla SoftVQ-S figura con 1.33, distinto de 1.03."

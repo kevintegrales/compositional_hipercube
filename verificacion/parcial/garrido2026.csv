@@ -1,0 +1,7 @@
+afirmacion,paper_id,ubicacion,estado,nota
+garrido2026_c4 · LPIPS sin cambio de escena (menos es mejor): A = 0.20; B = 0.29,garrido2026,"Tabla 1 (Sparse High, Discrete High, w/o change)",verificada,
+"garrido2026_c5 · LPIPS tras transferir (menos es mejor) y razón de aumento respecto a Original: A = Original 0.19, Transfer 0.24 (×1.30); B = Original 0.27, Transfer 0.29 (×1.07)",garrido2026,"Tabla 2 (Kinetics, Sparse High y Discrete High)",verificada,
+"garrido2026_c6 · LPIPS tras transferir (menos es mejor) y razón de aumento: A = Original 0.30, Transfer 0.34 (×1.13); B = Original 0.32, Transfer 0.33 (×1.03)",garrido2026,"Tabla 2 (Kinetics, Noisy Low y Discrete Low)",verificada,
+garrido2026_c7 · Distancia al objetivo Δxyz en m (menos es mejor): A = 0.13; B = 0.14,garrido2026,"Tabla S1 (derecha, Sparse High y Discrete High; Apéndice C)",verificada,
+garrido2026_c9 · Distancia al objetivo Δxyz en m (menos es mejor): A = 0.10; B = 0.14,garrido2026,"Tabla S1 (derecha, Noisy High y Discrete High)",verificada,
+"garrido2026_c11 · Controller LPIPS (menos es mejor): A = 0.14 (IDM 0.09, ×1.46); B = 0.12 (IDM 0.11, ×1.02)",garrido2026,"Tabla S1 (izquierda, Sparse High y Discrete High)",verificada,

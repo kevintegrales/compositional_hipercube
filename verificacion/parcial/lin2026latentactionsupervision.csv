@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+lin2026latentactionsupervision_c1 · tasa de éxito promedio (%) (más es mejor): A = 97.1; B = 94.4,lin2026latentactionsupervision,Tabla 4 (izquierda; fila LA-Direct y LA-Direct (C), columna AVG),verificada,
+lin2026latentactionsupervision_c2 · tasa de éxito promedio (%) (más es mejor): A = 95.5; B = 93.3,lin2026latentactionsupervision,Tabla 4 (derecha; fila LA-Tok y LA-Tok (C), columna AVG),verificada,
+lin2026latentactionsupervision_c3 · tasa de éxito promedio (%) (más es mejor): A = 97.1; B = 97.0,lin2026latentactionsupervision,Tabla 1 (LA-Direct 97.1; LA-Align 97.0) y Tabla 5 (LA-Align 97.0); capa 17 de 29 en Sec. 4 (Strategy 1),verificada,

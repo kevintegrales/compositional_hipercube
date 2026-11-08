@@ -1,0 +1,9 @@
+afirmacion,paper_id,ubicacion,estado,nota
+startclassifying2026_c1 · avg@256 promedio sobre 5 benchmarks (más es mejor): A = 15.88; B = 18.74,startclassifying2026,"Tabla 1(a), fila Avg.; Sec. 5.2",verificada,
+startclassifying2026_c2 · pass@256 promedio sobre 5 benchmarks (más es mejor): A = 38.48; B = 48.06,startclassifying2026,"Tabla 1(b), fila Avg.; Sec. 5.2",verificada,
+startclassifying2026_c3 · avg@256 promedio (más es mejor): A = 15.88; B = 14.86,startclassifying2026,"Tabla 1(a), filas + PPO y + One-hot PPO, Avg.",verificada,Valores vistos solo en Tabla 1(a); no se comprobó la cifra en Sec. 4.1/4.2.
+startclassifying2026_c4 · avg@256 promedio (más es mejor): A = 15.88; B = 17.55,startclassifying2026,"Tabla 1(a), filas + PPO y + Two-hot PPO, Avg.",verificada,
+startclassifying2026_c5 · avg@256 promedio (más es mejor): A = 15.88; B = 15.50,startclassifying2026,"Tabla 1(a), filas + PPO y + Bernoulli 2-bin PPO, Avg.; Sec. 5.2",verificada,
+startclassifying2026_c6 · avg@256 promedio (más es mejor): A = 14.86; B = 18.74,startclassifying2026,"Tabla 1(a), filas + One-hot PPO y + HL-Gauss PPO, Avg.",verificada,Valores vistos solo en Tabla 1(a); no se comprobó la cifra en Sec. 4.2.
+startclassifying2026_c7 · avg@256 promedio (más es mejor): A = 17.55; B = 18.74,startclassifying2026,"Tabla 1(a), filas + Two-hot PPO y + HL-Gauss PPO, Avg.",verificada,
+startclassifying2026_c12 · avg@256 promedio (más es mejor): A = 16.48; B = 18.74,startclassifying2026,"Tabla 11(a), filas σ = 0.024 (2∆) y σ = 0.009 (0.75∆), Avg.; Apéndice B.3",verificada,Tabla 11(b) es pass@256 (44.49 / 48.06); la afirmación usa 11(a).

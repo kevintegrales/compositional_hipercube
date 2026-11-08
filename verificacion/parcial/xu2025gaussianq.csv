@@ -1,0 +1,12 @@
+afirmacion,paper_id,ubicacion,estado,nota
+xu2025gaussianq_c1 · PSNR↑ (dB); también rFID↓: A = 28.05 (rFID 0.535); B = 27.61 (rFID 0.529),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c2 · PSNR↑ (dB); también rFID↓: A = 32.75 (rFID 0.294); B = 32.47 (rFID 0.322),xu2025gaussianq,"Tabla 1 (fila 1.00 bpp, UNet)",verificada,
+xu2025gaussianq_c3 · PSNR↑ (dB); también rFID↓: A = 32.61 dB (rFID 0.46; 4.26 bits por latente); B = 32.11 dB (rFID 0.414; 4 bits por latente),xu2025gaussianq,Tabla 16 (App. D.2) y Tabla 4; Tabla 5 (fila TDC m=1),verificada,"Tabla 16: 32.61 dB/rFID 0.46/4.26 bits vs 32.11/0.414/4 bits coinciden; Tabla 4 da 32.75 para Gaussian VAE (w/ TDC) con rFID 0.460 (Tabla 5 da 32.61), inconsistencia interna del paper"
+xu2025gaussianq_c4 · PSNR↑ (dB); también rFID↓: A = 28.60 (rFID 0.556); B = 28.05 (rFID 0.535),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c5 · rFID↓; también PSNR↑ (dB): A = 0.490 (PSNR 32.73); B = 0.294 (PSNR 32.75),xu2025gaussianq,"Tabla 1 (fila 1.00 bpp, UNet)",verificada,
+xu2025gaussianq_c6 · PSNR↑ (dB); también rFID↓: A = 32.92 dB (rFID 0.46; 16 bits por latente); B = 32.61 dB (rFID 0.46; 4.26 bits por latente),xu2025gaussianq,Tabla 16 (App. D.2),verificada,Tabla 5 (fila TDC m=1) coincide con 32.61/0.460
+xu2025gaussianq_c7 · PSNR↑ (dB); también rFID↓: A = 28.60 (rFID 0.556); B = 27.61 (rFID 0.529),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c8 · PSNR↑ (dB); también rFID↓: A = 27.61 (rFID 0.529); B = 26.51 (rFID 5.714),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c9 · PSNR↑ (dB); también rFID↓: A = 27.61 (rFID 0.529); B = 26.34 (rFID 1.125),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c10 · PSNR↑ (dB); también rFID↓: A = 27.61 (rFID 0.529); B = 24.74 (rFID 16.337),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,
+xu2025gaussianq_c11 · PSNR↑ (dB); también rFID↓: A = 27.61 (rFID 0.529); B = 25.62 (rFID 1.080),xu2025gaussianq,"Tabla 1 (fila 0.25 bpp, UNet)",verificada,

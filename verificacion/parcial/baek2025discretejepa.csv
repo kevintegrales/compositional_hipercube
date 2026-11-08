@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+baek2025discretejepa_c1 · LPIPS (menos es mejor): A = 0.0242; B = 0.1554,baek2025discretejepa,"Tabla 1 (columna 1000 pasos, filas LPIPS Ours / I-JEPA); Figura 4; sección 5.1.1; configuración Blinking-Ball en apéndice (tabla de hiperparámetros)",verificada,
+baek2025discretejepa_c5 · LPIPS (menos es mejor): A = 0.0028; B = 0.0242,baek2025discretejepa,"Tabla 1, fila LPIPS Ours, columnas 10 y 1000",verificada,
+baek2025discretejepa_c6 · LPIPS (menos es mejor): A = 0.0001; B = 0.1554,baek2025discretejepa,"Tabla 1, fila LPIPS I-JEPA, columnas 10 y 1000",verificada,

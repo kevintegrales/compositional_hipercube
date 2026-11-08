@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"oord2017vqvae_c1 · bits/dim, cota inferior de la verosimilitud (menos es mejor): A = 4.51 bits/dim; B = 4.67 bits/dim",oord2017vqvae,"Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)",verificada,
+"oord2017vqvae_c2 · bits/dim, cota inferior (menos es mejor): A = 4.67 bits/dim; B = 5.14 bits/dim (VIMCO)",oord2017vqvae,"Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)",verificada,
+"oord2017vqvae_c3 · bits/dim, cota inferior (menos es mejor): A = 4.51 bits/dim; B = 5.14 bits/dim (VIMCO)",oord2017vqvae,"Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)",verificada,

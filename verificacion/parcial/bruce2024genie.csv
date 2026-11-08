@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+bruce2024genie_c1 · Δt PSNR (más es mejor): A = 1.91 (Pixel-input (Genie), 2.5B parámetros); B = 1.33 (Token-input, 2.3B parámetros),bruce2024genie,"Tabla 2, sección 3.4 (Design choices for latent action model), filas Platformers",verificada,
+bruce2024genie_c3 · FVD (menos es mejor): A = 40.1 (Pixel-input (Genie), 2.5B parámetros); B = 38.8 (Token-input, 2.3B parámetros),bruce2024genie,"Tabla 2, sección 3.4, filas Platformers",verificada,

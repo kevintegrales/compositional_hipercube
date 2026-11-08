@@ -1,0 +1,5 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"liang2025clam_c1 · tasa de éxito media (más es mejor): A = 23% (texto); filas de Tabla II: 0.28 ± 0.04, 0.18 ± 0.03, 0.21 ± 0.08, 0.26 ± 0.06; B = 16% (texto); filas de Tabla II: 0.15 ± 0.03, 0.12 ± 0.02, 0.18 ± 0.04, 0.19 ± 0.03",liang2025clam,"Tabla II (filas 'Disc., ¬JT' y 'Cont., ¬JT'); Finding 2, Sec. VI",verificada,"Texto de Finding 2 dice 16% vs 23%; filas de Tabla II coinciden; dim 16 en Tabla IV."
+liang2025clam_c2 · tasa de éxito (más es mejor); filas de Tabla II: A = Assembly 0.69 ± 0.05; Bin Pick 0.82 ± 0.04; Peg Insert 0.57 ± 0.11; Shelf Place 0.88 ± 0.02; promedio 74% (texto); B = Assembly 0.14 ± 0.04; Bin Pick 0.14 ± 0.03; Peg Insert 0.17 ± 0.03; Shelf Place 0.16 ± 0.04,liang2025clam,"Tabla II (filas 'Disc., JT' y 'Cont., JT'); Finding 2, Sec. VI",verificada,
+liang2025clam_c3 · tasa de éxito (más es mejor): A = 0.26 ± 0.06; B = 0.19 ± 0.03,liang2025clam,"Tabla II, columna 'Shelf Place'",verificada,
+liang2025clam_c4 · tasa de éxito (más es mejor): A = 0.82 ± 0.04; B = 0.14 ± 0.03,liang2025clam,"Tabla II, columna 'Bin Pick'",verificada,

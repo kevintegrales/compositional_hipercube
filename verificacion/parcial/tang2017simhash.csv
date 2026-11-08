@@ -1,0 +1,12 @@
+afirmacion,paper_id,ubicacion,estado,nota
+tang2017simhash_c1 · recompensa total media tras 50 M pasos (más es mejor): A = 4683; B = 2869,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Frostbite, filas TRPO-pixel-SimHash / TRPO (baseline)",verificada,
+tang2017simhash_c2 · recompensa total media tras 50 M pasos (más es mejor): A = 31.6; B = 16.5,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Freeway",verificada,
+tang2017simhash_c3 · recompensa total media tras 50 M pasos (más es mejor): A = 263; B = 121,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Venture",verificada,
+tang2017simhash_c4 · recompensa total media tras 50 M pasos (más es mejor): A = 468; B = 486,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Gravitar",verificada,
+tang2017simhash_c5 · puntuación media a 50 M pasos (más es mejor): A = 7849; B = 397,tang2017simhash,"Suplemento Sec. 5.2, Tabla 6 (k=256, β=0.2; k=–, β=0)",verificada,
+tang2017simhash_c6 · puntuación media a 50 M pasos (más es mejor): A = 3326; B = 4683,tang2017simhash,"Suplemento Sec. 5.1, Tabla 5 (Frostbite, k=16 y k=256)",verificada,
+tang2017simhash_c7 · puntuación media a 50 M pasos (más es mejor): A = 4683; B = 1117,tang2017simhash,"Suplemento Sec. 5.1, Tabla 5 (Frostbite, k=256 y k=512)",verificada,
+tang2017simhash_c8 · puntuación media a 50 M pasos (más es mejor): A = 0; B = 263,tang2017simhash,"Suplemento Sec. 5.1, Tabla 5 (Venture, k=16 y k=256)",verificada,
+tang2017simhash_c9 · recompensa total media tras 50 M pasos (más es mejor): A = 616; B = 263,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Venture, filas TRPO-BASS-SimHash / TRPO-pixel-SimHash",verificada,
+tang2017simhash_c10 · recompensa total media tras 50 M pasos (más es mejor): A = 238; B = 0,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Montezuma",verificada,
+tang2017simhash_c11 · recompensa total media tras 50 M pasos (más es mejor): A = 5214; B = 4683,tang2017simhash,"Tabla 1 (Sec. 4.2), columna Frostbite, filas TRPO-AE-SimHash / TRPO-pixel-SimHash",verificada,

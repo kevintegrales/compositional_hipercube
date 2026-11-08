@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+meo2025gitstorm_c2 · puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error: A = 13351; B = 0,meo2025gitstorm,"Tabla 7, Apéndice E.3 (fila Hero: VQ-VAE 0; One Hot Categorical 13351)",verificada,
+meo2025gitstorm_c3 · puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error: A = 1877; B = 255,meo2025gitstorm,"Tabla 7, Apéndice E.3 (fila MsPacman: VQ-VAE 255; One Hot Categorical 1877)",verificada,

@@ -1,0 +1,11 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"zou2026lossless_c1 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 64.6; B = 51.2",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c2 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 64.6; B = 64.0",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c3 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 64.6; B = 65.3",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c4 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 51.2; B = 59.8",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c5 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 51.2; B = 63.0",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c6 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 51.2; B = 64.0",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c7 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 51.2; B = 64.1",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+"zou2026lossless_c8 · Avg. de 8 benchmarks, mayor es mejor: A = 64.0; B = 64.0",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,
+zou2026lossless_c9 · Avg. de 8 benchmarks (mayor es mejor) y MSE de reconstrucción de características (menor es mejor): A = Avg. 51.2; MSE 0.027; B = Avg. 60.7; MSE 0.246,zou2026lossless,"Tabla 1 (Sec. 2.1, p. 7)",verificada,
+"zou2026lossless_c10 · Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor: A = 51.2; B = 41.9",zou2026lossless,Tabla 2 (Sec. 4.2),verificada,

@@ -75,6 +75,8 @@ def main():
         n_comp += len(claims)
         if claims:
             por_paper[d["paper_id"]] = {"paper_id": d["paper_id"], "enlace": d["enlace"], "afirmaciones": claims}
+    for viejo in (RAIZ / "verificacion" / "afirmaciones").glob("*.json"):
+        viejo.unlink()
     for pid, obj in por_paper.items():
         with open(RAIZ / "verificacion" / "afirmaciones" / f"{pid}.json", "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=2)

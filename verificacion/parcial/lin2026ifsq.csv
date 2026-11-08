@@ -1,0 +1,13 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"lin2026ifsq_c1 · gFID (menos es mejor); entre paréntesis, con REPA: A = 13.78 (10.67); B = 12.76 (10.48)",lin2026ifsq,"Tabla 1, sec. 4.1.2",verificada,
+"lin2026ifsq_c2 · gFID (menos es mejor); entre paréntesis, con REPA: A = 13.78 (10.67); B = 13.38 (11.04)",lin2026ifsq,"Tabla 1, sec. 4.1.2",verificada,
+"lin2026ifsq_c4 · gFID (menos es mejor); entre paréntesis, con REPA: A = 18.52 (14.97); B = 14.51 (11.74)",lin2026ifsq,"Tabla 1, sec. 4.1.2",verificada,Valores de gFID y bits/dim verificados en la tabla; cifras de códigos/bits por token de la descripción no están en la tabla.
+"lin2026ifsq_c5 · gFID (menos es mejor); entre paréntesis, con REPA: A = 14.51 (11.74); B = 14.06 (10.54)",lin2026ifsq,"Tabla 1, sec. 4.1.2",verificada,
+"lin2026ifsq_c6 · gFID (menos es mejor); entre paréntesis, con REPA: A = 13.78 (10.67); B = 14.06 (10.54)",lin2026ifsq,"Tabla 1, sec. 4.1.2",verificada,
+lin2026ifsq_c7 · gFID (menos es mejor): A = 33.90; B = 31.09,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,
+lin2026ifsq_c8 · gFID (menos es mejor): A = 29.91; B = 26.02,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,Valores de gFID y bits/dim verificados en la tabla; cifras de códigos/bits por token de la descripción no están en la tabla.
+lin2026ifsq_c10 · gFID (menos es mejor): A = 32.48; B = 31.09,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,
+lin2026ifsq_c11 · gFID (menos es mejor): A = 31.09; B = 29.02,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,
+lin2026ifsq_c12 · gFID (menos es mejor): A = 29.02; B = 29.12,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,
+lin2026ifsq_c13 · gFID (menos es mejor): A = 31.09; B = 32.60,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,
+lin2026ifsq_c14 · gFID (menos es mejor): A = 31.09; B = 26.02,lin2026ifsq,"Tabla 2, sec. 4.1.3",verificada,Valores de gFID y bits/dim verificados en la tabla; cifras de códigos/bits por token de la descripción no están en la tabla.

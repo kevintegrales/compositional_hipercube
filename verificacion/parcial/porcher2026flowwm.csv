@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"porcher2026flowwm_c3 · F1 error (menos es mejor): A = Prec. 16.1, Rec. 19.9, F1 17.8; B = Prec. 4.57, Rec. 4.49, F1 4.53",porcher2026flowwm,"Tabla 1, Sec. 5.2 (filas Dino-WM y FlowWM w/o TC)",verificada,
+"porcher2026flowwm_c6 · APL(3), APL(6) (más es mejor); RMSE (menos es mejor): A = APL(3) 15.2, APL(6) 15.2, RMSE 0.11; B = APL(3) 16.5, APL(6) 17.1, RMSE 0.102",porcher2026flowwm,"Tabla 2, Sec. 5.3 (filas Deterministic Predictor y Walker et al. (2025)); Figura 5, Sec. 5.4",verificada,"Fig. 5 (roadmap): Deterministic predictor 15.2 y Flow Matching (Walker et al.) 16.5 en APL(3)."

@@ -1,0 +1,5 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"li2024mar_c1 · FID (menos es mejor), sin CFG / con CFG: A = 3.50 (w/o CFG); 1.98 (w/ CFG); B = 8.79 (w/o CFG); 3.69 (w/ CFG)",li2024mar,"Tabla 1, fila MAR (default), Diff Loss y CrossEnt",verificada,
+"li2024mar_c2 · FID (menos es mejor), sin CFG / con CFG: A = 7.82 (w/o CFG); 3.64 (w/ CFG); B = 8.79 (w/o CFG); 3.69 (w/ CFG)","li2024mar","Tabla 2 (VQ-16, Diff Loss) y Tabla 1 (MAR default, CrossEnt); texto Sec. 5.1",verificada,
+"li2024mar_c3 · FID (menos es mejor) sin CFG / con CFG; rFID del tokenizador: A = FID 3.50 (w/o CFG), 1.98 (w/ CFG); rFID 1.43; B = FID 7.82 (w/o CFG), 3.64 (w/ CFG); rFID 5.87",li2024mar,"Tabla 2, filas VQ-16 y KL-16 [42]",verificada,
+"li2024mar_c6 · FID (menos es mejor) sin CFG / con CFG: A = 3.43 (w/o CFG); 1.84 (w/ CFG); B = 8.75 (w/o CFG); 3.50 (w/ CFG)",li2024mar,"Tabla 1, filas MAR rand bidirect, # preds 1",verificada,
