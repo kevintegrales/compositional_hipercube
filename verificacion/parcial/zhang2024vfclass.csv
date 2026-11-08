@@ -1,0 +1,10 @@
+afirmacion,paper_id,ubicacion,estado,nota
+zhang2024vfclass_c1 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 80.6; B = 81.2,zhang2024vfclass,"Tabla 1, fila Avg, columnas ReBRAC CE y MSE",verificada,
+zhang2024vfclass_c2 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 89.4; B = 76.8,zhang2024vfclass,"Tabla 2, fila Avg, columnas ReBRAC CE y MSE",verificada,
+zhang2024vfclass_c4 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 61.6; B = 74.1,zhang2024vfclass,"Tabla 1, fila Avg, columnas IQL CE y MSE",verificada,
+zhang2024vfclass_c5 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 16.5; B = 60.8,zhang2024vfclass,"Tabla 2, fila Avg, columnas IQL CE y MSE",verificada,
+zhang2024vfclass_c9 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 20.4; B = 31.6,zhang2024vfclass,"Tabla 3, fila Avg, columnas LB-SAC CE y MSE",verificada,
+zhang2024vfclass_c10 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 13.4 ± 0.8; B = 29.5 ± 1.5,zhang2024vfclass,"Tabla 1, fila hc-r, columnas ReBRAC CE y MSE",verificada,
+zhang2024vfclass_c11 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 108.2 ± 8.4; B = 21.1 ± 16.8,zhang2024vfclass,"Tabla 3, fila pen-h, columnas IQL CE y MSE",verificada,
+zhang2024vfclass_c12 · Puntaje normalizado D4RL medio sobre semillas (más es mejor): A = 0.2 ± 0.4; B = 73.8 ± 5.4,zhang2024vfclass,"Tabla 2, fila med-p, columnas IQL CE y MSE",verificada,
+zhang2024vfclass_c13 · Puntaje normalizado medio (más es mejor): A = 74.0; B = 70.7,zhang2024vfclass,"Tabla 12 (Apéndice E), IQL, Gym-MuJoCo, +0 y +4 capas",verificada,Los valores están en la Tabla 12 del Apéndice E; la Figura 3 es la gráfica correspondiente.
