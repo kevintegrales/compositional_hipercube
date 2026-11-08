@@ -1,0 +1,54 @@
+{
+  "paper_id": "yu2024magvit2",
+  "enlace": "https://arxiv.org/abs/2310.05737",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "yu2024magvit2_c4",
+      "tarea": "Tokenización de imagen en ImageNet 128x128",
+      "metrica": "FID (menos es mejor; la tabla no dice «reconstrucción» explícitamente, el contexto es tokenización)",
+      "condicion_a": "MAGVIT con VQ (primera fila de la Tabla 5b y 5c): tokenizador evaluado por reconstrucción, sin LM aguas abajo",
+      "valor_a": "2.65",
+      "condicion_b": "MAGVIT + LFQ (fila «+ LFQ» de la Tabla 5b): solo cambia el cuantizador; reconstrucción en ImageNet 128x128",
+      "valor_b": "2.48",
+      "contexto_a": "MAGVIT (VQ)",
+      "contexto_b": "+ LFQ",
+      "ubicacion": "Tabla 5b, sección 4.5"
+    },
+    {
+      "afirmacion_id": "yu2024magvit2_c5",
+      "tarea": "Tokenización de imagen en ImageNet 128x128",
+      "metrica": "FID (menos es mejor)",
+      "condicion_a": "MAGVIT + LFQ (fila «+ LFQ» de la Tabla 5b): solo cambia el cuantizador; reconstrucción en ImageNet 128x128",
+      "valor_a": "2.48",
+      "condicion_b": "MAGVIT + LFQ + vocabulario grande (fila «+ large vocabulary» de la Tabla 5b; «+ LFQ & large vocabulary» en la Tabla 5c)",
+      "valor_b": "1.34",
+      "contexto_a": "+ LFQ",
+      "contexto_b": "+ large vocabulary",
+      "ubicacion": "Tabla 5b, sección 4.5"
+    },
+    {
+      "afirmacion_id": "yu2024magvit2_c6",
+      "tarea": "Tokenización de vídeo en UCF-101",
+      "metrica": "FVD (menos es mejor)",
+      "condicion_a": "MAGVIT con VQ (primera fila de la Tabla 5b y 5c): tokenizador evaluado por reconstrucción, sin LM aguas abajo",
+      "valor_a": "24.55",
+      "condicion_b": "MAGVIT + LFQ + vocabulario grande (fila «+ large vocabulary» de la Tabla 5b; «+ LFQ & large vocabulary» en la Tabla 5c)",
+      "valor_b": "16.12",
+      "contexto_a": "MAGVIT (VQ)",
+      "contexto_b": "+ LFQ & large vocabulary",
+      "ubicacion": "Tabla 5c, sección 4.5"
+    },
+    {
+      "afirmacion_id": "yu2024magvit2_c7",
+      "tarea": "Kinetics-600, predicción de fotogramas con 5 fotogramas de condición",
+      "metrica": "FVD (menos es mejor), K600",
+      "condicion_a": "MLM + VQ MAGVIT (Yu et al. 2023a), Tabla 1, generación en Kinetics-600",
+      "valor_a": "9.9±0.3",
+      "condicion_b": "MLM + LFQ MAGVIT-v2 (K = 2^18, tokens factorizados en dos cabezas de 2^9), Tabla 1, generación en Kinetics-600",
+      "valor_b": "5.2±0.2",
+      "contexto_a": "MLM + VQ MAGVIT",
+      "contexto_b": "MLM + LFQ MAGVIT-v2 (12 pasos)",
+      "ubicacion": "Tabla 1, sección 4.2"
+    }
+  ]
+}

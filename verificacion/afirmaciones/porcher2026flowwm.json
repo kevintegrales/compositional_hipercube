@@ -1,0 +1,30 @@
+{
+  "paper_id": "porcher2026flowwm",
+  "enlace": "https://arxiv.org/abs/2606.29059",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "porcher2026flowwm_c3",
+      "tarea": "Bouncing Shapes",
+      "metrica": "F1 error (menos es mejor)",
+      "condicion_a": "DINO-WM (Zhou et al., 2024): predictor determinista autorregresivo sobre rasgos DINOv3",
+      "valor_a": "Prec. 16.1, Rec. 19.9, F1 17.8",
+      "condicion_b": "FlowWM sin pérdida de consistencia temporal (TC)",
+      "valor_b": "Prec. 4.57, Rec. 4.49, F1 4.53",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, Sec. 5.2"
+    },
+    {
+      "afirmacion_id": "porcher2026flowwm_c6",
+      "tarea": "FuturePerception (Waymo), detección y profundidad",
+      "metrica": "APL(3), APL(6) (más es mejor); RMSE (menos es mejor)",
+      "condicion_a": "Predictor determinista sobre rasgos DINOv3 (D=384) congelados; predice conjuntamente toda la trayectoria futura con la misma arquitectura que FlowWM; regresión puntual (el paper habla de pérdidas l1/l2 en general)",
+      "valor_a": "APL(3) 15.2, APL(6) 15.2, RMSE 0.11",
+      "condicion_b": "Walker et al. (2025): modelo estocástico de flow matching en rasgos preentrenados, reimplementado por los autores con DINOv3",
+      "valor_b": "APL(3) 16.5, APL(6) 17.1, RMSE 0.102",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, Sec. 5.3; Figura 5 (primera barra del recorrido)"
+    }
+  ]
+}

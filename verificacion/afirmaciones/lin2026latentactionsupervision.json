@@ -1,0 +1,42 @@
+{
+  "paper_id": "lin2026latentactionsupervision",
+  "enlace": "https://arxiv.org/abs/2605.04678",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "lin2026latentactionsupervision_c1",
+      "tarea": "LIBERO (Spatial/Object/Goal/Long), tasa de éxito con LA-Direct",
+      "metrica": "tasa de éxito promedio (%) (más es mejor)",
+      "condicion_a": "LA-Direct: el VLM predice los tokens VQ de la acción latente basada en imágenes (K_img=16, 4 tokens por paso) con softmax + entropía cruzada (Ec. 6-7), como supervisión auxiliar; cabeza de acción continua con MSE; el token no se propaga en inferencia",
+      "valor_a": "97.1",
+      "condicion_b": "LA-Direct (C): el VLM regresa el embedding continuo c_img (R^128, previo a la cuantización) desde los estados finales de los placeholders con MLP de 2 capas y MSE",
+      "valor_b": "94.4",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 4 (izquierda), Sec. 5.4"
+    },
+    {
+      "afirmacion_id": "lin2026latentactionsupervision_c2",
+      "tarea": "LIBERO (Spatial/Object/Goal/Long), tasa de éxito con LA-Tok",
+      "metrica": "tasa de éxito promedio (%) (más es mejor)",
+      "condicion_a": "LA-Tok: el VLM predice los tokens VQ de la acción latente basada en acciones (K_act=256, un token por paso, H tokens) con CE (Ec. 10, 7); cabeza de acción continua; el token no se propaga en inferencia",
+      "valor_a": "95.5",
+      "condicion_b": "LA-Tok (C): el VLM regresa el embedding continuo c_act (R^128) con MLP de 2 capas y MSE",
+      "valor_b": "93.3",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 4 (derecha), Sec. 5.4"
+    },
+    {
+      "afirmacion_id": "lin2026latentactionsupervision_c3",
+      "tarea": "LIBERO, mismo objetivo basado en imágenes (c_img / z_img)",
+      "metrica": "tasa de éxito promedio (%) (más es mejor)",
+      "condicion_a": "LA-Direct: el VLM predice los tokens VQ de la acción latente basada en imágenes (K_img=16, 4 tokens por paso) con softmax + entropía cruzada (Ec. 6-7), como supervisión auxiliar; cabeza de acción continua con MSE; el token no se propaga en inferencia",
+      "valor_a": "97.1",
+      "condicion_b": "LA-Align: alineación implícita; proyección lineal del estado oculto del placeholder en la capa 17 de 29 hacia el embedding continuo c_img, con similitud coseno (Ec. 5)",
+      "valor_b": "97.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (también Tabla 5 para LA-Align), Sec. 5.3(2)"
+    }
+  ]
+}

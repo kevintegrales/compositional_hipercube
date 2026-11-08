@@ -1,0 +1,18 @@
+{
+  "paper_id": "lpwm2026",
+  "enlace": "https://arxiv.org/abs/2608.22764",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "lpwm2026_c12",
+      "tarea": "Piecewise 2×2 y 3×3, objetivos tomados del conjunto de evaluación, H=R=5",
+      "metrica": "tasa de éxito (%) sobre 50 muestras, media±std de 3 semillas",
+      "condicion_a": "LpWM: JEPA con RDMReg (objetivo Laplace rectificado, p=1, mu=0, sigma=1/2) y salida (Rep)ReLU en codificador y predictor; latente continuo no negativo con ceros exactos (~28-63% de coordenadas activas, Tabla 3 del Apéndice A)",
+      "valor_a": "99.33±1.15 (2×2); 100.00±0.00 (3×3)",
+      "condicion_b": "LeWM: JEPA con SIGReg (objetivo gaussiano isotrópico, p=2); latente denso, salida identidad. En los barridos (Apéndice H.1) SIGReg se sustituye por distancia de Wasserstein cortada con objetivo gaussiano",
+      "valor_b": "99.33±1.15 (2×2); 100.00±0.00 (3×3)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 4 (Apéndice A), Sec. 4.1"
+    }
+  ]
+}

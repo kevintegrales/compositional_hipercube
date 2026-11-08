@@ -1,0 +1,18 @@
+{
+  "paper_id": "mentzer2024fsq",
+  "enlace": "https://arxiv.org/abs/2309.15505",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "mentzer2024fsq_c7",
+      "tarea": "MaskGIT 256×256 ImageNet, mejor CFG por modelo (Stage I 1M pasos bs 512, Stage II 2.5M pasos bs 256)",
+      "metrica": "Sampling FID (ADM TF suite; menos es mejor)",
+      "condicion_a": "MaskGIT/VQ-GAN con VQ (diccionario aprendido, pérdida de entropía auxiliar), Stage II transformer enmascarado sobre índices. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → m",
+      "valor_a": "4.509 (CFG 0.1; Precision 0.860, Recall 0.465)",
+      "condicion_b": "MaskGIT/VQ-GAN con FSQ (retícula fija, round(f(z)) con STE, sin pérdidas auxiliares), mismo Stage II. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → mismo vértice.",
+      "valor_b": "4.534 (CFG 0.2; Precision 0.864, Recall 0.453)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Figura 4 (tabla superior), sección 5.2"
+    }
+  ]
+}

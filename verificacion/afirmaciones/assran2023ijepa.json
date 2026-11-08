@@ -1,0 +1,30 @@
+{
+  "paper_id": "assran2023ijepa",
+  "enlace": "https://arxiv.org/abs/2301.08243",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "assran2023ijepa_c1",
+      "tarea": "ImageNet-1K 1% de etiquetas, fine-tuning, ViT-L/16, 600 épocas",
+      "metrica": "Top-1 (más es mejor)",
+      "condicion_a": "I-JEPA: el predictor regresa las representaciones del target-encoder (vectores continuos) con distancia L2 promedio; sin cuello de bits, sin redondeo",
+      "valor_a": "70.7",
+      "condicion_b": "I-JEPA: el predictor regresa las representaciones del target-encoder (vectores continuos) con distancia L2 promedio; sin cuello de bits, sin redondeo",
+      "valor_b": "68.4",
+      "contexto_a": "predictor de ancho 384 (cuello de botella; el encoder ViT-L tiene 1024 canales)",
+      "contexto_b": "predictor de ancho 1024",
+      "ubicacion": "Tabla 14, Apéndice C (párrafo 'Predictor width')"
+    },
+    {
+      "afirmacion_id": "assran2023ijepa_c2",
+      "tarea": "ImageNet-1K 1% de etiquetas, sonda lineal, ViT-L/16, 500 épocas",
+      "metrica": "Top-1 (más es mejor)",
+      "condicion_a": "I-JEPA: el predictor regresa las representaciones del target-encoder (vectores continuos) con distancia L2 promedio; sin cuello de bits, sin redondeo",
+      "valor_a": "66.9",
+      "condicion_b": "I-JEPA: el predictor regresa las representaciones del target-encoder (vectores continuos) con distancia L2 promedio; sin cuello de bits, sin redondeo",
+      "valor_b": "64.0",
+      "contexto_a": "predictor de 12 capas",
+      "contexto_b": "predictor de 6 capas",
+      "ubicacion": "Tabla 12, Apéndice C (párrafo 'Predictor depth')"
+    }
+  ]
+}

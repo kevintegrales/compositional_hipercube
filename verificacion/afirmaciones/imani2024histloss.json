@@ -1,0 +1,30 @@
+{
+  "paper_id": "imani2024histloss",
+  "enlace": "https://arxiv.org/abs/2402.13425",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "imani2024histloss_c2",
+      "tarea": "Song Year, MLP, 5 ejecuciones",
+      "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+      "condicion_a": "Red con salida escalar y pérdida de error cuadrado (ℓ2); objetivos normalizados a [0,1]",
+      "valor_a": "6.016(±0.022)",
+      "condicion_b": "HL-Gauss: salida softmax de 100 bins, CE/KL contra gaussiana truncada (σ = ancho de bin; en la receta final σ = 2 anchos de bin); predicción = media del histograma",
+      "valor_b": "5.903(±0.010)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 7 (bloque Song Year), Apéndice F.1"
+    },
+    {
+      "afirmacion_id": "imani2024histloss_c6",
+      "tarea": "Song Year, MLP, 5 ejecuciones",
+      "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+      "condicion_a": "ℓ2+Softmax: capa softmax de k bins con pérdida ℓ2 (texto extraído: suma_i (f_i(x_j) m_i − y_j)^2, m_i centros de bin), resto igual que HL-Gauss",
+      "valor_a": "5.947(±0.012)",
+      "condicion_b": "HL-Gauss: salida softmax de 100 bins, CE/KL contra gaussiana truncada (σ = ancho de bin; en la receta final σ = 2 anchos de bin); predicción = media del histograma",
+      "valor_b": "5.903(±0.010)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 7 (bloque Song Year), Apéndice F.1"
+    }
+  ]
+}

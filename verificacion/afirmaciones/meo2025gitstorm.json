@@ -1,0 +1,30 @@
+{
+  "paper_id": "meo2025gitstorm",
+  "enlace": "https://arxiv.org/abs/2410.07836",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "meo2025gitstorm_c2",
+      "tarea": "Atari 100k, Hero (GIT-STORM)",
+      "metrica": "puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error",
+      "condicion_a": "Estado del modelo de mundo como Categorical-VAE one-hot, 32 categorías con 32 clases cada una (heredado de STORM/DreamerV3); la z se muestrea del posterior/prior categórico con straight-through y unimix; pérdida KL categórica (Ec. 3-4); en imaginación el prior",
+      "valor_a": "13351",
+      "condicion_b": "Estado como VQ-VAE reducido a 32 entradas de codebook de 32 dimensiones cada una, para igualar el tamaño de la representación one-hot (Apéndice E.3). El paper NO describe pérdida del prior, forma de entrega de los códigos, ni cómo se muestrea en imaginación.",
+      "valor_b": "0",
+      "contexto_a": "Categorical-VAE one-hot 32x32",
+      "contexto_b": "VQ-VAE 32 entradas x 32 dim",
+      "ubicacion": "Tabla 7, Apéndice E.3"
+    },
+    {
+      "afirmacion_id": "meo2025gitstorm_c3",
+      "tarea": "Atari 100k, MsPacman (GIT-STORM)",
+      "metrica": "puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error",
+      "condicion_a": "Estado del modelo de mundo como Categorical-VAE one-hot, 32 categorías con 32 clases cada una (heredado de STORM/DreamerV3); la z se muestrea del posterior/prior categórico con straight-through y unimix; pérdida KL categórica (Ec. 3-4); en imaginación el prior",
+      "valor_a": "1877",
+      "condicion_b": "Estado como VQ-VAE reducido a 32 entradas de codebook de 32 dimensiones cada una, para igualar el tamaño de la representación one-hot (Apéndice E.3). El paper NO describe pérdida del prior, forma de entrega de los códigos, ni cómo se muestrea en imaginación.",
+      "valor_b": "255",
+      "contexto_a": "Categorical-VAE one-hot 32x32",
+      "contexto_b": "VQ-VAE 32 entradas x 32 dim",
+      "ubicacion": "Tabla 7, Apéndice E.3"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "paper_id": "lin2026ifsq",
+  "enlace": "https://arxiv.org/abs/2601.17124",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "lin2026ifsq_c1",
+      "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+      "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+      "condicion_a": "AE continuo sin KL (4 dims, f8, 16 bit en inferencia) + DiT-L/2, sin REPA y con REPA",
+      "valor_a": "13.78 (10.67)",
+      "condicion_b": "iFSQ (2σ(1.6x)−1) 4 bits/dim, 4 dims, + DiT-L/2",
+      "valor_b": "12.76 (10.48)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 4.1.2; texto en sec. 4.1.2"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c2",
+      "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+      "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+      "condicion_a": "AE continuo sin KL (4 dims, f8, 16 bit en inferencia) + DiT-L/2, sin REPA y con REPA",
+      "valor_a": "13.78 (10.67)",
+      "condicion_b": "FSQ original (tanh) 4 bits/dim, 4 dims, + DiT-L/2",
+      "valor_b": "13.38 (11.04)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 4.1.2"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c4",
+      "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+      "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+      "condicion_a": "iFSQ 2 bits/dim, 4 dims (L=5, 625 códigos, ~9.3 bits/token), DiT-L/2",
+      "valor_a": "18.52 (14.97)",
+      "condicion_b": "iFSQ 3 bits/dim, 4 dims (nominal 12 bits/token), DiT-L/2",
+      "valor_b": "14.51 (11.74)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 4.1.2; texto sec. 4.1.2"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c5",
+      "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+      "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+      "condicion_a": "iFSQ 3 bits/dim, 4 dims (nominal 12 bits/token), DiT-L/2",
+      "valor_a": "14.51 (11.74)",
+      "condicion_b": "iFSQ 8 bits/dim, 4 dims (nominal 32 bits/token), DiT-L/2",
+      "valor_b": "14.06 (10.54)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 4.1.2"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c6",
+      "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+      "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+      "condicion_a": "AE continuo sin KL (4 dims, f8, 16 bit en inferencia) + DiT-L/2, sin REPA y con REPA",
+      "valor_a": "13.78 (10.67)",
+      "condicion_b": "iFSQ 8 bits/dim, 4 dims (nominal 32 bits/token), DiT-L/2",
+      "valor_b": "14.06 (10.54)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 4.1.2; texto sec. 4.1.2 ('iFSQ at 5–8 bits does not differ markedly from AE')"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c7",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "VQ-VAE 14 bits (16 384 códigos), dim 4, LlamaGen-L + REPA",
+      "valor_a": "33.90",
+      "condicion_b": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+      "valor_b": "31.09",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3; texto sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c8",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "VQ-VAE 14 bits (16 384 códigos), dim 8, LlamaGen-L + REPA",
+      "valor_a": "29.91",
+      "condicion_b": "iFSQ 2 bits/dim, dim 8 (L=5, 5^8=390 625 códigos, 18.6 bits), LlamaGen-L + REPA",
+      "valor_b": "26.02",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c10",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "FSQ (tanh) 2 bits/dim, dim 4 (L=5, 625 códigos), LlamaGen-L + REPA",
+      "valor_a": "32.48",
+      "condicion_b": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+      "valor_b": "31.09",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c11",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+      "valor_a": "31.09",
+      "condicion_b": "iFSQ 3 bits/dim, dim 4 (nominal 12 bits), LlamaGen-L + REPA",
+      "valor_b": "29.02",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3; texto sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c12",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "iFSQ 3 bits/dim, dim 4 (nominal 12 bits), LlamaGen-L + REPA",
+      "valor_a": "29.02",
+      "condicion_b": "iFSQ 5 bits/dim, dim 4 (nominal 20 bits), LlamaGen-L + REPA",
+      "valor_b": "29.12",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c13",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+      "valor_a": "31.09",
+      "condicion_b": "iFSQ 6 bits/dim, dim 4 (nominal 24 bits), LlamaGen-L + REPA",
+      "valor_b": "32.60",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3"
+    },
+    {
+      "afirmacion_id": "lin2026ifsq_c14",
+      "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+      "metrica": "gFID (menos es mejor)",
+      "condicion_a": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+      "valor_a": "31.09",
+      "condicion_b": "iFSQ 2 bits/dim, dim 8 (L=5, 5^8=390 625 códigos, 18.6 bits), LlamaGen-L + REPA",
+      "valor_b": "26.02",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sec. 4.1.3"
+    }
+  ]
+}

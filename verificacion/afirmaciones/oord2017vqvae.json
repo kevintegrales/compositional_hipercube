@@ -1,0 +1,42 @@
+{
+  "paper_id": "oord2017vqvae",
+  "enlace": "https://arxiv.org/abs/1711.00937",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "oord2017vqvae_c1",
+      "tarea": "CIFAR10, 250,000 pasos, batch 128, Adam lr 2e-4, misma arquitectura; modelos de verosimilitud",
+      "metrica": "bits/dim, cota inferior de la verosimilitud (menos es mejor)",
+      "condicion_a": "VAE continuo (posterior/prior gaussianos) en CIFAR10, misma arquitectura convolucional estándar",
+      "valor_a": "4.51 bits/dim",
+      "condicion_b": "VQ-VAE en CIFAR10 (campo de 8x8x10 latentes): vecino más cercano en diccionario compartido, el decodificador recibe el vector e_k; prior uniforme constante durante el entrenamiento",
+      "valor_b": "4.67 bits/dim",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)"
+    },
+    {
+      "afirmacion_id": "oord2017vqvae_c2",
+      "tarea": "CIFAR10, misma arquitectura estándar",
+      "metrica": "bits/dim, cota inferior (menos es mejor)",
+      "condicion_a": "VQ-VAE en CIFAR10 (campo de 8x8x10 latentes): vecino más cercano en diccionario compartido, el decodificador recibe el vector e_k; prior uniforme constante durante el entrenamiento",
+      "valor_a": "4.67 bits/dim",
+      "condicion_b": "VIMCO (50 muestras) con prior gaussiano independiente o categórico independiente, misma arquitectura en CIFAR10",
+      "valor_b": "5.14 bits/dim (VIMCO)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)"
+    },
+    {
+      "afirmacion_id": "oord2017vqvae_c3",
+      "tarea": "CIFAR10, misma arquitectura estándar",
+      "metrica": "bits/dim, cota inferior (menos es mejor)",
+      "condicion_a": "VAE continuo (posterior/prior gaussianos) en CIFAR10, misma arquitectura convolucional estándar",
+      "valor_a": "4.51 bits/dim",
+      "condicion_b": "VIMCO (50 muestras) con prior gaussiano independiente o categórico independiente, misma arquitectura en CIFAR10",
+      "valor_b": "5.14 bits/dim (VIMCO)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Sec. 4.1, párrafo tras la descripción de la arquitectura (sin tabla)"
+    }
+  ]
+}

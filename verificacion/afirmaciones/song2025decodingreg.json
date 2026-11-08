@@ -1,0 +1,78 @@
+{
+  "paper_id": "song2025decodingreg",
+  "enlace": "https://arxiv.org/abs/2501.19383",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "song2025decodingreg_c1",
+      "tarea": "BBOB, ~100K puntos de entrenamiento, dimensión de entrada 5/10/15/20",
+      "metrica": "Kendall-Tau medio (más es mejor)",
+      "condicion_a": "Cabeza decodificadora normalizada (Transformer autoregresivo, dígitos en base B, y en [0,1], CE sobre tokens, muestreo con temperatura); uso como regresor puntual agregando muestras",
+      "valor_a": "89.40 / 88.54 / 86.90 / 86.02",
+      "condicion_b": "Cabeza puntual (escalar, MSE) sobre el mismo codificador MLP; y desplazado a [-0.5,0.5]",
+      "valor_b": "89.08 / 88.25 / 88.06 / 86.78",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, Sec. 4.1"
+    },
+    {
+      "afirmacion_id": "song2025decodingreg_c2",
+      "tarea": "BBOB, ~100K puntos, dimensión 5/10/15/20",
+      "metrica": "Kendall-Tau medio (más es mejor)",
+      "condicion_a": "Cabeza decodificadora no normalizada (signo, exponente y mantisa en base B, tipo IEEE-754), CE sobre tokens, muestreo con temperatura; regresor puntual agregando muestras",
+      "valor_a": "89.56 / 88.71 / 87.49 / 86.11",
+      "condicion_b": "Cabeza puntual (escalar, MSE) sobre el mismo codificador MLP; y desplazado a [-0.5,0.5]",
+      "valor_b": "89.08 / 88.25 / 88.06 / 86.78",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, Sec. 4.1"
+    },
+    {
+      "afirmacion_id": "song2025decodingreg_c3",
+      "tarea": "BBOB, ~100K puntos, dimensión 5/10/15/20",
+      "metrica": "Kendall-Tau medio (más es mejor)",
+      "condicion_a": "Cabeza decodificadora normalizada (Transformer autoregresivo, dígitos en base B, y en [0,1], CE sobre tokens, muestreo con temperatura); uso como regresor puntual agregando muestras",
+      "valor_a": "89.40 / 88.54 / 86.90 / 86.02",
+      "condicion_b": "Cabeza Riemann (histograma): softmax sobre n bins uniformes de [0,1] (16 a 16384), y normalizado; regresor puntual",
+      "valor_b": "88.94 / 88.30 / 87.42 / 86.78",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, Sec. 4.1"
+    },
+    {
+      "afirmacion_id": "song2025decodingreg_c9",
+      "tarea": "UCI regresión, estimación de densidad, 10 particiones",
+      "metrica": "NLL medio ± desv. (menos es mejor)",
+      "condicion_a": "Cabeza decodificadora normalizada usada como estimador de densidad p(y|x) (NLL, muestreo con temperatura ~1.0)",
+      "valor_a": "Airfoil: 0.34 ± 0.01; Bike: 0.10 ± 0.01; Protein: 0.41 ± 0.01; Yacht: 0.23 ± 0.05",
+      "condicion_b": "Cabeza Riemann como estimador de densidad (NLL)",
+      "valor_b": "Airfoil: 1.33 ± 0.14; Bike: 0.36 ± 0.05; Protein: 1.55 ± 0.04; Yacht: 1.29 ± 0.38",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, Sec. 4.3 (completo en Tabla 3, Apéndice A.5)"
+    },
+    {
+      "afirmacion_id": "song2025decodingreg_c10",
+      "tarea": "UCI regresión, estimación de densidad, 10 particiones",
+      "metrica": "NLL medio ± desv. (menos es mejor)",
+      "condicion_a": "Cabeza decodificadora no normalizada como estimador de densidad (NLL)",
+      "valor_a": "Airfoil: 0.40 ± 0.01; Bike: 0.12 ± 0.00; Protein: 0.34 ± 0.00; Yacht: 0.39 ± 0.02",
+      "condicion_b": "Cabeza Riemann como estimador de densidad (NLL)",
+      "valor_b": "Airfoil: 1.33 ± 0.14; Bike: 0.36 ± 0.05; Protein: 1.55 ± 0.04; Yacht: 1.29 ± 0.38",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, Sec. 4.3 (completo en Tabla 3, Apéndice A.5)"
+    },
+    {
+      "afirmacion_id": "song2025decodingreg_c11",
+      "tarea": "UCI regresión, estimación de densidad",
+      "metrica": "NLL medio ± desv. (menos es mejor)",
+      "condicion_a": "Cabeza decodificadora normalizada usada como estimador de densidad p(y|x) (NLL, muestreo con temperatura ~1.0)",
+      "valor_a": "Airfoil: 0.34 ± 0.01; Bike: 0.10 ± 0.01; Housing: 0.38 ± 0.03; Kin 40K: 0.12 ± 0.01",
+      "condicion_b": "Mixture Density Network (mezcla de M gaussianas, NLL) como estimador de densidad",
+      "valor_b": "Airfoil: 0.12 ± 0.11; Bike: 4.59 ± 0.86; Housing: 0.22 ± 0.13; Kin 40K: 7.49 ± 0.73",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, Sec. 4.3"
+    }
+  ]
+}

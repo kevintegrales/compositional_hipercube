@@ -1,0 +1,42 @@
+{
+  "paper_id": "yu2024multitask",
+  "enlace": "https://arxiv.org/abs/2405.16728",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "yu2024multitask_c3",
+      "tarea": "Tokenización de imagen en ImageNet 128x128",
+      "metrica": "FID de reconstrucción (menos es mejor); LPIPS (menos es mejor)",
+      "condicion_a": "Tabla 5.7b, fila MAGVIT: tokenizador de imagen VQ de MAGVIT (vocabulario 1,024 según el capítulo 4 de la tesis) evaluado solo por reconstrucción en ImageNet 128x128",
+      "valor_a": "FID 2.65; LPIPS 0.1292",
+      "condicion_b": "Tabla 5.7b, fila '+ LFQ': sustituye VQ por LFQ en el tokenizador, sin aumentar aún el vocabulario (el siguiente renglón es '+ large vocabulary')",
+      "valor_b": "FID 2.48; LPIPS 0.1182",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 5.7b, sección 5.4.5"
+    },
+    {
+      "afirmacion_id": "yu2024multitask_c4",
+      "tarea": "Tokenización de imagen en ImageNet 128x128",
+      "metrica": "FID de reconstrucción (menos es mejor); LPIPS (menos es mejor)",
+      "condicion_a": "Tabla 5.7b, fila '+ LFQ': sustituye VQ por LFQ en el tokenizador, sin aumentar aún el vocabulario (el siguiente renglón es '+ large vocabulary')",
+      "valor_a": "FID 2.48; LPIPS 0.1182",
+      "condicion_b": "Tablas 5.7b y 5.7c, filas '+ large vocabulary' / '+ LFQ & large vocabulary': LFQ con vocabulario grande (el valor por defecto del capítulo es K = 2^18 ~ 262K, Sec. 5.4.1)",
+      "valor_b": "FID 1.34; LPIPS 0.0821",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 5.7b, sección 5.4.5"
+    },
+    {
+      "afirmacion_id": "yu2024multitask_c5",
+      "tarea": "Tokenización de video en UCF-101",
+      "metrica": "FVD de reconstrucción (menos es mejor); LPIPS (menos es mejor)",
+      "condicion_a": "Tabla 5.7b, fila MAGVIT: tokenizador de imagen VQ de MAGVIT (vocabulario 1,024 según el capítulo 4 de la tesis) evaluado solo por reconstrucción en ImageNet 128x128",
+      "valor_a": "FVD 24.55; LPIPS 0.0988",
+      "condicion_b": "Tablas 5.7b y 5.7c, filas '+ large vocabulary' / '+ LFQ & large vocabulary': LFQ con vocabulario grande (el valor por defecto del capítulo es K = 2^18 ~ 262K, Sec. 5.4.1)",
+      "valor_b": "FVD 16.12; LPIPS 0.0694",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 5.7c, sección 5.4.5"
+    }
+  ]
+}

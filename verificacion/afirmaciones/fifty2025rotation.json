@@ -1,0 +1,42 @@
+{
+  "paper_id": "fifty2025rotation",
+  "enlace": "https://arxiv.org/abs/2410.06424",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "fifty2025rotation_c6",
+      "tarea": "Reconstrucción ImageNet",
+      "metrica": "r-FID en validación, ImageNet (menos es mejor)",
+      "condicion_a": "VQ-VAE/VQGAN con estimador straight-through (STE) en la capa de cuantización; mismo modelo e hiperparámetros que la variante rotation",
+      "valor_a": "7.3 (nuestra corrida; reportado en el original: 7.9)",
+      "condicion_b": "VQ-VAE/VQGAN con rotation trick (gradiente transportado por rotación, q̃ = (||q||/||e||) R e); forward idéntico al STE",
+      "valor_b": "4.6",
+      "contexto_a": "STE: VQGAN autorregresivo (taming-transformers), 16×16×256, 1024 códigos",
+      "contexto_b": "Rotation trick: VQGAN autorregresivo (taming-transformers), 16×16×256, 1024 códigos",
+      "ubicacion": "Tabla 2, fila ImageNet"
+    },
+    {
+      "afirmacion_id": "fifty2025rotation_c11",
+      "tarea": "Reconstrucción ImageNet",
+      "metrica": "r-FID en validación, ImageNet (menos es mejor)",
+      "condicion_a": "VQ-VAE/VQGAN con estimador straight-through (STE) en la capa de cuantización; mismo modelo e hiperparámetros que la variante rotation",
+      "valor_a": "19.0",
+      "condicion_b": "VQ-VAE/VQGAN con rotation trick (gradiente transportado por rotación, q̃ = (||q||/||e||) R e); forward idéntico al STE",
+      "valor_b": "16.5",
+      "contexto_a": "STE: VQ-VAE, 64×64×3, 8192 códigos, búsqueda euclídea",
+      "contexto_b": "Rotation trick: VQ-VAE, 64×64×3, 8192 códigos, búsqueda euclídea",
+      "ubicacion": "Tabla 1, bloque 'Euclidean & 64×64×3 & 8192'"
+    },
+    {
+      "afirmacion_id": "fifty2025rotation_c13",
+      "tarea": "Reconstrucción de video BAIR Robot Pushing",
+      "metrica": "r-FVD en validación (menos es mejor)",
+      "condicion_a": "VQ-VAE/VQGAN con estimador straight-through (STE) en la capa de cuantización; mismo modelo e hiperparámetros que la variante rotation",
+      "valor_a": "1661.1 (STE sufre colapso del diccionario, uso 0.4 %)",
+      "condicion_b": "VQ-VAE/VQGAN con rotation trick (gradiente transportado por rotación, q̃ = (||q||/||e||) R e); forward idéntico al STE",
+      "valor_b": "21.4 (uso 43 %)",
+      "contexto_a": "STE: TimeSformer-VQGAN, 1024 códigos",
+      "contexto_b": "Rotation trick: TimeSformer-VQGAN, 1024 códigos",
+      "ubicacion": "Tabla 5, apéndice A.1"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "paper_id": "startclassifying2026",
+  "enlace": "https://arxiv.org/abs/2608.02181",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "startclassifying2026_c1",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio sobre 5 benchmarks (más es mejor)",
+      "condicion_a": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "valor_a": "15.88",
+      "condicion_b": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "valor_b": "18.74",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1(a), fila Avg.; Sec. 5.2"
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c2",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "pass@256 promedio sobre 5 benchmarks (más es mejor)",
+      "condicion_a": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "valor_a": "38.48",
+      "condicion_b": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "valor_b": "48.06",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1(b), fila Avg.; Sec. 5.2"
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c3",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "valor_a": "15.88",
+      "condicion_b": "PPO con cabeza categórica (m=101 bins) y objetivo one-hot (σ→0) con entropía cruzada; valor = esperanza",
+      "valor_b": "14.86",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 4.1 y 4.2"
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c4",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "valor_a": "15.88",
+      "condicion_b": "PPO con cabeza categórica y objetivo two-hot (interpolación entre los dos bins vecinos sobre el soporte de 101 bins) con CE; valor = esperanza",
+      "valor_b": "17.55",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg."
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c5",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "valor_a": "15.88",
+      "condicion_b": "PPO con crítico Bernoulli de 2 bins: predice P(G=1|s) con pérdida de clasificación binaria",
+      "valor_b": "15.50",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 5.2 'What the Bernoulli control isolates'"
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c6",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "PPO con cabeza categórica (m=101 bins) y objetivo one-hot (σ→0) con entropía cruzada; valor = esperanza",
+      "valor_a": "14.86",
+      "condicion_b": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "valor_b": "18.74",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 4.2"
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c7",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "PPO con cabeza categórica y objetivo two-hot (interpolación entre los dos bins vecinos sobre el soporte de 101 bins) con CE; valor = esperanza",
+      "valor_a": "17.55",
+      "condicion_b": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "valor_b": "18.74",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg."
+    },
+    {
+      "afirmacion_id": "startclassifying2026_c12",
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "condicion_a": "HL-Gauss PPO con σ=0.024 (2Δ)",
+      "valor_a": "16.48",
+      "condicion_b": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "valor_b": "18.74",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 11(a) y 11(b), fila Avg.; Apéndice B.3"
+    }
+  ]
+}

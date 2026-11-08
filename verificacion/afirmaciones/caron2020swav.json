@@ -1,0 +1,42 @@
+{
+  "paper_id": "caron2020swav",
+  "enlace": "https://arxiv.org/abs/2006.09882",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "caron2020swav_c1",
+      "tarea": "Preentrenamiento SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; evaluacion con clasificador lineal sobre rasgos congelados",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "condicion_a": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia",
+      "valor_a": "73.9",
+      "condicion_b": "SwAV con asignaciones duras: el codigo continuo Q* se redondea a un codigo discreto (un prototipo por vector) antes de usarlo como objetivo (Apendice C.3; Secc. 3.1 'rounding procedure [2]'). Mismo entrenamiento de ablacion: 400 epocas, 2x160+4x96 recortes.",
+      "valor_b": "73.3",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13 (derecha), Apendice C.3; Figura 7 (perdida de entrenamiento); Secc. 3.1"
+    },
+    {
+      "afirmacion_id": "caron2020swav_c2",
+      "tarea": "SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; clasificador lineal sobre rasgos congelados",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "condicion_a": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia",
+      "valor_a": "72.8",
+      "condicion_b": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia",
+      "valor_b": "73.9",
+      "contexto_a": "K = 300 prototipos",
+      "contexto_b": "K = 3000 prototipos",
+      "ubicacion": "Tabla 12, Apendice C.1"
+    },
+    {
+      "afirmacion_id": "caron2020swav_c3",
+      "tarea": "SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; clasificador lineal sobre rasgos congelados",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "condicion_a": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia",
+      "valor_a": "73.9",
+      "condicion_b": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia",
+      "valor_b": "73.8",
+      "contexto_a": "K = 3000 prototipos",
+      "contexto_b": "K = 100000 prototipos",
+      "ubicacion": "Tabla 12, Apendice C.1"
+    }
+  ]
+}

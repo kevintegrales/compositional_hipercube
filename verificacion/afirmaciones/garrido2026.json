@@ -1,0 +1,78 @@
+{
+  "paper_id": "garrido2026",
+  "enlace": "https://arxiv.org/abs/2601.05230",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "garrido2026_c4",
+      "tarea": "Error de predicción sin cambio de escena, Kinetics",
+      "metrica": "LPIPS sin cambio de escena (menos es mejor)",
+      "condicion_a": "Acción latente continua de 128 dim con regularización de esparsidad (L1 + VCM, varía λ1 para regular la información). IDM infiere z_t desde (s_t, s_{t+1}); world model ViT-L condiciona con AdaLN-zero.",
+      "valor_a": "0.20",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "0.29",
+      "contexto_a": "capacidad High",
+      "contexto_b": "capacidad High",
+      "ubicacion": "Tabla 1 (filas Sparse High y Discrete High, columna w/o change)"
+    },
+    {
+      "afirmacion_id": "garrido2026_c5",
+      "tarea": "Consistencia cíclica de acciones latentes, Kinetics, predicción a 2 s",
+      "metrica": "LPIPS tras transferir (menos es mejor) y razón de aumento respecto a Original",
+      "condicion_a": "Acción latente continua de 128 dim con regularización de esparsidad (L1 + VCM, varía λ1 para regular la información). IDM infiere z_t desde (s_t, s_{t+1}); world model ViT-L condiciona con AdaLN-zero.",
+      "valor_a": "Original 0.19, Transfer 0.24 (×1.30)",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "Original 0.27, Transfer 0.29 (×1.07)",
+      "contexto_a": "capacidad High",
+      "contexto_b": "capacidad High",
+      "ubicacion": "Tabla 2 (Kinetics, filas Sparse High y Discrete High)"
+    },
+    {
+      "afirmacion_id": "garrido2026_c6",
+      "tarea": "Consistencia cíclica, Kinetics, predicción a 2 s",
+      "metrica": "LPIPS tras transferir (menos es mejor) y razón de aumento",
+      "condicion_a": "Acción latente continua de 128 dim con ruido tipo VAE: KL(q(z|s_t,s_t+1)||N(0,1)) con peso β que se barre explícitamente para regular la capacidad.",
+      "valor_a": "Original 0.30, Transfer 0.34 (×1.13)",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "Original 0.32, Transfer 0.33 (×1.03)",
+      "contexto_a": "capacidad Low",
+      "contexto_b": "capacidad Low",
+      "ubicacion": "Tabla 2 (Kinetics, filas Noisy Low y Discrete Low)"
+    },
+    {
+      "afirmacion_id": "garrido2026_c7",
+      "tarea": "Planificación con CEM en DROID (H=3), tras entrenar controlador",
+      "metrica": "Distancia al objetivo Δxyz en m (menos es mejor)",
+      "condicion_a": "Acción latente continua de 128 dim con regularización de esparsidad (L1 + VCM, varía λ1 para regular la información). IDM infiere z_t desde (s_t, s_{t+1}); world model ViT-L condiciona con AdaLN-zero.",
+      "valor_a": "0.13",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "0.14",
+      "contexto_a": "capacidad High",
+      "contexto_b": "capacidad High",
+      "ubicacion": "Tabla S1 (derecha; Apéndice C), resumida en Figura 11 (arriba derecha)"
+    },
+    {
+      "afirmacion_id": "garrido2026_c9",
+      "tarea": "Planificación con CEM en DROID (H=3)",
+      "metrica": "Distancia al objetivo Δxyz en m (menos es mejor)",
+      "condicion_a": "Acción latente continua de 128 dim con ruido tipo VAE: KL(q(z|s_t,s_t+1)||N(0,1)) con peso β que se barre explícitamente para regular la capacidad.",
+      "valor_a": "0.10",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "0.14",
+      "contexto_a": "capacidad High",
+      "contexto_b": "capacidad High",
+      "ubicacion": "Tabla S1 (derecha, filas Noisy High y Discrete High)"
+    },
+    {
+      "afirmacion_id": "garrido2026_c11",
+      "tarea": "Calidad de rollout con controlador en DROID",
+      "metrica": "Controller LPIPS (menos es mejor)",
+      "condicion_a": "Acción latente continua de 128 dim con regularización de esparsidad (L1 + VCM, varía λ1 para regular la información). IDM infiere z_t desde (s_t, s_{t+1}); world model ViT-L condiciona con AdaLN-zero.",
+      "valor_a": "0.14 (IDM 0.09, ×1.46)",
+      "condicion_b": "Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización.",
+      "valor_b": "0.12 (IDM 0.11, ×1.02)",
+      "contexto_a": "capacidad High",
+      "contexto_b": "capacidad High",
+      "ubicacion": "Tabla S1 (izquierda, filas Sparse High y Discrete High)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "paper_id": "wang2024ad3",
+  "enlace": "https://arxiv.org/abs/2403.09976",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "wang2024ad3_c1",
+      "tarea": "Cheetah Run + NBV",
+      "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+      "condicion_a": "IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²",
+      "valor_a": "658 ± 104",
+      "condicion_b": "Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)",
+      "valor_b": "276 ± 176",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 5.4 (columna Cheetah Run + NBV; filas «AD3» y «No Categorical Variables»)"
+    },
+    {
+      "afirmacion_id": "wang2024ad3_c2",
+      "tarea": "Walker Run + AS",
+      "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+      "condicion_a": "IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²",
+      "valor_a": "435 ± 85",
+      "condicion_b": "Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)",
+      "valor_b": "245 ± 159",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 5.4 (columna Walker Run + AS; filas «AD3» y «No Categorical Variables»)"
+    },
+    {
+      "afirmacion_id": "wang2024ad3_c3",
+      "tarea": "Finger Spin + NBV",
+      "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+      "condicion_a": "IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²",
+      "valor_a": "491 ± 189",
+      "condicion_b": "Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)",
+      "valor_b": "381 ± 81",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 5.4 (columna Finger Spin + NBV; filas «AD3» y «No Categorical Variables»)"
+    }
+  ]
+}

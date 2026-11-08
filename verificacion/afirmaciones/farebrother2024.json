@@ -1,0 +1,30 @@
+{
+  "paper_id": "farebrother2024",
+  "enlace": "https://arxiv.org/abs/2403.03950",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "farebrother2024_c10",
+      "tarea": "Chess sin búsqueda: destilación de Stockfish 16, Transformers de 9M, 137M, 270M, 10 mil puzzles de Lichess",
+      "metrica": "Precisión en puzzles de Lichess (10k)",
+      "condicion_a": "Valor Q = esperanza de una categórica; objetivo TD convertido a categórica con HL-Gauss (σ/ς=0.75) y CE",
+      "valor_a": "70% improvement (Introducción; Figura 1: mejora de la brecha respecto del maestro Stockfish, 270M)",
+      "condicion_b": "Objetivo one-hot (Ruoss et al. 2024) con CE sobre bins, para destilar Q de Stockfish",
+      "valor_b": "one-hot de Ruoss et al. 2024",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Introducción p. 2; Figura 1 (pie); Figura 9; §4.3.2"
+    },
+    {
+      "afirmacion_id": "farebrother2024_c11",
+      "tarea": "Q-Transformer de 60M, manipulación robótica simulada, 500 000 episodios offline",
+      "metrica": "Tasa de éxito (pico)",
+      "condicion_a": "Valor Q = esperanza de una categórica; objetivo TD convertido a categórica con HL-Gauss (σ/ς=0.75) y CE",
+      "valor_a": "67% higher peak performance (§4.3.3)",
+      "condicion_b": "Valor Q escalar entrenado con MSE sobre el objetivo TD (DQN/IMPALA/CQL/Q-Transformer); baseline de regresión",
+      "valor_b": "regresión MSE (referencia)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "§4.3.3; Figura 10; Introducción p. 2"
+    }
+  ]
+}

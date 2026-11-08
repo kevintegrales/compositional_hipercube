@@ -1,0 +1,30 @@
+{
+  "paper_id": "wong2026probdream",
+  "enlace": "https://arxiv.org/abs/2603.04715",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "wong2026probdream_c1",
+      "tarea": "MPE SimpleTag con depredadores que alternan estocasticamente CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+      "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto, mas alto es mejor)",
+      "condicion_a": "ProbDreamer Lite: BaseDreamer + filtro de particulas (K en {2,4} particulas {h_t^k, z_t^k} propagadas en paralelo, remuestreo), sin latent beam search (N=1). Cada transicion de particula sigue siendo gaussiana; la creencia es una distribucion empirica que pued",
+      "valor_a": "-8.79 (±0.68)",
+      "condicion_b": "BaseDreamer: Dreamer-v3 con latente z_t gaussiano (como Dreamer-v1/v2) en vez de categorico; imaginacion con una sola muestra de z por paso (K=1, N=1); perdidas de dinamica/representacion = KL (gaussiano).",
+      "valor_b": "-9.74 (±0.79)",
+      "contexto_a": "ProbDreamer Lite 1 (K=2, N=1, T=10)",
+      "contexto_b": "BaseDreamer 2 (K=1, N=1, T=10)",
+      "ubicacion": "Tabla 1, Sec. 3.1"
+    },
+    {
+      "afirmacion_id": "wong2026probdream_c2",
+      "tarea": "MPE SimpleTag, 100 episodios fijos, 5 semillas",
+      "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto)",
+      "condicion_a": "ProbDreamer Lite: BaseDreamer + filtro de particulas (K en {2,4} particulas {h_t^k, z_t^k} propagadas en paralelo, remuestreo), sin latent beam search (N=1). Cada transicion de particula sigue siendo gaussiana; la creencia es una distribucion empirica que pued",
+      "valor_a": "-8.79 (±0.68)",
+      "condicion_b": "BaseDreamer: Dreamer-v3 con latente z_t gaussiano (como Dreamer-v1/v2) en vez de categorico; imaginacion con una sola muestra de z por paso (K=1, N=1); perdidas de dinamica/representacion = KL (gaussiano).",
+      "valor_b": "-9.21 (±0.80)",
+      "contexto_a": "ProbDreamer Lite 1 (K=2, N=1, T=10)",
+      "contexto_b": "BaseDreamer 1 (K=1, N=1, T=16)",
+      "ubicacion": "Tabla 1 y texto de Sec. 3.1 (4 de 5 semillas, 4.5% de mejora, 28% menos varianza)"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "paper_id": "orbis2025",
+  "enlace": "https://arxiv.org/abs/2507.13162",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "orbis2025_c1",
+      "tarea": "Predicción de video de conducción, 60 fotogramas generados a 5 fps, 200 videos de validación de BDD; escala pequeña (1 día en 32 A100)",
+      "metrica": "FVD sobre 60 fotogramas (menos es mejor)",
+      "condicion_a": "Orbis-FM: mismo tokenizador híbrido usado con el bypass de VQ (latentes continuos concatenados x=(xs;xd), 16 dim por rama, normalizados a varianza unidad); modelo de mundo STDiT autorregresivo por fotogramas con flow matching (MSE sobre la velocidad, ec. 2), m",
+      "valor_a": "246.0",
+      "condicion_b": "Orbis-MG: tokenizador híbrido factorizado (semántico DINOv2 + detalle, dos codebooks VQ; 16384 códigos cada uno en el modelo final, 4096 en la escala pequeña de Tabla 4/6) usado en modo cuantizado; modelo de mundo MaskGIT autorregresivo por fotogramas, entrena",
+      "valor_b": "571.7",
+      "contexto_a": "Orbis-FM, arquitectura ST (default), 30 pasos de muestreo",
+      "contexto_b": "Orbis-MG, arquitectura ST (default), 30 pasos de muestreo",
+      "ubicacion": "Tabla 6 (sec. 5.3, 'Consistency over architectures and sampling budgets'), fila ST, 30 steps"
+    }
+  ]
+}

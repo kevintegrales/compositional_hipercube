@@ -1,0 +1,42 @@
+{
+  "paper_id": "zeghidour2021soundstream",
+  "enlace": "https://arxiv.org/abs/2107.03312",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "zeghidour2021soundstream_c1",
+      "tarea": "Codificación de audio a 6 kbps, mismo presupuesto de bits por frame (80)",
+      "metrica": "ViSQOL (más es mejor)",
+      "condicion_a": "SoundStream, RVQ con Nq=8 cuantizadores de N=1024 códigos (6 kbps, 80 bits/frame); el decoder recibe la suma de los vectores de diccionario; entrenado con pérdidas de reconstrucción y adversarias",
+      "valor_a": "4.01 ± 0.03",
+      "condicion_b": "SoundStream, RVQ con Nq=16 cuantizadores de N=32 códigos (6 kbps)",
+      "valor_b": "3.98 ± 0.03",
+      "contexto_a": "Nq=8, N=1024",
+      "contexto_b": "Nq=16, N=32",
+      "ubicacion": "Tabla II, sección V-D (Vector quantizer depth and codebook size)"
+    },
+    {
+      "afirmacion_id": "zeghidour2021soundstream_c2",
+      "tarea": "Codificación de audio a 6 kbps, mismo presupuesto de bits por frame (80)",
+      "metrica": "ViSQOL (más es mejor)",
+      "condicion_a": "SoundStream, RVQ con Nq=8 cuantizadores de N=1024 códigos (6 kbps, 80 bits/frame); el decoder recibe la suma de los vectores de diccionario; entrenado con pérdidas de reconstrucción y adversarias",
+      "valor_a": "4.01 ± 0.03",
+      "condicion_b": "SoundStream, RVQ con Nq=80 cuantizadores de N=2 códigos (1 bit cada uno, 6 kbps)",
+      "valor_b": "3.92 ± 0.03",
+      "contexto_a": "Nq=8, N=1024",
+      "contexto_b": "Nq=80, N=2",
+      "ubicacion": "Tabla II, sección V-D (Vector quantizer depth and codebook size)"
+    },
+    {
+      "afirmacion_id": "zeghidour2021soundstream_c3",
+      "tarea": "Codificación de audio a 6 kbps",
+      "metrica": "ViSQOL (más es mejor)",
+      "condicion_a": "SoundStream, RVQ con Nq=8 cuantizadores de N=1024 códigos (6 kbps, 80 bits/frame); el decoder recibe la suma de los vectores de diccionario; entrenado con pérdidas de reconstrucción y adversarias",
+      "valor_a": "4.01 ± 0.03",
+      "condicion_b": "SoundStream, RVQ con Nq=8 cuantizadores de N=1024 códigos (6 kbps, 80 bits/frame); el decoder recibe la suma de los vectores de diccionario; entrenado con pérdidas de reconstrucción y adversarias",
+      "valor_b": "3.98 ± 0.03",
+      "contexto_a": "Cenc = Cdec = 32 (8.4 M parámetros)",
+      "contexto_b": "Cenc = Cdec = 16 (2.4 M parámetros)",
+      "ubicacion": "Tabla I, sección V-D (Encoder and decoder capacity)"
+    }
+  ]
+}

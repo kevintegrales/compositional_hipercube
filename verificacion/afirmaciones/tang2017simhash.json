@@ -1,0 +1,138 @@
+{
+  "paper_id": "tang2017simhash",
+  "enlace": "https://arxiv.org/abs/1611.04717",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "tang2017simhash_c1",
+      "tarea": "Atari 2600 Frostbite (50 M pasos, entrada de imagen)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "4683",
+      "condicion_b": "TRPO base, sin bono de exploración (beta = 0). No existe clave de conteo; se codifica como la versión trivial del locus.",
+      "valor_b": "2869",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Frostbite; texto Sección 4"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c2",
+      "tarea": "Atari 2600 Freeway (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "31.6",
+      "condicion_b": "TRPO base, sin bono de exploración (beta = 0). No existe clave de conteo; se codifica como la versión trivial del locus.",
+      "valor_b": "16.5",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Freeway"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c3",
+      "tarea": "Atari 2600 Venture (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "263",
+      "condicion_b": "TRPO base, sin bono de exploración (beta = 0). No existe clave de conteo; se codifica como la versión trivial del locus.",
+      "valor_b": "121",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Venture"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c4",
+      "tarea": "Atari 2600 Gravitar (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "468",
+      "condicion_b": "TRPO base, sin bono de exploración (beta = 0). No existe clave de conteo; se codifica como la versión trivial del locus.",
+      "valor_b": "486",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Gravitar"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c5",
+      "tarea": "Atari 2600 Frostbite con observaciones RAM, 30 semillas",
+      "metrica": "puntuación media a 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "7849",
+      "condicion_b": "TRPO base, sin bono de exploración (beta = 0). No existe clave de conteo; se codifica como la versión trivial del locus.",
+      "valor_b": "397",
+      "contexto_a": "TRPO-RAM-SimHash, k = 256, beta = 0.2 (entrada RAM)",
+      "contexto_b": "baseline beta = 0 (entrada RAM)",
+      "ubicacion": "Suplemento, Sección 5.2, Tabla 6 (fila k = 256, columna beta = 0.2; fila k = –, columna beta = 0)"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c6",
+      "tarea": "Atari 2600 Frostbite, TRPO-pixel-SimHash",
+      "metrica": "puntuación media a 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "3326",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "4683",
+      "contexto_a": "k = 16 (65536 códigos distintos)",
+      "contexto_b": "k = 256",
+      "ubicacion": "Suplemento, Sección 5.1, Tabla 5 (fila Frostbite, k = 16 y k = 256)"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c7",
+      "tarea": "Atari 2600 Frostbite, TRPO-pixel-SimHash",
+      "metrica": "puntuación media a 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "4683",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "1117",
+      "contexto_a": "k = 256",
+      "contexto_b": "k = 512",
+      "ubicacion": "Suplemento, Sección 5.1, Tabla 5 (fila Frostbite, k = 256 y k = 512)"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c8",
+      "tarea": "Atari 2600 Venture, TRPO-pixel-SimHash",
+      "metrica": "puntuación media a 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_a": "0",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "263",
+      "contexto_a": "k = 16",
+      "contexto_b": "k = 256",
+      "ubicacion": "Suplemento, Sección 5.1, Tabla 5 (fila Venture, k = 16 y k = 256)"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c9",
+      "tarea": "Atari 2600 Venture (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo sobre BASS (celdas C = 20, B = 20 bins por canal; Ec. 4) convertido a código entero, con la misma tabla de conteos.",
+      "valor_a": "616",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "263",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Venture; texto Sección 4 (BASS)"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c10",
+      "tarea": "Atari 2600 Montezuma's Revenge (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo sobre BASS (celdas C = 20, B = 20 bins por canal; Ec. 4) convertido a código entero, con la misma tabla de conteos.",
+      "valor_a": "238",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Montezuma"
+    },
+    {
+      "afirmacion_id": "tang2017simhash_c11",
+      "tarea": "Atari 2600 Frostbite (50 M pasos)",
+      "metrica": "recompensa total media tras 50 M pasos (más es mejor)",
+      "condicion_a": "TRPO + conteo sobre código aprendido por autoencoder (capa binaria redondeada, 256 bits reducidos a 64 por SimHash; Sección 2.3, Tabla 2).",
+      "valor_a": "5214",
+      "condicion_b": "TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteo",
+      "valor_b": "4683",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, columna Frostbite"
+    }
+  ]
+}
