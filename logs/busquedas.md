@@ -94,3 +94,4 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 <!-- orquestador -->
 | 2026-11-08 | 1 | Descarga directa de PDFs de arXiv para las 51 semillas y los incluidos de la expansión | todos los títulos coinciden con el PDF | sí |
 | 2026-11-08 | 1 | openreview.net/pdf?id=X6D9bAHhBQ1 (Stochastic MuZero) | devuelve una página HTML, no el PDF; no se intentó eludir | no |
+| 2026-11-08 | 2 | Extracción: 59 subagentes leyeron `papers/<id>.txt` (sin búsquedas web) | 59 JSON válidos, 305 condiciones, 484 comparaciones | sí |
