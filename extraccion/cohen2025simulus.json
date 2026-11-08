@@ -1,0 +1,82 @@
+{
+  "paper_id": "cohen2025simulus",
+  "titulo": "Simulus: Combining Improvements in Sample-Efficient World Model Agents",
+  "enlace": "https://arxiv.org/abs/2502.11537",
+  "version_leida": "v4 (10 May 2026)",
+  "condiciones": [
+    {
+      "id": "cohen2025simulus_rac",
+      "descripcion": "Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b)",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decision de rubrica: los 128 bins son soporte de la perdida; lo que se usa es la esperanza continua",
+        "2": "na: el valor/recompensa es salida final del predictor; no se entrega como entrada a otra red",
+        "4": "reduccion: esperanza (Sec. 2.3, ecuacion de y-hat)",
+        "5": "el valor propagado es la esperanza continua; la categorica solo es objetivo de entrenamiento",
+        "6": "sin comparacion exacta"
+      }
+    },
+    {
+      "id": "cohen2025simulus_mse",
+      "descripcion": "Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6)",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "1": "na: escalar continuo",
+        "2": "na: salida final del predictor",
+        "3": "MSE inferido del rotulo 'MSE Regression' de la Figura 6; el texto del paper no detalla la perdida ni si se conservan los bins exponenciales/symlog en la ablacion",
+        "4": "punto determinista",
+        "5": "sin proyeccion",
+        "6": "sin comparacion exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "cohen2025simulus_c1",
+      "eje": "piezas",
+      "a": "cohen2025simulus_rac",
+      "b": "cohen2025simulus_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Atari 100K, subconjunto de 8 juegos (nombres en Apendice C)",
+      "dominio": "RL basado en modelo (agente de world model con tokens)",
+      "metrica": "IQM de puntaje normalizado a humano (mas es mejor); P(Simulus > Y)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
+      "solo_figura": true,
+      "confusores": [
+        "Ninguno relevante declarado: se desactiva un solo componente (Sec. 3.3). No se detalla que cambia exactamente en la rama MSE (bins/symlog)"
+      ],
+      "certeza": "establecido",
+      "nota": "Texto: 'all components contributed to Simulus's final performance'; RaC y repeticion priorizada 'enhance the effectiveness of intrinsic rewards'. La direccion por ablacion individual proviene de la afirmacion general del texto y de la figura, sin cifras. Subconjunto de 8 juegos elegidos por 'significant performance variation'."
+    },
+    {
+      "id": "cohen2025simulus_c2",
+      "eje": "piezas",
+      "a": "cohen2025simulus_rac",
+      "b": "cohen2025simulus_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "DeepMind Control Suite Proprioception 500K, subconjunto de 8 tareas (nombres en Apendice C)",
+      "dominio": "RL basado en modelo, control continuo",
+      "metrica": "IQM de retorno (mas es mejor); P(Simulus > Y)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
+      "solo_figura": true,
+      "confusores": [
+        "Ninguno relevante declarado: se desactiva un solo componente. No se detalla que cambia exactamente en la rama MSE"
+      ],
+      "certeza": "establecido",
+      "nota": "La direccion se apoya en 'all components contributed' del texto; la magnitud por ablacion en DMC no se lee sin cifras. Si la figura mostrara solapamiento con 0.5 en P(Simulus > Y), la direccion seria debil; no se verifico a ojo."
+    }
+  ],
+  "notas_generales": "Unica ablacion con bits distintos: RaC (HL-Gauss, bins exponenciales) vs regresion MSE sobre recompensa y valor (locus objetivo, bit 3). Sin cifras en texto ni tabla: Figura 6 es solo grafica. Otras ablaciones (recompensas intrinsecas, repeticion priorizada) no cambian bits; el apendice B.1 (PWM vs PWM-decoupled, optimizacion desacoplada del encoder en RSSM con latentes discretos) cambia el gradiente/optimizacion, no las piezas, y es de una sola semilla en 4 juegos, por lo que no se registra. El modelo de mundo (tokens VQ/categoricos con CE, embedding propio) no se compara contra variante alguna: sin contraste en locus estado/tokens."
+}

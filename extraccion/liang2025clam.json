@@ -1,0 +1,259 @@
+{
+  "paper_id": "liang2025clam",
+  "titulo": "CLAM: Continuous Latent Action Models for Robot Learning from Unlabeled Demonstrations",
+  "enlace": "https://arxiv.org/abs/2505.04999",
+  "version_leida": "v2 (cs.RO, 30 Jul 2026, según el encabezado del PDF)",
+  "condiciones": [
+    {
+      "id": "liang2025clam_disc",
+      "descripcion": "Acción latente discreta por cuantización vectorial (VQ), estilo LAPO, entrenada sin entrenamiento conjunto del decodificador de acciones (¬JT). Ablación de Tabla II, filas 'Disc., ¬JT'.",
+      "locus": "accion",
+      "bits": "????10",
+      "dudas": {
+        "1": "no se reporta el tamaño del libro de códigos ni el número de códigos por unidad, así que no se puede aplicar el umbral log2 K <= 16",
+        "2": "no se dice si la red siguiente (decodificador de acciones, FDM, política) recibe el vector del diccionario (sería 0) o un índice con embedding propio (sería 1)",
+        "3": "no se dice con qué pérdida la política predice el código latente (CE sobre códigos o regresión)",
+        "4": "no se dice si la política muestrea el código o toma el argmax",
+        "5": "el texto dice que VQ discretiza la acción latente (Sec. II/IV-A); se asume que el código elegido es el que se propaga al decodificador",
+        "6": "el paper no menciona ninguna operación por igualdad exacta sobre los códigos; se codifica 0 por ausencia"
+      }
+    },
+    {
+      "id": "liang2025clam_disc_jt",
+      "descripcion": "Acción latente discreta por VQ con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Disc., JT'.",
+      "locus": "accion",
+      "bits": "????10",
+      "dudas": {
+        "1": "igual que liang2025clam_disc: tamaño del libro de códigos no reportado",
+        "2": "igual que liang2025clam_disc: forma de entrega no reportada",
+        "3": "igual que liang2025clam_disc: pérdida de la política sobre el código no reportada",
+        "4": "igual que liang2025clam_disc: muestreo o argmax no reportado",
+        "5": "igual que liang2025clam_disc",
+        "6": "igual que liang2025clam_disc; el entrenamiento conjunto no es una pieza del hipercubo, es otra variable"
+      }
+    },
+    {
+      "id": "liang2025clam_cont",
+      "descripcion": "Acción latente continua (vector de dimensión 16 en la configuración principal, Tabla IV) sin entrenamiento conjunto del decodificador. Tabla II, filas 'Cont., ¬JT'.",
+      "locus": "accion",
+      "bits": "000000",
+      "dudas": {
+        "1": "el paper dice que la arquitectura codificador/decodificador 'induce un cuello de botella de información' (Sec. IV-A) y varía la dimensión |z| (Figura 4 izq.), pero no hay ruido calibrado, tasa objetivo ni esparsidad; la dimensión del vector es tamaño, no capacidad del locus (regla del predictor angosto de I-JEPA). Se codifica 0",
+        "3": "la pérdida de la política (L_pi) no se especifica; al ser el locus un vector continuo se asume regresión (0)",
+        "4": "no se especifica si la política es determinista o estocástica; se asume predicción puntual (0). El paper escribe z_t = pi_theta(.|o_t) en Algorithm 2 sin más detalle",
+        "5": "latente continuo sin proyección a un conjunto finito",
+        "6": "sin comparaciones exactas sobre el locus"
+      }
+    },
+    {
+      "id": "liang2025clam_cont_jt",
+      "descripcion": "CLAM completo: acción latente continua con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Cont., JT'; es el método principal.",
+      "locus": "accion",
+      "bits": "000000",
+      "dudas": {
+        "1": "igual que liang2025clam_cont",
+        "3": "igual que liang2025clam_cont",
+        "4": "igual que liang2025clam_cont",
+        "5": "igual que liang2025clam_cont",
+        "6": "el entrenamiento conjunto no es una pieza del hipercubo"
+      }
+    },
+    {
+      "id": "liang2025clam_lapo",
+      "descripcion": "Baseline LAPO: modelo de acción latente con acciones latentes discretas cuantizadas vectorialmente, con decodificador entrenado por separado (Sec. V, lista de baselines; Sec. II).",
+      "locus": "accion",
+      "bits": "????10",
+      "dudas": {
+        "1": "tamaño del libro de códigos no reportado",
+        "2": "forma de entrega no reportada",
+        "3": "pérdida no reportada",
+        "4": "no reportado",
+        "5": "VQ descrito en Sec. V como 'discrete, vector-quantized latent actions'",
+        "6": "sin igualdad exacta mencionada"
+      }
+    },
+    {
+      "id": "liang2025clam_mlpclam",
+      "descripcion": "MLP-CLAM: acción latente continua con IDM y FDM parametrizados con MLP y decodificador conjunto (Tabla I, estado).",
+      "locus": "accion",
+      "bits": "000000",
+      "dudas": {
+        "1": "ver liang2025clam_cont",
+        "3": "ver liang2025clam_cont",
+        "4": "ver liang2025clam_cont"
+      }
+    },
+    {
+      "id": "liang2025clam_stvivit",
+      "descripcion": "ST-ViViT-CLAM: acción latente continua con arquitectura espacio-temporal y decodificador conjunto (imágenes, Figura 2).",
+      "locus": "accion",
+      "bits": "000000",
+      "dudas": {
+        "1": "ver liang2025clam_cont",
+        "3": "ver liang2025clam_cont",
+        "4": "ver liang2025clam_cont"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "liang2025clam_c1",
+      "eje": "piezas",
+      "a": "liang2025clam_cont",
+      "b": "liang2025clam_disc",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "MetaWorld basado en imágenes, promedio de 4 tareas (Assembly, Bin Pick, Peg Insert, Shelf Place), sin entrenamiento conjunto",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito media (más es mejor)",
+      "valor_a": "23% (texto); filas de Tabla II: 0.28 ± 0.04, 0.18 ± 0.03, 0.21 ± 0.08, 0.26 ± 0.06",
+      "valor_b": "16% (texto); filas de Tabla II: 0.15 ± 0.03, 0.12 ± 0.02, 0.18 ± 0.04, 0.19 ± 0.03",
+      "resultado": "a mejor que b",
+      "magnitud": "+7 puntos porcentuales (23% frente a 16%), 1.44x",
+      "ubicacion": "Tabla II (filas 'Disc., ¬JT' y 'Cont., ¬JT'); Finding 2, Sec. VI",
+      "solo_figura": false,
+      "confusores": [
+        "los bits 1-4 de la condición discreta no se pueden decidir (?), así que no se sabe qué piezas cambian además de la geometría del código y el redondeo",
+        "la dimensión del vector continuo y el tamaño del libro de códigos no se reportan como comparables",
+        "el paper atribuye la mejora a 'expresividad' de la acción, hipótesis no aislada"
+      ],
+      "certeza": "sugerido",
+      "nota": "Es el contraste más limpio del paper: mismo método, mismas tareas, solo cambia VQ por vector continuo. La diferencia continua-discreta sin JT es modesta y con desviaciones solapadas en varias tareas (p. ej. Peg Insert 0.21 ± 0.08 frente a 0.18 ± 0.04). El texto no dice que el promedio de la fila discreta de 16% corresponda a ¬JT; se verificó con los valores de la tabla (media 0.16). 'Mejor' va según la dirección de la métrica."
+    },
+    {
+      "id": "liang2025clam_c2",
+      "eje": "piezas",
+      "a": "liang2025clam_cont_jt",
+      "b": "liang2025clam_disc_jt",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "MetaWorld basado en imágenes, 4 tareas, con entrenamiento conjunto del decodificador",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito (más es mejor); filas de Tabla II",
+      "valor_a": "Assembly 0.69 ± 0.05; Bin Pick 0.82 ± 0.04; Peg Insert 0.57 ± 0.11; Shelf Place 0.88 ± 0.02; promedio 74% (texto)",
+      "valor_b": "Assembly 0.14 ± 0.04; Bin Pick 0.14 ± 0.03; Peg Insert 0.17 ± 0.03; Shelf Place 0.16 ± 0.04",
+      "resultado": "a mejor que b",
+      "magnitud": "Con las cifras copiadas, promedio discreto JT = (0.14+0.14+0.17+0.16)/4 = 0.1525; la diferencia con 74% es de unos 59 puntos porcentuales (~4.9x). Cifra calculada, el paper no da ese promedio.",
+      "ubicacion": "Tabla II (filas 'Disc., JT' y 'Cont., JT'); Finding 2, Sec. VI",
+      "solo_figura": false,
+      "confusores": [
+        "bits 1-4 de la condición discreta no decididos (?)",
+        "el entrenamiento conjunto es igual en ambas, pero su efecto interactúa con la acción continua (sin JT la diferencia es 7 puntos, con JT es más de 50)"
+      ],
+      "certeza": "sugerido",
+      "nota": "La interacción es notable: el paper dice que el entrenamiento conjunto 'does not help much' con acciones discretas y da 'over 3x' con las continuas. La pista del cribado (74%) corresponde a Cont., JT; el 16% corresponde a Disc., ¬JT, no a Disc., JT. Texto y tabla coinciden."
+    },
+    {
+      "id": "liang2025clam_c3",
+      "eje": "piezas",
+      "a": "liang2025clam_cont",
+      "b": "liang2025clam_disc",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "MetaWorld Shelf Place, imágenes, sin entrenamiento conjunto",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito (más es mejor)",
+      "valor_a": "0.26 ± 0.06",
+      "valor_b": "0.19 ± 0.03",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.07",
+      "ubicacion": "Tabla II, columna 'Shelf Place'",
+      "solo_figura": false,
+      "confusores": [
+        "bits 1-4 de la condición discreta no decididos (?)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Tarea representativa. Otras tres tareas de la misma tabla en c1."
+    },
+    {
+      "id": "liang2025clam_c4",
+      "eje": "piezas",
+      "a": "liang2025clam_cont_jt",
+      "b": "liang2025clam_disc_jt",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "MetaWorld Bin Pick, imágenes, con entrenamiento conjunto",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito (más es mejor)",
+      "valor_a": "0.82 ± 0.04",
+      "valor_b": "0.14 ± 0.03",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.68",
+      "ubicacion": "Tabla II, columna 'Bin Pick'",
+      "solo_figura": false,
+      "confusores": [
+        "bits 1-4 de la condición discreta no decididos (?)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Tarea representativa de c2."
+    },
+    {
+      "id": "liang2025clam_c5",
+      "eje": "piezas",
+      "a": "liang2025clam_stvivit",
+      "b": "liang2025clam_lapo",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "MetaWorld con imágenes, promedio entre tareas",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito (más es mejor)",
+      "valor_a": "76%",
+      "valor_b": "9%",
+      "resultado": "a mejor que b",
+      "magnitud": "+67 puntos porcentuales, 8.4x",
+      "ubicacion": "Figura 2 y texto de Finding 2, Sec. VI (cifras en el texto)",
+      "solo_figura": false,
+      "confusores": [
+        "LAPO difiere de CLAM en arquitectura (el paper dice 'subtle architectural differences' en Sec. II), en el decodificador entrenado por separado y no de forma conjunta, y en la dimensión latente",
+        "bits 1-4 de LAPO no decididos (?)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Cifras del texto; la Figura 2 no se leyó a ojo. Comparación contra un baseline completo, no una ablación; sirve de contexto. LAPA obtiene 20% en el mismo texto (LAPA no es VQ puro y se omite como condición)."
+    },
+    {
+      "id": "liang2025clam_c6",
+      "eje": "piezas",
+      "a": "liang2025clam_mlpclam",
+      "b": "liang2025clam_lapo",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "DMControl y MetaWorld con estado, promedio de 6 tareas (HalfCheetah, Hopper, Assembly, Bin Picking, Peg Insert, Shelf Place)",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "retorno normalizado (DMControl) y tasa de éxito media (MetaWorld), promedio; más es mejor",
+      "valor_a": "0.63",
+      "valor_b": "0.13",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.50, 4.8x",
+      "ubicacion": "Tabla I, columna 'Average', filas 'MLP-CLAM*' y 'LAPO'",
+      "solo_figura": false,
+      "confusores": [
+        "arquitectura de IDM/FDM distinta entre CLAM y LAPO",
+        "decodificador conjunto en CLAM frente a decodificador por separado en LAPO",
+        "bits 1-4 de LAPO no decididos (?)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Mezcla métricas distintas en el promedio (el título de Tabla I dice 'MetaWorld State-Based Results' pero incluye DMControl). El paper asocia el mal desempeño de LAPO a la cuantización, pero también cambian los confusores listados."
+    },
+    {
+      "id": "liang2025clam_c7",
+      "eje": "tamaño",
+      "a": "liang2025clam_cont_jt",
+      "b": "liang2025clam_cont_jt",
+      "contexto_a": "dimensión latente |z| = 4 (la dimensión real de la acción)",
+      "contexto_b": "dimensión latente |z| = 8",
+      "tarea": "MetaWorld Assembly, |z| en {2, 4, 8, 16}",
+      "dominio": "aprendizaje por imitación robótica con modelos de acción latente",
+      "metrica": "tasa de éxito (más es mejor)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "b mejor que a",
+      "magnitud": "",
+      "ubicacion": "Figura 4 (izquierda) y texto 'Latent action dimension directly affects the model's expressivity', Sec. VI",
+      "solo_figura": true,
+      "confusores": [],
+      "certeza": "sugerido",
+      "nota": "Dirección dada por el texto: hasta dimensión 4 el espacio 'fails to be useful for IL', 8 es suficiente ('achieving 57% success rate on the Assembly task', pie de Figura 4 izq.) y 16 no añade mejoras. Las barras no se leyeron a ojo; el 57% del texto corresponde a |z| = 8. Para la rúbrica es tamaño del vector, no el bit 1. El valor de la Tabla II para Cont., JT en Assembly es 0.69 ± 0.05 con la configuración principal (|z| = 16 según Tabla IV)."
+    }
+  ],
+  "notas_generales": "Locus = accion. Contraste útil: acción latente VQ frente a vector continuo (Tabla II, Finding 2), con y sin entrenamiento conjunto del decodificador. El entrenamiento conjunto (JT) no es una pieza del hipercubo: se trató como variable aparte y no se registran comparaciones JT frente a no-JT (no hay eje que lo cubra; se menciona en c2 por su interacción). El paper no reporta tamaño del libro de códigos ni la pérdida/muestreo de la política sobre los códigos latentes, por lo que la condición discreta queda ????10 y los contrastes con ella son de distancia indeterminada; la geometría y la pérdida de la acción latente quedan sin decidir. Hay una discrepancia posible con la pista del cribado: el 16% corresponde a 'Disc., ¬JT' (no a 'Disc., JT') y las cifras del texto (16%, 23%, 74%) coinciden con las medias de la Tabla II. Cifras de Tabla II con ± copiadas tal cual; la unidad de ± no se indica en el paper (probable error estándar o desviación entre semillas, no verificado)."
+}

@@ -1,0 +1,468 @@
+{
+ "paper_id": "scannell2025dcwm",
+ "titulo": "Discrete Codebook World Models for Continuous Control",
+ "enlace": "https://arxiv.org/abs/2503.00653",
+ "version_leida": "v1 (arXiv 1 Mar 2025; ICLR 2025)",
+ "condiciones": [
+  {
+   "id": "scannell2025dcwm_dcwm",
+   "descripcion": "DCWM/DC-MPC principal: encoder -> FSQ (niveles 5x3 = 15 códigos por símbolo, d=512 dimensiones, b=2 canales), dinámica categórica entrenada con CE, rollouts de entrenamiento muestreando con ST Gumbel-softmax; en planificación usa el código esperado (suma ponderada)",
+   "locus": "estado",
+   "bits": "101110",
+   "dudas": {
+    "4": "se muestrea (ST Gumbel-softmax) al propagar en entrenamiento, pero en planificación (Eq. 11c, §4.2) se usa el código esperado, que no es un código válido; se codifica 1 siguiendo la rúbrica (DCWM estocástico = 1)",
+    "5": "FSQ redondea la salida del encoder y el muestreo en entrenamiento propaga un código válido; en planificación se propaga la esperanza (valor interpolado, no un código válido, §4.2). Se codifica 1 según la rúbrica",
+    "6": "sin igualdad exacta sobre códigos en el algoritmo"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_cont_mse",
+   "descripcion": "Latente continuo determinista, dinámica entrenada con MSE (sin SimNorm; 'Continuous+MSE', naranja)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "4": "punto determinista",
+    "5": "sin proyección"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_simnorm_mse",
+   "descripcion": "Latente continuo acotado con SimNorm (como TD-MPC2), MSE ('SimNorm+MSE', azul, Fig. 3)",
+   "locus": "estado",
+   "bits": "?00000",
+   "dudas": {
+    "1": "SimNorm 'acota' el latente pero el paper no lo presenta como control de capacidad ni describe su esparsidad; no decidible con este texto"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_fsq_mse",
+   "descripcion": "Latente discreto FSQ, dinámica determinista entrenada con MSE ('Discrete+MSE' / 'FSQ+MSE', rojo, Figs. 3 y 9)",
+   "locus": "estado",
+   "bits": "1000?0",
+   "dudas": {
+    "5": "FSQ+MSE/CE-det: el texto no dice si la predicción del siguiente paso se vuelve a redondear a un código durante los rollouts"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_ce_det",
+   "descripcion": "Latente discreto FSQ, dinámica determinista con CE (logits = MSE entre la predicción y cada código del codebook) ('Discrete+CE+det', verde, Fig. 3)",
+   "locus": "estado",
+   "bits": "1010?0",
+   "dudas": {
+    "4": "determinista; no se dice si se reduce por argmax o por esperanza (ambas dan 0); reduccion: no especificada",
+    "5": "FSQ+MSE/CE-det: el texto no dice si la predicción del siguiente paso se vuelve a redondear a un código durante los rollouts"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_gauss",
+   "descripcion": "Latente continuo, dinámica gaussiana unimodal muestreada (reparametrización), log-verosimilitud ('Gaussian+log-lik.', azul, Fig. 9)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "4": "gaussiana muestreada pero unimodal -> 0"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_gmm",
+   "descripcion": "Latente continuo, mezcla de 3 gaussianas muestreada (ST Gumbel-softmax + reparametrización), log-verosimilitud ('GMM+log-lik.', verde, Fig. 9)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {}
+  },
+  {
+   "id": "scannell2025dcwm_onehot",
+   "descripcion": "DC-MPC con la dinámica sobre códigos pero reward, crítico y política prior reciben one-hot del índice del código (Fig. 4, rojo)",
+   "locus": "estado",
+   "bits": "111110",
+   "dudas": {
+    "2": "el cambio solo afecta a las entradas de reward/crítico/política; la dinámica sigue usando códigos (cambiar la dinámica hacía que el entrenamiento no aprendiera, §5.2)",
+    "4": "igual que dcwm",
+    "5": "igual que dcwm"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_label",
+   "descripcion": "DC-MPC con la dinámica sobre códigos pero reward, crítico y política reciben la etiqueta entera i del código (escalar usado como número) (Fig. 4, azul)",
+   "locus": "estado",
+   "bits": "101110",
+   "dudas": {
+    "2": "etiqueta entera usada como número -> 0 por rúbrica, igual que los vectores FSQ: el vértice coincide con dcwm aunque el paper lo presenta como cambio de codificación",
+    "4": "igual que dcwm",
+    "5": "igual que dcwm"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_vq_sample",
+   "descripcion": "DC-MPC con la capa FSQ sustituida por VQ estándar (β=0.25, codebook EMA de 256 códigos, 256/128 canales), planificación muestreando (Fig. 10 'VQ (Sample)')",
+   "locus": "estado",
+   "bits": "10?110",
+   "dudas": {
+    "3": "el texto no dice que se cambie la dinámica; se presume CE sobre códigos pero no está explícito",
+    "6": "sin igualdad exacta declarada en el texto"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_vq_wa",
+   "descripcion": "Como vq_sample pero planificación con suma ponderada sobre los códigos ('VQ (Weighted Avg)', Fig. 10)",
+   "locus": "estado",
+   "bits": "10?1?0",
+   "dudas": {
+    "3": "igual que vq_sample",
+    "5": "en planificación se propaga la esperanza (no un código); en entrenamiento no se sabe si cambia el muestreo"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_dreamer_onehot",
+   "descripcion": "DreamerV3 original con latente one-hot (Fig. 19, naranja)",
+   "locus": "estado",
+   "bits": "11???0",
+   "dudas": {
+    "3": "este paper no describe la pérdida del prior de DreamerV3 (rúbrica: KL categórico = 1, no verificado aquí)",
+    "4": "no descrito en este paper",
+    "5": "no descrito en este paper"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_dreamer_fsq",
+   "descripcion": "DreamerV3 con el latente one-hot sustituido por la codificación FSQ de DC-MPC (Fig. 19, azul)",
+   "locus": "estado",
+   "bits": "10???0",
+   "dudas": {
+    "3": "no se describe cómo se integra FSQ ni la pérdida del prior",
+    "4": "no descrito",
+    "5": "no descrito"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_tdmpc2",
+   "descripcion": "TD-MPC2 (latente continuo con SimNorm, dinámica determinista MSE)",
+   "locus": "estado",
+   "bits": "?00000",
+   "dudas": {
+    "1": "SimNorm: ver simnorm_mse"
+   }
+  },
+  {
+   "id": "scannell2025dcwm_tdmpc2_dcwm",
+   "descripcion": "TD-MPC2 con el latente de DCWM: sin SimNorm, FSQ, dinámica que predice logits con CE, ST Gumbel-softmax en entrenamiento y promedio ponderado en planificación (App. B.10)",
+   "locus": "estado",
+   "bits": "101110",
+   "dudas": {
+    "4": "como dcwm: muestreo en entrenamiento, esperanza en planificación",
+    "5": "como dcwm"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "scannell2025dcwm_c1",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_cont_mse",
+   "b": "scannell2025dcwm_fsq_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl 10 tareas y Meta-World 10 tareas (IQM a 500k pasos)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3 (a,b), Figura 9; §5.1 'Discrete vs continuous latent spaces'",
+   "solo_figura": true,
+   "confusores": [
+    "SimNorm no se usa en cont_mse; bit 5 de b incierto"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: 'discrete latent spaces (red and purple) significantly outperform the ones with continuous latent spaces in terms of sample efficiency'. Cambia la discretización (bit 1) con MSE en ambos."
+  },
+  {
+   "id": "scannell2025dcwm_c2",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_fsq_mse",
+   "b": "scannell2025dcwm_ce_det",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl 10 y Meta-World 10",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 3, §5.1 'Classification vs regression'",
+   "solo_figura": true,
+   "confusores": [
+    "los logits de CE se obtienen como MSE entre la predicción y cada código (parametrización distinta)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto no compara rojo y verde directamente; dice que el experimento CE determinista 'confirma que el beneficio proviene de la estocasticidad', es decir CE solo no explica la mejora. Lectura nuestra: a ≈ b; confirmar mirando la figura."
+  },
+  {
+   "id": "scannell2025dcwm_c3",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_ce_det",
+   "b": "scannell2025dcwm_dcwm",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl 10 y Meta-World 10",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3, §5.1 'Classification vs regression' ('the benefit arises from the stochasticity of our latent space')",
+   "solo_figura": true,
+   "confusores": [
+    "la versión estocástica usa ST Gumbel-softmax en rollouts multi-paso de entrenamiento"
+   ],
+   "certeza": "sugerido",
+   "nota": "Arista de la pieza 4 (determinista -> estocástico con CE). Bit 5 incierto en a."
+  },
+  {
+   "id": "scannell2025dcwm_c4",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_fsq_mse",
+   "b": "scannell2025dcwm_dcwm",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl 10 y Meta-World 10",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3 y Figura 9; §5.1",
+   "solo_figura": true,
+   "confusores": [
+    "cambian a la vez pérdida (MSE->CE), modos y posiblemente redondeo"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia >= 2 (bits 3 y 4); no aísla una pieza."
+  },
+  {
+   "id": "scannell2025dcwm_c5",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_cont_mse",
+   "b": "scannell2025dcwm_gauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl (4 tareas mostradas) y Meta-World (4 tareas mostradas)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 9, §5.1 'Deterministic vs stochastic'",
+   "solo_figura": true,
+   "confusores": [
+    "log-verosimilitud gaussiana frente a MSE (misma pieza 3 = 0)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: los modelos estocásticos continuos 'sometimes increase sample efficiency on DMControl... However, they drastically underperform on Meta-World'. Distancia 0: lo que cambia es estocasticidad gaussiana unimodal, no una pieza."
+  },
+  {
+   "id": "scannell2025dcwm_c6",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_cont_mse",
+   "b": "scannell2025dcwm_gmm",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl y Meta-World (tareas de Fig. 9)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 9, §5.1 'Deterministic vs stochastic'",
+   "solo_figura": true,
+   "confusores": [
+    "log-verosimilitud de mezcla frente a MSE"
+   ],
+   "certeza": "sugerido",
+   "nota": "Arista de la pieza 4 en espacio continuo. Mismo texto que c5: mejora a veces en DMControl y pierde mucho en Meta-World."
+  },
+  {
+   "id": "scannell2025dcwm_c7",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_gmm",
+   "b": "scannell2025dcwm_dcwm",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl y Meta-World (Fig. 9)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 9, §5.1 y App. B.3",
+   "solo_figura": true,
+   "confusores": [
+    "cambian discretización, pérdida y redondeo a la vez"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto (§5 'Further experiments'): los latentes estocásticos continuos 'do not appear to offer the same benefits as stochastic discrete latent spaces'."
+  },
+  {
+   "id": "scannell2025dcwm_c8",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dcwm",
+   "b": "scannell2025dcwm_onehot",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Humanoid Walk (DMControl)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio y tiempo de reloj (Fig. 4)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4, §5.2 ('one-hot encoding matches the codebook encoding ... in all tasks except Humanoid Walk')",
+   "solo_figura": true,
+   "confusores": [
+    "la dinámica sigue sobre códigos; el one-hot solo entra a reward/crítico/política; dimensión de entrada mucho mayor"
+   ],
+   "certeza": "establecido",
+   "nota": "Arista de la pieza 2. Además el texto dice que one-hot 'significantly slows down training' (Fig. 4 derecha, tiempo en horas)."
+  },
+  {
+   "id": "scannell2025dcwm_c9",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dcwm",
+   "b": "scannell2025dcwm_onehot",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Dog Run (DMControl)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio (Fig. 4)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 4, §5.2",
+   "solo_figura": true,
+   "confusores": [
+    "ídem c8"
+   ],
+   "certeza": "establecido",
+   "nota": "Se infiere del texto 'matches ... in all tasks except Humanoid Walk'; a sigue siendo más rápido en tiempo."
+  },
+  {
+   "id": "scannell2025dcwm_c10",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dcwm",
+   "b": "scannell2025dcwm_label",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Humanoid Walk (DMControl)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio (Fig. 4)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4, §5.2 ('The label encoding struggles to learn in the Humanoid Walk task')",
+   "solo_figura": true,
+   "confusores": [
+    "etiqueta escalar frente a vector de 2 canales: cambia dimensión y no solo la métrica",
+    "por rúbrica ambas son bit 2 = 0 (distancia 0)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Con la rúbrica es distancia 0 con eje piezas: lo observado queda como confusor/matiz de la pieza 2 (ordinal 1-D frente a multi-D). El texto dice además 'often less sample efficient than the alternative encodings'."
+  },
+  {
+   "id": "scannell2025dcwm_c11",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dcwm",
+   "b": "scannell2025dcwm_vq_sample",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Humanoid Walk",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio (Fig. 10)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 10, App. B.4 ('FSQ ... significantly outperforms sampled VQ' en Humanoid Walk)",
+   "solo_figura": true,
+   "confusores": [
+    "VQ añade pérdidas (β=0.25), codebook EMA de 256 códigos aprendido, 128/256 canales; FSQ tiene retícula ordenada"
+   ],
+   "certeza": "sugerido",
+   "nota": "Pieza 2 (métrica del diccionario) y otras. Texto: en Reacher Hard el muestreo 'is superior' (a VQ ponderado), mixto según tarea."
+  },
+  {
+   "id": "scannell2025dcwm_c12",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dcwm",
+   "b": "scannell2025dcwm_vq_wa",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Humanoid Walk",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio (Fig. 10)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 10, App. B.4 ('performance of FSQ aligns closely with the VQ with a weighted sum')",
+   "solo_figura": true,
+   "confusores": [
+    "mismos confusores que c11"
+   ],
+   "certeza": "sugerido",
+   "nota": "Descripción del texto, sin cifras."
+  },
+  {
+   "id": "scannell2025dcwm_c13",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_dreamer_fsq",
+   "b": "scannell2025dcwm_dreamer_onehot",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Reacher Hard y Walker Walk (DreamerV3)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "retorno por episodio (Fig. 19)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 19, App. B.9 ('FSQ and one-hot perform similarly' en tareas fáciles)",
+   "solo_figura": true,
+   "confusores": [
+    "integración de FSQ en DreamerV3 no descrita; decodificador de reconstrucción"
+   ],
+   "certeza": "sugerido",
+   "nota": "En Dog Run y Humanoid Walk ninguna variante de DreamerV3 aprende; el paper lo atribuye (hipótesis) a la reconstrucción de observaciones."
+  },
+  {
+   "id": "scannell2025dcwm_c14",
+   "eje": "piezas",
+   "a": "scannell2025dcwm_tdmpc2",
+   "b": "scannell2025dcwm_tdmpc2_dcwm",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DMControl 10 tareas y Meta-World 10 tareas (IQM a 1M pasos)",
+   "dominio": "RL basado en modelo (control continuo)",
+   "metrica": "puntuación normalizada IQM / retorno por episodio (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 6 (a,b), §5.3, App. B.10",
+   "solo_figura": true,
+   "confusores": [
+    "cambia a la vez SimNorm->FSQ, MSE->CE y muestreo ST Gumbel; coeficientes de pérdida a 1"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: 'some benefits in the 10 DMControl tasks, whilst in the 10 Meta-World tasks, the performance of all methods seems about equal'. Fig. 6 pie: 'improves performance'. Distancia >= 3."
+  }
+ ],
+ "notas_generales": "Todas las comparaciones son de figura (curvas y barras IQM) sin cifras en el texto: valor_a/valor_b = 'solo figura'. Hallazgo clave para bit 4: el modo 'determinista' (Discrete+CE+det) NO usa argmax declarado; sus logits son MSE entre la predicción y cada código y el texto no dice cómo se propaga. Además el DCWM principal muestrea (ST Gumbel-softmax) solo en entrenamiento; en planificación usa el código esperado (§4.2, Eq. 11c), que no es un código válido: la rúbrica lo codifica como 1/1 en bits 4/5, pero en inferencia es esperanza (bit 4 = 0 y bit 5 = 0 allí). Tres seeds por tarea (§5.3); intervalos de confianza solo en figuras. Fig. 7 (tamaño de codebook), Fig. 8, Fig. 11 (REDQ) y Fig. 20 (reconstrucción) no cambian piezas del locus y no se registraron."
+}

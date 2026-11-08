@@ -1,0 +1,283 @@
+{
+ "paper_id": "energymlip2025",
+ "titulo": "From Regression to Classification: Exploring the Benefits of Categorical Representations of Energy in MLIPs",
+ "enlace": "https://arxiv.org/abs/2512.01160",
+ "version_leida": "v1 (1 Dec 2025)",
+ "condiciones": [
+  {
+   "id": "energymlip2025_base",
+   "descripcion": "UMA-S (150M), energía por regresión escalar con error absoluto (L1); fuerzas con cabeza separada y pérdida de regresión",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "2": "na: la energía predicha es la salida final (esperanza de los bins), no se entrega a otra red",
+    "3": "el paper dice 'standard scalar absolute error regression objective' (L1): regresión, bit 0",
+    "4": "na: salida puntual",
+    "6": "na: no hay comparaciones exactas sobre el locus"
+   }
+  },
+  {
+   "id": "energymlip2025_hl256",
+   "descripcion": "UMA-S, cabeza de energía HL-Gauss con 256 bins, CE contra histograma gaussiano; el multiplicador σ de esta condición no se indica en el paper; fuerzas por regresión; Ltotal=0.7 LCE+0.3 LForce; softmax temperatura 2.0",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins como soporte de la pérdida; se entrega la esperanza (rúbrica, caso HL-Gauss)",
+    "2": "na: la energía predicha es la salida final (esperanza de los bins), no se entrega a otra red",
+    "4": "reduccion: esperanza (Ec. 3); se entrega un solo valor, no se conservan alternativas",
+    "5": "no hay proyección: la energía se recupera como esperanza de la histograma (Ec. 3), valor continuo",
+    "6": "na: no hay comparaciones exactas sobre el locus"
+   }
+  },
+  {
+   "id": "energymlip2025_hl128_s025",
+   "descripcion": "Igual que HL-Gauss pero 128 bins, σ = 0.25 × ancho de bin",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins como soporte de la pérdida; se entrega la esperanza (rúbrica, caso HL-Gauss)",
+    "2": "na: la energía predicha es la salida final (esperanza de los bins), no se entrega a otra red",
+    "4": "reduccion: esperanza (Ec. 3); se entrega un solo valor, no se conservan alternativas",
+    "5": "no hay proyección: la energía se recupera como esperanza de la histograma (Ec. 3), valor continuo",
+    "6": "na: no hay comparaciones exactas sobre el locus"
+   }
+  },
+  {
+   "id": "energymlip2025_hl128_s075",
+   "descripcion": "Igual que HL-Gauss pero 128 bins, σ = 0.75 × ancho de bin",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins como soporte de la pérdida; se entrega la esperanza (rúbrica, caso HL-Gauss)",
+    "2": "na: la energía predicha es la salida final (esperanza de los bins), no se entrega a otra red",
+    "4": "reduccion: esperanza (Ec. 3); se entrega un solo valor, no se conservan alternativas",
+    "5": "no hay proyección: la energía se recupera como esperanza de la histograma (Ec. 3), valor continuo",
+    "6": "na: no hay comparaciones exactas sobre el locus"
+   }
+  },
+  {
+   "id": "energymlip2025_hl128_s200",
+   "descripcion": "Igual que HL-Gauss pero 128 bins, σ = 2.0 × ancho de bin",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins como soporte de la pérdida; se entrega la esperanza (rúbrica, caso HL-Gauss)",
+    "2": "na: la energía predicha es la salida final (esperanza de los bins), no se entrega a otra red",
+    "4": "reduccion: esperanza (Ec. 3); se entrega un solo valor, no se conservan alternativas",
+    "5": "no hay proyección: la energía se recupera como esperanza de la histograma (Ec. 3), valor continuo",
+    "6": "na: no hay comparaciones exactas sobre el locus"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "energymlip2025_c1",
+   "eje": "piezas",
+   "a": "energymlip2025_base",
+   "b": "energymlip2025_hl256",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0091",
+   "valor_b": "0.0153",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0062 (b ≈ 1.68× a)",
+   "ubicacion": "Tabla 1, columna Overall E, sección 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "fuerzas: misma cabeza de regresión, pero la pérdida total cambia a 0.7·LCE+0.3·LForce (el peso de la energía en la pérdida difiere del baseline)",
+    "número de bins y σ de HL-Gauss no ajustados ('con más ajuste de hiperparámetros podría mejorar', Sec. 3.2)",
+    "un solo experimento, sin intervalos ni semillas reportadas"
+   ],
+   "certeza": "sugerido",
+   "nota": "Cambian bit 3 (L1 → CE/HL-Gauss) y nada más de las piezas; los confusores impiden 'establecido'."
+  },
+  {
+   "id": "energymlip2025_c2",
+   "eje": "piezas",
+   "a": "energymlip2025_base",
+   "b": "energymlip2025_hl256",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Force MAE (meV/Å, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0250",
+   "valor_b": "0.0310",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0060 (b ≈ 1.24× a)",
+   "ubicacion": "Tabla 1, columna Overall F, sección 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "fuerzas: misma cabeza de regresión, pero la pérdida total cambia a 0.7·LCE+0.3·LForce (el peso de la energía en la pérdida difiere del baseline)",
+    "número de bins y σ de HL-Gauss no ajustados ('con más ajuste de hiperparámetros podría mejorar', Sec. 3.2)",
+    "un solo experimento, sin intervalos ni semillas reportadas"
+   ],
+   "certeza": "sugerido",
+   "nota": "La métrica de fuerzas es de una cabeza de regresión; el efecto es indirecto vía el backbone compartido."
+  },
+  {
+   "id": "energymlip2025_c3",
+   "eje": "piezas",
+   "a": "energymlip2025_base",
+   "b": "energymlip2025_hl128_s075",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0091",
+   "valor_b": "0.0122",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0031 (b ≈ 1.34× a)",
+   "ubicacion": "Tabla 1, columna Overall E, sección 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "fuerzas: misma cabeza de regresión, pero la pérdida total cambia a 0.7·LCE+0.3·LForce (el peso de la energía en la pérdida difiere del baseline)",
+    "número de bins y σ de HL-Gauss no ajustados ('con más ajuste de hiperparámetros podría mejorar', Sec. 3.2)",
+    "un solo experimento, sin intervalos ni semillas reportadas"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mejor configuración HL-Gauss de la tabla; el texto dice 'comparable (±0.0015)' pero la diferencia en energía es 0.0031."
+  },
+  {
+   "id": "energymlip2025_c4",
+   "eje": "piezas",
+   "a": "energymlip2025_base",
+   "b": "energymlip2025_hl128_s075",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Force MAE (meV/Å, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0250",
+   "valor_b": "0.0284",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0034 (b ≈ 1.14× a)",
+   "ubicacion": "Tabla 1, columna Overall F, sección 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "fuerzas: misma cabeza de regresión, pero la pérdida total cambia a 0.7·LCE+0.3·LForce (el peso de la energía en la pérdida difiere del baseline)",
+    "número de bins y σ de HL-Gauss no ajustados ('con más ajuste de hiperparámetros podría mejorar', Sec. 3.2)",
+    "un solo experimento, sin intervalos ni semillas reportadas"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "energymlip2025_c5",
+   "eje": "piezas",
+   "a": "energymlip2025_base",
+   "b": "energymlip2025_hl256",
+   "contexto_a": "Neutral Organics",
+   "contexto_b": "Neutral Organics",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Neutral Organics (menos es mejor)",
+   "valor_a": "0.0247",
+   "valor_b": "0.0147",
+   "resultado": "b mejor que a",
+   "magnitud": "-0.0100 (b ≈ 0.60× a)",
+   "ubicacion": "Tabla 1, columna Neutral Organics E, sección 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "fuerzas: misma cabeza de regresión, pero la pérdida total cambia a 0.7·LCE+0.3·LForce (el peso de la energía en la pérdida difiere del baseline)",
+    "número de bins y σ de HL-Gauss no ajustados ('con más ajuste de hiperparámetros podría mejorar', Sec. 3.2)",
+    "un solo experimento, sin intervalos ni semillas reportadas"
+   ],
+   "certeza": "sugerido",
+   "nota": "Única tarea donde HL-Gauss supera al baseline ('the baseline outperforms HL-Gauss on all the tasks except for one', Sec. 3.2); el baseline en esa columna (0.0247) es atípicamente alto frente a sus otras columnas."
+  },
+  {
+   "id": "energymlip2025_c6",
+   "eje": "tamaño",
+   "a": "energymlip2025_hl128_s075",
+   "b": "energymlip2025_hl128_s025",
+   "contexto_a": "σ = 0.75 × ancho de bin",
+   "contexto_b": "σ = 0.25 × ancho de bin",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0122",
+   "valor_b": "0.0258",
+   "resultado": "a mejor que b",
+   "magnitud": "b ≈ 2.11× a",
+   "ubicacion": "Tabla 1, columna Overall E; sección 3.3 (Target Distribution)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo experimento, sin intervalos"
+   ],
+   "certeza": "establecido",
+   "nota": "Ablación de hiperparámetro del soporte de la pérdida (σ); no cambia ningún bit (001000 en ambos). eje 'tamaño' usado como el más cercano (el campo no tiene un eje de hiperparámetros)."
+  },
+  {
+   "id": "energymlip2025_c7",
+   "eje": "tamaño",
+   "a": "energymlip2025_hl128_s075",
+   "b": "energymlip2025_hl128_s200",
+   "contexto_a": "σ = 0.75 × ancho de bin",
+   "contexto_b": "σ = 2.0 × ancho de bin",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0122",
+   "valor_b": "0.0188",
+   "resultado": "a mejor que b",
+   "magnitud": "b ≈ 1.54× a",
+   "ubicacion": "Tabla 1, columna Overall E; sección 3.3 (Target Distribution)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo experimento, sin intervalos"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo comentario de eje que c6."
+  },
+  {
+   "id": "energymlip2025_c8",
+   "eje": "tamaño",
+   "a": "energymlip2025_hl128_s075",
+   "b": "energymlip2025_hl128_s025",
+   "contexto_a": "σ = 0.75 × ancho de bin",
+   "contexto_b": "σ = 0.25 × ancho de bin",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Force MAE (meV/Å, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0284",
+   "valor_b": "0.0309",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0025 (b ≈ 1.09× a)",
+   "ubicacion": "Tabla 1, columna Overall F; sección 3.3",
+   "solo_figura": false,
+   "confusores": [
+    "un solo experimento, sin intervalos"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "energymlip2025_c9",
+   "eje": "tamaño",
+   "a": "energymlip2025_hl128_s075",
+   "b": "energymlip2025_hl256",
+   "contexto_a": "128 bins, σ = 0.75",
+   "contexto_b": "256 bins, σ no indicado",
+   "tarea": "Predicción de energía y fuerzas en OMol25 (validación), UMA-S 150M, Direct Force Pre-training",
+   "dominio": "potenciales interatómicos de aprendizaje automático (MLIP)",
+   "metrica": "Energy MAE (meV/atom, según el pie de la Tabla 1), Overall (menos es mejor)",
+   "valor_a": "0.0122",
+   "valor_b": "0.0153",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.0031 (b ≈ 1.25× a)",
+   "ubicacion": "Tabla 1, columna Overall E; sección 3.3 (Bin Resolution)",
+   "solo_figura": false,
+   "confusores": [
+    "σ de la condición de 256 bins no reportado, puede diferir de 0.75: la comparación de bins está confundida con σ"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto dice que 128 bins supera ligeramente a 256; la diferencia en energía de la tabla es 0.0031."
+  }
+ ],
+ "notas_generales": "Único contraste de piezas: bit 3 (L1 sobre la energía escalar vs CE/HL-Gauss sobre bins); el valor se recupera como esperanza (Ec. 3), por eso bits 1,4,5 = 0. Las cifras de la Tabla 1 están copiadas tal cual; el pie dice meV/atom y meV/Å pero las magnitudes (0.0091, etc.) sugieren otra unidad; no se corrige. El baseline gana en casi todo: el paper concluye 'comparable', pero la lectura numérica es 'baseline mejor' salvo Neutral Organics energía. La Fig. 2 (correlación entropía–error) no es una comparación de condiciones. No se registran Biomolecules/Electrolytes/Metal Complexes por separado (la fila agregada Overall existe)."
+}

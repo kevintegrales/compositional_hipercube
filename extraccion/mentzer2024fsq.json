@@ -1,0 +1,373 @@
+{
+ "paper_id": "mentzer2024fsq",
+ "titulo": "Finite Scalar Quantization: VQ-VAE Made Simple",
+ "enlace": "https://arxiv.org/abs/2309.15505",
+ "version_leida": "v2 (12 Oct 2023)",
+ "condiciones": [
+  {
+   "id": "mentzer2024fsq_maskgit_vq",
+   "descripcion": "MaskGIT/VQ-GAN con VQ (diccionario aprendido, pérdida de entropía auxiliar), Stage II transformer enmascarado sobre índices. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → mismo vértice.",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2|C| entre 8 y 16 bits por token (Tabla 1, Figura 3); ≤16, así que 1 según rúbrica. Con |C|=2^16 queda justo en el umbral.",
+    "2": "Stage II recibe índices de token (Sec. 3.1: se adaptan las capas de entrada tras la cuantización); la rúbrica da 1 para índice+embedding. El paper no detalla el embedding de entrada del transformer.",
+    "3": "El transformer de Stage II predice una distribución sobre códigos discretos (Sec. 4.1, 4.2) → CE sobre clases.",
+    "4": "Se muestrean tokens del transformer (Sec. 4.1 MaskGIT: «corresponding tokens are sampled»; UViM: «a code is sampled autoregressively»).",
+    "5": "El token muestreado se decodifica; es un código válido de la retícula (FSQ: round) o del diccionario (VQ). Equivale a redondeo/elección de código.",
+    "6": "Ninguna operación algorítmica por igualdad exacta de códigos; solo se mide uso del diccionario (evaluador)."
+   }
+  },
+  {
+   "id": "mentzer2024fsq_maskgit_fsq",
+   "descripcion": "MaskGIT/VQ-GAN con FSQ (retícula fija, round(f(z)) con STE, sin pérdidas auxiliares), mismo Stage II. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → mismo vértice.",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2|C| entre 8 y 16 bits por token (Tabla 1, Figura 3); ≤16, así que 1 según rúbrica. Con |C|=2^16 queda justo en el umbral.",
+    "2": "Stage II recibe índices de token (Sec. 3.1: se adaptan las capas de entrada tras la cuantización); la rúbrica da 1 para índice+embedding. El paper no detalla el embedding de entrada del transformer.",
+    "3": "El transformer de Stage II predice una distribución sobre códigos discretos (Sec. 4.1, 4.2) → CE sobre clases.",
+    "4": "Se muestrean tokens del transformer (Sec. 4.1 MaskGIT: «corresponding tokens are sampled»; UViM: «a code is sampled autoregressively»).",
+    "5": "El token muestreado se decodifica; es un código válido de la retícula (FSQ: round) o del diccionario (VQ). Equivale a redondeo/elección de código.",
+    "6": "Ninguna operación algorítmica por igualdad exacta de códigos; solo se mide uso del diccionario (evaluador)."
+   }
+  },
+  {
+   "id": "mentzer2024fsq_uvim_vq",
+   "descripcion": "UViM con VQ-VAE de etiquetas (4096 códigos, con code splitting), Stage II transformer autorregresivo. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → mismo vértice.",
+   "locus": "tokens_etiqueta",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2|C| entre 8 y 16 bits por token (Tabla 1, Figura 3); ≤16, así que 1 según rúbrica. Con |C|=2^16 queda justo en el umbral.",
+    "2": "Stage II recibe índices de token (Sec. 3.1: se adaptan las capas de entrada tras la cuantización); la rúbrica da 1 para índice+embedding. El paper no detalla el embedding de entrada del transformer.",
+    "3": "El transformer de Stage II predice una distribución sobre códigos discretos (Sec. 4.1, 4.2) → CE sobre clases.",
+    "4": "Se muestrean tokens del transformer (Sec. 4.1 MaskGIT: «corresponding tokens are sampled»; UViM: «a code is sampled autoregressively»).",
+    "5": "El token muestreado se decodifica; es un código válido de la retícula (FSQ: round) o del diccionario (VQ). Equivale a redondeo/elección de código.",
+    "6": "Ninguna operación algorítmica por igualdad exacta de códigos; solo se mide uso del diccionario (evaluador)."
+   }
+  },
+  {
+   "id": "mentzer2024fsq_uvim_fsq",
+   "descripcion": "UViM con FSQ de etiquetas, L=[7,5,5,5,5] (Tabla 1), Stage II igual. Nota: el paper presenta FSQ vs VQ como reemplazo del cuantizador; diccionario aprendido vs retícula fija no es un bit de la rúbrica → mismo vértice.",
+   "locus": "tokens_etiqueta",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2|C| entre 8 y 16 bits por token (Tabla 1, Figura 3); ≤16, así que 1 según rúbrica. Con |C|=2^16 queda justo en el umbral.",
+    "2": "Stage II recibe índices de token (Sec. 3.1: se adaptan las capas de entrada tras la cuantización); la rúbrica da 1 para índice+embedding. El paper no detalla el embedding de entrada del transformer.",
+    "3": "El transformer de Stage II predice una distribución sobre códigos discretos (Sec. 4.1, 4.2) → CE sobre clases.",
+    "4": "Se muestrean tokens del transformer (Sec. 4.1 MaskGIT: «corresponding tokens are sampled»; UViM: «a code is sampled autoregressively»).",
+    "5": "El token muestreado se decodifica; es un código válido de la retícula (FSQ: round) o del diccionario (VQ). Equivale a redondeo/elección de código.",
+    "6": "Ninguna operación algorítmica por igualdad exacta de códigos; solo se mide uso del diccionario (evaluador)."
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "mentzer2024fsq_c1",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 128×128 ImageNet (100 épocas Stage I, 200 Stage II), barrido de |C| de 2^4 a 2^16",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Reconstruction FID (menos es mejor) vs tamaño de diccionario",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 3a, sección 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: VQ supera marginalmente a FSQ a |C| pequeño; el mínimo de VQ está en 2^11 códigos y luego empeora, mientras FSQ sigue mejorando con |C|. Sin cifras en texto. Mismo vértice (distancia 0)."
+  },
+  {
+   "id": "mentzer2024fsq_c2",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 128×128 ImageNet (100 épocas Stage I, 200 Stage II), barrido de |C| de 2^4 a 2^16",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Sampling FID (menos es mejor) vs tamaño de diccionario",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3b, sección 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: «FSQ gets better Sampling FID ... as we scale the codebook»; figura: mejor para |C| > 2^10, VQ se deteriora. Sampling FID de FSQ satura desde ~2^12."
+  },
+  {
+   "id": "mentzer2024fsq_c3",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 128×128 ImageNet (100 épocas Stage I, 200 Stage II), barrido de |C| de 2^4 a 2^16",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Uso del diccionario (fracción de códigos usados al menos una vez en validación)",
+   "valor_a": "VQ: «below 50% usage for codebooks larger than 2^11 and is not able to utilize more than 2^10 codewords for larger codebooks»",
+   "valor_b": "FSQ: «almost all codewords for a codebook size of 2^14=16k»; «more than 2^15 codewords utilized for a codebook of size 2^16»",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3c, sección 5.1 (texto)",
+   "solo_figura": false,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Valores copiados del texto de la sección 5.1; la figura no se leyó a ojo. Métrica de uso del diccionario."
+  },
+  {
+   "id": "mentzer2024fsq_c4",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 128×128 ImageNet (100 épocas Stage I, 200 Stage II), barrido de |C| de 2^4 a 2^16",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Compression Cost en bits (modelabilidad de la distribución discreta; menos = más fácil de modelar)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 3d, sección 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente",
+    "el coste de VQ cae cuando cae su uso del diccionario"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: las distribuciones FSQ son «slightly harder to model» (mayor Compression Cost) con el mismo transformer; el coste de VQ se correlaciona con su uso."
+  },
+  {
+   "id": "mentzer2024fsq_c5",
+   "eje": "tamaño",
+   "a": "mentzer2024fsq_maskgit_fsq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "|C| pequeño",
+   "contexto_b": "|C| = 2^16",
+   "tarea": "MaskGIT 128×128 ImageNet (100 épocas Stage I, 200 Stage II), barrido de |C| de 2^4 a 2^16",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Reconstruction FID (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 3a, sección 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "número de dimensiones d y niveles L cambian con |C|"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: la reconstruction FID de FSQ mejora al crecer |C|. Sampling FID satura desde ~2^12 (Figura 3b) y el Compression Cost sigue creciendo (Figura 3d). Eje tamaño: mismo vértice."
+  },
+  {
+   "id": "mentzer2024fsq_c6",
+   "eje": "tamaño",
+   "a": "mentzer2024fsq_maskgit_fsq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "menor Li usado = 3 (o 4)",
+   "contexto_b": "menor Li usado ≥ 5",
+   "tarea": "MaskGIT 128×128, configuraciones de niveles L por canal",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Sampling FID (menos es mejor) vs log2|C|",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 10 (Apéndice A.4.1), sección 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "distintas d y L a igual |C|"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto de 5.1: «We find that Li < 5 leads to subpar performance». Figura 10 con leyenda de menor Li (3, 4, 5, 8). Sin cifras."
+  },
+  {
+   "id": "mentzer2024fsq_c7",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 256×256 ImageNet, mejor CFG por modelo (Stage I 1M pasos bs 512, Stage II 2.5M pasos bs 256)",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Sampling FID (ADM TF suite; menos es mejor)",
+   "valor_a": "4.509 (CFG 0.1; Precision 0.860, Recall 0.465)",
+   "valor_b": "4.534 (CFG 0.2; Precision 0.864, Recall 0.453)",
+   "resultado": "a ≈ b",
+   "magnitud": "0.025 FID absoluto (≈0.55% relativo)",
+   "ubicacion": "Figura 4 (tabla superior), sección 5.2",
+   "solo_figura": false,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente",
+    "CFG de inferencia distinto (0.1 vs 0.2), elegido por modelo"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: «very comparable FID, as well as precision and recall». Un tamaño mayor de diccionario no dio mejoras adicionales (sec. 5.2)."
+  },
+  {
+   "id": "mentzer2024fsq_c8",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_maskgit_vq",
+   "b": "mentzer2024fsq_maskgit_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MaskGIT 256×256 ImageNet, |C|=1024 (VQ) vs L=[8,5,5,5] (FSQ)",
+   "dominio": "generación de imágenes con tokens discretos",
+   "metrica": "Codebook usage (más es mejor)",
+   "valor_a": "81%",
+   "valor_b": "100%",
+   "resultado": "b mejor que a",
+   "magnitud": "19 puntos porcentuales",
+   "ubicacion": "Figura 4 (tabla superior), sección 4.3 y 5.2",
+   "solo_figura": false,
+   "confusores": [
+    "VQ usa pérdida de entropía auxiliar de MaskGIT; FSQ no usa pérdidas auxiliares",
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Métrica de uso del diccionario."
+  },
+  {
+   "id": "mentzer2024fsq_c9",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_uvim_vq",
+   "b": "mentzer2024fsq_uvim_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UViM, NYU Depth v2 (media de 3 entrenamientos del Stage II)",
+   "dominio": "estimación de profundidad densa",
+   "metrica": "RMSE (menos es mejor)",
+   "valor_a": "0.468 ± 0.012 (uso 99%)",
+   "valor_b": "0.473 ± 0.012 (uso 99%)",
+   "resultado": "a ≈ b",
+   "magnitud": "0.005 RMSE absoluto, dentro de la desviación reportada",
+   "ubicacion": "Tabla 2, sección 5.3",
+   "solo_figura": false,
+   "confusores": [
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Paper: FSQ «competitive but marginally worse»."
+  },
+  {
+   "id": "mentzer2024fsq_c10",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_uvim_vq",
+   "b": "mentzer2024fsq_uvim_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UViM, COCO Panoptic, con contexto",
+   "dominio": "segmentación panóptica",
+   "metrica": "PQ (más es mejor)",
+   "valor_a": "43.4 ± 0.0008 (uso 100%)",
+   "valor_b": "43.2 ± 0.0014 (uso 100%)",
+   "resultado": "a mejor que b",
+   "magnitud": "0.2 PQ absoluto",
+   "ubicacion": "Tabla 2, sección 5.3",
+   "solo_figura": false,
+   "confusores": [
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Las desviaciones reportadas (±0.0008, ±0.0014) se copian tal cual; su escala parece inconsistente con PQ en puntos. Diferencia pequeña; el paper dice «marginally worse»."
+  },
+  {
+   "id": "mentzer2024fsq_c11",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_uvim_vq",
+   "b": "mentzer2024fsq_uvim_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UViM, ImageNet Colorization",
+   "dominio": "colorización",
+   "metrica": "FID-5k (menos es mejor)",
+   "valor_a": "16.90 ± 0.056 (uso 100%)",
+   "valor_b": "17.55 ± 0.057 (uso 100%)",
+   "resultado": "a mejor que b",
+   "magnitud": "0.65 FID absoluto (≈3.8% relativo)",
+   "ubicacion": "Tabla 2, sección 5.3",
+   "solo_figura": false,
+   "confusores": [
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "mentzer2024fsq_c12",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_uvim_vq",
+   "b": "mentzer2024fsq_uvim_fsq",
+   "contexto_a": "sin contexto (sin imagen RGB en encoder/decoder del VAE)",
+   "contexto_b": "sin contexto",
+   "tarea": "UViM, COCO Panoptic sin contexto",
+   "dominio": "segmentación panóptica",
+   "metrica": "PQ (más es mejor)",
+   "valor_a": "39.0 ± 0.0023 (uso 99%)",
+   "valor_b": "40.2 ± 0.0019 (uso 99%)",
+   "resultado": "b mejor que a",
+   "magnitud": "1.2 PQ absoluto",
+   "ubicacion": "Tabla 2, sección 5.3",
+   "solo_figura": false,
+   "confusores": [
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: FSQ degrada menos al quitar el contexto (con contexto 43.4 vs 43.2). El contexto no es un bit."
+  },
+  {
+   "id": "mentzer2024fsq_c13",
+   "eje": "piezas",
+   "a": "mentzer2024fsq_uvim_vq",
+   "b": "mentzer2024fsq_uvim_fsq",
+   "contexto_a": "sin code splitting",
+   "contexto_b": "FSQ (sin splitting, no lo necesita)",
+   "tarea": "UViM, NYU Depth v2",
+   "dominio": "estimación de profundidad densa",
+   "metrica": "RMSE (menos es mejor); uso del diccionario entre paréntesis",
+   "valor_a": "0.490 ± 0.0037 (uso 0.78%)",
+   "valor_b": "0.473 ± 0.012 (uso 99%)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.017 RMSE absoluto; uso 0.78% vs 99%",
+   "ubicacion": "Tabla 2, sección 5.3, Figura 6",
+   "solo_figura": false,
+   "confusores": [
+    "FSQ tiene menos parámetros que VQ (Sec. 3.3)",
+    "dimensión d y niveles L de FSQ elegidos para igualar |C| aproximadamente",
+    "VQ sin el algoritmo auxiliar de code splitting (Linde et al. 1980)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Colapso del diccionario VQ sin splitting (caída de más de dos órdenes de magnitud en el uso). La std de a (0.0037) es menor que la de b."
+  }
+ ],
+ "notas_generales": "FSQ vs VQ: ambos codificados 111110 en su locus (tokens de imagen/etiqueta consumidos por un transformer de Stage II que muestrea códigos). Diccionario aprendido vs retícula fija no es un bit de la rúbrica, así que las comparaciones eje=piezas tienen distancia 0 y miden confusores (pérdidas auxiliares, parámetros, uso del diccionario). Las métricas de uso del diccionario están en c3, c8, c9-c13. Bits 2 y 5 son lecturas de la rúbrica; el paper no describe en detalle el embedding de entrada del Stage II."
+}

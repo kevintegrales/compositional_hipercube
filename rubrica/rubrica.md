@@ -76,6 +76,13 @@ control de capacidad.
 - *KL gaussiano (PlaNet/RSSM, VAE).* Limita información en la práctica, pero no se presenta como
   presupuesto. **Decisión:** 0, salvo que el paper ajuste β o una tasa objetivo explícitamente como
   control de capacidad. Si el paper no deja claro, `?`.
+- *Bins del objetivo (HL-Gauss, two-hot, C51 reducido a su esperanza).* Los bins son un soporte de la
+  pérdida, no un código que se entrega: lo que sale del predictor y se usa es la esperanza, un número
+  continuo. **Decisión (Fase 2):** bit 1 = 0. Solo vale 1 si lo que se entrega aguas abajo es el bin
+  elegido (o muestreado) y su número es pequeño. Así, el valor por clasificación queda en `001000`.
+- *SimNorm y softmax por grupos sin redondeo.* Con la lectura amplia, el vector de probabilidades
+  entregado es geometría de símplex (bit 2 = 1, bit 5 = 0). El bit 1 queda en 0 salvo que se imponga
+  un límite de información explícito (temperatura fija con ruido, esparsidad dura).
 - *Umbral de 16 bits.* Es convencional. Cubre VQGAN con 16 384 = 2¹⁴ códigos (bit 1 = 1) y deja
   fuera la cuantización a precisión numérica (float16, int32).
 

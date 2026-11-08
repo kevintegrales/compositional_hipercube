@@ -1,0 +1,416 @@
+{
+ "paper_id": "farebrother2024",
+ "titulo": "Stop Regressing: Training Value Functions via Classification for Scalable Deep RL",
+ "enlace": "https://arxiv.org/abs/2403.03950",
+ "version_leida": "v1 (6 Mar 2024, según el encabezado del PDF)",
+ "condiciones": [
+  {
+   "id": "farebrother2024_mse",
+   "descripcion": "Valor Q escalar entrenado con MSE sobre el objetivo TD (DQN/IMPALA/CQL/Q-Transformer); baseline de regresión",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na: escalar continuo",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "3": "MSE (regresión)",
+    "4": "punto determinista",
+    "5": "sin proyección",
+    "6": "sin comparación exacta"
+   }
+  },
+  {
+   "id": "farebrother2024_hlgauss",
+   "descripcion": "Valor Q = esperanza de una categórica; objetivo TD convertido a categórica con HL-Gauss (σ/ς=0.75) y CE",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "0 por decisión: los m bins soportan una categórica, pero el valor que se usa es la esperanza (continua dentro de [v_min, v_max]); no hay presupuesto explícito de bits sobre el locus. El número de bins no se localizó en el texto (Tabla B.2 no legible en el .txt).",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza. Se entrega distribución categórica pero se usa E[Z] como Q (§3.1)",
+    "5": "el valor propagado (bootstrap) es la esperanza continua; el objetivo categórico es solo target de entrenamiento"
+   }
+  },
+  {
+   "id": "farebrother2024_twohot",
+   "descripcion": "Igual que HL-Gauss pero objetivo two-hot (masa en dos bins) y CE",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "0 por decisión: los m bins soportan una categórica, pero el valor que se usa es la esperanza (continua dentro de [v_min, v_max]); no hay presupuesto explícito de bits sobre el locus. El número de bins no se localizó en el texto (Tabla B.2 no legible en el .txt).",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza. Se entrega distribución categórica pero se usa E[Z] como Q (§3.1)",
+    "5": "el valor propagado (bootstrap) es la esperanza continua; el objetivo categórico es solo target de entrenamiento"
+   }
+  },
+  {
+   "id": "farebrother2024_c51",
+   "descripcion": "Categórica de retorno C51 (RL distribucional) con CE; Q = esperanza",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "0 por decisión: los m bins soportan una categórica, pero el valor que se usa es la esperanza (continua dentro de [v_min, v_max]); no hay presupuesto explícito de bits sobre el locus. El número de bins no se localizó en el texto (Tabla B.2 no legible en el .txt).",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza. Modela la distribución de retornos, pero se usa solo E[Z] como Q; si se considerara que conservar la distribución cuenta como pieza 4 sería 1",
+    "5": "el valor propagado (bootstrap) es la esperanza continua; el objetivo categórico es solo target de entrenamiento"
+   }
+  },
+  {
+   "id": "farebrother2024_mse_softmax",
+   "descripcion": "Misma parametrización categórica/softmax que HL-Gauss (Q = esperanza de softmax sobre bins) pero entrenada con MSE",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "0 por decisión: misma salvedad que en HL-Gauss; la salida softmax está acotada pero no hay presupuesto de bits",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza",
+    "5": "sin proyección"
+   }
+  },
+  {
+   "id": "farebrother2024_onehot",
+   "descripcion": "Objetivo one-hot (Ruoss et al. 2024) con CE sobre bins, para destilar Q de Stockfish",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "0 por decisión: los m bins soportan una categórica, pero el valor que se usa es la esperanza (continua dentro de [v_min, v_max]); no hay presupuesto explícito de bits sobre el locus. El número de bins no se localizó en el texto (Tabla B.2 no legible en el .txt).",
+    "2": "na: el valor es la salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza. Se entrega distribución categórica pero se usa E[Z] como Q (§3.1)",
+    "5": "el valor propagado (bootstrap) es la esperanza continua; el objetivo categórico es solo target de entrenamiento"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "farebrother2024_c1",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN en 60 juegos Atari, 200M frames, 5 semillas (acciones pegajosas)",
+   "dominio": "RL online",
+   "metrica": "IQM de puntaje normalizado a humano (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4 (izq.), §4.1; Figura C.1 por juego",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado: mismo DQN+Adam; cambian pérdida y parametrización categórica del Q"
+   ],
+   "certeza": "establecido",
+   "nota": "El texto dice «HL-Gauss substantially outperforms the Two-Hot and MSE losses» sin cifra."
+  },
+  {
+   "id": "farebrother2024_c2",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "CQL offline, 10% del dataset DQN de Atari, 17 juegos, 6.25M pasos",
+   "dominio": "RL offline",
+   "metrica": "IQM de puntaje normalizado a la política de comportamiento",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4 (der.), §4.1",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado"
+   ],
+   "certeza": "establecido",
+   "nota": "El texto: MSE se degrada con entrenamiento prolongado; HL-Gauss y C51 permanecen estables."
+  },
+  {
+   "id": "farebrother2024_c3",
+   "eje": "piezas",
+   "a": "farebrother2024_twohot",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN online 60 juegos Atari y CQL offline 17 juegos",
+   "dominio": "RL online/offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 4 (leyenda), §4.1",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado"
+   ],
+   "certeza": "establecido",
+   "nota": "Pie de Figura 4: «Two-Hot loss underperforms MSE but is more stable with prolonged training in offline RL». Dirección promedio: MSE >= Two-Hot en IQM; estabilidad a favor de Two-Hot offline. Además §6: «Two-Hot performs worse than other cross-entropy losses and MSE»."
+  },
+  {
+   "id": "farebrother2024_c4",
+   "eje": "piezas",
+   "a": "farebrother2024_c51",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN online (60 juegos) y CQL offline (17 juegos), Atari",
+   "dominio": "RL online/offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4, §4.1",
+   "solo_figura": true,
+   "confusores": [
+    "C51 además modela la distribución de retornos (proyección categórica del TD distribucional) en lugar de un objetivo escalar suavizado"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto offline: «HL-Gauss and C51 consistently outperform MSE». Pie de Fig. 4: «HL-Gauss and CDRL outperform MSE»."
+  },
+  {
+   "id": "farebrother2024_c5",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_c51",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN online 60 juegos y CQL offline 17 juegos, Atari",
+   "dominio": "RL online/offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 4, §4.1 (también Figura 7 para multi-game)",
+   "solo_figura": true,
+   "confusores": [
+    "Construcción del objetivo: HL-Gauss usa gaussiana integrada sobre bins del objetivo escalar; C51 modela la distribución de retorno. Mismos bits en ambas (001000)"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: «HL-Gauss also improves upon categorical distributional RL (C51), despite not modelling the return distribution». Es contraste de distancia 0 (diferencia solo en confusores)."
+  },
+  {
+   "id": "farebrother2024_c6",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN con SoftMoE (1, 2, 4, 8 expertos), 20 juegos Atari, 5 semillas",
+   "dominio": "RL online",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "≈ 30% IQM improvement (pie de Figura 5, HL-Gauss sobre MSE)",
+   "valor_b": "MSE (referencia)",
+   "resultado": "a mejor que b",
+   "magnitud": "≈ 30% IQM (cifra del pie de figura, sin valores absolutos)",
+   "ubicacion": "Figura 5, §4.2.1; Introducción p. 2",
+   "solo_figura": false,
+   "confusores": [
+    "Ninguno: «The only change we make is to replace the MSE loss»"
+   ],
+   "certeza": "establecido",
+   "nota": "El texto: HL-Gauss mejora a MSE «by a constant factor independent of the number of experts»."
+  },
+  {
+   "id": "farebrother2024_c7",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "IMPALA multi-tarea con ResNets hasta ResNet-101 (44M), 63 variantes de Asteroids y 29 de Space Invaders, 15 mil millones de frames",
+   "dominio": "RL online multi-tarea",
+   "metrica": "Puntaje normalizado por IMPALA con MSE; y escalado con tamaño",
+   "valor_a": "1.8 − 2.1× performance in multi-task setups on Atari (Introducción; rango que agrupa multi-tarea online y multi-game offline, no se desglosa en texto)",
+   "valor_b": "MSE (referencia)",
+   "resultado": "a mejor que b",
+   "magnitud": "1.8 − 2.1× (rango de la introducción; Figura 1 reporta +82% y +115% sin que el .txt permita asignarlos)",
+   "ubicacion": "Introducción p. 2; Figura 1; Figura 6 y Figura D.3; §4.2.2",
+   "solo_figura": false,
+   "confusores": [
+    "Tamaño de red cambia a lo largo de la curva de escalado (ResNet-18..101)"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto §4.2.2: HL-Gauss supera a MSE en ambos juegos; en Asteroids MSE degrada con redes más grandes que ResNet-18 mientras HL-Gauss mejora ligeramente. La asociación 1.8-2.1× con online/offline no es inequívoca en el texto."
+  },
+  {
+   "id": "farebrother2024_c8",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_c51",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Multi-game offline, 40 juegos Atari, ResNet-101 (80M), receta de Kumar et al. 2023",
+   "dominio": "RL offline multi-juego",
+   "metrica": "IQM de puntaje normalizado a humano",
+   "valor_a": "about 45% improvement over the best prior multi-game result (ResNet-101, 80M), vs C51 de Kumar et al. 2023",
+   "valor_b": "C51 (mejor resultado previo)",
+   "resultado": "a mejor que b",
+   "magnitud": "about 45% (cifra del texto)",
+   "ubicacion": "§4.2.2 Multi-game Offline RL; Figura 7",
+   "solo_figura": false,
+   "confusores": [
+    "Comparación con el resultado publicado de Kumar et al. 2023, no necesariamente reentrenado aquí; C51 modela distribución de retornos"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto también dice que MSE se estanca más allá de ResNet-34 mientras HL-Gauss sigue mejorando (Figura 7, solo figura)."
+  },
+  {
+   "id": "farebrother2024_c9",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Wordle offline, Transformer GPT de 125M, 20K pasos, regularizador CQL {0.1, 0.3, 1.0}",
+   "dominio": "RL offline con lenguaje",
+   "metrica": "Tasa de éxito al adivinar la palabra en un turno",
+   "valor_a": "40% better performance (Introducción; Figura 1 con regularización 0.1)",
+   "valor_b": "MSE (referencia)",
+   "resultado": "a mejor que b",
+   "magnitud": "40% (cifra del texto)",
+   "ubicacion": "Introducción p. 2; Figura 8; §4.3.1",
+   "solo_figura": false,
+   "confusores": [
+    "Ninguno relevante declarado"
+   ],
+   "certeza": "establecido",
+   "nota": "El texto de §4.3.1 solo dice «HL-Gauss outperforms MSE, for multiple coefficients»; la cifra 40% está en la introducción y Fig. 1."
+  },
+  {
+   "id": "farebrother2024_c10",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_onehot",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Chess sin búsqueda: destilación de Stockfish 16, Transformers de 9M, 137M, 270M, 10 mil puzzles de Lichess",
+   "dominio": "RL offline (destilación)",
+   "metrica": "Precisión en puzzles de Lichess (10k)",
+   "valor_a": "70% improvement (Introducción; Figura 1: mejora de la brecha respecto del maestro Stockfish, 270M)",
+   "valor_b": "one-hot de Ruoss et al. 2024",
+   "resultado": "a mejor que b",
+   "magnitud": "70% (cifra del texto, definida como mejora de brecha de desempeño)",
+   "ubicacion": "Introducción p. 2; Figura 1 (pie); Figura 9; §4.3.2",
+   "solo_figura": false,
+   "confusores": [
+    "Ambas son CE sobre bins (mismos bits 001000): solo cambia la construcción del objetivo (HL-Gauss vs one-hot)",
+    "MSE omitido: se cita a Ruoss et al. 2024 para decir que one-hot supera a MSE"
+   ],
+   "certeza": "establecido",
+   "nota": "La cifra de 70% es mejora de la brecha relativa al maestro en el pie de Fig. 1; el .txt no deja claro contra qué línea base exacta (one-hot de Ruoss et al.). Contraste de distancia 0 en el vértice."
+  },
+  {
+   "id": "farebrother2024_c11",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Q-Transformer de 60M, manipulación robótica simulada, 500 000 episodios offline",
+   "dominio": "RL offline robótica",
+   "metrica": "Tasa de éxito (pico)",
+   "valor_a": "67% higher peak performance (§4.3.3)",
+   "valor_b": "regresión MSE (referencia)",
+   "resultado": "a mejor que b",
+   "magnitud": "67% (cifra del texto)",
+   "ubicacion": "§4.3.3; Figura 10; Introducción p. 2",
+   "solo_figura": false,
+   "confusores": [
+    "Ninguno relevante declarado: «replace the MSE regression loss with the HL-Gauss classification loss»"
+   ],
+   "certeza": "establecido",
+   "nota": "El texto añade «much more sample-efficient»."
+  },
+  {
+   "id": "farebrother2024_c12",
+   "eje": "piezas",
+   "a": "farebrother2024_mse_softmax",
+   "b": "farebrother2024_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN online (Fig. 11) y offline Double DQN y CQL (Fig. 12), Atari",
+   "dominio": "RL online/offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figuras 11 y 12, §5.1.1",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno: solo cambia la parametrización softmax del Q"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: «We do not observe any gains from using softmax in conjunction with the MSE loss»."
+  },
+  {
+   "id": "farebrother2024_c13",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse_softmax",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DQN online (Fig. 11) y offline Double DQN y CQL (Fig. 12), Atari",
+   "dominio": "RL online/offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figuras 11 y 12, §5.1.1",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno: misma parametrización categórica del Q; solo cambia CE frente a MSE"
+   ],
+   "certeza": "establecido",
+   "nota": "Es la ablación más limpia de la pieza 3 en este paper. Texto: «the use of the cross-entropy loss results in the bulk of the performance improvements»."
+  },
+  {
+   "id": "farebrother2024_c14",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "Atari determinista",
+   "contexto_b": "Atari determinista",
+   "tarea": "DQN online en 60 juegos Atari con acciones pegajosas desactivadas (dinámica determinista)",
+   "dominio": "RL online",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 15, §5.2.1(b)",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: con acciones pegajosas (estocástico) HL-Gauss supera a MSE; con dinámica determinista «perform comparably». Modula c1."
+  },
+  {
+   "id": "farebrother2024_c15",
+   "eje": "piezas",
+   "a": "farebrother2024_hlgauss",
+   "b": "farebrother2024_mse",
+   "contexto_a": "Offline SARSA",
+   "contexto_b": "Offline SARSA",
+   "tarea": "CQL vs SARSA offline en Atari (controla la no estacionariedad del objetivo)",
+   "dominio": "RL offline",
+   "metrica": "IQM de puntaje normalizado",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 18, §5.2.3",
+   "solo_figura": true,
+   "confusores": [
+    "SARSA reemplaza el max de Q-learning: cambia el algoritmo de valor"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: «most of the benefit from HL-Gauss compared to the MSE loss vanishes in the offline SARSA setting». Modula c2."
+  }
+ ],
+ "notas_generales": "Locus único: objetivo (función de valor Q). HL-Gauss, two-hot, C51 y one-hot comparten el vértice 001000 con la rúbrica (valor = esperanza, bit 4=0; el locus no se entrega a otra red, bit 2 na). Por eso los contrastes entre ellos tienen distancia 0 y solo informan de confusores (construcción del objetivo); las aristas de la pieza 3 son HL-Gauss/Two-Hot/C51/one-hot frente a MSE (c1, c2, c4, c6, c7, c9, c11) y la más limpia es HL-Gauss vs MSE+softmax (c13). La mayoría de resultados online/offline de Atari solo están en figuras (Figs. 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 18) sin cifras en el texto. Las únicas cifras textuales son 30% (pie Fig. 5), 1.8-2.1× (intro), 45% (§4.2.2), 40% Wordle, 70% chess, 67% robótica. Omitidos por tope de 15: ablación σ/ς vs Two-Hot (Figura 13, §5.1.2), ruido de recompensas (Figura 14, §5.2.1a), linear probing (Figura 16, §5.2.2), regresión sintética CIFAR10 (Figura 17, §5.2.3). Los números del texto de Fig. 1 (+29%, +43%, +67%, +70%, +82%, +115%) están desordenados en el .txt y no se asignan a dominios salvo los que coinciden con el texto de la introducción."
+}

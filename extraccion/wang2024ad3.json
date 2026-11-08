@@ -1,0 +1,163 @@
+{
+ "paper_id": "wang2024ad3",
+ "titulo": "AD3: Implicit Action is the Key for World Models to Distinguish the Diverse Visual Distractors",
+ "enlace": "https://arxiv.org/abs/2403.09976",
+ "version_leida": "v2 (5 Jun 2024)",
+ "condiciones": [
+  {
+   "id": "wang2024ad3_categorico",
+   "descripcion": "IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²",
+   "locus": "accion",
+   "bits": "110?10",
+   "dudas": {
+    "3": "na: la acción implícita la produce el codificador (TAID) a partir de (s_t, a_t, s_t+1); no hay predictor ni prior categórico entrenado con CE/KL sobre ella, y el paper no menciona un término KL",
+    "4": "se muestrea un one-hot de cada categórica (B.2), pero es la posterior de un codificador determinista respecto a su entrada, no un predictor que reparta masa entre futuros; no se ve si se conserva más de una alternativa. No se adivina",
+    "5": "el valor propagado es el one-hot muestreado, un elemento del conjunto finito de códigos (rúbrica: muestrear un código cuenta como redondeo)",
+    "6": "no hay igualdad exacta entre códigos en el algoritmo; el paper solo usa índices para visualizar (Figura 4)",
+    "1": "d categóricas por acción con d=4..12 (log2 d <= 3.6 bits por unidad); el paper la presenta como cuello de botella explícito contra atajos (Sec. 4.1, Apéndice B.2 y E.4)"
+   }
+  },
+  {
+   "id": "wang2024ad3_vq",
+   "descripcion": "Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)",
+   "locus": "accion",
+   "bits": "100010",
+   "dudas": {
+    "3": "na: igual que en la condición categórica, la acción implícita no se predice con CE/MSE",
+    "4": "el paper no describe el VQ con detalle; se asume vecino más cercano determinista (Kohonen; van den Oord et al.), sin distribución, por tanto 0",
+    "5": "se asume cuantización al vector del libro y que ese es el valor propagado (el paper solo dice «usando VQ»)",
+    "2": "vector del diccionario con métrica impuesta (dimensión d), según la rúbrica; el paper no dice si hay embedding aparte",
+    "6": "sin igualdad exacta explícita",
+    "1": "libro de 20 códigos (log2 20 ≈ 4.3 bits por acción)"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "wang2024ad3_c1",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah Run + NBV",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "658 ± 104",
+   "valor_b": "276 ± 176",
+   "resultado": "a mejor que b",
+   "magnitud": "+382 (a es 2.4 veces b, 658/276)",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Cheetah Run + NBV; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia fuera del error reportado."
+  },
+  {
+   "id": "wang2024ad3_c2",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Walker Run + AS",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "435 ± 85",
+   "valor_b": "245 ± 159",
+   "resultado": "a ≈ b",
+   "magnitud": "+190 a favor de a",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Walker Run + AS; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia dentro de la suma de las std; el paper concluye de forma global que las categóricas son el diseño más importante."
+  },
+  {
+   "id": "wang2024ad3_c3",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Finger Spin + NBV",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "491 ± 189",
+   "valor_b": "381 ± 81",
+   "resultado": "a ≈ b",
+   "magnitud": "+110 a favor de a",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Finger Spin + NBV; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia dentro del error reportado."
+  },
+  {
+   "id": "wang2024ad3_c4",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper Hop + AS",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "99 ± 31",
+   "valor_b": "3 ± 4",
+   "resultado": "a mejor que b",
+   "magnitud": "+96 (a es unas 33 veces b, 99/3)",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Hopper Hop + AS; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Las 4 tareas de Tabla 1 registradas; no hay fila agregada."
+  },
+  {
+   "id": "wang2024ad3_c5",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah Run + NBV y Hopper Hop + AS, curvas de entrenamiento de IAG",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "valor de las tres pérdidas de IAG (ciclo, diferencia, un paso) durante el entrenamiento (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 9, Apéndice E.4 (el texto dice «more rapid decrease and reach comparable or lower values», sobre todo en la pérdida de consistencia de ciclo)",
+   "solo_figura": true,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Dirección tomada solo del texto del paper («comparable or lower»), sin leer cifras del gráfico; la métrica es la pérdida de entrenamiento, no el retorno."
+  }
+ ],
+ "notas_generales": "Pista del cribado confirmada: Tabla 1 / Sec. 5.4 compara categóricas (one-hot, muestreo, straight-through) frente a VQ para la acción implícita. El contraste no es limpio: cambian a la vez geometría (bit 2), libro/dimensión y pérdidas auxiliares del VQ; bit 4 de la condición categórica queda en ? y es la duda principal (por eso la distancia de Hamming es 1 a 2 según cómo se lea). El paper atribuye la ventaja a flexibilidad de libros implícitos y a esparsidad (E.4), explicaciones que son hipótesis del paper, no experimentos. Las demás filas de Tabla 1 (sin acción del agente, sin pérdidas) no cambian piezas y no se registran."
+}

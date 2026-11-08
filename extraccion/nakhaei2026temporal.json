@@ -1,0 +1,457 @@
+{
+ "paper_id": "nakhaei2026temporal",
+ "titulo": "Temporal Consistency Improves Generalization in Contextual Offline Meta Reinforcement Learning",
+ "enlace": "https://arxiv.org/abs/2603.02935",
+ "version_leida": "v2 (7 sep 2026)",
+ "condiciones": [
+  {
+   "id": "nakhaei2026temporal_cont_mse",
+   "descripcion": "Latente continuo de 512 dim, sin acotar, consistencia temporal con MSE (Cont MSE)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "4": "predicción puntual determinista"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_cont_cos",
+   "descripcion": "Latente continuo, sin acotar, consistencia con coseno (Cont Cosine)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "4": "predicción puntual determinista"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_simnorm_mse",
+   "descripcion": "Latente acotado con SimNorm (softmax por grupos), pérdida MSE (SimNorm MSE)",
+   "locus": "estado",
+   "bits": "??0000",
+   "dudas": {
+    "1": "el paper no describe SimNorm ni el tamaño de grupo (solo cita Simplicial Embeddings); no se sabe si cuenta como cuello de botella explícito",
+    "2": "si SimNorm entrega probabilidades sobre indicadores sería 1 (one-hot blando); el paper no lo detalla"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_simnorm_cos",
+   "descripcion": "Latente acotado con SimNorm, pérdida coseno (SimNorm Cosine)",
+   "locus": "estado",
+   "bits": "??0000",
+   "dudas": {
+    "1": "igual que simnorm_mse: SimNorm no se describe",
+    "2": "igual que simnorm_mse"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_dis_mse",
+   "descripcion": "Latente discretizado, pérdida MSE (Dis MSE)",
+   "locus": "estado",
+   "bits": "??0??0",
+   "dudas": {
+    "1": "el paper no dice cuántos valores/unidad ni cómo se discretiza el latente ('Dis'); no se puede aplicar el umbral de 16 bits",
+    "2": "no se dice cómo entra el latente discreto a la red siguiente (one-hot, vector, etc.)",
+    "4": "no se dice si se muestrea, se toma argmax o solo se usa el punto; el modelo se usa solo para aprendizaje de representación (Sec. 3.2)",
+    "5": "no se dice si el latente propagado en el rollout multi-paso (H=5) se reemplaza por un código válido"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_dis_cos",
+   "descripcion": "Latente discretizado, pérdida coseno (Dis Cosine)",
+   "locus": "estado",
+   "bits": "??0??0",
+   "dudas": {
+    "1": "el paper no dice cuántos valores/unidad ni cómo se discretiza el latente ('Dis'); no se puede aplicar el umbral de 16 bits",
+    "2": "no se dice cómo entra el latente discreto a la red siguiente (one-hot, vector, etc.)",
+    "4": "no se dice si se muestrea, se toma argmax o solo se usa el punto; el modelo se usa solo para aprendizaje de representación (Sec. 3.2)",
+    "5": "no se dice si el latente propagado en el rollout multi-paso (H=5) se reemplaza por un código válido"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_dis_ce",
+   "descripcion": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+   "locus": "estado",
+   "bits": "??1??0",
+   "dudas": {
+    "1": "el paper no dice cuántos valores/unidad ni cómo se discretiza el latente ('Dis'); no se puede aplicar el umbral de 16 bits",
+    "2": "no se dice cómo entra el latente discreto a la red siguiente (one-hot, vector, etc.)",
+    "4": "no se dice si se muestrea, se toma argmax o solo se usa el punto; el modelo se usa solo para aprendizaje de representación (Sec. 3.2)",
+    "5": "no se dice si el latente propagado en el rollout multi-paso (H=5) se reemplaza por un código válido"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_z_identity",
+   "descripcion": "Representación de tarea z sin acotar (Identity)",
+   "locus": "representacion_tarea",
+   "bits": "000000",
+   "dudas": {
+    "3": "na: z no se predice con una pérdida propia sobre clases",
+    "4": "na: z no se predice"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_z_l2",
+   "descripcion": "Representación de tarea z normalizada ℓ2",
+   "locus": "representacion_tarea",
+   "bits": "000000",
+   "dudas": {
+    "3": "na: z no se predice",
+    "4": "na: z no se predice",
+    "5": "proyección continua (norma 1)"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_z_tanh",
+   "descripcion": "Representación de tarea z acotada con Tanh (por defecto)",
+   "locus": "representacion_tarea",
+   "bits": "000000",
+   "dudas": {
+    "3": "na: z no se predice",
+    "4": "na: z no se predice"
+   }
+  },
+  {
+   "id": "nakhaei2026temporal_z_fsq",
+   "descripcion": "Representación de tarea z discretizada con FSQ",
+   "locus": "representacion_tarea",
+   "bits": "?00010",
+   "dudas": {
+    "1": "el paper no da los niveles de FSQ; no se puede aplicar el umbral de 16 bits",
+    "3": "na: z no se predice",
+    "4": "na: z no se predice"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "nakhaei2026temporal_c1",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "9 entornos (MuJoCo y DMC contextual), IQM",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "IQM del puntaje normalizado, 9 entornos × 6 semillas (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 9 y texto de Apéndice C.8",
+   "solo_figura": true,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: 'formulating temporal consistency as a classification problem leads to better results'. No se leen cifras del gráfico."
+  },
+  {
+   "id": "nakhaei2026temporal_c2",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper-mass",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "590.6 ± 3.5",
+   "valor_b": "406.0 ± 116.0",
+   "resultado": "a mejor que b",
+   "magnitud": "+184.6",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Cuatro tareas representativas de 9+21; la tabla no trae fila agregada."
+  },
+  {
+   "id": "nakhaei2026temporal_c3",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Ant-dir",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "863.1 ± 36.2",
+   "valor_b": "784.0 ± 54.0",
+   "resultado": "a mejor que b",
+   "magnitud": "+79.1",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Cuatro tareas representativas de 9+21; la tabla no trae fila agregada."
+  },
+  {
+   "id": "nakhaei2026temporal_c4",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah-speed",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "764.1 ± 39.2",
+   "valor_b": "647.2 ± 63.3",
+   "resultado": "a mejor que b",
+   "magnitud": "+116.9",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Cuatro tareas representativas de 9+21; la tabla no trae fila agregada."
+  },
+  {
+   "id": "nakhaei2026temporal_c5",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Walker-LS",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "934.6 ± 20.1",
+   "valor_b": "944.9 ± 4.6",
+   "resultado": "a ≈ b",
+   "magnitud": "-10.3 (dentro del error)",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Cuatro tareas representativas de 9+21; la tabla no trae fila agregada."
+  },
+  {
+   "id": "nakhaei2026temporal_c6",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_cos",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "9 entornos, IQM",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "IQM del puntaje normalizado, 9 entornos × 6 semillas (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 9 y texto de Apéndice C.8",
+   "solo_figura": true,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Misma dirección que c1 según el texto."
+  },
+  {
+   "id": "nakhaei2026temporal_c7",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_dis_ce",
+   "b": "nakhaei2026temporal_dis_cos",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper-mass",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "590.6 ± 3.5",
+   "valor_b": "429.5 ± 61.0",
+   "resultado": "a mejor que b",
+   "magnitud": "+161.1",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "ninguno declarado: mismo modelo del mundo, solo cambia la función de pérdida (la cabeza de salida puede diferir)"
+   ],
+   "certeza": "establecido",
+   "nota": "Una tarea representativa."
+  },
+  {
+   "id": "nakhaei2026temporal_c8",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_cont_mse",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "9 entornos, IQM",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "IQM del puntaje normalizado, 9 entornos × 6 semillas (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 9 y texto de Apéndice C.8",
+   "solo_figura": true,
+   "confusores": [
+    "bits 1, 2, 4, 5 del latente discreto no decididos: la distancia de Hamming no es calculable"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: discretizar solo no mejora. Se registra a ≈ b por el texto ('does not improve'); no hay cifra legible."
+  },
+  {
+   "id": "nakhaei2026temporal_c9",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_cont_mse",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper-mass",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "578.8 ± 17.8",
+   "valor_b": "406.0 ± 116.0",
+   "resultado": "a mejor que b",
+   "magnitud": "+172.8",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "bits del latente discreto no decididos"
+   ],
+   "certeza": "establecido",
+   "nota": "Discretizar con MSE empeora en esta tarea; en Walker-LS 927.8 ± 23.2 vs 944.9 ± 4.6 ocurre lo contrario, dentro del error."
+  },
+  {
+   "id": "nakhaei2026temporal_c10",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_cont_mse",
+   "b": "nakhaei2026temporal_simnorm_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "9 entornos, IQM",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "IQM del puntaje normalizado, 9 entornos × 6 semillas (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 9 y texto de Apéndice C.8",
+   "solo_figura": true,
+   "confusores": [
+    "SimNorm no descrito: bits 1 y 2 no decididos"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: acotar solo no mejora."
+  },
+  {
+   "id": "nakhaei2026temporal_c11",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_cont_mse",
+   "b": "nakhaei2026temporal_simnorm_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah-speed",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "645.3 ± 127.1",
+   "valor_b": "572.2 ± 49.6",
+   "resultado": "a ≈ b",
+   "magnitud": "+73.1 (dentro del error)",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "SimNorm no descrito"
+   ],
+   "certeza": "establecido",
+   "nota": "Una tarea representativa."
+  },
+  {
+   "id": "nakhaei2026temporal_c12",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_simnorm_mse",
+   "b": "nakhaei2026temporal_dis_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper-mass",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "563.6 ± 11.7",
+   "valor_b": "406.0 ± 116.0",
+   "resultado": "a mejor que b",
+   "magnitud": "+157.6",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "bits no decididos en ambos"
+   ],
+   "certeza": "establecido",
+   "nota": "Una tarea representativa."
+  },
+  {
+   "id": "nakhaei2026temporal_c13",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_cont_mse",
+   "b": "nakhaei2026temporal_cont_cos",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah-speed",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "645.3 ± 127.1",
+   "valor_b": "735.6 ± 27.6",
+   "resultado": "a ≈ b",
+   "magnitud": "-90.3 (dentro del error)",
+   "ubicacion": "Tabla 13, Apéndice C.8",
+   "solo_figura": false,
+   "confusores": [
+    "control de distancia 0: MSE frente a coseno, ambas regresión"
+   ],
+   "certeza": "establecido",
+   "nota": "Distancia 0: ambas pérdidas son regresión (bit 3 = 0). Sirve de control de ruido del diseño."
+  },
+  {
+   "id": "nakhaei2026temporal_c14",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_z_fsq",
+   "b": "nakhaei2026temporal_z_tanh",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Ant-dir",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "866.0 ± 46.2",
+   "valor_b": "863.1 ± 36.2",
+   "resultado": "a ≈ b",
+   "magnitud": "+2.9",
+   "ubicacion": "Tabla 17, Apéndice C.13",
+   "solo_figura": false,
+   "confusores": [
+    "niveles de FSQ no dados"
+   ],
+   "certeza": "establecido",
+   "nota": "Locus z (representación de tarea), no el latente de estado. Texto: FSQ 'yields no advantages over Tanh'."
+  },
+  {
+   "id": "nakhaei2026temporal_c15",
+   "eje": "piezas",
+   "a": "nakhaei2026temporal_z_fsq",
+   "b": "nakhaei2026temporal_z_tanh",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Finger-speed",
+   "dominio": "meta-RL offline contextual (modelo del mundo)",
+   "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+   "valor_a": "950.4 ± 30.4",
+   "valor_b": "967.4 ± 2.0",
+   "resultado": "a ≈ b",
+   "magnitud": "-17.0 (IC solapados)",
+   "ubicacion": "Tabla 17, Apéndice C.13",
+   "solo_figura": false,
+   "confusores": [
+    "niveles de FSQ no dados"
+   ],
+   "certeza": "establecido",
+   "nota": "Una de seis tareas; la otra (Dial-turn, 78.0 ± 33.6 vs 96.7 ± 4.1) apunta igual, con IC amplio."
+  }
+ ],
+ "notas_generales": "Pista del cribado verificada: Tabla 13 / Figura 9 / Apéndice C.8 contienen el diseño 3 (continuo, SimNorm, discreto) × 2-3 pérdidas, pero con 7 celdas (no 9): MSE y coseno en los tres latentes, CE solo en discreto. Falta Cont+CE y SimNorm+CE. Limitación grave: el paper no describe cómo se construye el latente discreto ni SimNorm (nº de valores, entrega, muestreo), así que los bits 1, 2, 4 y 5 quedan en '?' y la distancia de Hamming de los contrastes de latente no es calculable; el contraste limpio por pérdida (Dis MSE/Cos vs Dis CE) es el que depende solo del bit 3 si los demás coinciden, lo cual el paper implica pero no enuncia. Conclusión del autor: la entropía cruzada, no la discretización, impulsa la ganancia (atribuida a DCWM [18]). La Tabla 13 no tiene fila agregada; Figura 9 (IQM) solo da dirección y no se leyeron cifras. Tabla 17 (Apéndice C.13) añade un contraste de locus distinto (z de tarea: Identity, ℓ2, FSQ, Tanh); la columna Tanh coincide con Dis CE de la Tabla 13, lo que indica que el modelo por defecto es Dis CE. Texto de Apéndice C.8 sin detalles de implementación de 'Dis'."
+}

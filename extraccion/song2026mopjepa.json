@@ -1,0 +1,475 @@
+{
+ "paper_id": "song2026mopjepa",
+ "titulo": "Branch-JEPA: Finite-Support Predictive Distributions for JEPA World Models (el corpus lo llama MoP-JEPA)",
+ "enlace": "https://arxiv.org/abs/2607.05238",
+ "version_leida": "v3 (3 Aug 2026, cs.AI)",
+ "condiciones": [
+  {
+   "id": "song2026mopjepa_k1",
+   "descripcion": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador",
+    "4": "na/0: un solo punto de salida; no se conserva más de una alternativa. Con K=1 el óptimo es un representante de Fréchet de un punto (Ec. 2 y texto)"
+   }
+  },
+  {
+   "id": "song2026mopjepa_fullset",
+   "descripcion": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador",
+    "4": "1: K cabezas sin fusionar + pesos del router; el conjunto completo se conserva en inferencia (Fig. 1, 'Multi-branch predictor and shared inference contract')"
+   }
+  },
+  {
+   "id": "song2026mopjepa_fullset_uniform",
+   "descripcion": "Branch-JEPA K=6 full-set con masas uniformes (sin pesos de contexto)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador"
+   }
+  },
+  {
+   "id": "song2026mopjepa_spec",
+   "descripcion": "Branch-JEPA K=6 con especialización (asignación dura a la rama más cercana, Ec. 6)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "0: la ubicación de los átomos se entrena con distancia; el router recibe −log π sobre la rama elegida (un CE sobre K ranuras), que se considera del peso y no del locus. Duda menor",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador",
+    "4": "1: K cabezas con asignación dura (caso MoP-JEPA de la rúbrica); se conserva el conjunto en inferencia"
+   }
+  },
+  {
+   "id": "song2026mopjepa_softwta",
+   "descripcion": "Branch-JEPA K=6 soft-WTA (responsabilidad suave, temperatura .25)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador"
+   }
+  },
+  {
+   "id": "song2026mopjepa_sinkhorn",
+   "descripcion": "Branch-JEPA K=6 Sinkhorn parcial (ρ=.5, ε=.1)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador"
+   }
+  },
+  {
+   "id": "song2026mopjepa_mdn",
+   "descripcion": "MDN de 6 componentes, NLL, escalas ajustadas en desarrollo; se evalúan medias y masas de componentes",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "0: NLL gaussiana (regresión); el locus del MDN es la trayectoria decodificada, no el latente (ver notas_generales)",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador",
+    "4": "1: mezcla gaussiana con 6 componentes; se exponen medias y masas como conjunto finito"
+   }
+  },
+  {
+   "id": "song2026mopjepa_outonly",
+   "descripcion": "Control parámetro-exacto: un solo latente y K=6 cabezas residuales de trayectoria tras el decodificador (ramificación solo en la salida)",
+   "locus": "estado",
+   "bits": "000?00",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador",
+    "4": "?: el latente es un punto (0 en ese locus), pero el sistema devuelve 6 trayectorias ponderadas (1 aguas abajo); depende de si el locus es el latente o la salida"
+   }
+  },
+  {
+   "id": "song2026mopjepa_decodedonly",
+   "descripcion": "Branch-JEPA K=6 full-set con solo conjunto decodificado (λz=0, λrec=0, sin gradiente por la ruta objetivo)",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "los K átomos son vectores continuos normalizados (esfera unidad, 512-D); log2 6 ≈ 2,6 bits es el número de alternativas, no un código por unidad; sin ruido calibrado ni esparsidad",
+    "2": "cada átomo entra al decodificador compartido como vector continuo (Ec. 3, Fig. 1)",
+    "3": "pérdida de distancia/Energy Score (Ec. 7, 9) sobre latentes y trayectorias: regresión, no CE",
+    "5": "no hay proyección: «no output is projected, snapped, filtered, or removed» (Fig. 2); los átomos son continuos",
+    "6": "na/0: sin igualdad exacta en el algoritmo; la deduplicación de ramas (1 m) y el conteo efectivo son del evaluador"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "song2026mopjepa_c1",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.8426±.0046",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.7660 m (≈27,0% menos)",
+   "ubicacion": "Tabla 2",
+   "solo_figura": false,
+   "confusores": [
+    "tamaño: predictor K=1 ensanchado 512–3204–512 (diferencia de 130 parámetros, 0,0026%)",
+    "el router/pesos solo existen en K=6; con K=1 el término por pares del Energy Score se anula"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo objetivo (Energy Score) en ambos; solo cambia el número de salidas (bit 4)."
+  },
+  {
+   "id": "song2026mopjepa_c2",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Brier (4 clases de endpoint, menos es mejor)",
+   "valor_a": ".09194±.00104",
+   "valor_b": ".12095±.00160",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.02901 (≈24,0% menos)",
+   "ubicacion": "Tabla 2",
+   "solo_figura": false,
+   "confusores": [
+    "tamaño: predictor K=1 ensanchado 512–3204–512 (diferencia de 130 parámetros, 0,0026%)",
+    "el router/pesos solo existen en K=6; con K=1 el término por pares del Energy Score se anula"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "song2026mopjepa_c3",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Neff = exp H(π) (soporte efectivo, más es mejor)",
+   "valor_a": "5.797±.036",
+   "valor_b": "1.000",
+   "resultado": "a mejor que b",
+   "magnitud": "+4.797",
+   "ubicacion": "Tabla 2",
+   "solo_figura": false,
+   "confusores": [
+    "tamaño: predictor K=1 ensanchado 512–3204–512 (diferencia de 130 parámetros, 0,0026%)",
+    "el router/pesos solo existen en K=6; con K=1 el término por pares del Energy Score se anula"
+   ],
+   "certeza": "establecido",
+   "nota": "Neff trivialmente 1 con K=1; la Tabla 1 da 5.364±.023 con deduplicación de 1 m para el full-set."
+  },
+  {
+   "id": "song2026mopjepa_c4",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Control predictor-only con ancla congelada (semillas 0–2; validación oficial usada para selección y reporte: protocolo secundario)",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Mejora del Energy Score latente / de trayectoria / de endpoint de full-set sobre K=1",
+   "valor_a": "mejoras de 26.7%, 26.3% y 26.5% sobre el predictor de rama única; soporte efectivo latente ajustado por colisión 4.26±.05",
+   "valor_b": "1 para el predictor puntual",
+   "resultado": "a mejor que b",
+   "magnitud": "latent ES por semilla (S7): .15431/.14838/.15469 frente a .21030/.20228/.21152",
+   "ubicacion": "Sección «Predictor-Only Frozen-Anchor Control», Tabla S7",
+   "solo_figura": false,
+   "confusores": [
+    "codificador objetivo y decodificador congelados e idénticos (sin gradiente de tarea)",
+    "protocolo secundario: la validación sirve para selección y reporte"
+   ],
+   "certeza": "sugerido",
+   "nota": "valor_a y valor_b copiados del texto (la comparación se expresa como mejoras porcentuales); cifras por semilla en Tabla S7."
+  },
+  {
+   "id": "song2026mopjepa_c5",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Control con ancla congelada, semillas 0–2",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "top-1 FDE (m, menos es mejor)",
+   "valor_a": "6.3528 / 6.2698 / 6.4211 (semillas 0/1/2)",
+   "valor_b": "5.6710 / 5.6540 / 5.7258 (semillas 0/1/2)",
+   "resultado": "b mejor que a",
+   "magnitud": "K=1 menor en las 3 semillas",
+   "ubicacion": "Tabla S7 (texto: «The K=1 rows have lower top-1 FDE in every seed»)",
+   "solo_figura": false,
+   "confusores": [
+    "tamaño: predictor K=1 ensanchado 512–3204–512 (diferencia de 130 parámetros, 0,0026%)",
+    "el router/pesos solo existen en K=6; con K=1 el término por pares del Energy Score se anula"
+   ],
+   "certeza": "sugerido",
+   "nota": "Resultado en contra: el punto único gana en error de una sola predicción comprometida; full-set gana en métricas de distribución completa."
+  },
+  {
+   "id": "song2026mopjepa_c6",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_spec",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.2201±.0088",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.1435 por semilla pareada, IC95% [−.1574, −.1295], 5/5 semillas (Tabla S4); −6,46% relativo (texto)",
+   "ubicacion": "Tabla 1; Tabla S4",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida/asignación: Energy Score completo frente a asignación dura (Ec. 6 frente a Ec. 9)",
+    "especialización recibe actualización de regresión solo en la rama elegida"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 en esta codificación: lo que cambia es el objetivo (confusor, no pieza). "
+  },
+  {
+   "id": "song2026mopjepa_c7",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_softwta",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.2041±.0089",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.1275 (−5,78% según texto)",
+   "ubicacion": "Tabla 1; Tabla S4",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida/asignación: soft-WTA con temperatura .25"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 en esta codificación: lo que cambia es el objetivo (confusor, no pieza). "
+  },
+  {
+   "id": "song2026mopjepa_c8",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_sinkhorn",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.2072±.0130",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.1306 (−5,91% según texto)",
+   "ubicacion": "Tabla 1; Tabla S4",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida/asignación: transporte parcial Sinkhorn"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 en esta codificación: lo que cambia es el objetivo (confusor, no pieza). "
+  },
+  {
+   "id": "song2026mopjepa_c9",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_fullset_uniform",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.1030±.0047",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.0264 (−1,25% según texto)",
+   "ubicacion": "Tabla 1; Tabla S4",
+   "solo_figura": false,
+   "confusores": [
+    "masas uniformes frente a pesos aprendidos del router"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 en esta codificación: lo que cambia es el objetivo (confusor, no pieza). Fila fullset-uniform; el texto dice que las masas uniformes siguen siendo un control fuerte."
+  },
+  {
+   "id": "song2026mopjepa_c10",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_mdn",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.3827±.0839",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.3061 (−12,8% según texto)",
+   "ubicacion": "Tabla 1; Tabla S4",
+   "solo_figura": false,
+   "confusores": [
+    "familia de pérdida: NLL gaussiana frente a Energy Score",
+    "el MDN predice en espacio de trayectoria, no en el latente JEPA; 12 configuraciones de escala ajustadas en desarrollo"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 en esta codificación: lo que cambia es el objetivo (confusor, no pieza). El locus del MDN no es idéntico (trayectoria vs latente)."
+  },
+  {
+   "id": "song2026mopjepa_c11",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_outonly",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+   "valor_a": "2.0766±.0057",
+   "valor_b": "2.1142±.0046",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.0376; diferencia pareada Branch−output-only IC95% [−.0447, −.0304]",
+   "ubicacion": "Tabla 2; Tabla S5; sección «Latent Branching versus Output-Only Branching»",
+   "solo_figura": false,
+   "confusores": [
+    "lugar de la multiplicidad (latente frente a solo salida); parámetros exactos 3,608,958 en ambos"
+   ],
+   "certeza": "sugerido",
+   "nota": "Bit 4 de la condición outonly es '?': la distancia de Hamming es 0 o 1 según el locus."
+  },
+  {
+   "id": "song2026mopjepa_c12",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_outonly",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "Neff = exp H(π) (soporte efectivo, más es mejor)",
+   "valor_a": "5.797±.036",
+   "valor_b": "5.254±.051",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.543 (≈10,3% más modos efectivos); IC95% pareado [.456, .631]",
+   "ubicacion": "Tabla 2; Tabla S5; resumen y texto «10.3% more effective modes»",
+   "solo_figura": false,
+   "confusores": [
+    "lugar de la multiplicidad; parámetros exactos en ambos"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "song2026mopjepa_c13",
+   "eje": "piezas",
+   "a": "song2026mopjepa_fullset",
+   "b": "song2026mopjepa_decodedonly",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Desarrollo (split derivado de entrenamiento), 5 semillas, 30 épocas",
+   "dominio": "Predicción de trayectorias (JEPA)",
+   "metrica": "exp ADE (m, menos es mejor); exp H(π) en segundo término",
+   "valor_a": "2.76438 (objetivo completo; texto: 2.7644±.0133); exp H(π) 5.806±.010",
+   "valor_b": "2.79041 (solo conjunto decodificado; texto: 2.7904±.0128); exp H(π) 5.593±.042",
+   "resultado": "a mejor que b",
+   "magnitud": "−0.02603 m; IC95% pareado [−.0476, −.0044]; exp H(π) IC95% [.155, .271]",
+   "ubicacion": "Tabla S6; sección «Latent-objective ablation»",
+   "solo_figura": false,
+   "confusores": [
+    "el control retira todo gradiente de la ruta objetivo (λz=0, λrec=0)",
+    "evaluado en desarrollo, no en validación oficial"
+   ],
+   "certeza": "sugerido",
+   "nota": "ES de trayectoria comparable (2.0560 frente a 2.0577); el IC de Brier y ES de trayectoria cruza cero. Distancia de Hamming 0: ablación de señal, no de pieza."
+  },
+  {
+   "id": "song2026mopjepa_c14",
+   "eje": "piezas",
+   "a": "song2026mopjepa_spec",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "Branch-JEPA K=8 (especialización)",
+   "contexto_b": "Standard JEPA K=1",
+   "tarea": "OGBench AntMaze, estado 29-D, K=8, cobertura cruda raw COV-R",
+   "dominio": "Planificación/world models, OGBench",
+   "metrica": "raw COV-R (%, más es mejor)",
+   "valor_a": "57.6",
+   "valor_b": "29.4",
+   "resultado": "a mejor que b",
+   "magnitud": "+28.2 puntos porcentuales",
+   "ubicacion": "Tabla 3 (bloque inferior); resumen",
+   "solo_figura": false,
+   "confusores": [
+    "entorno y protocolo distintos de AV2 (diagnóstico offline, no control en lazo cerrado)",
+    "a = Branch-JEPA entrenado con especialización (texto: «cross-domain results use specialization»)",
+    "semillas, SD y controles solo en el suplemento (Tabla S10); la Tabla 3 da medias de semilla"
+   ],
+   "certeza": "sugerido",
+   "nota": "Tabla 3 reporta medias sin SD; el MDN da 38.6."
+  },
+  {
+   "id": "song2026mopjepa_c15",
+   "eje": "piezas",
+   "a": "song2026mopjepa_spec",
+   "b": "song2026mopjepa_k1",
+   "contexto_a": "Branch-JEPA (especialización)",
+   "contexto_b": "Standard JEPA K=1",
+   "tarea": "OGBench, observaciones RGB, cobertura cruda raw COV-R",
+   "dominio": "Planificación/world models, OGBench",
+   "metrica": "raw COV-R (%, más es mejor)",
+   "valor_a": "61.3",
+   "valor_b": "24.3",
+   "resultado": "a mejor que b",
+   "magnitud": "+37.0 puntos porcentuales",
+   "ubicacion": "Tabla 3 (bloque inferior); resumen",
+   "solo_figura": false,
+   "confusores": [
+    "entorno y protocolo distintos de AV2",
+    "a = especialización",
+    "medias sin SD en Tabla 3"
+   ],
+   "certeza": "sugerido",
+   "nota": "El MDN da 26.7 en la misma fila."
+  }
+ ],
+ "notas_generales": "(1) NOMBRE: el texto de v3 se titula «Branch-JEPA»; la cadena «MoP-JEPA» no aparece. Posible renombre entre versiones; no verificable aquí. (2) CIFRA DEL CAPÍTULO: «≈0,85 frente a 0,02–0,09» NO aparece en el texto leído (búsqueda de '.85', '0.85', '0.02', '0.09'; solo hay valores de Brier .09 y ECE .01–.06 sin esa razón). No se pudo verificar; se recomienda al orquestador revisar la fuente del capítulo o versiones v1/v2. (3) UBICACIONES DE LA PISTA: Tabla 1 (matriz de objetivos, K=6) y Tabla 2 (escalera K=1 → 1→6 → 6→6) son correctas. Los controles K=1 están en Tabla S4 (por semilla, validación oficial) y Tabla S7 (ancla congelada); la Tabla S6 es la ablación de pérdida/pesos (decoded-only), no K=1. El texto remite a «Supplementary Table S3» para K=1 pero S3 es «Gradient scopes» (inconsistencia interna). (4) Evidencia más limpia para la pieza 4: c1–c3 (K=1 vs K=6 full-set, mismo objetivo, parámetros igualados), bits 000000 → 000100. (5) Matiz: en top-1 FDE gana K=1 (c5). (6) Los contrastes c6–c10 comparan objetivos con la misma codificación (distancia 0), útiles como confusores, no como aristas. (7) Las cifras de OGBench (c14, c15) usan especialización y medias sin SD."
+}
