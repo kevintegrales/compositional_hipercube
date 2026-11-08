@@ -1,0 +1,380 @@
+{
+  "paper_id": "imani2018",
+  "titulo": "Improving Regression Performance with Distributional Losses",
+  "enlace": "https://arxiv.org/abs/1806.04613",
+  "version_leida": "v1 (12 Jun 2018)",
+  "condiciones": [
+    {
+      "id": "imani2018_l2",
+      "descripcion": "Red feed-forward con salida escalar y pérdida L2 (regresión estándar); objetivos normalizados a [0,1]",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "4": "na: predicción puntual determinista",
+        "5": "na: sin proyección a conjunto finito"
+      }
+    },
+    {
+      "id": "imani2018_hlgauss",
+      "descripcion": "HL-Gaussian: salida softmax sobre 100 bins, pérdida KL/CE contra distribución objetivo gaussiana truncada (σ² = radio del bin); predicción = esperanza del histograma",
+      "locus": "objetivo",
+      "bits": "?01000",
+      "dudas": {
+        "1": "HL-Gaussian: la rúbrica literal (K=100 bins, log2 K≈6.6 ≤ 16) daría 1, pero los bins son una parametrización de la pérdida (el paper los trata como compromiso sesgo-varianza, Fig. 1) y la predicción que se usa es la esperanza continua, sin límite de información sobre el valor entregado. El paper no lo presenta como control de capacidad; no se decide.",
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "4": "reduccion: esperanza (E[Y|x] del histograma); no se conserva más de un modo",
+        "5": "na: la predicción es la esperanza continua, no se proyecta a un bin"
+      }
+    },
+    {
+      "id": "imani2018_onebin",
+      "descripcion": "HL-OneBin: igual que HL con objetivo delta (todo el peso en un bin); CE sobre 100 bins",
+      "locus": "objetivo",
+      "bits": "?01000",
+      "dudas": {
+        "1": "HL-Gaussian: la rúbrica literal (K=100 bins, log2 K≈6.6 ≤ 16) daría 1, pero los bins son una parametrización de la pérdida (el paper los trata como compromiso sesgo-varianza, Fig. 1) y la predicción que se usa es la esperanza continua, sin límite de información sobre el valor entregado. El paper no lo presenta como control de capacidad; no se decide.",
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "4": "reduccion: esperanza del histograma",
+        "5": "na: predicción = esperanza continua"
+      }
+    },
+    {
+      "id": "imani2018_hluniform",
+      "descripcion": "HL-Uniform: HL con objetivo mezcla delta/uniforme (ε en {1e-5..1e-1}); 100 bins",
+      "locus": "objetivo",
+      "bits": "?01000",
+      "dudas": {
+        "1": "HL-Gaussian: la rúbrica literal (K=100 bins, log2 K≈6.6 ≤ 16) daría 1, pero los bins son una parametrización de la pérdida (el paper los trata como compromiso sesgo-varianza, Fig. 1) y la predicción que se usa es la esperanza continua, sin límite de información sobre el valor entregado. El paper no lo presenta como control de capacidad; no se decide.",
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "4": "reduccion: esperanza del histograma",
+        "5": "na: predicción = esperanza continua"
+      }
+    },
+    {
+      "id": "imani2018_l2softmax",
+      "descripcion": "L2+Softmax: capa softmax sobre 100 bins con pérdida L2 sobre sum_i f_i(x) c_i (c_i = centros de bin)",
+      "locus": "objetivo",
+      "bits": "?00000",
+      "dudas": {
+        "1": "HL-Gaussian: la rúbrica literal (K=100 bins, log2 K≈6.6 ≤ 16) daría 1, pero los bins son una parametrización de la pérdida (el paper los trata como compromiso sesgo-varianza, Fig. 1) y la predicción que se usa es la esperanza continua, sin límite de información sobre el valor entregado. El paper no lo presenta como control de capacidad; no se decide.",
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "3": "MSE sobre la media del histograma, no CE sobre bins",
+        "4": "na: salida escalar",
+        "5": "na: sin proyección"
+      }
+    },
+    {
+      "id": "imani2018_mdn",
+      "descripcion": "MDN: mezcla de gaussianas (2-32 componentes), predicción = media de la mezcla",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: el locus (objetivo/salida) no se entrega a ninguna red siguiente",
+        "4": "el modelo es multimodal, pero la predicción evaluada es la media de la mezcla (un solo valor): se reduce antes de usar",
+        "5": "na: sin proyección"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "imani2018_c1",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "19.110 (±3.034)",
+      "valor_b": "8.992 (±0.235)",
+      "resultado": "b mejor que a",
+      "magnitud": "−10.118 (−53 %) en MAE de test",
+      "ubicacion": "Tabla 1, sección 4",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)"
+      ],
+      "certeza": "establecido",
+      "nota": "Test RMSE: 29.512 (±3.622) frente a 19.980 (±2.169). Dudas de bit 1 en HL-Gaussian: la distancia de Hamming es 1 o 2."
+    },
+    {
+      "id": "imani2018_c2",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Song Year (red 90-45x4-1, 5 corridas)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "602.393 (±2.026)",
+      "valor_b": "591.304 (±1.413)",
+      "resultado": "b mejor que a",
+      "magnitud": "−11.089 (−1.8 %)",
+      "ubicacion": "Tabla 4, apéndice C.2",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)"
+      ],
+      "certeza": "establecido",
+      "nota": "Mejora pequeña; el paper dice que L2 probablemente es adecuada aquí y que la ganancia viene sobre todo de la no linealidad softmax. Test RMSE: 869.569 (±1.923) frente a 862.656 (±1.683)."
+    },
+    {
+      "id": "imani2018_c3",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Bike Sharing (red 16-64x4, early stopping, 5 corridas)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "2899.84 (±52.44)",
+      "valor_b": "2495.21 (±13.28)",
+      "resultado": "b mejor que a",
+      "magnitud": "−404.63 (−14 %)",
+      "ubicacion": "Tabla 6, apéndice C.3",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)",
+        "early stopping en lugar de dropout"
+      ],
+      "certeza": "establecido",
+      "nota": "Con una red más ancha (4×512) L2 llega a Test MAE 2402.67 y RMSE 4014.31 (texto C.3), mejor que HL-Gaussian de la red estándar; no se reporta HL con esa red."
+    },
+    {
+      "id": "imani2018_c4",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_onebin",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "19.110 (±3.034)",
+      "valor_b": "28.001 (±0.322)",
+      "resultado": "a mejor que b",
+      "magnitud": "+8.891 (+47 %) peor en HL-OneBin",
+      "ubicacion": "Tabla 1",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)"
+      ],
+      "certeza": "establecido",
+      "nota": "El texto dice que HL-OneBin y HL-Uniform pueden ser peores que la regresión."
+    },
+    {
+      "id": "imani2018_c5",
+      "eje": "piezas",
+      "a": "imani2018_hlgauss",
+      "b": "imani2018_onebin",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "8.992 (±0.235)",
+      "valor_b": "28.001 (±0.322)",
+      "resultado": "a mejor que b",
+      "magnitud": "−19.009 (−68 %)",
+      "ubicacion": "Tabla 1, sección 4",
+      "solo_figura": false,
+      "confusores": [
+        "solo cambia la distribución objetivo (suavizada gaussiana frente a delta); mismos 100 bins, misma red"
+      ],
+      "certeza": "sugerido",
+      "nota": "Mismos bits codificados (distancia 0): el contraste aísla el suavizado del objetivo, que ninguna pieza codifica. Test RMSE: 19.980 (±2.169) frente a 63.290 (±5.249)."
+    },
+    {
+      "id": "imani2018_c6",
+      "eje": "piezas",
+      "a": "imani2018_hlgauss",
+      "b": "imani2018_onebin",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Song Year (red 90-45x4-1, 5 corridas)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "591.304 (±1.413)",
+      "valor_b": "590.823 (±1.589)",
+      "resultado": "a ≈ b",
+      "magnitud": "0.481 (diferencia dentro del error estándar)",
+      "ubicacion": "Tabla 4, apéndice C.2",
+      "solo_figura": false,
+      "confusores": [
+        "solo cambia la distribución objetivo"
+      ],
+      "certeza": "sugerido",
+      "nota": "Distancia 0. Paper: ambas superan a L2 solo ligeramente y rinden de forma similar entre sí."
+    },
+    {
+      "id": "imani2018_c7",
+      "eje": "piezas",
+      "a": "imani2018_hlgauss",
+      "b": "imani2018_onebin",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Bike Sharing (red 16-64x4, early stopping, 5 corridas)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "2495.21 (±13.28)",
+      "valor_b": "2607.38 (±15.94)",
+      "resultado": "a mejor que b",
+      "magnitud": "−112.17 (−4.3 %)",
+      "ubicacion": "Tabla 6, apéndice C.3",
+      "solo_figura": false,
+      "confusores": [
+        "solo cambia la distribución objetivo"
+      ],
+      "certeza": "sugerido",
+      "nota": "Distancia 0."
+    },
+    {
+      "id": "imani2018_c8",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hluniform",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "19.110 (±3.034)",
+      "valor_b": "28.012 (±0.392)",
+      "resultado": "a mejor que b",
+      "magnitud": "+8.902 (+47 %) peor en HL-Uniform",
+      "ubicacion": "Tabla 1",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)",
+        "ε elegido entre {1e-5..1e-1} por mejor Test MAE"
+      ],
+      "certeza": "establecido",
+      "nota": "HL-Uniform ≈ HL-OneBin; solo se informa CT Position (no aparece en Tablas 4 y 6)."
+    },
+    {
+      "id": "imani2018_c9",
+      "eje": "piezas",
+      "a": "imani2018_hlgauss",
+      "b": "imani2018_l2softmax",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "8.992 (±0.235)",
+      "valor_b": "12.720 (±3.609)",
+      "resultado": "a mejor que b",
+      "magnitud": "−3.728 (−29 %)",
+      "ubicacion": "Tabla 1, sección 4 (párrafo «The softmax nonlinearity is not the main cause»)",
+      "solo_figura": false,
+      "confusores": [
+        "misma capa softmax de 100 bins; cambia la pérdida (KL/CE contra objetivo suavizado frente a L2 sobre la media del histograma)",
+        "L2+Softmax tiene un solo objetivo escalar (100 parámetros adicionales) frente a 100 objetivos en HL"
+      ],
+      "certeza": "establecido",
+      "nota": "Aísla la pérdida (bit 3) con la misma salida softmax. El error estándar de L2+Softmax (±3.609) es mayor que la diferencia: la dirección es la que afirma el paper, pero con intervalo solapado. Test RMSE: 19.980 (±2.169) frente a 22.383 (±4.525)."
+    },
+    {
+      "id": "imani2018_c10",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_l2softmax",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "19.110 (±3.034)",
+      "valor_b": "12.720 (±3.609)",
+      "resultado": "b mejor que a",
+      "magnitud": "−6.390 (−33 %)",
+      "ubicacion": "Tabla 1, sección 4",
+      "solo_figura": false,
+      "confusores": [
+        "capa softmax de 100 bins con pesos de bin frente a salida escalar lineal; misma pérdida L2"
+      ],
+      "certeza": "sugerido",
+      "nota": "Intervalos ±1 EE solapados (16.08–22.14 frente a 9.11–16.33). Aísla la no linealidad softmax/bins sin cambiar la pérdida. Bit 1 incierto en L2+Softmax."
+    },
+    {
+      "id": "imani2018_c11",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar); representación aleatoria fija, solo se entrena la última capa (convexo)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²), columna «Random»",
+      "valor_a": "930.481 (±19.094)",
+      "valor_b": "260.863 (±10.751)",
+      "resultado": "b mejor que a",
+      "magnitud": "−669.618 (−72 %)",
+      "ubicacion": "Tabla 2 (columna Random), sección 4",
+      "solo_figura": false,
+      "confusores": [
+        "representación aleatoria fija y compartida; solo la última capa se optimiza (problema convexo)",
+        "capa de salida 1 frente a 100 salidas"
+      ],
+      "certeza": "establecido",
+      "nota": "Descarta que la ganancia se deba a una mejor representación aprendida. Test RMSE: 1231.502 (±21.574) frente a 589.087 (±22.525)."
+    },
+    {
+      "id": "imani2018_c12",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_mdn",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar)",
+      "dominio": "regresión supervisada",
+      "metrica": "Test MAE (menos es mejor; cifras ×10²)",
+      "valor_a": "19.110 (±3.034)",
+      "valor_b": "17.950 (±1.514)",
+      "resultado": "a ≈ b",
+      "magnitud": "−1.160 (dentro del error estándar)",
+      "ubicacion": "Tabla 1",
+      "solo_figura": false,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "nº de componentes elegido en {2,4,8,16,32} por Test MAE",
+        "softplus + 1e-2 en las desviaciones"
+      ],
+      "certeza": "sugerido",
+      "nota": "Paper: MDN da solo ganancias menores. Mismos bits (distancia 0): la media de la mezcla es la predicción."
+    },
+    {
+      "id": "imani2018_c13",
+      "eje": "piezas",
+      "a": "imani2018_l2",
+      "b": "imani2018_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "CT Position (385 features, red 385-192x4-1, 5 corridas, error estándar); barrido de nº de bins y de σ",
+      "dominio": "regresión supervisada",
+      "metrica": "MAE (train y test) frente a bins y σ",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "b mejor que a",
+      "magnitud": "",
+      "ubicacion": "Figura 1 (a–c), sección 4",
+      "solo_figura": true,
+      "confusores": [
+        "capa de salida: 1 salida escalar (L2) frente a 100 salidas softmax (HL)",
+        "hiperparámetros de HL (100 bins, σ² = radio del bin) y de L2 (normalización de objetivos a [0,1]); los de los comparadores se eligieron por mejor Test MAE en test (sec. 4)"
+      ],
+      "certeza": "establecido",
+      "nota": "Pie de figura: «For a wide range of both bins and σ, HL-Gaussian improves performance over Regression». No se leen cifras del gráfico."
+    }
+  ],
+  "notas_generales": "Locus = objetivo (la salida de regresión). Todas las cifras de las tablas están multiplicadas por 10² según el pie de tabla. Los comparadores (L2, L1, L2+Noise, L2+Clipping, MDN, HL-Uniform) se afinaron por mejor Test MAE en test; HL-Gaussian usa 100 bins y σ² = radio del bin sin ajuste reportado. Bit 1 de las variantes HL queda '?' (ver dudas). Bit 3 es la pieza que el paper intenta aislar (L2 frente a KL sobre bins), pero el paper atribuye la ganancia a propiedades de optimización (gradientes estables, Fig. 2 y 4), no a la discretización en sí. L1, L2+Noise y L2+Clipping (Tabla 1) no se codifican: son variantes de regresión con bits 000000, equivalentes a L2 para el hipercubo. Ubicaciones de página de la Tabla 5 (split sugerido de Song Year) no incluidas: sin errores estándar."
+}
