@@ -9,3 +9,88 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 | 2026-11-08 | 1 | Lista de Referencias de `docs/main.pdf` (pp. 65–68) → `corpus/semilla.csv` | 51 referencias: 33 candidatas, 18 de exclusión probable | sí |
 | 2026-11-08 | 1 | Acceso a texto completo: arxiv.org, export.arxiv.org, ar5iv, openreview.net, rlj.cs.umass.edu, huggingface.co, api.semanticscholar.org | **Bloqueados** por la política de red de la sesión | no |
 | 2026-11-08 | 1 | WebSearch: «Harnessing Discrete Representations for Continual Reinforcement Learning Meyer White Machado» | Confirma arXiv:2312.01203, RLJ vol. 2 (2024) pp. 606–628 | sí |
+
+<!-- exp_modelos_mundo -->
+| 2026-11-08 | 1 | Semantic Scholar /citations de arXiv:2010.02193, 2312.01203, 2503.00653 | 429 Too Many Requests en las tres; se pasó a WebSearch | no |
+| 2026-11-08 | 1 | WebSearch: discrete vs continuous latent ablation world model categorical Gaussian Atari DreamerV3 | Dreamer-SAC (2608.10386), tesis TU Delft MinAtar | sí |
+| 2026-11-08 | 1 | WebSearch: IRIS STORM transformer world model discrete tokens vs continuous latent ablation | Delta-IRIS 2406.19320, Orbis 2507.13162 | sí |
+| 2026-11-08 | 1 | WebSearch: Delta-IRIS continuous vs discrete tokens; quantization rollout error compounding | Delta-IRIS, Orbis; nada específico de error de cuantización | sí |
+| 2026-11-08 | 1 | WebSearch: categorical latent stochastic environment world model ablation Gaussian vs categorical | GIT-STORM 2410.07836, DreamingV2 2203.00494, Probabilistic Dreaming 2603.04715 | sí |
+| 2026-11-08 | 1 | WebSearch: STORM categorical latent ablation continuous latent | STORM 2310.09615 (sin ablación de latente); GIT-STORM Tabla 7 | sí |
+| 2026-11-08 | 1 | WebSearch: world model FSQ VQ Minigrid DMControl ablation one-hot vs continuous | Solo DCWM y Meyer (ya en semilla); Surprising Effectiveness 2211.15944 (línea base continua, no revisado) | no |
+| 2026-11-08 | 1 | WebSearch: TWM discrete vs Gaussian latent Atari 100k | TWM 2303.07109, Smaller World Models 2010.05767 | sí |
+| 2026-11-08 | 1 | WebSearch: one-hot vs binary vs continuous plasticity RL 2025 | Temporal Consistency meta-RL 2603.02935 (Tabla 13) | sí |
+| 2026-11-08 | 1 | WebSearch: discrete vs continuous latent robotics manipulation FSQ Dreamer | PhysGen 2603.00110 y Dual-Process Skill 2607.10625 (no son modelos del mundo con latente discreto; no revisados) | no |
+| 2026-11-08 | 1 | WebSearch: cites DreamerV2 discrete latents ... DreamerV3 variant 2025 | Repite Dreamer-SAC y tesis; aparece paper NeurIPS 2026 con Dreamer continuo (neurips.cc no accesible, no revisado) | no |
+| 2026-11-08 | 1 | WebSearch: Mitrea TU Delft thesis arXiv | Sin versión arXiv; PDF del repositorio da 403 desde el proxy (no eludido) | no |
+| 2026-11-08 | 1 | WebSearch: hybrid discrete continuous latent world model Atari categorical vs Gaussian | Simulus 2502.11537 | sí |
+| 2026-11-08 | 1 | WebSearch: DreamerV3 ablation continuous latent sim-to-real | Sin nuevos candidatos con texto accesible | no |
+| 2026-11-08 | 1 | WebSearch: discrete latent stochastic multimodal Minigrid MiniHack ablation | Tesis UAlberta Minigrid (no arXiv, no revisada) | no |
+| 2026-11-08 | 1 | WebFetch neurips.cc/virtual/2026/159492 | Host no permitido en la red de la sesión | no |
+| 2026-11-08 | 1 | PDF+grep: 2608.10386, 2410.07836, 2507.13162, 2603.02935, 2203.00494, 2603.04715, 2406.19320, 2502.11537, 2310.09615, 2303.07109, 2010.05767 | Ver corpus/parcial/exp_modelos_mundo.csv | sí |
+
+<!-- exp_modos -->
+| 2026-11-08 | 1 | Semantic Scholar search «Planning in Stochastic Environments with a Learned Model» | Encontrado (paperId 899b2255...); sin arXiv | sí |
+| 2026-11-08 | 1 | Semantic Scholar /citations de Stochastic MuZero | 429 Too Many Requests (1 intento); se sustituye por WebSearch | no |
+| 2026-11-08 | 1 | WebSearch «latent action model VQ vs continuous latent action ablation LAPO Genie» | LAPO, Nikulin 2502.00379, LAOF, villa-X, 2506.15691, 2605.24931, 2605.04678 | sí |
+| 2026-11-08 | 1 | WebSearch «mixture density vs deterministic predictor ablation JEPA world model stochastic latent» | MoP-JEPA (semilla), GMJE 2603.26799 | sí |
+| 2026-11-08 | 1 | WebSearch «categorical latent vs Gaussian latent stochastic environment world model ablation» | Dreamer-SAC 2608.10386, GIT-STORM 2410.07836, AD3 2403.09976, DCWM (semilla) | sí |
+| 2026-11-08 | 1 | WebSearch «stochastic world model latent diffusion predictor vs deterministic predictor JEPA ablation multimodal futures» | FlowWM 2606.29059, VFMF 2512.11225, Flow-JEPA 2608.29029 | sí |
+| 2026-11-08 | 1 | WebSearch «continuous latent action model vs VQ latent actions comparison CLAM» | CLAM 2505.04999 (Garrido ya en semilla) | sí |
+| 2026-11-08 | 1 | WebSearch «papers citing Planning in Stochastic Environments ... chance codes ablation» | Solo el paper original y reseñas; ningún citante útil | no |
+| 2026-11-08 | 1 | WebSearch «JEPA discrete tokens stochastic predictor latent variable ablation categorical vs Gaussian» | Discrete JEPA (semilla), Var-JEPA 2603.20111 (no revisado: sin ablación categórico vs gaussiano según el resumen) | no |
+| 2026-11-08 | 1 | PDF + pdftotext de 2312.10812, 2506.15691, 2511.16407, 2507.23682, 2608.10386, 2410.07836, 2403.09976, 2603.26799, 2605.04678, 2502.00379, 2605.24931, 2505.04999, 2606.29059, 2608.29029, 2512.11225 (papers/x<arxiv>.pdf/.txt) | Todos descargados y revisados con grep | sí |
+
+<!-- exp_perdida -->
+| 2026-11-08 | 1 | Semantic Scholar /citations arXiv:2403.03950 (Farebrother), limit 100 | 429 al primer intento; OK tras reintento; ~40 títulos relevantes filtrados por palabra clave | sí |
+| 2026-11-08 | 1 | Semantic Scholar /citations arXiv:1806.04613 (Imani & White), limit 100 | ídem; aportó 2402.13425, 2406.06309, 2501.19383, 2209.14513, 2409.12799, 2510.00885, 2512.01160 | sí |
+| 2026-11-08 | 1 | arXiv PDF + pdftotext de 10 candidatos (grep ablation/MSE/HL-Gauss/Table) | 4 sí, 3 dudoso, 3 no | sí |
+| 2026-11-08 | 1 | WebSearch (no ejecutada: las citas de S2 dieron suficientes candidatos) | n/a | no |
+
+<!-- exp_redondeo_identidad -->
+| 2026-11-08 | 1 | S2 /citations arXiv:2312.01203 (Meyer) | 14 citantes; candidato DWMR (2603.01748), Selftok; revisados, ninguno entra | no |
+| 2026-11-08 | 1 | S2 /citations arXiv:2411.08706 (LPN) | 429 en 1er intento, ok al reintentar; candidato Latent Heuristic Search (2605.17137): no entra; NLI ya en semilla | no |
+| 2026-11-08 | 1 | S2 /citations arXiv:2506.14373 (Discrete JEPA) | 4 citantes, ninguno de redondeo/identidad con comparación accesible | no |
+| 2026-11-08 | 1 | WebSearch: #Exploration SimHash vs pseudo-count | Tang 2017 (1611.04717): TRPO vs TRPO-SimHash, Tabla 1 | sí |
+| 2026-11-08 | 1 | WebSearch: quantization rollout error compounding discrete latent long-horizon | Fu 2026 (cuantiza pesos, no entra); LpWM 2608.22764 entra (dispersión, bit 1); no se halló paper de error de rollout discreto vs continuo con/sin cuantización | sí |
+| 2026-11-08 | 1 | Revisión directa: Go-Explore 1901.10995 y 2004.12919 (celdas) | solo celdas discretas, sin contraste continuo | no |
+| 2026-11-08 | 1 | Pendiente no cubierto: caché/transposición, síntesis de programas con tokens vs latentes (solo vía LHS/LPN citantes) | sin hallazgos adicionales | no |
+
+<!-- exp_tokenizadores -->
+| 2026-11-08 | 1 | Semantic Scholar /citations arXiv:2309.15505 (FSQ), limit 100 | 100 citas; candidatos iFSQ, Zou2026, SMAP, ContRec, ViQ | sí |
+| 2026-11-08 | 1 | Semantic Scholar /citations arXiv:2406.11838 (MAR) | 429 y respuesta vacía tras reintento | no |
+| 2026-11-08 | 1 | Semantic Scholar /citations arXiv:2410.06424 (rotation trick), limit 100 | 100 citas; candidatos Gaussian VQ, SoftVQ-VAE, CODA, SMAP | sí |
+| 2026-11-08 | 1 | WebSearch continuous vs discrete tokens same AR model (Fluid) | Fluid 2410.13863 | sí |
+| 2026-11-08 | 1 | WebSearch one-hot vs embedding codebook ablation VQ world model | solo DCWM y Meyer (ya en semilla) y preprint Tariolle sin verificar | no |
+| 2026-11-08 | 1 | WebSearch finite scalar quantization ablation vs VQ LFQ same architecture | 2405.16728, ViQ, iFSQ | sí |
+| 2026-11-08 | 1 | WebSearch continuous latent noise bottleneck vs VQ controlled | l-DeTok 2507.15856, SMAP, iFSQ | sí |
+| 2026-11-08 | 1 | WebSearch discrete vs continuous audio tokens LM same architecture | Wang 2025 (2508.17863); sin comparación de códec en generación de audio | sí |
+| 2026-11-08 | 1 | Descarga y grep de 12 PDFs (arXiv) en papers/ | 7 sí, 4 dudoso, 1 no | sí |
+
+<!-- semillas_a -->
+| 2026-11-08 | 1 | hafner2021dreamerv2 .. macfarlane2025lpn (grep sobre .txt locales) | 15 textos revisados con grep de ablación/tablas | sí |
+| 2026-11-08 | 1 | openreview.net/pdf?id=X6D9bAHhBQ1 (WebFetch) | ENOTFOUND: dominio no permitido en la sesión | no |
+| 2026-11-08 | 1 | WebSearch: Planning in Stochastic Environments with a Learned Model pdf | solo fichas y enlaces a OpenReview, sin texto | no |
+
+<!-- semillas_b -->
+| 2026-11-08 | 1 | WebSearch: título de macfarlane2026nli | arXiv 2604.18907 (ICLR 2026), descargado | sí |
+| 2026-11-08 | 1 | papers/macfarlane2026nli.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/cui2026jepaanything.txt (grep ablation/discrete/continuous/CE/MSE) | no | no |
+| 2026-11-08 | 1 | papers/hafner2019planet.txt (grep ablation/discrete/continuous/CE/MSE) | no | no |
+| 2026-11-08 | 1 | papers/hansen2024tdmpc2.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/bruce2024genie.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/oord2017vqvae.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/esser2021vqgan.txt (grep ablation/discrete/continuous/CE/MSE) | no | no |
+| 2026-11-08 | 1 | papers/yu2022vitvqgan.txt (grep ablation/discrete/continuous/CE/MSE) | eje | no |
+| 2026-11-08 | 1 | papers/yu2024magvit2.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/pan2021fta.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/baevski2020wav2vec2.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/zeghidour2021soundstream.txt (grep ablation/discrete/continuous/CE/MSE) | eje | no |
+| 2026-11-08 | 1 | papers/dhariwal2020jukebox.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/caron2020swav.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/caron2021dino.txt (grep ablation/discrete/continuous/CE/MSE) | sí | sí |
+| 2026-11-08 | 1 | papers/ellis2021dreamcoder.txt (grep ablation/discrete/continuous/CE/MSE) | no | no |
+
+<!-- orquestador -->
+| 2026-11-08 | 1 | Descarga directa de PDFs de arXiv para las 51 semillas y los incluidos de la expansión | todos los títulos coinciden con el PDF | sí |
+| 2026-11-08 | 1 | openreview.net/pdf?id=X6D9bAHhBQ1 (Stochastic MuZero) | devuelve una página HTML, no el PDF; no se intentó eludir | no |
