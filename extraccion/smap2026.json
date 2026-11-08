@@ -1,0 +1,343 @@
+{
+ "paper_id": "smap2026",
+ "titulo": "Semantic-Aware Prefix Learning for Token-Efficient Image Generation",
+ "enlace": "https://arxiv.org/abs/2603.25249",
+ "version_leida": "v1 (arXiv:2603.25249v1, 26 Mar 2026)",
+ "condiciones": [
+  {
+   "id": "smap2026_vq",
+   "descripcion": "Tokenizador SMAP con cuello VQ: cada token se reemplaza por su vecino más cercano en un libro de 8192 códigos de dimensión 64; el decodificador recibe el vector del libro (Tabla 5, ec. 7-8). Solo reconstrucción.",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "1": "log2(8192) = 13 bits por token, bajo el umbral de 16",
+    "2": "el decodificador recibe el vector del libro, que comparte diccionario con el codificador: métrica impuesta, 0",
+    "3": "na: en la reconstrucción no se predice el locus con ninguna pérdida de clasificación",
+    "4": "na: en la reconstrucción no se predice el locus",
+    "6": "sin comparaciones exactas en el algoritmo"
+   }
+  },
+  {
+   "id": "smap2026_kl",
+   "descripcion": "Tokenizador SMAP con cuello KL (estilo MAR): latentes continuos de 16 canales muestreados por reparametrización; el decodificador recibe el latente continuo (Tabla 5, ec. 9). Solo reconstrucción.",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "dudas": {
+    "1": "KL gaussiano estándar, no presentado como control de capacidad; el paper no ajusta beta ni tasa objetivo",
+    "3": "na: en la reconstrucción no se predice el locus",
+    "4": "na: en la reconstrucción no se predice el locus"
+   }
+  },
+  {
+   "id": "smap2026_softvq",
+   "descripcion": "Tokenizador SMAP con SoftVQ: asignación suave a un libro jerárquico (4 niveles, 8192 códigos en total, 16 canales); el decodificador recibe la mezcla ponderada de entradas del libro (Tabla 5, ec. 10-11). Solo reconstrucción.",
+   "locus": "tokens_imagen",
+   "bits": "?000?0",
+   "dudas": {
+    "1": "hay un libro de 8192 entradas pero lo entregado es una mezcla continua; el paper no presenta el tamaño del libro como límite de información",
+    "2": "se entrega una mezcla de vectores del libro (métrica del diccionario), no el vector de probabilidades sobre indicadores: 0",
+    "3": "na: en la reconstrucción no se predice el locus",
+    "4": "na: en la reconstrucción no se predice el locus",
+    "5": "el apéndice B dice que es continuo «durante la optimización»; no dice si en inferencia se endurece, así que no se puede decidir"
+   }
+  },
+  {
+   "id": "smap2026_vq_llamagen",
+   "descripcion": "Tokens VQ de SMAP (libro de 8192) generados por LlamaGen 3.1B autorregresivo, con CFG (Tabla 4).",
+   "locus": "tokens_imagen",
+   "bits": "1??110",
+   "dudas": {
+    "2": "el generador consume índices con su propia tabla de embeddings (sería 1), pero el decodificador del tokenizador recibe el vector del libro (sería 0); el paper no lo detalla",
+    "3": "el paper adopta LlamaGen «siguiendo la práctica estándar» sin describir la pérdida; la entropía cruzada sobre códigos es lo esperable pero no está escrita",
+    "4": "se muestrea con los hiperparámetros del código oficial de LlamaGen (apéndice A)"
+   }
+  },
+  {
+   "id": "smap2026_kl_card",
+   "descripcion": "Latentes KL continuos de SMAP generados por CARD (transformador causal AR + cabeza MLP de flow-matching, 25 pasos), con CFG (Tabla 4).",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "dudas": {
+    "3": "pérdida de velocidad de flow-matching (regresión): 0",
+    "4": "la cabeza de difusión muestrea una distribución multimodal: 1 según la rúbrica"
+   }
+  },
+  {
+   "id": "smap2026_softvq_card",
+   "descripcion": "Latentes SoftVQ de SMAP generados por CARD (Tabla 4).",
+   "locus": "tokens_imagen",
+   "bits": "?001?0",
+   "dudas": {
+    "1": "igual que en smap2026_softvq",
+    "5": "igual que en smap2026_softvq; en generación la salida del generador es continua, no un código"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "smap2026_c1",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_kl",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 128 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "1.479",
+   "valor_b": "0.671",
+   "resultado": "b mejor que a",
+   "magnitud": "0.808 menos de rFID (-54.6 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (b), fila SMAP-VQ-L, columna 128",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c2",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_kl",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-S, 128 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "2.217",
+   "valor_b": "0.998",
+   "resultado": "b mejor que a",
+   "magnitud": "1.219 menos (-55.0 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (b), fila SMAP-VQ-S, columna 128",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c3",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_kl",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 32 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "3.241",
+   "valor_b": "1.271",
+   "resultado": "b mejor que a",
+   "magnitud": "1.970 menos (-60.8 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (b), fila SMAP-VQ-L, columna 32",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c4",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_kl",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 256 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "1.012",
+   "valor_b": "0.569",
+   "resultado": "b mejor que a",
+   "magnitud": "0.443 menos (-43.8 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (b), fila SMAP-VQ-L, columna 256",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c5",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_softvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 128 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "1.479",
+   "valor_b": "0.420",
+   "resultado": "b mejor que a",
+   "magnitud": "1.059 menos (-71.6 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (c), fila SMAP-VQ-L, columna 128",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c6",
+   "eje": "piezas",
+   "a": "smap2026_vq",
+   "b": "smap2026_softvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 32 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "3.241",
+   "valor_b": "1.191",
+   "resultado": "b mejor que a",
+   "magnitud": "2.050 menos (-63.3 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (a) frente a (c), fila SMAP-VQ-L, columna 32",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c7",
+   "eje": "piezas",
+   "a": "smap2026_kl",
+   "b": "smap2026_softvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 128 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "0.671",
+   "valor_b": "0.420",
+   "resultado": "b mejor que a",
+   "magnitud": "0.251 menos (-37.4 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (b) frente a (c), fila SMAP-KL-L, columna 128",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c8",
+   "eje": "piezas",
+   "a": "smap2026_kl",
+   "b": "smap2026_softvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 32 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "1.271",
+   "valor_b": "1.191",
+   "resultado": "b mejor que a",
+   "magnitud": "0.080 menos (-6.3 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (b) frente a (c), fila SMAP-KL-L, columna 32",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c9",
+   "eje": "piezas",
+   "a": "smap2026_kl",
+   "b": "smap2026_softvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, SMAP-L, 256 tokens, reconstrucción",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "rFID de reconstrucción en ImageNet (menos es mejor)",
+   "valor_a": "0.569",
+   "valor_b": "0.366",
+   "resultado": "b mejor que a",
+   "magnitud": "0.203 menos (-35.7 %)",
+   "ubicacion": "Tabla 6 (apéndice C), (b) frente a (c), fila SMAP-KL-L, columna 256",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del canal: 64 en VQ (libro de 8192) frente a 16 canales en KL y SoftVQ (apéndice A)",
+    "término de regularización distinto (compromiso/libro de códigos en VQ, KL en KL, asignación suave con temperatura en SoftVQ)",
+    "el apéndice A da longitudes de token 64 y 128 para VQ y 128 y 256 para KL/SoftVQ, pero la Tabla 6 reporta las seis longitudes para los tres"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo marco, mismo tamaño de modelo y mismo número de tokens, pero cambian los canales y la regularización además de las piezas."
+  },
+  {
+   "id": "smap2026_c10",
+   "eje": "piezas",
+   "a": "smap2026_vq_llamagen",
+   "b": "smap2026_kl_card",
+   "contexto_a": "VQ + LlamaGen",
+   "contexto_b": "KL + CARD",
+   "tarea": "ImageNet 256x256 generación condicional por clase, 128 tokens, con CFG",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "gFID con CFG (menos es mejor)",
+   "valor_a": "2.14",
+   "valor_b": "1.97",
+   "resultado": "b mejor que a",
+   "magnitud": "0.17 menos (-7.9 %)",
+   "ubicacion": "Tabla 4, filas «SMAP(VQ) + LlamaGen» (3.1B) y «SMAP(KL) + CARD» (568M)",
+   "solo_figura": false,
+   "confusores": [
+    "generador distinto: LlamaGen autorregresivo de 3.1B frente a CARD híbrido AR-difusión de 568M",
+    "tokenizador de distinto tamaño según la tabla: 185M (VQ) frente a 391M (KL)",
+    "canales 64 frente a 16",
+    "pérdida del generador distinta"
+   ],
+   "certeza": "sugerido",
+   "nota": "El contraste mezcla piezas y generador; no aísla ningún bit. Sin CFG: gFID 2.86 frente a 2.38."
+  },
+  {
+   "id": "smap2026_c11",
+   "eje": "piezas",
+   "a": "smap2026_kl_card",
+   "b": "smap2026_softvq_card",
+   "contexto_a": "KL + CARD",
+   "contexto_b": "SoftVQ + CARD",
+   "tarea": "ImageNet 256x256 generación condicional por clase, 128 tokens, CARD 568M, con CFG",
+   "dominio": "tokenizadores de imagen 1D / generación de imagen",
+   "metrica": "gFID con CFG (menos es mejor)",
+   "valor_a": "1.97",
+   "valor_b": "2.01",
+   "resultado": "mixto",
+   "magnitud": "0.04 menos para KL (-2.0 %)",
+   "ubicacion": "Tabla 4, filas «SMAP(KL) + CARD» y «SMAP(SoftVQ) + CARD» (568M)",
+   "solo_figura": false,
+   "confusores": [
+    "canales iguales (16) pero SoftVQ usa libro jerárquico de 4 niveles y 8192 códigos totales",
+    "una sola ejecución por celda, sin intervalos de error"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mixto según el régimen: sin CFG 2.38 (KL) frente a 2.69 (SoftVQ), KL mejor; con 1.1B, con CFG 1.85 frente a 1.79 y sin CFG 2.34 frente a 2.28, SoftVQ mejor. Con CFG a 568M la diferencia es de 0.04, sin error reportado."
+  }
+ ],
+ "notas_generales": "Los contrastes de piezas son el cuello VQ/KL/SoftVQ del mismo marco (Tabla 6, apéndice C; solo reconstrucción) y, con generadores distintos, la Tabla 4. Los tres cuellos difieren además en canales (64 frente a 16) y regularización, así que todos son «sugerido». Incoherencias del paper: la Tabla 4 lista tokenizadores de 185M (VQ) y 391M (KL, SoftVQ) pero sus rFID (1.47, 0.75) no coinciden con la Tabla 6 en esos tamaños; la Tabla 2/3 no dice qué tamaño SMAP usa. No se registran las ablaciones de truncamiento (Tabla 3) ni TiTok frente a SMAP (Tabla 2): cambian el método de entrenamiento, no las piezas. La Figura 5 (reconstrucción-solo frente a semántico en generación) no tiene cifras y no cambia ningún bit. Todas las celdas de la Tabla 6 son una sola ejecución sin intervalos."
+}
