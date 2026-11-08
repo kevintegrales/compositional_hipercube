@@ -25,6 +25,18 @@
       "contexto_a": "NLI con Gradient Search",
       "contexto_b": "D-LPN con Gradient Search",
       "ubicacion": "Tabla 1, sec. 4.1; diseño del baseline en Apéndice B.1"
+    },
+    {
+      "afirmacion_id": "macfarlane2026nli_c3",
+      "tarea": "Generalización composicional OOD, suite propia: Shift-L / Shift-P / Comp-I",
+      "metrica": "Exactitud final en el split OOD (más es mejor), media de 3 semillas",
+      "condicion_a": "NLI (inductor + intérprete neuronal recurrente). Programa = T tokens (T=10 en Shift-L/P, T=4 en Comp-I/DeepCoder) sobre un código de K=512 entradas (incluye token skip/no-op), obtenidos con Gumbel-Softmax sin straight-through (Tabla 4); el intérprete recibe E_",
+      "valor_a": "Shift-L 0.00; Shift-P 0.00; Comp-I 0.17",
+      "condicion_b": "D-LPN: LPN con cuello discreto; el codificador produce una secuencia de tokens discretos con Gumbel-Softmax y esa secuencia se antepone a la entrada del decoder (Apéndice B.1). Sin intérprete recurrente; d_model 512 (Tabla 6). Su propósito declarado es separar",
+      "valor_b": "Shift-L 0.02; Shift-P 0.00; Comp-I 0.15",
+      "contexto_a": "NLI sin búsqueda (inferencia base)",
+      "contexto_b": "D-LPN sin búsqueda",
+      "ubicacion": "Tabla 1, sec. 4.1"
     }
   ]
 }
