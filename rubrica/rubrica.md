@@ -251,6 +251,28 @@ Sirven para calibrar la rúbrica, no como resultado. Todas se re-codifican leyen
 
 ---
 
+## Reglas del cruce (Fase 3, `hipercubo/construir.py`)
+
+El script no toma decisiones de criterio; aplica estas:
+
+1. **Vértices compatibles.** Una condición con `?` se asigna a todos los vértices que se obtienen
+   reemplazando cada `?` por 0 y por 1 (2^k vértices) y se marca `ambigua`. Un vértice tiene
+   *evidencia firme* si alguna condición sin `?` cae en él; *evidencia ambigua* si solo lo alcanzan
+   condiciones con `?`.
+2. **Distancia de un contraste.** Se calcula la distancia mínima y máxima sobre todas las
+   combinaciones de valores de los `?` (de forma independiente en `a` y en `b`). La distancia es
+   *exacta* si mínima = máxima. Los *bits que cambian* son las posiciones donde ambos lados son
+   conocidos y distintos; las posiciones con `?` en algún lado se listan aparte como *inciertas*.
+3. **Ablación limpia.** Un contraste es limpio si: `eje = piezas`, distancia exacta 1 y
+   `certeza = establecido` (el extractor la asigna solo cuando no hay confusores relevantes;
+   la lista `confusores` puede contener detalles menores que no la invalidan). Si la distancia
+   mínima es 1 pero no es exacta, el contraste se marca *posible arista* y no cuenta como limpio.
+4. **Aristas del hipercubo.** Una ablación limpia se asigna a la arista entre los dos vértices
+   (exactos) de `a` y `b`. Una arista tiene evidencia si al menos un contraste limpio cae en ella.
+5. **Ejes.** Los contrastes con `eje` distinto de `piezas` (entorno, horizonte, estimador, tamaño)
+   se cuentan aparte y no generan aristas.
+6. **Contraste con distancia 0 y `eje = piezas`.** Se reporta como «solo confusores».
+
 ## Factibilidad de los 64 vértices
 
 Archivo: `rubrica/vertices.csv`, generado por `rubrica/generar_vertices.py` (determinista).
