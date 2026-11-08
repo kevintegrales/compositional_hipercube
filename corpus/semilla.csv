@@ -1,0 +1,52 @@
+paper_id,titulo,año,enlace,dominio,prioridad,estado_preliminar,nota
+hafner2021dreamerv2,Mastering Atari with Discrete World Models,2021,https://arxiv.org/abs/2010.02193,RL basado en modelo,Tabla 1,candidato,ablación categórico vs gaussiano (IV.1)
+hafner2025dreamerv3,Mastering Diverse Control Tasks through World Models,2025,https://arxiv.org/abs/2301.04104,RL basado en modelo,Tabla 1,candidato,two-hot/symlog; buscar ablaciones en apéndice
+meyer2024,Harnessing Discrete Representations for Continual Reinforcement Learning,2024,https://arxiv.org/abs/2312.01203,RL basado en modelo,Tabla 1 / Fig. 20,candidato,one-hot vs vector; denso/FTA/VQ (IV.2)
+scannell2025dcwm,Discrete Codebook World Models for Continuous Control,2025,https://arxiv.org/abs/2503.00653,RL basado en modelo,Tabla 1 / Fig. 20,candidato,ablaciones de pérdida/estocasticidad/geometría (IV.3)
+antonoglou2022stochmuzero,Planning in Stochastic Environments with a Learned Model,2022,https://openreview.net/forum?id=X6D9bAHhBQ1,RL basado en modelo / planificación,Tabla 1 / Fig. 20,candidato,eje entorno Go vs 2048 (IV.4)
+song2026mopjepa,MoP-JEPA: Hard-Assigned Predictor Mixtures for Stochastic JEPA World Models,2026,https://arxiv.org/abs/2607.05238,JEPA / modelos del mundo,Tabla 1 / Fig. 20,candidato,K cabezas vs una salida (IV.4)
+mao2022,Discrete Representations Strengthen Vision Transformer Robustness,2022,https://arxiv.org/abs/2111.10493,visión / robustez,Tabla 1,candidato,tokens VQ extra (IV.5)
+li2024mar,Autoregressive Image Generation without Vector Quantization,2024,https://arxiv.org/abs/2406.11838,generación de imágenes,Tabla 1 / Fig. 20,candidato,VQ vs KL; CE vs difusión (IV.6)
+garrido2026,Learning Latent Action World Models In The Wild,2026,https://arxiv.org/abs/2601.05230,acciones latentes / video,Tabla 1 / Fig. 20,candidato,VQ vs continuo con ruido/esparsidad (IV.6)
+assran2023ijepa,Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture,2023,https://arxiv.org/abs/2301.08243,JEPA / autosupervisado,Fig. 20,candidato,ancho del predictor (eje tamaño)
+baek2025discretejepa,Discrete JEPA: Learning Discrete Token Representations without Reconstruction,2025,https://arxiv.org/abs/2506.14373,JEPA / autosupervisado,Fig. 20 / cap. VI,candidato,horizonte largo vs I-JEPA (confusores de hiperparámetros)
+fifty2025rotation,Restructuring Vector Quantization with the Rotation Trick,2025,https://arxiv.org/abs/2410.06424,tokenizadores,Fig. 20,candidato,eje estimador
+farebrother2024,Stop Regressing: Training Value Functions via Classification for Scalable Deep RL,2024,https://arxiv.org/abs/2403.03950,RL sin modelo,cap. VI,candidato,HL-Gauss vs MSE
+imani2018,Improving Regression Performance with Distributional Losses,2018,https://arxiv.org/abs/1806.04613,regresión supervisada,cap. III,candidato,HL vs regresión
+mentzer2024fsq,Finite Scalar Quantization: VQ-VAE Made Simple,2024,https://arxiv.org/abs/2309.15505,tokenizadores,brief,candidato,FSQ vs VQ
+macfarlane2025lpn,Searching Latent Program Spaces,2025,https://arxiv.org/abs/2411.08706,síntesis de programas,brief / cap. VI,candidato,latente continuo; ver ablaciones
+macfarlane2026nli,Gradient-Based Program Synthesis with Neurally Interpreted Languages,2026,(sin enlace en el capítulo),síntesis de programas,brief / cap. VI,candidato,NLI vs LPN; buscar enlace
+cui2026jepaanything,JEPA-Anything: Learning Predictive Models across Different Worlds,2026,https://arxiv.org/abs/2609.20800,JEPA / modelos del mundo,cap. III/VI,candidato,discretiza la estructura (factores)
+hafner2019planet,Learning Latent Dynamics for Planning from Pixels,2019,https://arxiv.org/abs/1811.04551,RL basado en modelo,cap. IV,candidato,determinista vs estocástico vs RSSM (probablemente todos 000000 en el locus)
+hansen2024tdmpc2,TD-MPC2: Scalable Robust World Models for Continuous Control,2024,https://arxiv.org/abs/2310.16828,RL basado en modelo,cap. IV,candidato,ver si tiene ablación SimNorm/discreta
+bruce2024genie,Genie: Generative Interactive Environments,2024,https://arxiv.org/abs/2402.15391,acciones latentes / video,cap. IV,candidato,ver ablaciones de acciones latentes
+oord2017vqvae,Neural Discrete Representation Learning,2017,https://arxiv.org/abs/1711.00937,tokenizadores,cap. III,candidato,ver si compara con VAE continuo
+esser2021vqgan,Taming Transformers for High-Resolution Image Synthesis,2021,https://arxiv.org/abs/2012.09841,generación de imágenes,cap. III,candidato,ver ablaciones
+yu2022vitvqgan,Vector-quantized Image Modeling with Improved VQGAN,2022,https://arxiv.org/abs/2110.04627,tokenizadores,cap. VII,candidato,códigos factorizados / l2
+yu2024magvit2,Language Model Beats Diffusion: Tokenizer is Key to Visual Generation,2024,https://arxiv.org/abs/2310.05737,tokenizadores,cap. III,candidato,LFQ vs VQ
+pan2021fta,Fuzzy Tiling Activations,2021,https://arxiv.org/abs/1911.08068,RL sin modelo,cap. IV,candidato,esparso vs denso
+baevski2020wav2vec2,wav2vec 2.0,2020,https://arxiv.org/abs/2006.11477,audio / autosupervisado,cap. VIII,candidato,objetivos cuantizados vs continuos
+zeghidour2021soundstream,SoundStream: An End-to-End Neural Audio Codec,2021,https://arxiv.org/abs/2107.03312,audio,cap. III,candidato,RVQ; probablemente sin contraste de piezas
+dhariwal2020jukebox,Jukebox: A Generative Model for Music,2020,https://arxiv.org/abs/2005.00341,audio,cap. VII,candidato,probablemente sin contraste de piezas
+caron2020swav,Unsupervised Learning of Visual Features by Contrasting Cluster Assignments,2020,https://arxiv.org/abs/2006.09882,autosupervisado,cap. VII/VIII,candidato,asignación a prototipos
+caron2021dino,Emerging Properties in Self-Supervised Vision Transformers,2021,https://arxiv.org/abs/2104.14294,autosupervisado,cap. VII/VIII,candidato,CE sobre prototipos
+ellis2021dreamcoder,DreamCoder,2021,https://arxiv.org/abs/2006.08381,síntesis de programas,cap. V/VI,candidato,identidad exacta; ver si hay contraste
+schrittwieser2020muzero,Mastering Atari Go Chess and Shogi by Planning with a Learned Model,2020,https://arxiv.org/abs/1911.08265,RL basado en modelo,cap. IV,probable exclusión,línea base de Stochastic MuZero
+jang2017gumbel,Categorical Reparameterization with Gumbel-Softmax,2017,https://arxiv.org/abs/1611.01144,métodos,cap. III,probable exclusión,estimador; revisar si compara con latente continuo
+bengio2013ste,Estimating or Propagating Gradients Through Stochastic Neurons,2013,https://arxiv.org/abs/1308.3432,métodos,cap. III,probable exclusión,estimador
+kingma2014vae,Auto-Encoding Variational Bayes,2014,https://arxiv.org/abs/1312.6114,métodos,cap. II,probable exclusión,sin contraste de piezas
+grill2020byol,Bootstrap Your Own Latent,2020,https://arxiv.org/abs/2006.07733,autosupervisado,cap. VII,probable exclusión,colapso; sin discretización
+bardes2022vicreg,VICReg,2022,https://arxiv.org/abs/2105.04906,autosupervisado,cap. VII,probable exclusión,colapso; sin discretización
+jing2022dimcollapse,Understanding Dimensional Collapse in Contrastive SSL,2022,https://arxiv.org/abs/2110.09348,autosupervisado,cap. VII,probable exclusión,colapso; sin discretización
+papyan2020neuralcollapse,Prevalence of Neural Collapse,2020,https://arxiv.org/abs/2008.08186,teoría,cap. VI/VII,probable exclusión,fenómeno; sin contraste de piezas
+wang2021postcollapse,Posterior Collapse and Latent Variable Non-identifiability,2021,https://arxiv.org/abs/2301.00537,teoría,cap. VII,probable exclusión,colapso posterior
+li2025postcollapse,Posterior Collapse as a Phase Transition in VAEs,2025,https://arxiv.org/abs/2510.01621,teoría,cap. VII,probable exclusión,colapso posterior
+shumailov2024modelcollapse,AI Models Collapse when Trained on Recursively Generated Data,2024,(Nature 631),teoría,cap. VII,probable exclusión,colapso de modelo
+shazeer2017moe,Outrageously Large Neural Networks (MoE),2017,https://arxiv.org/abs/1701.06538,arquitectura,cap. VII,probable exclusión,enrutamiento discreto; revisar
+heusel2017fid,GANs Trained by a Two Time-Scale Update Rule (FID),2017,https://arxiv.org/abs/1706.08500,métrica,cap. IV,exclusión,métrica
+lecun2022path,A Path Towards Autonomous Machine Intelligence,2022,https://openreview.net/forum?id=BZ5a1r-kVsf,posición,cap. VIII,exclusión,sin experimentos
+petrache2026,Discrete vs. Continuous Representations in World Models: Pros and Cons,2026,(documento interno),catálogo IA,cap. I,exclusión,solo pista; nunca fuente de cifras
+shannon1948,A Mathematical Theory of Communication,1948,(BSTJ 27),teoría,cap. V,exclusión,teoría
+hamming1950,Error Detecting and Error Correcting Codes,1950,(BSTJ 29),teoría,cap. V,exclusión,teoría
+hopfield1982,Neural Networks and Physical Systems with Emergent Collective Computational Abilities,1982,(PNAS 79),teoría,cap. V,exclusión,teoría
+kalman1960,A New Approach to Linear Filtering and Prediction Problems,1960,(J. Basic Eng. 82),teoría,cap. V,exclusión,teoría
