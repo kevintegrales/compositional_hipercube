@@ -1,0 +1,376 @@
+{
+ "paper_id": "zhang2024vfclass",
+ "titulo": "Is Value Functions Estimation with Classification Plug-and-play for Offline Reinforcement Learning?",
+ "enlace": "https://arxiv.org/abs/2406.06309",
+ "version_leida": "v2 (16 Nov 2024, TMLR 11/2024)",
+ "condiciones": [
+  {
+   "id": "zhang2024vfclass_rebrac_mse",
+   "descripcion": "rebrac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na/0: sin cuello de bits",
+    "2": "na: salida escalar",
+    "4": "na: predicción puntual",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "zhang2024vfclass_rebrac_ce",
+   "descripcion": "rebrac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins de HL-Gauss son soporte de la pérdida; lo que se usa es la esperanza continua (rúbrica, decisión Fase 2)",
+    "2": "na: el valor Q es salida escalar (esperanza de los bins); no se entrega como código a otra red",
+    "4": "reduccion: esperanza; Q(s,a)=E[Z(s,a)] (Sección 2.2)",
+    "5": "na: se propaga la esperanza continua, no un bin",
+    "6": "na: sin igualdad exacta sobre el valor",
+    "3": "CE HL-Gauss sobre bins (Sección 2.2)"
+   }
+  },
+  {
+   "id": "zhang2024vfclass_iql_mse",
+   "descripcion": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na/0: sin cuello de bits",
+    "2": "na: salida escalar",
+    "4": "na: predicción puntual",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "zhang2024vfclass_iql_ce",
+   "descripcion": "iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins de HL-Gauss son soporte de la pérdida; lo que se usa es la esperanza continua (rúbrica, decisión Fase 2)",
+    "2": "na: el valor Q es salida escalar (esperanza de los bins); no se entrega como código a otra red",
+    "4": "reduccion: esperanza; Q(s,a)=E[Z(s,a)] (Sección 2.2)",
+    "5": "na: se propaga la esperanza continua, no un bin",
+    "6": "na: sin igualdad exacta sobre el valor",
+    "3": "CE HL-Gauss sobre bins (Sección 2.2)"
+   }
+  },
+  {
+   "id": "zhang2024vfclass_lbsac_mse",
+   "descripcion": "lbsac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na/0: sin cuello de bits",
+    "2": "na: salida escalar",
+    "4": "na: predicción puntual",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "zhang2024vfclass_lbsac_ce",
+   "descripcion": "lbsac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "bins de HL-Gauss son soporte de la pérdida; lo que se usa es la esperanza continua (rúbrica, decisión Fase 2)",
+    "2": "na: el valor Q es salida escalar (esperanza de los bins); no se entrega como código a otra red",
+    "4": "reduccion: esperanza; Q(s,a)=E[Z(s,a)] (Sección 2.2)",
+    "5": "na: se propaga la esperanza continua, no un bin",
+    "6": "na: sin igualdad exacta sobre el valor",
+    "3": "CE HL-Gauss sobre bins (Sección 2.2)"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "zhang2024vfclass_c1",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_rebrac_ce",
+   "b": "zhang2024vfclass_rebrac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Gym-MuJoCo, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "80.6",
+   "valor_b": "81.2",
+   "resultado": "a ≈ b",
+   "magnitud": "-0.6 (CE−MSE)",
+   "ubicacion": "Tabla 1, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "los puntajes MSE de ReBRAC se toman de Tarasov et al. (2024a), no se reejecutan; hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "Caída fuerte en random (hc-r 29.5 vs 13.4) compensada en otros."
+  },
+  {
+   "id": "zhang2024vfclass_c2",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_rebrac_ce",
+   "b": "zhang2024vfclass_rebrac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL AntMaze, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "89.4",
+   "valor_b": "76.8",
+   "resultado": "a mejor que b",
+   "magnitud": "+12.6 (CE−MSE)",
+   "ubicacion": "Tabla 2, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "AntMaze: CE usa batch 1024 y lr 0.001 (large-batch) frente a la implementación MSE original sin ello (Q diverge); los puntajes MSE de ReBRAC se toman de Tarasov et al. (2024a), no se reejecutan; hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto atribuye la mejora a que CE mitiga la divergencia de Q; confundido con large-batch."
+  },
+  {
+   "id": "zhang2024vfclass_c3",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_rebrac_ce",
+   "b": "zhang2024vfclass_rebrac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Adroit, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "57.8",
+   "valor_b": "58.6",
+   "resultado": "a ≈ b",
+   "magnitud": "-0.8 (CE−MSE)",
+   "ubicacion": "Tabla 3, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "los puntajes MSE de ReBRAC se toman de Tarasov et al. (2024a), no se reejecutan; hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "zhang2024vfclass_c4",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_iql_ce",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Gym-MuJoCo, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "61.6",
+   "valor_b": "74.1",
+   "resultado": "b mejor que a",
+   "magnitud": "-12.5 (CE−MSE)",
+   "ubicacion": "Tabla 1, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "zhang2024vfclass_c5",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_iql_ce",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL AntMaze, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "16.5",
+   "valor_b": "60.8",
+   "resultado": "b mejor que a",
+   "magnitud": "-44.3 (CE−MSE)",
+   "ubicacion": "Tabla 2, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "CE: 0.0-0.4 en medium y large (no resuelve)."
+  },
+  {
+   "id": "zhang2024vfclass_c6",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_iql_ce",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Adroit, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "50.3",
+   "valor_b": "37.1",
+   "resultado": "a mejor que b",
+   "magnitud": "+13.2 (CE−MSE)",
+   "ubicacion": "Tabla 3, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "Mejora concentrada en pen (pen-h 21.1 vs 108.2). Adroit 'Avg'; 'Avg w/o e' es 5.3 (MSE) vs 16.0 (CE)."
+  },
+  {
+   "id": "zhang2024vfclass_c7",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_lbsac_ce",
+   "b": "zhang2024vfclass_lbsac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Gym-MuJoCo, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "57.8",
+   "valor_b": "74.9",
+   "resultado": "b mejor que a",
+   "magnitud": "-17.1 (CE−MSE)",
+   "ubicacion": "Tabla 1, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE; 4 semillas (LB-SAC)"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "zhang2024vfclass_c8",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_lbsac_ce",
+   "b": "zhang2024vfclass_lbsac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL AntMaze, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "6.8",
+   "valor_b": "3.0",
+   "resultado": "a ≈ b",
+   "magnitud": "+3.8 (CE−MSE)",
+   "ubicacion": "Tabla 2, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE; 4 semillas (LB-SAC)"
+   ],
+   "certeza": "establecido",
+   "nota": "Ambos cerca de cero; solo um es distinto de 0 en ambos (18.25 ± 35.8 MSE vs 41.0 ± 33.2 CE, std enorme): a ≈ b dentro del error."
+  },
+  {
+   "id": "zhang2024vfclass_c9",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_lbsac_ce",
+   "b": "zhang2024vfclass_lbsac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Adroit, fila Avg",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "20.4",
+   "valor_b": "31.6",
+   "resultado": "b mejor que a",
+   "magnitud": "-11.2 (CE−MSE)",
+   "ubicacion": "Tabla 3, fila Avg, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE; 4 semillas (LB-SAC)"
+   ],
+   "certeza": "establecido",
+   "nota": ""
+  },
+  {
+   "id": "zhang2024vfclass_c10",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_rebrac_ce",
+   "b": "zhang2024vfclass_rebrac_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Gym-MuJoCo halfcheetah-random",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "13.4 ± 0.8",
+   "valor_b": "29.5 ± 1.5",
+   "resultado": "b mejor que a",
+   "magnitud": "-16.1 (CE−MSE)",
+   "ubicacion": "Tabla 1, fila hc-r, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "los puntajes MSE de ReBRAC se toman de Tarasov et al. (2024a), no se reejecutan; hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "Tarea representativa: hc-r (halfcheetah-random); el texto señala la caída en random."
+  },
+  {
+   "id": "zhang2024vfclass_c11",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_iql_ce",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL Adroit pen-human",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "108.2 ± 8.4",
+   "valor_b": "21.1 ± 16.8",
+   "resultado": "a mejor que b",
+   "magnitud": "+87.1 (CE−MSE)",
+   "ubicacion": "Tabla 3, fila pen-h, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "Tarea representativa: pen-h (pen-human)."
+  },
+  {
+   "id": "zhang2024vfclass_c12",
+   "eje": "piezas",
+   "a": "zhang2024vfclass_iql_ce",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "D4RL AntMaze medium-play",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+   "valor_a": "0.2 ± 0.4",
+   "valor_b": "73.8 ± 5.4",
+   "resultado": "b mejor que a",
+   "magnitud": "-73.6 (CE−MSE)",
+   "ubicacion": "Tabla 2, fila med-p, columnas MSE y CE",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparámetros del algoritmo fijos (los originales); bins m=101, sigma/zeta=0.75 y vmin/vmax por dataset introducidos con CE"
+   ],
+   "certeza": "establecido",
+   "nota": "Tarea representativa: med-p (medium-play)."
+  },
+  {
+   "id": "zhang2024vfclass_c13",
+   "eje": "tamaño",
+   "a": "zhang2024vfclass_iql_mse",
+   "b": "zhang2024vfclass_iql_mse",
+   "contexto_a": "IQL (MSE), +0 capas críticas adicionales, Gym-MuJoCo",
+   "contexto_b": "IQL (MSE), +4 capas críticas adicionales, Gym-MuJoCo",
+   "tarea": "D4RL Gym-MuJoCo, escalado de MLP del crítico",
+   "dominio": "RL offline (valor Q)",
+   "metrica": "Puntaje normalizado medio (más es mejor)",
+   "valor_a": "74.0",
+   "valor_b": "70.7",
+   "resultado": "a ≈ b",
+   "magnitud": "-3.3 (+4 vs +0)",
+   "ubicacion": "Tabla 12 (Figura 3), IQL, Gym-MuJoCo",
+   "solo_figura": false,
+   "confusores": [],
+   "certeza": "sugerido",
+   "nota": "Contrapartida con CE (IQL+CE): 62.4 (+0) vs 53.4 (+4). El paper concluye que no hay mejora consistente de escalado con CE en MLPs (Sección 4.5)."
+  }
+ ],
+ "notas_generales": "Locus único: objetivo (valor Q). MSE=000000 vs CE HL-Gauss=001000 (arista de la pieza 3 según rúbrica). Se registran las filas Avg por dominio y algoritmo (Tablas 1-3) más tres tareas representativas (hc-r, pen-h, med-p) y un contraste de tamaño. Otras columnas (CE+AT, CE+CT, CE+MT en Tablas 1-3, 16-18; EOP en Tabla 4) comparan CE con CE tuneado, no cambian bits, y no se registran como piezas. Tablas 16-18 repiten MSE y CE de Tablas 1-3 y añaden CE+MT."
+}

@@ -1,0 +1,138 @@
+{
+  "paper_id": "nakhaei2026temporal",
+  "enlace": "https://arxiv.org/abs/2603.02935",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "nakhaei2026temporal_c2",
+      "tarea": "Hopper-mass",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+      "valor_a": "590.6 ± 3.5",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "406.0 ± 116.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c3",
+      "tarea": "Ant-dir",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+      "valor_a": "863.1 ± 36.2",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "784.0 ± 54.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c4",
+      "tarea": "Cheetah-speed",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+      "valor_a": "764.1 ± 39.2",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "647.2 ± 63.3",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c5",
+      "tarea": "Walker-LS",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+      "valor_a": "934.6 ± 20.1",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "944.9 ± 4.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c7",
+      "tarea": "Hopper-mass",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente discretizado, consistencia temporal como clasificación con entropía cruzada (Dis CE); es la configuración por defecto del paper (sus cifras coinciden con la columna Tanh de la Tabla 17)",
+      "valor_a": "590.6 ± 3.5",
+      "condicion_b": "Latente discretizado, pérdida coseno (Dis Cosine)",
+      "valor_b": "429.5 ± 61.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c9",
+      "tarea": "Hopper-mass",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente continuo de 512 dim, sin acotar, consistencia temporal con MSE (Cont MSE)",
+      "valor_a": "578.8 ± 17.8",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "406.0 ± 116.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c11",
+      "tarea": "Cheetah-speed",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente continuo de 512 dim, sin acotar, consistencia temporal con MSE (Cont MSE)",
+      "valor_a": "645.3 ± 127.1",
+      "condicion_b": "Latente acotado con SimNorm (softmax por grupos), pérdida MSE (SimNorm MSE)",
+      "valor_b": "572.2 ± 49.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c12",
+      "tarea": "Hopper-mass",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente acotado con SimNorm (softmax por grupos), pérdida MSE (SimNorm MSE)",
+      "valor_a": "563.6 ± 11.7",
+      "condicion_b": "Latente discretizado, pérdida MSE (Dis MSE)",
+      "valor_b": "406.0 ± 116.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c13",
+      "tarea": "Cheetah-speed",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Latente continuo de 512 dim, sin acotar, consistencia temporal con MSE (Cont MSE)",
+      "valor_a": "645.3 ± 127.1",
+      "condicion_b": "Latente continuo, sin acotar, consistencia con coseno (Cont Cosine)",
+      "valor_b": "735.6 ± 27.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 13, Apéndice C.8"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c14",
+      "tarea": "Ant-dir",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Representación de tarea z discretizada con FSQ",
+      "valor_a": "866.0 ± 46.2",
+      "condicion_b": "Representación de tarea z acotada con Tanh (por defecto)",
+      "valor_b": "863.1 ± 36.2",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 17, Apéndice C.13"
+    },
+    {
+      "afirmacion_id": "nakhaei2026temporal_c15",
+      "tarea": "Finger-speed",
+      "metrica": "retorno medio, 6 semillas, ± IC95% (más es mejor)",
+      "condicion_a": "Representación de tarea z discretizada con FSQ",
+      "valor_a": "950.4 ± 30.4",
+      "condicion_b": "Representación de tarea z acotada con Tanh (por defecto)",
+      "valor_b": "967.4 ± 2.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 17, Apéndice C.13"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "paper_id": "zhu2025contrec",
+  "enlace": "https://arxiv.org/abs/2504.12007",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "zhu2025contrec_c1",
+      "tarea": "Recomendacion secuencial, Beauty (Amazon), HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.0473; NG@10 0.0251",
+      "condicion_b": "Ablacion 'w/ VQ-VAE': el sigma-VAE se sustituye por un VQ-VAE 'vanilla' (argmin al codebook, Eqs. 2-4; token = embedding del codeword c_s)",
+      "valor_b": "HR@10 0.0426; NG@10 0.0236",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/ VQ-VAE'), seccion 4.4; desv. tipica de ContRec en Tabla 2: HR@10 ±0.0017, NG@10 ±0.0011 (5 inferencias, no semillas de entrenamiento)"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c2",
+      "tarea": "Recomendacion secuencial, ML1M, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.1099; NG@10 0.0561",
+      "condicion_b": "Ablacion 'w/ VQ-VAE': el sigma-VAE se sustituye por un VQ-VAE 'vanilla' (argmin al codebook, Eqs. 2-4; token = embedding del codeword c_s)",
+      "valor_b": "HR@10 0.0974; NG@10 0.0488",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/ VQ-VAE'), seccion 4.4; desv. tipica de ContRec en Tabla 2: HR@10 ±0.0066, NG@10 ±0.0039"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c3",
+      "tarea": "Recomendacion secuencial, Beauty, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.0473; NG@10 0.0251",
+      "condicion_b": "Ablacion 'w/ RQ-VAE': el sigma-VAE se sustituye por un RQ-VAE discreto (cuantizacion residual, como en TIGER)",
+      "valor_b": "HR@10 0.0438; NG@10 0.0236",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/ RQ-VAE'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0017, NG@10 ±0.0011"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c4",
+      "tarea": "Recomendacion secuencial, ML1M, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.1099; NG@10 0.0561",
+      "condicion_b": "Ablacion 'w/ RQ-VAE': el sigma-VAE se sustituye por un RQ-VAE discreto (cuantizacion residual, como en TIGER)",
+      "valor_b": "HR@10 0.0996; NG@10 0.0508",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/ RQ-VAE'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0066, NG@10 ±0.0039"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c5",
+      "tarea": "Recomendacion secuencial, Beauty, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.0473; NG@10 0.0251",
+      "condicion_b": "Ablacion 'w/o Tokenizer': el tokenizador propuesto se sustituye por una capa de proyeccion (embeddings basicos continuos directos al LLM)",
+      "valor_b": "HR@10 0.0438; NG@10 0.0237",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o Tokenizer'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0017, NG@10 ±0.0011"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c6",
+      "tarea": "Recomendacion secuencial, ML1M, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.1099; NG@10 0.0561",
+      "condicion_b": "Ablacion 'w/o Tokenizer': el tokenizador propuesto se sustituye por una capa de proyeccion (embeddings basicos continuos directos al LLM)",
+      "valor_b": "HR@10 0.1018; NG@10 0.0511",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o Tokenizer'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0066, NG@10 ±0.0039"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c7",
+      "tarea": "Recomendacion secuencial, Beauty, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.0473; NG@10 0.0251",
+      "condicion_b": "Ablacion 'w/o sigma': 'the regularization coefficient in Eq. (11) is removed' (la descripcion es ambigua: Eq. 11 es el decodificador; se interpreta como quitar el nucleo/regularizacion sigma del latente)",
+      "valor_b": "HR@10 0.0457; NG@10 0.0242",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o sigma'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0017, NG@10 ±0.0011"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c8",
+      "tarea": "Recomendacion secuencial, ML1M, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion ",
+      "valor_a": "HR@10 0.1099; NG@10 0.0561",
+      "condicion_b": "Ablacion 'w/o sigma': 'the regularization coefficient in Eq. (11) is removed' (la descripcion es ambigua: Eq. 11 es el decodificador; se interpreta como quitar el nucleo/regularizacion sigma del latente)",
+      "valor_b": "HR@10 0.1051; NG@10 0.0536",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o sigma'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0066, NG@10 ±0.0039"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c9",
+      "tarea": "Recomendacion secuencial, Beauty, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "Generacion de la preferencia del usuario con cabeza de difusion condicional (DDPM + CFG + Ldisp) sobre el embedding del item objetivo; puntuacion por coseno",
+      "valor_a": "HR@10 0.0473; NG@10 0.0251",
+      "condicion_b": "Ablacion 'w/o Diffusion': la cabeza de difusion se sustituye por una capa de proyeccion (prediccion puntual de la preferencia)",
+      "valor_b": "HR@10 0.0431; NG@10 0.0238",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o Diffusion'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0017, NG@10 ±0.0011"
+    },
+    {
+      "afirmacion_id": "zhu2025contrec_c10",
+      "tarea": "Recomendacion secuencial, ML1M, HR@10 y NDCG@10",
+      "metrica": "HR@10 / NDCG@10 (mas es mejor)",
+      "condicion_a": "Generacion de la preferencia del usuario con cabeza de difusion condicional (DDPM + CFG + Ldisp) sobre el embedding del item objetivo; puntuacion por coseno",
+      "valor_a": "HR@10 0.1099; NG@10 0.0561",
+      "condicion_b": "Ablacion 'w/o Diffusion': la cabeza de difusion se sustituye por una capa de proyeccion (prediccion puntual de la preferencia)",
+      "valor_b": "HR@10 0.1007; NG@10 0.0499",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3 (fila 'w/o Diffusion'), seccion 4.4; desv. tipica Tabla 2: HR@10 ±0.0066, NG@10 ±0.0039"
+    }
+  ]
+}

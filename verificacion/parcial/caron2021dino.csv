@@ -1,0 +1,5 @@
+afirmacion,paper_id,ubicacion,estado,nota
+caron2021dino_c1 · ImageNet top-1 con k-NN (mas es mejor): A = 72.8; B = 52.6,caron2021dino,"Tabla 7, filas 1 y 5 (columna k-NN)",verificada,
+caron2021dino_c2 · ImageNet top-1 con clasificador lineal (mas es mejor): A = 76.1; B = 62.4,caron2021dino,"Tabla 7, filas 1 y 5 (columna Lin.); Tabla 14, filas 1 y 2",verificada,
+caron2021dino_c3 · ImageNet top-1 con clasificador lineal (mas es mejor): A = 72.5; B = 52.6,caron2021dino,"Tabla 14, filas 4 y 9 (Apendice B)",verificada,"Fila 4: CE sin multi-crop, 72.5; fila 9: MSE sin multi-crop, 52.6; el texto cita 'rows (1, 2) and (4, 9)'."
+caron2021dino_c4 · ImageNet top-1 con k-NN (mas es mejor): A = 69.6; B = 43.9,caron2021dino,"Tabla de sharpening (tau_t), Apendice D",verificada,tau_t=0: 43.9; tau_t=0.04: 69.6; el texto dice 'tau -> 0 correspond to the argmax operation'.

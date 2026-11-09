@@ -1,0 +1,360 @@
+{
+  "paper_id": "startclassifying2026",
+  "titulo": "Start Classifying: Categorical Critics for LLM Reinforcement Learning",
+  "enlace": "https://arxiv.org/abs/2608.02181",
+  "version_leida": "v1 (arXiv:2608.02181v1, 3 Aug 2026; COLM 2026)",
+  "condiciones": [
+    {
+      "id": "startclassifying2026_mse",
+      "descripcion": "PPO con crítico escalar (capa lineal w^T h + b) entrenado con MSE sobre el retorno bootstrapped GAE; línea base fuerte (Clip-Higher, token-level loss, critic pretraining, group sampling)",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: el valor va a GAE como escalar, no a una red",
+        "4": "na: el crítico entrega un punto",
+        "5": "el 0.72% de predicciones se recorta al rango binario válido (Tabla 4, 'Clamp'); proyección continua, no redondeo"
+      }
+    },
+    {
+      "id": "startclassifying2026_onehot",
+      "descripcion": "PPO con cabeza categórica (m=101 bins) y objetivo one-hot (σ→0) con entropía cruzada; valor = esperanza",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "bins = soporte de la pérdida, no un código entregado; se entrega la esperanza (decisión de rúbrica, 101 bins sobre [-0.1,1.1], Apéndice A.4/D)",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: el valor decodificado va a GAE/PPO como escalar, no se entrega a una red; el locus es la salida final del crítico",
+        "3": "el texto no da detalles del one-hot más allá de 'sharp one-hot targets' (Sec. 4.2, Tabla 1); se asume mismos 101 bins"
+      }
+    },
+    {
+      "id": "startclassifying2026_twohot",
+      "descripcion": "PPO con cabeza categórica y objetivo two-hot (interpolación entre los dos bins vecinos sobre el soporte de 101 bins) con CE; valor = esperanza",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "bins = soporte de la pérdida, no un código entregado; se entrega la esperanza (decisión de rúbrica, 101 bins sobre [-0.1,1.1], Apéndice A.4/D)",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: el valor decodificado va a GAE/PPO como escalar, no se entrega a una red; el locus es la salida final del crítico"
+      }
+    },
+    {
+      "id": "startclassifying2026_hlgauss",
+      "descripcion": "HL-Gauss PPO: cabeza softmax de 101 bins, objetivo gaussiano suavizado (σ=0.009=0.75Δ), CE; valor = esperanza",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "bins = soporte de la pérdida, no un código entregado; se entrega la esperanza (decisión de rúbrica, 101 bins sobre [-0.1,1.1], Apéndice A.4/D)",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: el valor decodificado va a GAE/PPO como escalar, no se entrega a una red; el locus es la salida final del crítico"
+      }
+    },
+    {
+      "id": "startclassifying2026_bernoulli",
+      "descripcion": "PPO con crítico Bernoulli de 2 bins: predice P(G=1|s) con pérdida de clasificación binaria",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "2 clases, pero lo entregado a GAE es la probabilidad P(G=1|s) (continua), no la clase; 1 solo valdría si se entregara el bin",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: la probabilidad va a GAE como escalar; con K=2 one-hot y vector no se distinguen",
+        "3": "el texto dice 'binary classification loss' (Sec. 5.2); se codifica CE sobre 2 clases"
+      }
+    },
+    {
+      "id": "startclassifying2026_hlgauss_s012",
+      "descripcion": "HL-Gauss PPO con σ=0.012 (Δ)",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "bins = soporte de la pérdida, no un código entregado; se entrega la esperanza (decisión de rúbrica, 101 bins sobre [-0.1,1.1], Apéndice A.4/D)",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: el valor decodificado va a GAE/PPO como escalar, no se entrega a una red; el locus es la salida final del crítico"
+      }
+    },
+    {
+      "id": "startclassifying2026_hlgauss_s024",
+      "descripcion": "HL-Gauss PPO con σ=0.024 (2Δ)",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "bins = soporte de la pérdida, no un código entregado; se entrega la esperanza (decisión de rúbrica, 101 bins sobre [-0.1,1.1], Apéndice A.4/D)",
+        "4": "reduccion: esperanza (el actor solo recibe el escalar; la moda es un diagnóstico auxiliar, Tabla 4)",
+        "5": "no hay proyección del valor propagado; la esperanza es continua",
+        "2": "na: el valor decodificado va a GAE/PPO como escalar, no se entrega a una red; el locus es la salida final del crítico"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "startclassifying2026_c1",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio sobre 5 benchmarks (más es mejor)",
+      "valor_a": "15.88",
+      "valor_b": "18.74",
+      "resultado": "b mejor que a",
+      "magnitud": "+2.86 (paper: ∆ = +2.86; +18% relativo)",
+      "ubicacion": "Tabla 1(a), fila Avg.; Sec. 5.2",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 101 salidas frente a 1 y objetivo suavizado además del cambio de pérdida"
+      ],
+      "certeza": "establecido",
+      "nota": "Por benchmark: AIME24 34.30 vs 35.20; AIME25 18.60 vs 23.80; HMMT 1.00 vs 4.78; BeyondAIME 7.30 vs 8.50; Brumo 18.20 vs 21.40."
+    },
+    {
+      "id": "startclassifying2026_c2",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "pass@256 promedio sobre 5 benchmarks (más es mejor)",
+      "valor_a": "38.48",
+      "valor_b": "48.06",
+      "resultado": "b mejor que a",
+      "magnitud": "+9.58 (paper: ∆ = +9.58)",
+      "ubicacion": "Tabla 1(b), fila Avg.; Sec. 5.2",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 101 salidas frente a 1 y objetivo suavizado"
+      ],
+      "certeza": "establecido",
+      "nota": "Misma tabla y corridas que c1."
+    },
+    {
+      "id": "startclassifying2026_c3",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_onehot",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "15.88",
+      "valor_b": "14.86",
+      "resultado": "mixto",
+      "magnitud": "avg@256: -1.02 para one-hot; pass@256: 38.48 vs 43.55 (+5.07 para one-hot)",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 4.1 y 4.2",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 101 salidas frente a 1"
+      ],
+      "certeza": "establecido",
+      "nota": "avg@256 favorece a MSE y pass@256 favorece al one-hot. El paper lo lee como 'weaker one-hot results': una cabeza multisalida por sí sola no basta (Sec. 4.1)."
+    },
+    {
+      "id": "startclassifying2026_c4",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_twohot",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "15.88",
+      "valor_b": "17.55",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.67 avg@256; pass@256: 38.48 vs 45.00 (+6.52)",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 101 salidas frente a 1"
+      ],
+      "certeza": "establecido",
+      "nota": "Valores pass@256 copiados de Tabla 1(b)."
+    },
+    {
+      "id": "startclassifying2026_c5",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_bernoulli",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "15.88",
+      "valor_b": "15.50",
+      "resultado": "mixto",
+      "magnitud": "avg@256: -0.38 para Bernoulli (el paper dice que no mejora); pass@256: 38.48 vs 45.67 (+7.19)",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 5.2 'What the Bernoulli control isolates'",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 2 salidas frente a 1"
+      ],
+      "certeza": "establecido",
+      "nota": "Con avg@256 la diferencia es pequeña y sin intervalos de error; el paper dice que no mejora avg@256 pero sí pass@256."
+    },
+    {
+      "id": "startclassifying2026_c6",
+      "eje": "piezas",
+      "a": "startclassifying2026_onehot",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "14.86",
+      "valor_b": "18.74",
+      "resultado": "b mejor que a",
+      "magnitud": "+3.88 avg@256; pass@256: 43.55 vs 48.06 (+4.51)",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.; Sec. 4.2",
+      "confusores": [
+        "distancia de Hamming 0: ambos son CE sobre 101 bins; lo que cambia es la construcción del objetivo (one-hot frente a gaussiano σ=0.009), que no es un bit"
+      ],
+      "certeza": "sugerido",
+      "nota": "Eje piezas con distancia 0: indica que la ganancia viene de la construcción del objetivo y no de las piezas codificadas."
+    },
+    {
+      "id": "startclassifying2026_c7",
+      "eje": "piezas",
+      "a": "startclassifying2026_twohot",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "17.55",
+      "valor_b": "18.74",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.19 avg@256; pass@256: 45.00 vs 48.06 (+3.06)",
+      "ubicacion": "Tablas 1(a) y 1(b), fila Avg.",
+      "confusores": [
+        "distancia 0: cambia la construcción del objetivo (two-hot frente a HL-Gauss); sin intervalos de error"
+      ],
+      "certeza": "sugerido",
+      "nota": "Diferencia pequeña sin intervalos de error."
+    },
+    {
+      "id": "startclassifying2026_c8",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen3-4B-Base, mismo protocolo PPO; 5 benchmarks matemáticos",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "15.33",
+      "valor_b": "17.18",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.85 avg@256; pass@256: 53.40 vs 57.13 (+3.73)",
+      "ubicacion": "Tabla 10, fila Avg.; Apéndice B.2",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; cabeza de 101 salidas frente a 1"
+      ],
+      "certeza": "establecido",
+      "nota": "Replicación en otro backbone."
+    },
+    {
+      "id": "startclassifying2026_c9",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Search-R1 con Qwen2.5-7B-Instruct; 7 conjuntos (NQ, TriviaQA, PopQA, HotpotQA, 2Wiki, MuSiQue, Bamboogle)",
+      "metrica": "mean@1 accuracy % promedio (más es mejor)",
+      "valor_a": "44.91",
+      "valor_b": "47.13",
+      "resultado": "b mejor que a",
+      "magnitud": "+2.22 pp (paper: ∆ = +2.22)",
+      "ubicacion": "Tabla 2, fila Avg. (bloque inferior); Sec. 5.3",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; soporte [-1.1, 1.1]"
+      ],
+      "certeza": "establecido",
+      "nota": "Mejora en los 7 conjuntos (de +0.63 en MuSiQue a +5.60 en Bamboogle)."
+    },
+    {
+      "id": "startclassifying2026_c10",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Matemáticas con herramientas, Qwen2.5-7B-Instruct; AIME24 y AIME25",
+      "metrica": "avg@64 promedio (más es mejor)",
+      "valor_a": "37.45",
+      "valor_b": "39.15",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.70 (paper: ∆ = +1.7)",
+      "ubicacion": "Tabla 9, fila Avg.; Apéndice B.1",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; soporte [-1.1, 2.2]"
+      ],
+      "certeza": "establecido",
+      "nota": "AIME24 43.9 vs 44.1 (+0.2, prácticamente igual); AIME25 31.0 vs 34.2."
+    },
+    {
+      "id": "startclassifying2026_c11",
+      "eje": "piezas",
+      "a": "startclassifying2026_mse",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Calibración del crítico sobre prefijos de AIME24 (oráculo V* por 256 continuaciones Monte Carlo), Qwen2.5-Math-7B",
+      "metrica": "Brier (menos es mejor), decodificación por esperanza",
+      "valor_a": "0.2031 (N=7,671)",
+      "valor_b": "0.1637 (N=7,680)",
+      "resultado": "b mejor que a",
+      "magnitud": "-0.0394 (el paper reporta 19.4% de mejora); ECE 0.2612 vs 0.2131; MCE 0.4191 vs 0.3021",
+      "ubicacion": "Tabla 4; Sec. 5.4",
+      "confusores": [
+        "Solo cambia el objetivo del crítico según el paper (Sec. 5.1); no se reportan semillas ni intervalos de error; N difiere ligeramente entre críticos"
+      ],
+      "certeza": "establecido",
+      "nota": "Diagnóstico post hoc del mecanismo, no resultado de tarea. La moda de HL-Gauss (auxiliar) da Brier 0.1470, ECE 0.1160, MCE 0.1624."
+    },
+    {
+      "id": "startclassifying2026_c12",
+      "eje": "piezas",
+      "a": "startclassifying2026_hlgauss_s024",
+      "b": "startclassifying2026_hlgauss",
+      "contexto_a": "",
+      "contexto_b": "",
+      "dominio": "RL para LLM (PPO con recompensa verificable, RLVR)",
+      "solo_figura": false,
+      "tarea": "Qwen2.5-Math-7B, entrenado en DAPO-Math-17K; evaluado en AIME24, AIME25, HMMT, BeyondAIME, Brumo; 1 corrida por celda (no se reportan semillas ni intervalos)",
+      "metrica": "avg@256 promedio (más es mejor)",
+      "valor_a": "16.48",
+      "valor_b": "18.74",
+      "resultado": "b mejor que a",
+      "magnitud": "+2.26 avg@256; pass@256: 44.49 vs 48.06 (+3.57)",
+      "ubicacion": "Tabla 11(a) y 11(b), fila Avg.; Apéndice B.3",
+      "confusores": [
+        "distancia 0: solo cambia el ancho de suavizado σ (2Δ frente a 0.75Δ), que no es un bit"
+      ],
+      "certeza": "sugerido",
+      "nota": "Con σ=Δ (0.012): avg@256 17.00, pass@256 45.99. Sin intervalos de error."
+    }
+  ],
+  "notas_generales": "Locus único: objetivo (valor del crítico PPO). Todas las variantes categóricas se codifican 001000: los bins son soporte de la pérdida y a GAE solo llega la esperanza (reglas de rúbrica para HL-Gauss/two-hot). No se reportan semillas ni intervalos de error en ninguna tabla, así que diferencias pequeñas (p. ej. Bernoulli frente a MSE en avg@256) no son concluyentes. Las comparaciones de pieza 3 aisladas son c1, c2, c4, c8, c9, c10 (distancia de Hamming 1). One-hot frente a HL-Gauss/two-hot (c6, c7) y los σ (c12) son de distancia 0 y apuntan a que la construcción del objetivo, no las piezas, explica parte de la ganancia. No usada como comparación: Tabla 3 y Tabla 12 (asimetría de ventajas MSE 2.63x frente a HL-Gauss 1.02x en AIME24), diagnóstico sin dirección de 'mejor' bien definida. La pista del cribado 'Tabla 10' se verifica (réplica Qwen3-4B)."
+}

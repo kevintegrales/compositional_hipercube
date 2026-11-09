@@ -1,0 +1,30 @@
+{
+  "paper_id": "hafner2021dreamerv2",
+  "enlace": "https://arxiv.org/abs/2010.02193",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "hafner2021dreamerv2_c1",
+      "tarea": "Atari 55 juegos, sticky actions, 200M frames de entorno",
+      "metrica": "Clipped Record Mean (normalizada por récord humano y recortada a 1; más es mejor)",
+      "condicion_a": "DreamerV2: estado estocástico z = 32 variables categóricas de 32 clases (vector binario de 1024 con 32 unos), gradientes straight-through, prior y posterior categóricos con KL, se muestrea z en la imaginación; KL balancing activo (α=0.8)",
+      "valor_a": "0.25 (DreamerV2)",
+      "condicion_b": "DreamerV1/PlaNet-style: z gaussiana diagonal con gradientes de reparametrización, KL gaussiano (versión ligeramente anterior de DreamerV2, con KL balancing); etiquetada 'No Discrete Latents' en Tabla 2 y 'Gaussian' en Figura 5",
+      "valor_b": "0.19 (No Discrete Latents)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (última columna), §3.2; curvas en Figura 5 (panel Latent Variables)"
+    },
+    {
+      "afirmacion_id": "hafner2021dreamerv2_c4",
+      "tarea": "Atari 55 juegos, 200M frames",
+      "metrica": "Clipped Record Mean (más es mejor)",
+      "condicion_a": "DreamerV2: estado estocástico z = 32 variables categóricas de 32 clases (vector binario de 1024 con 32 unos), gradientes straight-through, prior y posterior categóricos con KL, se muestrea z en la imaginación; KL balancing activo (α=0.8)",
+      "valor_a": "0.25 (DreamerV2)",
+      "condicion_b": "DreamerV2 con z categórica pero sin KL balancing (regularizador KL estándar)",
+      "valor_b": "0.16 (No KL Balancing)",
+      "contexto_a": "KL balancing activado (α=0.8)",
+      "contexto_b": "KL balancing desactivado (KL estándar)",
+      "ubicacion": "Tabla 2 (última columna), §3.2; Figura 5 (panel KL Balancing)"
+    }
+  ]
+}

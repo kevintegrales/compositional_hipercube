@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"imani2024histloss_c2 · Test MAE (menos es mejor), media (± error estándar): A = 6.016(±0.022); B = 5.903(±0.010)",imani2024histloss,"Tabla 7 (bloque Song Year, filas ℓ2 y HL-Gauss, columna Test MAE)",verificada,
+"imani2024histloss_c6 · Test MAE (menos es mejor), media (± error estándar): A = 5.947(±0.012); B = 5.903(±0.010)",imani2024histloss,"Tabla 7 (bloque Song Year, filas ℓ2 +Softmax y HL-Gauss, columna Test MAE)",verificada,

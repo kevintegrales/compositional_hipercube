@@ -1,0 +1,126 @@
+{
+  "paper_id": "wang2025speechdisc",
+  "enlace": "https://arxiv.org/abs/2508.17863",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "wang2025speechdisc_c1",
+      "tarea": "ASR LibriSpeech test-clean|test-other, Qwen1.5-0.5B, HuBERT-Large",
+      "metrica": "WER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "4.56 / 9.79",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "4.91 / 6.43",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c2",
+      "tarea": "ASR LibriSpeech test-clean|test-other, Qwen1.5-0.5B, WavLM-Large",
+      "metrica": "WER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "4.72 / 10.45",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "2.92 / 4.61",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c3",
+      "tarea": "ASR LibriSpeech test-clean|test-other, Llama3.1-8B (LoRA), HuBERT-Large",
+      "metrica": "WER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "2.56 / 6.49",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "1.76 / 4.58",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c4",
+      "tarea": "ASR CHiME-4 test (ruido), Qwen1.5-0.5B, HuBERT-Large",
+      "metrica": "WER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "13.35",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "8.62",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c5",
+      "tarea": "Reconocimiento de fonemas LS-100 clean, Qwen1.5-0.5B, WavLM-Large",
+      "metrica": "PER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "9.64",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "12.62",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c6",
+      "tarea": "Reconocimiento de fonemas LS-100 clean, Llama3.1-8B (LoRA), WavLM-Large",
+      "metrica": "PER % (menos es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "7.02",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "10.44",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c7",
+      "tarea": "Reconocimiento de emoción IEMOCAP test, Llama3.1-8B (LoRA), WavLM-Large",
+      "metrica": "Exactitud % (más es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "36.12",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "65.87",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c8",
+      "tarea": "Clasificación de intención SLURP test, Qwen1.5-0.5B, HuBERT-Large",
+      "metrica": "Exactitud % (más es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "57.04",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "76.84",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c9",
+      "tarea": "Traducción GigaST En-Zh|En-De, Llama3.1-8B (LoRA), WavLM-Large",
+      "metrica": "BLEU (más es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "28.62 / 26.87",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "35.17 / 37.20",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    },
+    {
+      "afirmacion_id": "wang2025speechdisc_c10",
+      "tarea": "Detección de palabras clave Speech Commands test|val, Qwen1.5-0.5B, WavLM-Large",
+      "metrica": "Exactitud % (más es mejor)",
+      "condicion_a": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA",
+      "valor_a": "92.87 / 92.45",
+      "condicion_b": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+      "valor_b": "97.76 / 97.36",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sec. 3.2"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "paper_id": "liang2025clam",
+  "enlace": "https://arxiv.org/abs/2505.04999",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "liang2025clam_c1",
+      "tarea": "MetaWorld basado en imágenes, promedio de 4 tareas (Assembly, Bin Pick, Peg Insert, Shelf Place), sin entrenamiento conjunto",
+      "metrica": "tasa de éxito media (más es mejor)",
+      "condicion_a": "Acción latente continua (vector de dimensión 16 en la configuración principal, Tabla IV) sin entrenamiento conjunto del decodificador. Tabla II, filas 'Cont., ¬JT'.",
+      "valor_a": "23% (texto); filas de Tabla II: 0.28 ± 0.04, 0.18 ± 0.03, 0.21 ± 0.08, 0.26 ± 0.06",
+      "condicion_b": "Acción latente discreta por cuantización vectorial (VQ), estilo LAPO, entrenada sin entrenamiento conjunto del decodificador de acciones (¬JT). Ablación de Tabla II, filas 'Disc., ¬JT'.",
+      "valor_b": "16% (texto); filas de Tabla II: 0.15 ± 0.03, 0.12 ± 0.02, 0.18 ± 0.04, 0.19 ± 0.03",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla II (filas 'Disc., ¬JT' y 'Cont., ¬JT'); Finding 2, Sec. VI"
+    },
+    {
+      "afirmacion_id": "liang2025clam_c2",
+      "tarea": "MetaWorld basado en imágenes, 4 tareas, con entrenamiento conjunto del decodificador",
+      "metrica": "tasa de éxito (más es mejor); filas de Tabla II",
+      "condicion_a": "CLAM completo: acción latente continua con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Cont., JT'; es el método principal.",
+      "valor_a": "Assembly 0.69 ± 0.05; Bin Pick 0.82 ± 0.04; Peg Insert 0.57 ± 0.11; Shelf Place 0.88 ± 0.02; promedio 74% (texto)",
+      "condicion_b": "Acción latente discreta por VQ con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Disc., JT'.",
+      "valor_b": "Assembly 0.14 ± 0.04; Bin Pick 0.14 ± 0.03; Peg Insert 0.17 ± 0.03; Shelf Place 0.16 ± 0.04",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla II (filas 'Disc., JT' y 'Cont., JT'); Finding 2, Sec. VI"
+    },
+    {
+      "afirmacion_id": "liang2025clam_c3",
+      "tarea": "MetaWorld Shelf Place, imágenes, sin entrenamiento conjunto",
+      "metrica": "tasa de éxito (más es mejor)",
+      "condicion_a": "Acción latente continua (vector de dimensión 16 en la configuración principal, Tabla IV) sin entrenamiento conjunto del decodificador. Tabla II, filas 'Cont., ¬JT'.",
+      "valor_a": "0.26 ± 0.06",
+      "condicion_b": "Acción latente discreta por cuantización vectorial (VQ), estilo LAPO, entrenada sin entrenamiento conjunto del decodificador de acciones (¬JT). Ablación de Tabla II, filas 'Disc., ¬JT'.",
+      "valor_b": "0.19 ± 0.03",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla II, columna 'Shelf Place'"
+    },
+    {
+      "afirmacion_id": "liang2025clam_c4",
+      "tarea": "MetaWorld Bin Pick, imágenes, con entrenamiento conjunto",
+      "metrica": "tasa de éxito (más es mejor)",
+      "condicion_a": "CLAM completo: acción latente continua con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Cont., JT'; es el método principal.",
+      "valor_a": "0.82 ± 0.04",
+      "condicion_b": "Acción latente discreta por VQ con entrenamiento conjunto del decodificador de acciones (JT). Tabla II, filas 'Disc., JT'.",
+      "valor_b": "0.14 ± 0.03",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla II, columna 'Bin Pick'"
+    }
+  ]
+}

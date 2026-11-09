@@ -1,0 +1,11 @@
+afirmacion,paper_id,ubicacion,estado,nota
+wang2025speechdisc_c1 · WER % (menos es mejor): A = 4.56 / 9.79; B = 4.91 / 6.43,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c2 · WER % (menos es mejor): A = 4.72 / 10.45; B = 2.92 / 4.61,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c3 · WER % (menos es mejor): A = 2.56 / 6.49; B = 1.76 / 4.58,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c4 · WER % (menos es mejor): A = 13.35; B = 8.62,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c5 · PER % (menos es mejor): A = 9.64; B = 12.62,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c6 · PER % (menos es mejor): A = 7.02; B = 10.44,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c7 · Exactitud % (más es mejor): A = 36.12; B = 65.87,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c8 · Exactitud % (más es mejor): A = 57.04; B = 76.84,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c9 · BLEU (más es mejor): A = 28.62 / 26.87; B = 35.17 / 37.20,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,
+wang2025speechdisc_c10 · Exactitud % (más es mejor): A = 92.87 / 92.45; B = 97.76 / 97.36,wang2025speechdisc,"Tabla 1, sec. 3.2",verificada,

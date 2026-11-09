@@ -1,0 +1,169 @@
+{
+  "paper_id": "caron2021dino",
+  "titulo": "Emerging Properties in Self-Supervised Vision Transformers (DINO)",
+  "enlace": "https://arxiv.org/abs/2104.14294",
+  "version_leida": "v2 (24 May 2021)",
+  "condiciones": [
+    {
+      "id": "caron2021dino_ce",
+      "descripcion": "DINO por defecto: la cabeza de proyeccion (MLP + l2 + capa lineal con weight norm) produce K=65536 dimensiones ('prototipos'); el profesor aplica centrado + softmax con temperatura baja (sharpening) y el estudiante softmax; perdida = entropia cruzada H(Pt,Ps) entre ambas distribuciones sobre las K dimensiones (Eq. 2, Algoritmo 1, Secc. 3.1).",
+      "locus": "representacion",
+      "bits": "?11?00",
+      "dudas": {
+        "1": "K=65536=2^16, justo en el umbral log2K<=16 de la rubrica, pero no es un codigo por unidad que reciba una red siguiente ni un presupuesto deliberado: es una distribucion blanda sobre prototipos; el paper no la presenta como control de capacidad (la ablacion de K, Apendice C, muestra poca sensibilidad). No decidible con la rubrica.",
+        "2": "Se codifica 1 siguiendo el caso de factibilidad de la rubrica (capa de prototipos con regularizador de nitidez = vector de probabilidades sobre K indicadores, one-hot blando). Duda: la salida solo la consume la perdida, no una red siguiente (el uso posterior es el backbone, no esta salida), asi que tambien podria leerse como 0 con 'na'.",
+        "3": "CE (KL entre categoricas, Eq. 2) sobre las K dimensiones: cuenta como bit 3 = 1 segun la rubrica (KL entre categoricas), y no es InfoNCE (las K 'clases' son prototipos fijos, no ejemplos del lote). Duda de fondo: no son clases ni bins predefinidos con significado; son pseudo-clases aprendidas sin etiquetas, y el paper no dice que la CE sea el motivo de discretizar. Se deja 1 por la letra de la rubrica (conjunto finito fijo de K salidas).",
+        "4": "El profesor entrega la distribucion categorica completa (sharpened) como objetivo blando y no se muestrea ni se ramifica ni se toma argmax (tau->0 = argmax colapsa, Apendice D). Es 'entrega la distribucion completa' (1) o 'un solo objetivo blando consumido por la perdida' (0); la rubrica no distingue este caso.",
+        "5": "No se proyecta a un elemento discreto: la distribucion se queda blanda (tau_t>0). El argmax solo aparece como limite tau->0 (Apendice D).",
+        "6": "No hay igualdad exacta sobre el locus; Sinkhorn-Knopp/centrado/softmax(batch) son normalizaciones continuas (Tabla 15)."
+      }
+    },
+    {
+      "id": "caron2021dino_mse",
+      "descripcion": "Variante de DINO con perdida MSE sobre salidas del profesor y del estudiante normalizadas l2 (estilo BYOL), sin sharpening ni softmax; se mantiene centrado, momentum y multi-crop (Tabla 7 fila 5; Tabla 14 fila 2; texto Apendice B: 'No sharpening is applied with the MSE criterion').",
+      "locus": "representacion",
+      "bits": "000000",
+      "dudas": {
+        "1": "Vector denso continuo de K=65536 floats sin cuello de botella explicito.",
+        "2": "Vector continuo l2-normalizado: metrica impuesta, sin base de indicadores. Confusor: aqui desaparece el softmax sobre K.",
+        "3": "MSE (regresion) sobre el vector de salida.",
+        "4": "Prediccion puntual.",
+        "5": "Sin proyeccion.",
+        "6": "Sin igualdad exacta."
+      }
+    },
+    {
+      "id": "caron2021dino_argmax",
+      "descripcion": "DINO con tau_t = 0 en el softmax del profesor (sharpening extremo = argmax, objetivo one-hot duro), fila tau_t=0 de la tabla de sharpening del Apendice D.",
+      "locus": "representacion",
+      "bits": "?11?10",
+      "dudas": {
+        "1": "Igual que caron2021dino_ce.",
+        "2": "Igual que caron2021dino_ce.",
+        "3": "CE contra un objetivo one-hot duro: sigue siendo CE.",
+        "4": "Argmax: la rubrica lo codifica 0 (reduccion: argmax); se deja '?' para ser coherente con la condicion base, donde el bit 4 es '?'.",
+        "5": "El texto dice que tau->0 corresponde a la operacion argmax y a distribuciones one-hot duras (Apendice D): el valor propagado como objetivo se reemplaza por un vertice. No se indica si la fila tau_t=0 se implemento como limite numerico o como argmax literal."
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "caron2021dino_c1",
+      "eje": "piezas",
+      "a": "caron2021dino_ce",
+      "b": "caron2021dino_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16, 300 epocas, ImageNet; evaluacion k-NN",
+      "dominio": "aprendizaje auto-supervisado de representaciones (vision)",
+      "metrica": "ImageNet top-1 con k-NN (mas es mejor)",
+      "valor_a": "72.8",
+      "valor_b": "52.6",
+      "resultado": "a mejor que b",
+      "magnitud": "+20.2 puntos (72.8 - 52.6)",
+      "ubicacion": "Tabla 7, filas 1 y 5, Secc. 5.1",
+      "solo_figura": false,
+      "confusores": [
+        "geometria: b no tiene softmax sobre K (salida l2-normalizada continua), cambia tambien el bit 2 (distancia de Hamming 2 si el bit 2 de a es 1)",
+        "sharpening: b no usa temperatura baja del profesor ('No sharpening is applied with the MSE criterion', Apendice B)",
+        "el centrado esta disenado para funcionar junto con sharpening (Apendice B)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Una sola corrida por celda, sin intervalos reportados. Pista del cribado confirmada en cifras; el paper dice que DINO 'sorprendentemente aun funciona' con MSE pero con caida notable."
+    },
+    {
+      "id": "caron2021dino_c2",
+      "eje": "piezas",
+      "a": "caron2021dino_ce",
+      "b": "caron2021dino_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16, 300 epocas, ImageNet; evaluacion lineal",
+      "dominio": "aprendizaje auto-supervisado de representaciones (vision)",
+      "metrica": "ImageNet top-1 con clasificador lineal (mas es mejor)",
+      "valor_a": "76.1",
+      "valor_b": "62.4",
+      "resultado": "a mejor que b",
+      "magnitud": "+13.7 puntos (76.1 - 62.4)",
+      "ubicacion": "Tabla 7, filas 1 y 5, Secc. 5.1; mismas cifras en Tabla 14, filas 1 y 2 (Apendice B)",
+      "solo_figura": false,
+      "confusores": [
+        "geometria: b no tiene softmax sobre K",
+        "sharpening ausente en b (Apendice B)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Misma pareja que c1 con otra metrica de evaluacion; no es evidencia independiente. Tabla 14 repite la cifra."
+    },
+    {
+      "id": "caron2021dino_c3",
+      "eje": "piezas",
+      "a": "caron2021dino_ce",
+      "b": "caron2021dino_mse",
+      "contexto_a": "sin multi-crop",
+      "contexto_b": "sin multi-crop",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16 sin multi-crop, 300 epocas, ImageNet; evaluacion lineal",
+      "dominio": "aprendizaje auto-supervisado de representaciones (vision)",
+      "metrica": "ImageNet top-1 con clasificador lineal (mas es mejor)",
+      "valor_a": "72.5",
+      "valor_b": "52.6",
+      "resultado": "a mejor que b",
+      "magnitud": "+19.9 puntos (72.5 - 52.6)",
+      "ubicacion": "Tabla 14, filas 4 y 9, Apendice B (texto: 'see rows (1, 2) and (4, 9)')",
+      "solo_figura": false,
+      "confusores": [
+        "geometria: b no tiene softmax sobre K",
+        "sharpening ausente en b",
+        "en el texto extraido la fila 9 tiene centrado marcado y sin multi-crop; no se puede confirmar la alineacion de columnas"
+      ],
+      "certeza": "sugerido",
+      "nota": "Posible inconsistencia: el 52.6 de la fila 9 (columna Top-1 lineal, Tabla 14) coincide con el 52.6 que la Tabla 7 da como k-NN de la fila 5 (con multi-crop). No se pudo resolver desde el texto; tratar esta comparacion con cautela."
+    },
+    {
+      "id": "caron2021dino_c4",
+      "eje": "piezas",
+      "a": "caron2021dino_ce",
+      "b": "caron2021dino_argmax",
+      "contexto_a": "tau_t = 0.04",
+      "contexto_b": "tau_t = 0 (argmax)",
+      "tarea": "Pre-entrenamiento SSL de ViT-S, ablacion de la temperatura del profesor; evaluacion k-NN",
+      "dominio": "aprendizaje auto-supervisado de representaciones (vision)",
+      "metrica": "ImageNet top-1 con k-NN (mas es mejor)",
+      "valor_a": "69.6",
+      "valor_b": "43.9",
+      "resultado": "a mejor que b",
+      "magnitud": "+25.7 puntos (69.6 - 43.9)",
+      "ubicacion": "Apendice D, tabla 'Sharpening' (tau_t: 0, 0.02, 0.04, 0.06, 0.08, 0.04->0.07 con k-NN 43.9, 66.7, 69.6, 68.7, 0.1, 69.7); texto: 'tau -> 0 corresponds to the argmax operation'",
+      "solo_figura": false,
+      "confusores": [
+        "el paper no indica las epocas ni la arquitectura exacta de esta tabla en su pie (la tabla no tiene numero)",
+        "tau_t es un hiperparametro continuo: cambia la nitidez, no solo el redondeo",
+        "no se sabe si tau_t=0 se implemento literalmente como argmax"
+      ],
+      "certeza": "sugerido",
+      "nota": "Contraste de pieza 5 (redondear el objetivo del profesor a un vertice) si se acepta la lectura argmax; con tau_t>=0.08 el entrenamiento colapsa (0.1), asi que hay ventana intermedia. Los bits 1 y 4 son '?' en ambas condiciones."
+    },
+    {
+      "id": "caron2021dino_c5",
+      "eje": "tamaño",
+      "a": "caron2021dino_ce",
+      "b": "caron2021dino_ce",
+      "contexto_a": "K = 1024 (log2 K = 10)",
+      "contexto_b": "K = 65536 (log2 K = 16, valor por defecto)",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16, ablacion de la dimension de salida K; evaluacion k-NN",
+      "dominio": "aprendizaje auto-supervisado de representaciones (vision)",
+      "metrica": "ImageNet top-1 con k-NN (mas es mejor)",
+      "valor_a": "67.8",
+      "valor_b": "69.7",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.9 puntos (69.7 - 67.8)",
+      "ubicacion": "Apendice C, tabla 'Output dimension' (K = 1024, 4096, 16384, 65536, 262144 con k-NN 67.8, 69.3, 69.2, 69.7, 69.1)",
+      "solo_figura": false,
+      "confusores": [
+        "el pie de la tabla no da epocas; el texto vecino de la tabla de BN/cabeza usa 100 epocas con ViT-S/16"
+      ],
+      "certeza": "sugerido",
+      "nota": "Variar K cambia el numero de prototipos, no la forma de la representacion: se registra como tamaño, no como arista del bit 1. La diferencia entre 4096 y 262144 (69.3, 69.2, 69.7, 69.1) es <1 punto sin intervalos; el efecto es pequeno y no monotono, y K=262144 (log2 K = 18) cruza el umbral de 16 bits sin degradar de forma clara. Solo un hilo debil sobre capacidad."
+    }
+  ],
+  "notas_generales": "El corpus incluyo el paper por la ablacion CE vs MSE (Tabla 7). La lectura de la rubrica es dudosa: DINO no discretiza en el sentido del capitulo (no hay codigo duro, no hay one-hot entregado a una red), solo usa una distribucion blanda sobre K prototipos. Por eso los bits 1 y 4 de la condicion base son '?' y el bit 2 es 1 solo por el caso de factibilidad 'capa de prototipos' de la rubrica. Ademas la comparacion CE vs MSE no aisla la pieza 3: MSE tambien quita el softmax (bit 2) y el sharpening, y es un contraste de distancia >=2. Ademas, DINO no tiene predictor sobre el locus; el siguiente consumidor es la perdida. Los experimentos no reportan semillas ni intervalos."
+}

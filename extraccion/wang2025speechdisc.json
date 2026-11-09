@@ -1,0 +1,275 @@
+{
+ "paper_id": "wang2025speechdisc",
+ "titulo": "Speech Discrete Tokens or Continuous Features? A Comparative Analysis for Spoken Language Understanding in SpeechLLMs",
+ "enlace": "https://arxiv.org/abs/2508.17863",
+ "version_leida": "v1 (25 Aug 2025)",
+ "condiciones": [
+  {
+   "id": "wang2025speechdisc_disc",
+   "descripcion": "Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA).",
+   "locus": "tokens_entrada",
+   "bits": "110011",
+   "dudas": {
+    "1": "log2(2000)=11 bits por token (<=16); tras BPE el vocabulario es 6000 (12.6 bits), también <=16",
+    "2": "los tokens se tratan 'como símbolos de texto' (sec. 2.1) y entran al LLM como índices; el paper no dice explícitamente que se use una tabla de embeddings nueva/aprendida, se asume por analogía con texto",
+    "3": "na: el locus de entrada no se predice (el LLM predice texto de salida)",
+    "4": "na: el locus de entrada no se predice",
+    "5": "K-means asigna cada trama a un centroide y solo ese índice se propaga, también en inferencia",
+    "6": "dudoso: la de-duplicación (fusionar tokens consecutivos idénticos) y BPE (fusionar pares frecuentes) operan por igualdad exacta de índices dentro del algoritmo; se codifica 1 siguiendo la rúbrica (deduplicación), pero es preprocesamiento y el paper no lo presenta como identidad exacta"
+   }
+  },
+  {
+   "id": "wang2025speechdisc_cont",
+   "descripcion": "Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM.",
+   "locus": "tokens_entrada",
+   "bits": "000000",
+   "dudas": {
+    "3": "na: el locus de entrada no se predice",
+    "4": "na: el locus de entrada no se predice"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "wang2025speechdisc_c1",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ASR LibriSpeech test-clean|test-other, Qwen1.5-0.5B, HuBERT-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "WER % (menos es mejor)",
+   "valor_a": "4.56 / 9.79",
+   "valor_b": "4.91 / 6.43",
+   "resultado": "mixto",
+   "magnitud": "clean: -0.35 abs a favor de discretos; other: +3.36 abs en contra",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mixto: discretos mejores en clean, peores en other."
+  },
+  {
+   "id": "wang2025speechdisc_c2",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ASR LibriSpeech test-clean|test-other, Qwen1.5-0.5B, WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "WER % (menos es mejor)",
+   "valor_a": "4.72 / 10.45",
+   "valor_b": "2.92 / 4.61",
+   "resultado": "b mejor que a",
+   "magnitud": "clean: +1.80 abs; other: +5.84 abs en contra de discretos",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "wang2025speechdisc_c3",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ASR LibriSpeech test-clean|test-other, Llama3.1-8B (LoRA), HuBERT-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "WER % (menos es mejor)",
+   "valor_a": "2.56 / 6.49",
+   "valor_b": "1.76 / 4.58",
+   "resultado": "b mejor que a",
+   "magnitud": "clean: +0.80 abs; other: +1.91 abs en contra de discretos",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "wang2025speechdisc_c4",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ASR CHiME-4 test (ruido), Qwen1.5-0.5B, HuBERT-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "WER % (menos es mejor)",
+   "valor_a": "13.35",
+   "valor_b": "8.62",
+   "resultado": "b mejor que a",
+   "magnitud": "+4.73 abs en contra de discretos",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto señala que los discretos decaen en ruido."
+  },
+  {
+   "id": "wang2025speechdisc_c5",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Reconocimiento de fonemas LS-100 clean, Qwen1.5-0.5B, WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "PER % (menos es mejor)",
+   "valor_a": "9.64",
+   "valor_b": "12.62",
+   "resultado": "a mejor que b",
+   "magnitud": "-2.98 abs a favor de discretos",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Único caso donde los discretos ganan sistemáticamente (todas las escalas y SSL en la tabla)."
+  },
+  {
+   "id": "wang2025speechdisc_c6",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Reconocimiento de fonemas LS-100 clean, Llama3.1-8B (LoRA), WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "PER % (menos es mejor)",
+   "valor_a": "7.02",
+   "valor_b": "10.44",
+   "resultado": "a mejor que b",
+   "magnitud": "-3.42 abs a favor de discretos",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "wang2025speechdisc_c7",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Reconocimiento de emoción IEMOCAP test, Llama3.1-8B (LoRA), WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "Exactitud % (más es mejor)",
+   "valor_a": "36.12",
+   "valor_b": "65.87",
+   "resultado": "b mejor que a",
+   "magnitud": "+29.75 puntos a favor de continuas",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "wang2025speechdisc_c8",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Clasificación de intención SLURP test, Qwen1.5-0.5B, HuBERT-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "Exactitud % (más es mejor)",
+   "valor_a": "57.04",
+   "valor_b": "76.84",
+   "resultado": "b mejor que a",
+   "magnitud": "+19.80 puntos a favor de continuas",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "wang2025speechdisc_c9",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Traducción GigaST En-Zh|En-De, Llama3.1-8B (LoRA), WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "BLEU (más es mejor)",
+   "valor_a": "28.62 / 26.87",
+   "valor_b": "35.17 / 37.20",
+   "resultado": "b mejor que a",
+   "magnitud": "En-Zh +6.55, En-De +10.33 BLEU a favor de continuas",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: la brecha crece con el tamaño del LLM."
+  },
+  {
+   "id": "wang2025speechdisc_c10",
+   "eje": "piezas",
+   "a": "wang2025speechdisc_disc",
+   "b": "wang2025speechdisc_cont",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Detección de palabras clave Speech Commands test|val, Qwen1.5-0.5B, WavLM-Large",
+   "dominio": "Modelos de lenguaje con voz (SpeechLLM)",
+   "metrica": "Exactitud % (más es mejor)",
+   "valor_a": "92.87 / 92.45",
+   "valor_b": "97.76 / 97.36",
+   "resultado": "b mejor que a",
+   "magnitud": "+4.89 test / +4.91 val a favor de continuas",
+   "ubicacion": "Tabla 1, sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "longitud de la secuencia: BPE+de-duplicación acortan la entrada 30%-60% (sec. 2.1) y las continuas se submuestrean k=2 (25 Hz)",
+    "entrada discreta por índice/BPE frente a adaptador lineal; distinto módulo de entrada",
+    "hiperparámetros de cada método optimizados por separado (sec. 3.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  }
+ ],
+ "notas_generales": "Locus: tokens de entrada del LLM. Tabla 1 tiene 8 conjuntos x 2 SSL x 2 LLM; se registran 10 filas representativas (ASR limpio/ruidoso, PR, ER, IC, ST, KS), no todas. Comparación siempre con confusores (longitud por BPE/dedup/submuestreo, módulo de entrada): distancia de Hamming 5 entre bits 110011 y 000000, no ablación limpia. Fig. 2(a) (centroides K-means y tamaño BPE) solo es figura, no se registra como comparación. El paper no aporta contraste de un solo bit. Un hallazgo cualitativo: continuas mejores en general, discretos mejores en PR (fonemas)."
+}

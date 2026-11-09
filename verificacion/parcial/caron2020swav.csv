@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+caron2020swav_c1 · top-1 ImageNet clasificador lineal: A = 73.9; B = 73.3,caron2020swav,"Tabla 13 (derecha), Apéndice C.3 (Soft 73.9, Hard 73.3); Fig. 7 y Secc. 3.1 mencionan el redondeo",verificada,
+caron2020swav_c2 · top-1 ImageNet clasificador lineal: A = 72.8; B = 73.9,caron2020swav,"Tabla 12, Apéndice C.1 (300 prototipos 72.8; 3000 prototipos 73.9)",verificada,
+caron2020swav_c3 · top-1 ImageNet clasificador lineal: A = 73.9; B = 73.8,caron2020swav,"Tabla 12, Apéndice C.1 (3000 prototipos 73.9; 100000 prototipos 73.8)",verificada,

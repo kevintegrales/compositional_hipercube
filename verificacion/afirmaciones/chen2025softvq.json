@@ -1,0 +1,42 @@
+{
+  "paper_id": "chen2025softvq",
+  "enlace": "https://arxiv.org/abs/2412.10958",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "chen2025softvq_c2",
+      "tarea": "ImageNet 256x256, 64 tokens (dim 32), reconstrucción",
+      "metrica": "rFID (menos es mejor)",
+      "condicion_a": "VQ-S (46M): tokenizador 1D con cuantización VQ clásica (vecino más cercano, straight-through), misma receta de entrenamiento que SoftVQ-S; SiT-L entrenado sobre sus latentes (flow matching, MSE sobre velocidad)",
+      "valor_a": "4.04",
+      "condicion_b": "SoftVQ-S (46M), tau = 0.07: asignación blanda sobre el diccionario, z = Softmax(-||z_hat - C||^2 / tau) C (Ec. 4), sin redondeo; término KL H(q) - H(E q) con prior uniforme; SiT-L sobre z",
+      "valor_b": "1.03",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3, sección 4.3"
+    },
+    {
+      "afirmacion_id": "chen2025softvq_c6",
+      "tarea": "ImageNet 256x256, 64 tokens, reconstrucción",
+      "metrica": "rFID (menos es mejor)",
+      "condicion_a": "AE-S (46M): autoencoder 1D continuo sin cuantización, misma receta y mismo SiT-L",
+      "valor_a": "1.64",
+      "condicion_b": "SoftVQ-S (46M), tau = 0.07: asignación blanda sobre el diccionario, z = Softmax(-||z_hat - C||^2 / tau) C (Ec. 4), sin redondeo; término KL H(q) - H(E q) con prior uniforme; SiT-L sobre z",
+      "valor_b": "1.03",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3, sección 4.3"
+    },
+    {
+      "afirmacion_id": "chen2025softvq_c8",
+      "tarea": "SoftVQ-S, ablación de temperatura del softmax, reconstrucción",
+      "metrica": "rFID (menos es mejor)",
+      "condicion_a": "SoftVQ-S (46M), tau = 0.07: asignación blanda sobre el diccionario, z = Softmax(-||z_hat - C||^2 / tau) C (Ec. 4), sin redondeo; término KL H(q) - H(E q) con prior uniforme; SiT-L sobre z",
+      "valor_a": "1.03",
+      "condicion_b": "SoftVQ-S con temperatura tau = 0.001 (asignación casi dura, aproxima vecino más cercano)",
+      "valor_b": "2.03",
+      "contexto_a": "tau = 0.07",
+      "contexto_b": "tau = 0.001",
+      "ubicacion": "Tabla 6 (fila Softmax Temp.), apéndice D.1"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "paper_id": "xu2025gaussianq",
+  "enlace": "https://arxiv.org/abs/2512.06609",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "xu2025gaussianq_c1",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_a": "28.05 (rFID 0.535)",
+      "condicion_b": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_b": "27.61 (rFID 0.529)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c2",
+      "tarea": "ImageNet 256x256, UNet, 1.00 bpp",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_a": "32.75 (rFID 0.294)",
+      "condicion_b": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_b": "32.47 (rFID 0.322)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 1.00 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c3",
+      "tarea": "ImageNet validation, UNet, 1.00 bpp, latente muestreado vs GQ",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_a": "32.61 dB (rFID 0.46; 4.26 bits por latente)",
+      "condicion_b": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_b": "32.11 dB (rFID 0.414; 4 bits por latente)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 16 (App. D.2); Tabla 4 da 32.75 vs 32.11 para las mismas condiciones"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c4",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE continuo sin restricción de tasa, latente muestreado z~q(Z|X) (Tabla 1 fila 'Gaussian VAE'; bpp '≈', sin K)",
+      "valor_a": "28.60 (rFID 0.556)",
+      "condicion_b": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_b": "28.05 (rFID 0.535)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c5",
+      "tarea": "ImageNet 256x256, UNet, 1.00 bpp",
+      "metrica": "rFID↓; también PSNR↑ (dB)",
+      "condicion_a": "Gaussian VAE continuo sin restricción de tasa, latente muestreado z~q(Z|X) (Tabla 1 fila 'Gaussian VAE'; bpp '≈', sin K)",
+      "valor_a": "0.490 (PSNR 32.73)",
+      "condicion_b": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_b": "0.294 (PSNR 32.75)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 1.00 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c6",
+      "tarea": "ImageNet validation, UNet, VAE con TDC, 1.00 bpp",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE (con TDC) decodificando la media posterior µ, 16 bits por latente (Tabla 16)",
+      "valor_a": "32.92 dB (rFID 0.46; 16 bits por latente)",
+      "condicion_b": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+      "valor_b": "32.61 dB (rFID 0.46; 4.26 bits por latente)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 16 (App. D.2)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c7",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian VAE continuo sin restricción de tasa, latente muestreado z~q(Z|X) (Tabla 1 fila 'Gaussian VAE'; bpp '≈', sin K)",
+      "valor_a": "28.60 (rFID 0.556)",
+      "condicion_b": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_b": "27.61 (rFID 0.529)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c8",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_a": "27.61 (rFID 0.529)",
+      "condicion_b": "VQGAN factorizado, K=2^16, m=16, pérdidas codebook+commitment (Tabla 1, 13)",
+      "valor_b": "26.51 (rFID 5.714)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c9",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_a": "27.61 (rFID 0.529)",
+      "condicion_b": "FSQ, niveles 16 por unidad (Tabla 1, 13)",
+      "valor_b": "26.34 (rFID 1.125)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c10",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_a": "27.61 (rFID 0.529)",
+      "condicion_b": "LFQ, K=2^8, m=8, n variable (Tabla 1, 13)",
+      "valor_b": "24.74 (rFID 16.337)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    },
+    {
+      "afirmacion_id": "xu2025gaussianq_c11",
+      "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+      "metrica": "PSNR↑ (dB); también rFID↓",
+      "condicion_a": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+      "valor_a": "27.61 (rFID 0.529)",
+      "condicion_b": "BSQ, K=2^1, m=1, n=16/32/64 (Tabla 1, 13)",
+      "valor_b": "25.62 (rFID 1.080)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)"
+    }
+  ]
+}

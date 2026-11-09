@@ -1,0 +1,42 @@
+{
+  "paper_id": "hansen2024tdmpc2",
+  "enlace": "https://arxiv.org/abs/2310.16828",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "hansen2024tdmpc2_c1",
+      "tarea": "Multitarea, 80 tareas, agentes de 19M parámetros",
+      "metrica": "Normalized score (más es mejor)",
+      "condicion_a": "TD-MPC2 por defecto: recompensa y valor predichos por regresión discreta (entropía cruzada suave con 101 bins, en espacio log-transformado); el valor/recompensa se decodifica para planificar",
+      "valor_a": "54.2",
+      "condicion_b": "Ablación 'Continuous' de la regresión: recompensa y valor por regresión continua (pérdida no especificada en el paper; TD-MPC usa regresión continua)",
+      "valor_b": "49.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Figura 9, panel 'Regression, Multitask (80)' (barras, cifras impresas en la figura); sección 5 'Ablations'"
+    },
+    {
+      "afirmacion_id": "hansen2024tdmpc2_c3",
+      "tarea": "Multitarea, 80 tareas, agentes de 19M parámetros",
+      "metrica": "Normalized score (más es mejor)",
+      "condicion_a": "Latente z proyectado a L simplex de dimensión V=8 con softmax (SimNorm, tau=1), sin LayerNorm previo (barra 'SimNorm' de Figura 9)",
+      "valor_a": "51.0",
+      "condicion_b": "Latente z sin normalización (ablación 'No Norm' de Figura 9)",
+      "valor_b": "46.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Figura 9, panel 'Normalization, Multitask (80)' (barras, cifras impresas)"
+    },
+    {
+      "afirmacion_id": "hansen2024tdmpc2_c4",
+      "tarea": "Multitarea, 80 tareas, agentes de 19M parámetros",
+      "metrica": "Normalized score (más es mejor)",
+      "condicion_a": "TD-MPC2 por defecto: LayerNorm + SimNorm en las capas del modelo, latente en simplex (barra 'LN + SimNorm' de Figura 9)",
+      "valor_a": "54.2",
+      "condicion_b": "Latente z sin normalización (ablación 'No Norm' de Figura 9)",
+      "valor_b": "46.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Figura 9, panel 'Normalization, Multitask (80)' (barras, cifras impresas); sección 3.1: 'SimNorm is essential to the training stability of TD-MPC2'"
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "paper_id": "macfarlane2026nli",
+  "titulo": "Gradient-Based Program Synthesis with Neurally Interpreted Languages",
+  "enlace": "https://arxiv.org/abs/2604.18907",
+  "version_leida": "desconocida (PDF con pie «Published as a conference paper at ICLR 2026»)",
+  "condiciones": [
+    {
+      "id": "macfarlane2026nli_nli",
+      "descripcion": "NLI (inductor + intérprete neuronal recurrente). Programa = T tokens (T=10 en Shift-L/P, T=4 en Comp-I/DeepCoder) sobre un código de K=512 entradas (incluye token skip/no-op), obtenidos con Gumbel-Softmax sin straight-through (Tabla 4); el intérprete recibe E_v^T z_t (matriz de embeddings propia por la distribución sobre el código, Alg. 1 línea 6). Cubre NLI con inferencia base y con Gradient Search (la búsqueda optimiza la representación blanda, sec. 3.4).",
+      "locus": "programa",
+      "bits": "110?00",
+      "dudas": {
+        "3": "na: el programa latente no tiene objetivo propio; solo se entrena por -log p(y|x,z) de la salida (ec. 2) a través de la relajación, más una regularización de reuso de tokens (L_reg, ec. 3). No hay CE sobre el locus.",
+        "4": "El inductor entrega una distribución sobre el código y se le suma ruido Gumbel (entrenamiento y objetivo de búsqueda, sec. 3.4), pero el texto no dice si la «Base Inference (direct encoder output)» aplica ruido ni si se conserva más de una alternativa; la sec. 3.4 dice que se usa la representación blanda, sin muestreo duro. Con ruido es muestreo (1); sin ruido es la distribución entregada entera (también 1 por la rúbrica) o un solo modo (0). No se decide con el texto."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_lpn",
+      "descripcion": "LPN (Latent Program Network): latente continuo único (embedding monolítico del programa), VAE con beta=1e-3 (Tabla 5), d_model 512, sin intérprete recurrente. Se evalúa también con Gradient Search en el latente continuo.",
+      "locus": "programa",
+      "bits": "000000",
+      "dudas": {
+        "1": "Latente continuo con KL gaussiano (beta fija 1e-3, Tabla 5); el paper no lo presenta como control de capacidad (rúbrica: KL gaussiano estándar = 0).",
+        "3": "Pérdida de reconstrucción + KL gaussiano: regresión/KL entre gaussianas, no CE sobre clases del locus. El texto del paper no detalla el objetivo de LPN; se infiere de «VAE Beta» (Tabla 5).",
+        "4": "Gaussiana unimodal (inferido de VAE beta, Tabla 5; el paper no describe el posterior de LPN)."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_dlpn",
+      "descripcion": "D-LPN: LPN con cuello discreto; el codificador produce una secuencia de tokens discretos con Gumbel-Softmax y esa secuencia se antepone a la entrada del decoder (Apéndice B.1). Sin intérprete recurrente; d_model 512 (Tabla 6). Su propósito declarado es separar el efecto del latente discreto del de la ejecución recurrente.",
+      "locus": "programa",
+      "bits": "??0?00",
+      "dudas": {
+        "1": "El paper no da el tamaño del código ni la longitud de la secuencia de D-LPN (la Tabla 6 no tiene esas filas); solo dice «discrete bottleneck, represented as a sequence of tokens». No se puede calcular log2 K.",
+        "2": "Los tokens se «anteponen a la entrada del decoder»; no se dice si entran como índice a una tabla de embeddings propia o como distribución blanda proyectada. Lo más probable es embedding libre (1) pero no está escrito.",
+        "3": "na: igual que NLI, el programa latente solo se entrena por la verosimilitud de la salida a través de Gumbel-Softmax.",
+        "4": "Mismo problema que en NLI: Gumbel-Softmax sin straight-through (Tabla 6); no se dice si en inferencia se muestrea o se entrega la distribución."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_sin_gumbel_inductor",
+      "descripcion": "Ablación «no inductor gumbel» (Figura 3): NLI sin ruido Gumbel en el inductor; el codificador sigue produciendo una distribución sobre el código discreto (sec. 4.3).",
+      "locus": "programa",
+      "bits": "110?00",
+      "dudas": {
+        "3": "na: igual que NLI.",
+        "4": "Quitar el ruido Gumbel cambia muestreo por distribución determinista, pero según la rúbrica entregar la distribución completa también cuenta como 1; el cambio de bit 4 es incierto. El paper tampoco dice cómo se ajusta la temperatura sin ruido."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_sin_programa_discreto",
+      "descripcion": "Ablación «no discrete program» (Figura 3). El paper no define esta ablación; el texto de sec. 4.2 la describe como quitar la discreción de la representación del inductor.",
+      "locus": "programa",
+      "bits": "??0??0",
+      "dudas": {
+        "1": "El paper no explica qué sustituye al programa discreto (¿latente continuo?, ¿softmax sin código?). No se puede decidir.",
+        "2": "Idem: se desconoce la forma de entrega al intérprete.",
+        "3": "na: el programa latente no tiene objetivo propio en ninguna variante descrita.",
+        "4": "Se desconoce la forma de la ablación.",
+        "5": "Se desconoce la forma de la ablación; con Gumbel-Softmax blando el programa no se redondea en NLI base."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_sin_recurrencia",
+      "descripcion": "Ablación «no recurrent execution» (Figura 3): el paper no la describe; se quita la ejecución recurrente token a token del intérprete (sec. 4.2).",
+      "locus": "programa",
+      "bits": "1?0?00",
+      "dudas": {
+        "2": "Sin recurrencia, no se dice cómo recibe el decoder los tokens (probablemente todos a la vez, como D-LPN); no se puede decidir si sigue siendo embedding libre.",
+        "3": "na: igual que NLI.",
+        "4": "Igual que NLI."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_sin_skip",
+      "descripcion": "Ablación «no skip token» (Figura 3): se elimina el token skip dedicado que permite programas más cortos que T; el modelo debe aprender su propio no-op (sec. 4.2).",
+      "locus": "programa",
+      "bits": "110?00",
+      "dudas": {
+        "3": "na: igual que NLI.",
+        "4": "Igual que NLI."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_sin_perdida_encoder",
+      "descripcion": "Ablación «no encoder loss» (Figura 3): se elimina la regularización de reuso de tokens L_reg (ec. 3; coeficiente 1e-5 en Tabla 4).",
+      "locus": "programa",
+      "bits": "110?00",
+      "dudas": {
+        "3": "na: la regularización L_reg es sobre el uso de tokens en el lote, no es CE sobre el locus; no cambia este bit.",
+        "4": "Igual que NLI."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_interp",
+      "descripcion": "Estado intermedio del intérprete de NLI: distribución π_t sobre tokens de salida (Gumbel-Softmax con ruido h_t y temperatura τ, sin straight-through), re-embebida como s_t = E_io^T π_t (Alg. 1, líneas 7-9).",
+      "locus": "estado_interprete",
+      "bits": "?10?00",
+      "dudas": {
+        "1": "El paper no da el tamaño del vocabulario de entrada/salida de E_io en las tareas, así que no se puede calcular log2 K por unidad.",
+        "3": "na: solo la salida final π_T recibe la verosimilitud (ec. 2); los estados intermedios no tienen objetivo propio.",
+        "4": "Hay ruido Gumbel en cada paso, pero se entrega la distribución blanda (no se elige un modo ni se ramifica); no queda claro si cuenta como conservar alternativas.",
+        "5": "Las probabilidades son blandas (τ final 0.5, straight-through False, Tabla 4); no hay reemplazo duro."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_interp_sin_gumbel",
+      "descripcion": "Ablación «no interpreter gumbel» (Figura 3): sin ruido Gumbel en el intérprete.",
+      "locus": "estado_interprete",
+      "bits": "?10?00",
+      "dudas": {
+        "1": "Igual que la condición base del intérprete.",
+        "3": "na: igual que la base del intérprete.",
+        "4": "Quitar el ruido no deja claro si cambia el bit 4 (ver base del intérprete)."
+      }
+    },
+    {
+      "id": "macfarlane2026nli_interp_sin_capa_discreta",
+      "descripcion": "Ablación «no discrete layer» (Figura 3). El paper no la define; la sec. 4.2 la asocia con la discreción de la representación del intérprete (τ_layer, Apéndice D).",
+      "locus": "estado_interprete",
+      "bits": "?????0",
+      "dudas": {
+        "1": "No se define qué reemplaza a la capa discreta.",
+        "2": "Idem.",
+        "3": "No se puede decidir sin saber la forma de la ablación.",
+        "4": "Idem.",
+        "5": "Idem."
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "macfarlane2026nli_c1",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_lpn",
+      "contexto_a": "NLI con Gradient Search",
+      "contexto_b": "LPN con Gradient Search",
+      "tarea": "Generalización composicional OOD, suite propia: Shift-L / Shift-P / Comp-I (secuencias de longitud 20)",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud final en el split OOD (más es mejor), media de 3 semillas",
+      "valor_a": "Shift-L 0.99; Shift-P 1.00; Comp-I 0.91",
+      "valor_b": "Shift-L 0.03; Shift-P 0.00; Comp-I 0.29",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.96 (Shift-L), +1.00 (Shift-P), +0.62 (Comp-I) en exactitud absoluta",
+      "ubicacion": "Tabla 1, sec. 4.1",
+      "solo_figura": false,
+      "confusores": [
+        "arquitectura: intérprete recurrente de longitud variable con token skip (NLI) frente a latente monolítico (LPN)",
+        "tamaño: d_model 128 (NLI) frente a 512 (LPN) (Tablas 4 y 5)",
+        "regularización de reuso de tokens L_reg solo en NLI",
+        "búsqueda: gradiente sobre embeddings con anneal de temperatura y 1024-8192 inicializaciones (Tabla 4) frente a gradiente en el latente continuo",
+        "longitud del programa: variable (hasta T tokens, con skip) frente a un único vector"
+      ],
+      "certeza": "sugerido",
+      "nota": "Se registran las tres divisiones en una sola fila porque la tabla no da media agregada. En ID ambos obtienen 1.00 en las tres. Distancia de Hamming entre las condiciones: al menos 2 (bits 1 y 2), con bit 4 incierto."
+    },
+    {
+      "id": "macfarlane2026nli_c2",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_dlpn",
+      "contexto_a": "NLI con Gradient Search",
+      "contexto_b": "D-LPN con Gradient Search",
+      "tarea": "Generalización composicional OOD, suite propia: Shift-L / Shift-P / Comp-I",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud final en el split OOD (más es mejor), media de 3 semillas",
+      "valor_a": "Shift-L 0.99; Shift-P 1.00; Comp-I 0.91",
+      "valor_b": "Shift-L 0.01; Shift-P 0.00; Comp-I 0.20",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.98 (Shift-L), +1.00 (Shift-P), +0.71 (Comp-I) en exactitud absoluta",
+      "ubicacion": "Tabla 1, sec. 4.1; diseño del baseline en Apéndice B.1",
+      "solo_figura": false,
+      "confusores": [
+        "ejecución: intérprete recurrente token a token con skip (NLI) frente a tokens antepuestos a la entrada del decoder (D-LPN); el paper dice que D-LPN existe justamente para separar el latente discreto de la recurrencia",
+        "tamaño: d_model 128 frente a 512 (Tablas 4 y 6)",
+        "Gumbel en el intérprete solo en NLI (el D-LPN lo lista en Tabla 6, pero su decoder no es recurrente)",
+        "regularización L_reg y token skip solo en NLI",
+        "tamaño del código y longitud de secuencia de D-LPN no reportados"
+      ],
+      "certeza": "sugerido",
+      "nota": "Es el contraste más cercano a «mismas piezas, distinta arquitectura»: ambos tienen programa discreto con Gumbel-Softmax, pero los bits 1 y 2 de D-LPN son desconocidos, así que no se puede afirmar distancia 0. En ID ambos 1.00 en Shift-L y Shift-P y NLI 1.00 frente a 0.99 en Comp-I (Tabla 1)."
+    },
+    {
+      "id": "macfarlane2026nli_c3",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_dlpn",
+      "contexto_a": "NLI sin búsqueda (inferencia base)",
+      "contexto_b": "D-LPN sin búsqueda",
+      "tarea": "Generalización composicional OOD, suite propia: Shift-L / Shift-P / Comp-I",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud final en el split OOD (más es mejor), media de 3 semillas",
+      "valor_a": "Shift-L 0.00; Shift-P 0.00; Comp-I 0.17",
+      "valor_b": "Shift-L 0.02; Shift-P 0.00; Comp-I 0.15",
+      "resultado": "a ≈ b",
+      "magnitud": "",
+      "ubicacion": "Tabla 1, sec. 4.1",
+      "solo_figura": false,
+      "confusores": [
+        "ejecución recurrente con skip (NLI) frente a tokens antepuestos (D-LPN)",
+        "tamaño: d_model 128 frente a 512",
+        "regularización L_reg solo en NLI"
+      ],
+      "certeza": "sugerido",
+      "nota": "Sin búsqueda, la arquitectura de NLI no aporta generalización por sí sola; la ganancia aparece solo con Gradient Search (c2). El paper no da intervalos de confianza, así que «≈» se apoya en que ambas están cerca de 0 y en la lectura del texto («the non-search variants of our model fail to generalise»)."
+    },
+    {
+      "id": "macfarlane2026nli_c4",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_lpn",
+      "contexto_a": "NLI sin búsqueda (inferencia base)",
+      "contexto_b": "LPN sin búsqueda",
+      "tarea": "Generalización composicional OOD, suite propia: Shift-L / Shift-P / Comp-I",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud final en el split OOD (más es mejor), media de 3 semillas",
+      "valor_a": "Shift-L 0.00; Shift-P 0.00; Comp-I 0.17",
+      "valor_b": "Shift-L 0.00; Shift-P 0.00; Comp-I 0.18",
+      "resultado": "a ≈ b",
+      "magnitud": "",
+      "ubicacion": "Tabla 1, sec. 4.1",
+      "solo_figura": false,
+      "confusores": [
+        "arquitectura recurrente con skip frente a latente monolítico",
+        "tamaño: d_model 128 frente a 512",
+        "regularización L_reg solo en NLI"
+      ],
+      "certeza": "sugerido",
+      "nota": "Sin búsqueda no hay diferencia; el texto de sec. 4.1 lo dice explícitamente."
+    },
+    {
+      "id": "macfarlane2026nli_c5",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_sin_gumbel_inductor",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin ruido Gumbel en el inductor",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "76%",
+      "resultado": "a mejor que b",
+      "magnitud": "-21 puntos porcentuales al quitar el ruido",
+      "ubicacion": "Figura 3, sec. 4.2 y 4.3",
+      "solo_figura": false,
+      "confusores": [
+        "cambia solo el ruido Gumbel del inductor, pero el paper no dice cómo se ajusta la temperatura ni si la inferencia incluye ruido",
+        "no se indica si la cifra es la media de las tres divisiones ni cuántas semillas (la Figura 3 solo dice «Test Accuracy (%)»)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Los 97% y 76% aparecen en el texto de sec. 4.3. El 97% coincide con la media de las tres divisiones OOD de NLI Gradient Search en la Tabla 1 (0.99, 1.00, 0.91 → 0.967, cálculo mío), pero el paper no lo afirma. Distancia de Hamming incierta (bit 4 posiblemente igual): el sentido del cambio es «sampling vs distribución determinista»."
+    },
+    {
+      "id": "macfarlane2026nli_c6",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_sin_programa_discreto",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin programa discreto",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "1%",
+      "resultado": "a mejor que b",
+      "magnitud": "-96 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "el paper no define esta ablación (qué reemplaza al programa discreto)",
+        "no se indica si la cifra es media sobre divisiones ni número de semillas"
+      ],
+      "certeza": "sugerido",
+      "nota": "El 1% es la etiqueta impresa en la Figura 3; el texto dice solo «1–5%» para las ablaciones de discreción y recurrencia. No se leyó a ojo ninguna barra. Como los bits de la condición b son mayormente '?', este contraste no fija arista del hipercubo."
+    },
+    {
+      "id": "macfarlane2026nli_c7",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_sin_recurrencia",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin ejecución recurrente",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "2%",
+      "resultado": "a mejor que b",
+      "magnitud": "-95 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "el cambio es arquitectónico (recurrencia y longitud variable), no de piezas; el paper no describe la ablación",
+        "no se indica si la cifra es media sobre divisiones ni número de semillas"
+      ],
+      "certeza": "sugerido",
+      "nota": "El 2% es la etiqueta impresa en la Figura 3; el texto dice «1–5%». Distancia 0 o 1 (bit 2 desconocido): lo que cambia es sobre todo confusor. Consistente con c3 y c4, donde NLI sin búsqueda ≈ baselines sin recurrencia."
+    },
+    {
+      "id": "macfarlane2026nli_c8",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_sin_skip",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin token skip",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "24%",
+      "resultado": "a mejor que b",
+      "magnitud": "-73 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "afecta a la capacidad de representar programas de longitud variable (el skip es un no-op en el código); no cambia ninguna pieza codificada",
+        "el modelo puede aprender su propio no-op (el paper dice que sí, con entrenamiento menos estable)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Los 97% y 24% aparecen en el texto de sec. 4.2. Distancia 0 en piezas: es un contraste de confusor (longitud variable)."
+    },
+    {
+      "id": "macfarlane2026nli_c9",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_nli",
+      "b": "macfarlane2026nli_sin_perdida_encoder",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin pérdida de regularización del encoder (L_reg)",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "66%",
+      "resultado": "a mejor que b",
+      "magnitud": "-31 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "no cambia ninguna pieza codificada (regularizador de reuso de tokens)",
+        "el texto de sec. 4.2 llama a esta caída «a small drop in performance», que no concuerda con 97% a 66% tal como se lee en la etiqueta"
+      ],
+      "certeza": "sugerido",
+      "nota": "El 66% es la etiqueta impresa en la Figura 3 (no figura en el texto). Discrepancia interna a señalar: el texto dice «small drop» y que no afecta en length generalisation. Distancia 0 en piezas."
+    },
+    {
+      "id": "macfarlane2026nli_c10",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_interp",
+      "b": "macfarlane2026nli_interp_sin_gumbel",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin ruido Gumbel en el intérprete",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "5%",
+      "resultado": "a mejor que b",
+      "magnitud": "-92 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.3",
+      "solo_figura": false,
+      "confusores": [
+        "el locus es el estado intermedio del intérprete, no el programa: el programa sigue discreto en ambas",
+        "no se dice cómo cambia la temperatura sin ruido",
+        "no se indica si la cifra es media sobre divisiones ni número de semillas"
+      ],
+      "certeza": "sugerido",
+      "nota": "Los 97% y 5% aparecen en el texto de sec. 4.3. Bits de ambas condiciones coinciden (distancia 0 con bits desconocidos), así que lo que cambia es sobre todo el ruido estocástico."
+    },
+    {
+      "id": "macfarlane2026nli_c11",
+      "eje": "piezas",
+      "a": "macfarlane2026nli_interp",
+      "b": "macfarlane2026nli_interp_sin_capa_discreta",
+      "contexto_a": "NLI base",
+      "contexto_b": "NLI sin capa discreta (intérprete)",
+      "tarea": "Generalización composicional OOD, ablación sobre los conjuntos de la Tabla 1",
+      "dominio": "síntesis de programas por ejemplos",
+      "metrica": "Exactitud OOD en test (%), más es mejor",
+      "valor_a": "97%",
+      "valor_b": "5%",
+      "resultado": "a mejor que b",
+      "magnitud": "-92 puntos porcentuales",
+      "ubicacion": "Figura 3, sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "el paper no define esta ablación",
+        "no se indica si la cifra es media sobre divisiones ni número de semillas"
+      ],
+      "certeza": "sugerido",
+      "nota": "El 5% es la etiqueta impresa en la Figura 3 y cae dentro del «1–5%» que cita el texto. Los bits de la condición b son casi todos '?', así que no fija arista."
+    }
+  ],
+  "notas_generales": "Bit 6 (decidido): NLI no tiene ninguna operación por igualdad exacta sobre los tokens del programa. El inductor solo da logits, la relajación es suave (Gumbel-Softmax sin straight-through), el intérprete embebe E_v^T z_t (lookup/producto con matriz, que la rúbrica asigna al bit 2 y no al 6), el token skip actúa como compuerta lineal (Alg. 1 línea 8) y la búsqueda es por ascenso de gradiente sobre embeddings continuos (sec. 3.4), no enumeración ni caché. La verificación exacta existe solo en el evaluador (exactitud por coincidencia) y la reutilización de los tokens 231/476 (Figura 2) es un hallazgo a posteriori, no una operación del algoritmo. La conjetura del capítulo (VI.3), que la identidad exacta separa NLI de LPN, no se apoya en el mecanismo descrito aquí: en este paper NLI y D-LPN tienen bit 6 = 0. Bit 2 (decidido): el intérprete recibe E_v^T z_t, o sea la distribución blanda sobre el código multiplicada por una matriz de embeddings aprendida, por lo que es base de indicadores (1); en D-LPN el paper no dice cómo entran los tokens (bit 2 '?'). Bit 5: la sec. 3.4 dice explícitamente que se usa la representación blanda y no un muestreo duro, y la Tabla 4 fija Straight-Through = False, así que no hay redondeo en NLI base (0). Variable length: se registra como confusor en c1, c2, c8 (token skip, programas de hasta T tokens frente a un latente único). Se omiten, por no ser contrastes de piezas: NLI base frente a Prior Search frente a Gradient Search (Tabla 1; mismo modelo, cambia solo el procedimiento de inferencia; OOD Shift-L 0.00 / 0.10 / 0.99, Shift-P 0.00 / 0.00 / 1.00, Comp-I 0.17 / 0.23 / 0.91), el escalado de inicializaciones y pasos de gradiente (Figura 4, solo figura), la ablación de duración del annealing (Tabla 8, Shift-L ID: 1k 0.00, 5k 0.41, 10k 1.00; es hiperparámetro de relajación) y DeepCoder (Figura 6, solo barras sin cifras en el texto; compara contra baselines neuro-simbólicos con supervisión de programas). La Figura 3 no dice si la cifra es media sobre las tres divisiones; el 97% de la base coincide con la media de NLI Gradient Search en OOD de la Tabla 1 (cálculo mío: 0.967). Las ablaciones «no discrete program», «no discrete layer» y «no recurrent execution» no se describen en el texto ni en el apéndice, y sus bits quedan en '?'."
+}

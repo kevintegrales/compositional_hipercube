@@ -1,0 +1,424 @@
+{
+ "paper_id": "zou2026lossless",
+ "titulo": "Can Discrete Tokens Serve as Semantically Lossless Representations of Visual Signals?",
+ "enlace": "https://arxiv.org/abs/2610.37662",
+ "version_leida": "desconocida",
+ "condiciones": [
+  {
+   "id": "zou2026lossless_cont",
+   "descripcion": "QwenViT original, características continuas entregadas al VLM (Tabla 2, fila 'Continuous')",
+   "locus": "tokens_entrada",
+   "bits": "000000",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "na/0: vector continuo sin cuello explícito",
+    "2": "na: vector continuo (0)",
+    "5": "na: sin discretización"
+   }
+  },
+  {
+   "id": "zou2026lossless_vq",
+   "descripcion": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+   "locus": "tokens_entrada",
+   "bits": "110010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "2": "índice -> embedding de token nuevo aprendido desde cero (Fig. 3 pie; Sec. 4.1 'newly initialized visual token embeddings') -> 1",
+    "1": "VQ de un solo codebook, C=16,384 => 14 bits por token (<=16) -> 1 (Tabla 2, columna B=14)"
+   }
+  },
+  {
+   "id": "zou2026lossless_simvq",
+   "descripcion": "SimVQ (Zhu et al. 2025b), L=1, C=16,384, 14 bits",
+   "locus": "tokens_entrada",
+   "bits": "110010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "2": "índice -> embedding de token nuevo aprendido desde cero (Fig. 3 pie; Sec. 4.1 'newly initialized visual token embeddings') -> 1",
+    "1": "VQ de un solo codebook, C=16,384 => 14 bits por token (<=16) -> 1 (Tabla 2, columna B=14)",
+    "6": "sin comparaciones exactas en el algoritmo"
+   }
+  },
+  {
+   "id": "zou2026lossless_rvq_odd4",
+   "descripcion": "RVQ de 8 grupos reteniendo solo los 4 grupos impares (Tabla 1), 4x14=56 bits/parche",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_rvq2",
+   "descripcion": "RVQ L=2, B=28",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_rvq4",
+   "descripcion": "RVQ L=4, B=56",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_rvq8",
+   "descripcion": "RVQ L=8, B=112",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_rvq16",
+   "descripcion": "RVQ L=16, B=224",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_pq8",
+   "descripcion": "PQ L=8, B=112 (canales particionados, cuantizados en paralelo)",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_fvq8",
+   "descripcion": "FVQ (propuesto) L=8, B=112; proyecciones densas + codebooks paralelos simétricos",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  },
+  {
+   "id": "zou2026lossless_fvq16",
+   "descripcion": "FVQ L=16, B=224",
+   "locus": "tokens_entrada",
+   "bits": "?10010",
+   "dudas": {
+    "3": "na: los tokens visuales son entrada, no se predicen",
+    "4": "na: el locus no se predice",
+    "1": "1: cada índice lleva log2(16384)=14 bits (<=16), pero cada parche recibe L índices (B=L*14 bits por parche, 28-224). El paper mide la capacidad por parche; no se ve cómo la red combina los L embeddings (suma o concatenación), así que no se puede decidir la unidad. ",
+    "2": "índices mapeados a embeddings de token nuevos, inicializados al azar y aprendidos (Fig. 3, Sec. 3.1) -> tabla propia, bit 2 = 1"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "zou2026lossless_c1",
+   "eje": "piezas",
+   "a": "zou2026lossless_cont",
+   "b": "zou2026lossless_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "64.6",
+   "valor_b": "51.2",
+   "resultado": "a mejor que b",
+   "magnitud": "a-b = 13.4 puntos de Avg.",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y VQ",
+   "solo_figura": false,
+   "confusores": [
+    "tokenizador distinto entrenado aparte (reconstrucción de características congeladas) frente a ruta continua",
+    "embeddings de token nuevos y merger entrenados para el caso discreto",
+    "presupuesto de bits por parche difiere (B=14..224 vs. continuo)",
+    "B=14 bits/parche"
+   ],
+   "certeza": "sugerido",
+   "nota": "OCRBench 676 vs 367; ver misma tabla."
+  },
+  {
+   "id": "zou2026lossless_c2",
+   "eje": "piezas",
+   "a": "zou2026lossless_cont",
+   "b": "zou2026lossless_rvq8",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "64.6",
+   "valor_b": "64.0",
+   "resultado": "a mejor que b",
+   "magnitud": "a-b = 0.6 (sin intervalos de error reportados)",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y RVQ L=8",
+   "solo_figura": false,
+   "confusores": [
+    "tokenizador distinto entrenado aparte (reconstrucción de características congeladas) frente a ruta continua",
+    "embeddings de token nuevos y merger entrenados para el caso discreto",
+    "presupuesto de bits por parche difiere (B=14..224 vs. continuo)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia pequeña, no se reporta varianza; un solo valor por celda. Bit 1 de RVQ en '?'."
+  },
+  {
+   "id": "zou2026lossless_c3",
+   "eje": "piezas",
+   "a": "zou2026lossless_cont",
+   "b": "zou2026lossless_fvq16",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "64.6",
+   "valor_b": "65.3",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 0.7",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y FVQ L=16",
+   "solo_figura": false,
+   "confusores": [
+    "tokenizador distinto entrenado aparte (reconstrucción de características congeladas) frente a ruta continua",
+    "embeddings de token nuevos y merger entrenados para el caso discreto",
+    "presupuesto de bits por parche difiere (B=14..224 vs. continuo)",
+    "FVQ es un cuantizador propuesto distinto (proyecciones + codebooks paralelos)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El paper afirma que FVQ 'iguala' al continuo (Sec. 4.2)."
+  },
+  {
+   "id": "zou2026lossless_c4",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_rvq2",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "51.2",
+   "valor_b": "59.8",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 8.6",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=2",
+   "solo_figura": false,
+   "confusores": [
+    "cuantizador distinto (residual vs único)",
+    "bits por parche 14 vs 28"
+   ],
+   "certeza": "sugerido",
+   "nota": "Aislaría el bit 1 si se adopta la unidad 'parche'; con la unidad 'índice' la distancia es 0."
+  },
+  {
+   "id": "zou2026lossless_c5",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_rvq4",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "51.2",
+   "valor_b": "63.0",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 11.8",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=4",
+   "solo_figura": false,
+   "confusores": [
+    "cuantizador distinto",
+    "bits por parche 14 vs 56"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "zou2026lossless_c6",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_rvq8",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "51.2",
+   "valor_b": "64.0",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 12.8",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=8",
+   "solo_figura": false,
+   "confusores": [
+    "cuantizador distinto",
+    "bits por parche 14 vs 112"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "zou2026lossless_c7",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_pq8",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "51.2",
+   "valor_b": "64.1",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 12.9",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y PQ L=8",
+   "solo_figura": false,
+   "confusores": [
+    "cuantizador distinto (PQ)",
+    "bits por parche 14 vs 112"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "zou2026lossless_c8",
+   "eje": "piezas",
+   "a": "zou2026lossless_rvq8",
+   "b": "zou2026lossless_rvq16",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks, mayor es mejor",
+   "valor_a": "64.0",
+   "valor_b": "64.0",
+   "resultado": "a ≈ b",
+   "magnitud": "0.0",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas RVQ L=8 y L=16",
+   "solo_figura": false,
+   "confusores": [
+    "bits por parche 112 vs 224 (saturación)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma condición de bits; el paper llama a esto saturación (Sec. 2.2)."
+  },
+  {
+   "id": "zou2026lossless_c9",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_rvq_odd4",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, ImageNet val para MSE",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (mayor es mejor) y MSE de reconstrucción de características (menor es mejor)",
+   "valor_a": "Avg. 51.2; MSE 0.027",
+   "valor_b": "Avg. 60.7; MSE 0.246",
+   "resultado": "b mejor que a",
+   "magnitud": "Avg b-a = 9.5, aunque el MSE de b es mayor",
+   "ubicacion": "Tabla 1 (Sec. 2.1), filas VQ y RVQ (Odd)",
+   "solo_figura": false,
+   "confusores": [
+    "distinto presupuesto (14 vs 56 bits/parche)",
+    "RVQ sin el grupo 0 (se omite el componente grueso)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Muestra que el error de reconstrucción no determina el rendimiento; las dos métricas están en la misma celda."
+  },
+  {
+   "id": "zou2026lossless_c10",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_simvq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "51.2",
+   "valor_b": "41.9",
+   "resultado": "a mejor que b",
+   "magnitud": "a-b = 9.3",
+   "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y SimVQ",
+   "solo_figura": false,
+   "confusores": [
+    "método de entrenamiento del codebook (SimVQ) distinto; el mismo B=14"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming 0 con eje piezas: todo es confusor (optimización/utilización de codebook)."
+  },
+  {
+   "id": "zou2026lossless_c11",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_fvq8",
+   "contexto_a": "VQ, B=14",
+   "contexto_b": "FVQ L=8, B=112",
+   "tarea": "Generalización a MoonViT-v2 (Tabla 5)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "38.7",
+   "valor_b": "61.1",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 22.4",
+   "ubicacion": "Tabla 5 (Sec. 4.4), encoder MoonViT-v2, B=14 vs B=112",
+   "solo_figura": false,
+   "confusores": [
+    "FVQ frente a VQ: cuantizador distinto",
+    "bits por parche 14 vs 112"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otro encoder; bit 1 de FVQ en '?'."
+  },
+  {
+   "id": "zou2026lossless_c12",
+   "eje": "piezas",
+   "a": "zou2026lossless_vq",
+   "b": "zou2026lossless_fvq8",
+   "contexto_a": "VQ, B=14",
+   "contexto_b": "FVQ L=8, B=112",
+   "tarea": "Generalización a SigLIP2 (Tabla 5)",
+   "dominio": "VLM, comprensión multimodal con tokens visuales discretos",
+   "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+   "valor_a": "44.7",
+   "valor_b": "53.9",
+   "resultado": "b mejor que a",
+   "magnitud": "b-a = 9.2",
+   "ubicacion": "Tabla 5 (Sec. 4.4), encoder SigLIP2, B=14 vs B=112",
+   "solo_figura": false,
+   "confusores": [
+    "FVQ frente a VQ: cuantizador distinto",
+    "bits por parche 14 vs 112"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  }
+ ],
+ "notas_generales": "Locus: tokens visuales de entrada al LLM (índices -> embeddings nuevos). Locus no predicho: bits 3 y 4 = 0 con 'na'. Bit 1: con L=1 (14 bits por índice) es 1; para L>=2 se deja '?' porque el paper define capacidad por parche (B = L log2 C) y no se ve cómo se combinan los L embeddings en la red. Si la unidad es el índice, todos serían 1 y los contrastes VQ vs multi-codebook tendrían distancia 0 (solo confusor de presupuesto/arquitectura del cuantizador). Bit 5 = 1: asignación por vecino más cercano (Ec. 12) y solo los índices pasan al VLM. Bit 6 = 0: el lookup de embedding no cuenta. Todas las cifras son de una sola corrida sin intervalos. Tabla 8 (posición de cuantización) y Tablas 3, 4 y 6 (comparaciones con otros modelos) no se registran: cambian arquitectura/datos, no piezas."
+}

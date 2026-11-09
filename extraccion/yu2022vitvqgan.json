@@ -1,0 +1,306 @@
+{
+  "paper_id": "yu2022vitvqgan",
+  "titulo": "Vector-quantized Image Modeling with Improved VQGAN",
+  "enlace": "https://arxiv.org/abs/2110.04627",
+  "version_leida": "v3 (5 Jun 2022, ICLR 2022)",
+  "condiciones": [
+    {
+      "id": "yu2022vitvqgan_base",
+      "descripcion": "ViT-VQGAN Base/Base, ViT, discriminador StyleGAN, dim. de búsqueda 32, l2-normalizado, 8192 códigos (fila 1 de la Tabla 4)",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_ss",
+      "descripcion": "ViT-VQGAN Small/Small (resto como base)",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_sl",
+      "descripcion": "ViT-VQGAN Small enc./Large dec. (resto como base)",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_cnn",
+      "descripcion": "Arquitectura CNN (VQGAN) en lugar de ViT; tamaño no especificado en la fila",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_patchgan",
+      "descripcion": "Base/Base ViT con discriminador PatchGAN en lugar de StyleGAN",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_d256",
+      "descripcion": "Base/Base, dim. de búsqueda 256 (sin factorizar efectivamente)",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_d8",
+      "descripcion": "Base/Base, dim. de búsqueda 8",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_d4",
+      "descripcion": "Base/Base, dim. de búsqueda 4",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    },
+    {
+      "id": "yu2022vitvqgan_nol2",
+      "descripcion": "Base/Base, dim. 32, sin normalización l2",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "8192 = 2^13 códigos por token (13 bits ≤ 16), Sec. 3.2; la dimensión de búsqueda (256→4) y la normalización l2 no cambian K, así que no mueven el bit 1",
+        "2": "en la etapa 1 el decodificador recibe el vector del diccionario (tras proyección lineal desde el espacio de búsqueda), con métrica compartida con el codificador → 0. En la etapa 2 los índices entran a una tabla de embeddings propia (sería 1), pero las ablaciones de la Tabla 4 solo miden la etapa 1",
+        "3": "na: en las ablaciones de la etapa 1 el locus no se predice; la etapa 2 usa CE sobre códigos pero no entra en estas comparaciones",
+        "4": "na: ídem; en la etapa 2 se muestrea con temperatura 1.0 (Sec. 3.2) pero no se compara aquí",
+        "5": "vecino más cercano en espacio de búsqueda (Ec. 1)",
+        "6": "sin comparaciones exactas en el algoritmo; el uso del diccionario es una métrica de evaluación"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "yu2022vitvqgan_c1",
+      "eje": "tamaño",
+      "a": "yu2022vitvqgan_base",
+      "b": "yu2022vitvqgan_ss",
+      "contexto_a": "Base/Base",
+      "contexto_b": "Small/Small",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "1.55",
+      "valor_b": "1.99",
+      "resultado": "a mejor que b",
+      "magnitud": "FID +0.44 en Small/Small (+28%)",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), fila 'Model Size'",
+      "solo_figura": false,
+      "confusores": [],
+      "certeza": "establecido",
+      "nota": "Throughput 960 vs 1520. Uso del diccionario (Tabla 4, % de códigos usados en un lote de 256 imágenes de prueba): 96% vs 95%."
+    },
+    {
+      "id": "yu2022vitvqgan_c2",
+      "eje": "tamaño",
+      "a": "yu2022vitvqgan_sl",
+      "b": "yu2022vitvqgan_ss",
+      "contexto_a": "Small/Large",
+      "contexto_b": "Small/Small",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "1.28",
+      "valor_b": "1.99",
+      "resultado": "a mejor que b",
+      "magnitud": "FID +0.71 en Small/Small",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), fila 'Model Size'",
+      "solo_figura": false,
+      "confusores": [],
+      "certeza": "establecido",
+      "nota": "Throughput 384 vs 1520. Uso 95% vs 95%."
+    },
+    {
+      "id": "yu2022vitvqgan_c3",
+      "eje": "tamaño",
+      "a": "yu2022vitvqgan_d256",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "dim. de búsqueda 256",
+      "contexto_b": "dim. de búsqueda 32",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "3.68",
+      "valor_b": "1.55",
+      "resultado": "b mejor que a",
+      "magnitud": "FID -2.13 al pasar de 256 a 32",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), filas 'Codebook Learning'; texto Sec. 5.1",
+      "solo_figura": false,
+      "confusores": [
+        "la normalización l2 y el tamaño de diccionario (8192) se mantienen; solo cambia la dimensión de búsqueda"
+      ],
+      "certeza": "establecido",
+      "nota": "La dimensión de búsqueda no cambia K ni la forma de entrega al decodificador (eje tamaño, distancia 0). Uso del diccionario (Tabla 4, % de códigos usados en un lote de 256 imágenes de prueba): 4% (dim 256) vs 96% (dim 32)."
+    },
+    {
+      "id": "yu2022vitvqgan_c4",
+      "eje": "tamaño",
+      "a": "yu2022vitvqgan_d8",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "dim. de búsqueda 8",
+      "contexto_b": "dim. de búsqueda 32",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "1.52",
+      "valor_b": "1.55",
+      "resultado": "a ≈ b",
+      "magnitud": "FID -0.03 en dim 8",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), filas 'Codebook Learning'",
+      "solo_figura": false,
+      "confusores": [],
+      "certeza": "establecido",
+      "nota": "Diferencia mínima, sin intervalo de error reportado; el texto dice que reducir de 256 a 16 u 8 mejora de forma consistente. Uso 96% vs 96%."
+    },
+    {
+      "id": "yu2022vitvqgan_c5",
+      "eje": "tamaño",
+      "a": "yu2022vitvqgan_d4",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "dim. de búsqueda 4",
+      "contexto_b": "dim. de búsqueda 32",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "3.68",
+      "valor_b": "1.55",
+      "resultado": "b mejor que a",
+      "magnitud": "FID +2.13 en dim 4",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), filas 'Codebook Learning'",
+      "solo_figura": false,
+      "confusores": [],
+      "certeza": "establecido",
+      "nota": "Reducir demasiado empeora: no es monótono. Uso 96% vs 96%."
+    },
+    {
+      "id": "yu2022vitvqgan_c6",
+      "eje": "piezas",
+      "a": "yu2022vitvqgan_nol2",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "sin normalización l2",
+      "contexto_b": "con normalización l2",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "5.44",
+      "valor_b": "1.55",
+      "resultado": "b mejor que a",
+      "magnitud": "FID +3.89 sin l2",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), fila 'Codebook Learning' con l2 = ✗; texto Sec. 5.1",
+      "solo_figura": false,
+      "confusores": [
+        "cambia la métrica de búsqueda (euclídea vs coseno) y la estabilidad de entrenamiento"
+      ],
+      "certeza": "establecido",
+      "nota": "Distancia de Hamming 0 según la rúbrica: la l2 no cambia ninguna pieza (el decodificador sigue recibiendo un vector del diccionario). Se registra por pretender mejorar el uso del código. Uso del diccionario (Tabla 4, % de códigos usados en un lote de 256 imágenes de prueba): 2% (sin l2) vs 96% (con l2). El PDF muestra los símbolos ✓/✗ como 3/7; se leyó 7 = ✗."
+    },
+    {
+      "id": "yu2022vitvqgan_c7",
+      "eje": "piezas",
+      "a": "yu2022vitvqgan_cnn",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "VQGAN CNN",
+      "contexto_b": "ViT-VQGAN Base/Base",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "2.26",
+      "valor_b": "1.55",
+      "resultado": "b mejor que a",
+      "magnitud": "FID +0.71 en CNN",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), fila 'Architecture'",
+      "solo_figura": false,
+      "confusores": [
+        "arquitectura completa distinta; tamaño de la CNN no especificado en la fila",
+        "throughput 946 vs 960"
+      ],
+      "certeza": "sugerido",
+      "nota": "Distancia 0: todo lo que cambia es arquitectura. Uso del diccionario (Tabla 4, % de códigos usados en un lote de 256 imágenes de prueba): 63% (CNN) vs 96% (ViT)."
+    },
+    {
+      "id": "yu2022vitvqgan_c8",
+      "eje": "piezas",
+      "a": "yu2022vitvqgan_patchgan",
+      "b": "yu2022vitvqgan_base",
+      "contexto_a": "discriminador PatchGAN",
+      "contexto_b": "discriminador StyleGAN",
+      "tarea": "Reconstrucción de ImageNet 256×256 con ViT-VQGAN (etapa 1), 500k pasos",
+      "dominio": "tokenización de imágenes (VQGAN)",
+      "metrica": "FID de reconstrucción en validación (menos es mejor)",
+      "valor_a": "3.88",
+      "valor_b": "1.55",
+      "resultado": "b mejor que a",
+      "magnitud": "FID +2.33 con PatchGAN",
+      "ubicacion": "Tabla 4 (ImageNet, reconstrucción, etapa 1), fila 'Architecture'; texto Sec. 5.1",
+      "solo_figura": false,
+      "confusores": [
+        "el discriminador es parte de la pérdida de entrenamiento de la etapa 1"
+      ],
+      "certeza": "establecido",
+      "nota": "Distancia 0: solo cambia el discriminador. Uso del diccionario (Tabla 4, % de códigos usados en un lote de 256 imágenes de prueba): 89% vs 96%. Nótese que PatchGAN tiene mejores l1 y l2 (2.82 / 2.58 vs 3.06 / 3.09) pero peor FID e IS: resultado en FID; las métricas de distancia lo contradicen."
+    }
+  ],
+  "notas_generales": "Todas las ablaciones (Tabla 4) son de la etapa 1 (reconstrucción) con diccionario fijo de 8192 códigos, locus tokens_imagen; ninguna cambia un bit, así que son ejes tamaño o piezas con distancia 0. Las condiciones comparten el mismo vector 100010 (bits 3 y 4 na en la etapa 1). El mecanismo de uso del diccionario (factorización + l2) mejora la reconstrucción y la diversidad en la etapa 2 (texto Sec. 3.2), pero no hay ablación de etapa 2 con FID sobre estas variantes; la Tabla 8 (apéndice) solo varía tamaño de etapa 2. Las comparaciones 1-2 usan filas con encoder/decoder distinto en la misma Tabla 4. La Tabla 3 compara con VQGAN con Gumbel-softmax o jerárquico (otros diccionarios y datos) y no se extrajo por confusores. Los valores de reconstrucción no se interpretan como evidencia de las piezas."
+}

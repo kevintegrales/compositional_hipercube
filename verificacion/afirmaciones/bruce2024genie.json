@@ -1,0 +1,30 @@
+{
+  "paper_id": "bruce2024genie",
+  "enlace": "https://arxiv.org/abs/2402.15391",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "bruce2024genie_c1",
+      "tarea": "Generación de vídeo controlable, Platformers; controlabilidad medida con Δt PSNR",
+      "metrica": "Δt PSNR (más es mejor)",
+      "condicion_a": "Entrada del modelo de acciones latentes (LAM): fotogramas originales en píxeles (continuos, normalizados a [0,1]); Genie final",
+      "valor_a": "1.91 (Pixel-input (Genie), 2.5B parámetros)",
+      "condicion_b": "Entrada del LAM: tokens discretos del tokenizador de vídeo VQ-VAE (z en lugar de x en la Figura 5), 1024 códigos",
+      "valor_b": "1.33 (Token-input, 2.3B parámetros)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sección 3.4 (Design choices for latent action model)"
+    },
+    {
+      "afirmacion_id": "bruce2024genie_c3",
+      "tarea": "Calidad de vídeo, Platformers; FVD",
+      "metrica": "FVD (menos es mejor)",
+      "condicion_a": "Entrada del modelo de acciones latentes (LAM): fotogramas originales en píxeles (continuos, normalizados a [0,1]); Genie final",
+      "valor_a": "40.1 (Pixel-input (Genie), 2.5B parámetros)",
+      "condicion_b": "Entrada del LAM: tokens discretos del tokenizador de vídeo VQ-VAE (z en lugar de x en la Figura 5), 1024 códigos",
+      "valor_b": "38.8 (Token-input, 2.3B parámetros)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, sección 3.4"
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "paper_id": "okada2022dreamingv2",
+  "titulo": "DreamingV2: Reinforcement Learning with Discrete World Models without Reconstruction",
+  "enlace": "https://arxiv.org/abs/2203.00494",
+  "version_leida": "desconocida",
+  "condiciones": [
+    {
+      "id": "okada2022dreamingv2_dreamingv2",
+      "descripcion": "DreamingV2: latente z de 32 categóricas de 32 clases (one-hot), gradiente straight-through, entrenamiento sin reconstrucción (InfoNCE + KL + InfoNCE auxiliar)",
+      "locus": "estado",
+      "bits": "111110",
+      "dudas": {
+        "3": "el prior p(z|h) se entrena con KL categórico (J_KL, Ec. 3) -> 1, pero el objetivo principal del latente es InfoNCE (contrastivo, 0 según rúbrica); se codifica por el KL del predictor",
+        "4": "se muestrea z de la categórica (Sec. III-A); en rollouts de imaginación del RSSM (heredado de DreamerV2), no se ve explícito en este paper",
+        "5": "muestreo de código categórico con straight-through, como DreamerV2",
+        "6": "na: sin comparaciones exactas sobre el latente; el 'identity' de InfoNCE es entre ejemplos del lote"
+      }
+    },
+    {
+      "id": "okada2022dreamingv2_dreamerv2",
+      "descripcion": "DreamerV2: latente categórico 32x32 con reconstrucción, KL categórico",
+      "locus": "estado",
+      "bits": "111110",
+      "dudas": {
+        "4": "prior categórico muestreado en imaginación, heredado de DreamerV2; el paper no lo detalla (Sec. II-B)",
+        "6": "na: sin comparaciones exactas"
+      }
+    },
+    {
+      "id": "okada2022dreamingv2_dreaming",
+      "descripcion": "Dreaming: latente gaussiano/continuo sobre la hiperesfera, sin reconstrucción (InfoNCE+KL), reimplementado sobre el código de DreamingV2",
+      "locus": "estado",
+      "bits": "000000",
+      "dudas": {
+        "1": "no hay presupuesto de capacidad explícito; KL gaussiano estándar -> 0",
+        "5": "proyección continua a la hiperesfera (norma 1), no redondeo; se anota como 'proyección continua' (rúbrica, bit 5)",
+        "6": "na: sin comparaciones exactas"
+      }
+    },
+    {
+      "id": "okada2022dreamingv2_dreamer",
+      "descripcion": "Dreamer: latente gaussiano con reconstrucción, reimplementado sobre el código de DreamerV2",
+      "locus": "estado",
+      "bits": "000000",
+      "dudas": {
+        "6": "na: sin comparaciones exactas"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "okada2022dreamingv2_c1",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreaming",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "UR5-reach",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "776±194",
+      "valor_b": "752±1178",
+      "resultado": "a ≈ b",
+      "magnitud": "+24 (3%); dentro del error",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreaming usa latente continuo sobre la hiperesfera (norma 1) y no un gaussiano genérico (Sec. IV-B)",
+        "el paper reimplementó Dreaming sobre el código de DreamingV2 y hereda KL-balancing, entropía de política, codificador momentum y pérdida contrastiva auxiliar, lo que cambió su rendimiento respecto a [7] (Sec. IV-B)",
+        "la dinámica auxiliar de Dreaming puede ser lineal (como en [7]) y la de DreamingV2 es el RSSM (Sec. III-B); la Tabla I no dice cuál se usó en la columna Dreaming",
+        "pérdida contrastiva InfoNCE sobre el latente en ambos; cambian a la vez varias piezas (distancia de Hamming 5)"
+      ],
+      "certeza": "sugerido",
+      "nota": "El '±1178' de Dreaming está tal cual en la tabla (probable errata). 4 tareas representativas de 15; sin fila agregada en el paper."
+    },
+    {
+      "id": "okada2022dreamingv2_c2",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreaming",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Lift",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "327±150",
+      "valor_b": "174±107",
+      "resultado": "a mejor que b",
+      "magnitud": "+153 (+88%)",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreaming usa latente continuo sobre la hiperesfera (norma 1) y no un gaussiano genérico (Sec. IV-B)",
+        "el paper reimplementó Dreaming sobre el código de DreamingV2 y hereda KL-balancing, entropía de política, codificador momentum y pérdida contrastiva auxiliar, lo que cambió su rendimiento respecto a [7] (Sec. IV-B)",
+        "la dinámica auxiliar de Dreaming puede ser lineal (como en [7]) y la de DreamingV2 es el RSSM (Sec. III-B); la Tabla I no dice cuál se usó en la columna Dreaming",
+        "pérdida contrastiva InfoNCE sobre el latente en ambos; cambian a la vez varias piezas (distancia de Hamming 5)"
+      ],
+      "certeza": "sugerido",
+      "nota": "El texto dice que Dreaming rinde 'significativamente peor' en las tareas distintas de UR5-reach (Sec. IV-B); las desviaciones se solapan parcialmente. 4 tareas representativas de 15; sin fila agregada en el paper."
+    },
+    {
+      "id": "okada2022dreamingv2_c3",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreaming",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Finger-turn-hard",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "484±434",
+      "valor_b": "858±210",
+      "resultado": "b mejor que a",
+      "magnitud": "-374 (-44%)",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreaming usa latente continuo sobre la hiperesfera (norma 1) y no un gaussiano genérico (Sec. IV-B)",
+        "el paper reimplementó Dreaming sobre el código de DreamingV2 y hereda KL-balancing, entropía de política, codificador momentum y pérdida contrastiva auxiliar, lo que cambió su rendimiento respecto a [7] (Sec. IV-B)",
+        "la dinámica auxiliar de Dreaming puede ser lineal (como en [7]) y la de DreamingV2 es el RSSM (Sec. III-B); la Tabla I no dice cuál se usó en la columna Dreaming",
+        "pérdida contrastiva InfoNCE sobre el latente en ambos; cambian a la vez varias piezas (distancia de Hamming 5)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Tabla I, bloque (B) 2D manipulación; el texto lo atribuye a que Dreaming sobre la hiperesfera describe bien ángulos. 4 tareas representativas de 15; sin fila agregada en el paper."
+    },
+    {
+      "id": "okada2022dreamingv2_c4",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreaming",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Walker-walk",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "857±115",
+      "valor_b": "518±76",
+      "resultado": "a mejor que b",
+      "magnitud": "+339 (+65%)",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreaming usa latente continuo sobre la hiperesfera (norma 1) y no un gaussiano genérico (Sec. IV-B)",
+        "el paper reimplementó Dreaming sobre el código de DreamingV2 y hereda KL-balancing, entropía de política, codificador momentum y pérdida contrastiva auxiliar, lo que cambió su rendimiento respecto a [7] (Sec. IV-B)",
+        "la dinámica auxiliar de Dreaming puede ser lineal (como en [7]) y la de DreamingV2 es el RSSM (Sec. III-B); la Tabla I no dice cuál se usó en la columna Dreaming",
+        "pérdida contrastiva InfoNCE sobre el latente en ambos; cambian a la vez varias piezas (distancia de Hamming 5)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (E) locomoción 2D. 4 tareas representativas de 15; sin fila agregada en el paper."
+    },
+    {
+      "id": "okada2022dreamingv2_c5",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamerv2",
+      "b": "okada2022dreamingv2_dreamer",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Reach-duplo",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "149±62",
+      "valor_b": "5±11",
+      "resultado": "a mejor que b",
+      "magnitud": "+144",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreamer es una reimplementación del paper sobre el código de DreamerV2 (Sec. IV-B), no el Dreamer original",
+        "cambian a la vez las piezas 1-5 (Gaussiano frente a categórico 32x32), no una sola"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (A) brazo 3D. Con reconstrucción en ambos. 4 tareas representativas de 15."
+    },
+    {
+      "id": "okada2022dreamingv2_c6",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamerv2",
+      "b": "okada2022dreamingv2_dreamer",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Lift",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "165±126",
+      "valor_b": "134±46",
+      "resultado": "a ≈ b",
+      "magnitud": "+31; dentro del error",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreamer es una reimplementación del paper sobre el código de DreamerV2 (Sec. IV-B), no el Dreamer original",
+        "cambian a la vez las piezas 1-5 (Gaussiano frente a categórico 32x32), no una sola"
+      ],
+      "certeza": "sugerido",
+      "nota": " Con reconstrucción en ambos. 4 tareas representativas de 15."
+    },
+    {
+      "id": "okada2022dreamingv2_c7",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamerv2",
+      "b": "okada2022dreamingv2_dreamer",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Finger-turn-easy",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "498±469",
+      "valor_b": "665±430",
+      "resultado": "a ≈ b",
+      "magnitud": "-167; dentro del error",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreamer es una reimplementación del paper sobre el código de DreamerV2 (Sec. IV-B), no el Dreamer original",
+        "cambian a la vez las piezas 1-5 (Gaussiano frente a categórico 32x32), no una sola"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (B). Con reconstrucción en ambos. 4 tareas representativas de 15."
+    },
+    {
+      "id": "okada2022dreamingv2_c8",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamerv2",
+      "b": "okada2022dreamingv2_dreamer",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Walker-walk",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "951±28",
+      "valor_b": "906±70",
+      "resultado": "a ≈ b",
+      "magnitud": "+45; desviaciones solapadas",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "Dreamer es una reimplementación del paper sobre el código de DreamerV2 (Sec. IV-B), no el Dreamer original",
+        "cambian a la vez las piezas 1-5 (Gaussiano frente a categórico 32x32), no una sola"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (E); el texto dice que DreamerV2 supera a las otras en locomoción 2D, pero frente a Dreamer la diferencia es pequeña. Con reconstrucción en ambos. 4 tareas representativas de 15."
+    },
+    {
+      "id": "okada2022dreamingv2_c9",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreamerv2",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Lift",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "327±150",
+      "valor_b": "165±126",
+      "resultado": "a mejor que b",
+      "magnitud": "+162 (+98%)",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "reconstrucción: DreamingV2 es libre de reconstrucción (InfoNCE) y DreamerV2 reconstruye; los bits del latente son iguales",
+        "pérdida contrastiva auxiliar y codificador momentum solo en DreamingV2"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (A). Distancia de Hamming 0 en el latente: la diferencia es todo confusor (reconstrucción)."
+    },
+    {
+      "id": "okada2022dreamingv2_c10",
+      "eje": "piezas",
+      "a": "okada2022dreamingv2_dreamingv2",
+      "b": "okada2022dreamingv2_dreamerv2",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Walker-walk",
+      "dominio": "RL basado en modelo (mundo latente RSSM, pixeles)",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "valor_a": "857±115",
+      "valor_b": "951±28",
+      "resultado": "b mejor que a",
+      "magnitud": "-94 (-10%)",
+      "ubicacion": "Tabla I, Sec. IV-B",
+      "solo_figura": false,
+      "confusores": [
+        "reconstrucción: DreamingV2 es libre de reconstrucción (InfoNCE) y DreamerV2 reconstruye; los bits del latente son iguales",
+        "pérdida contrastiva auxiliar y codificador momentum solo en DreamingV2"
+      ],
+      "certeza": "sugerido",
+      "nota": "Bloque (E); el texto dice que DreamerV2 superó a las otras en locomoción 2D (Sec. IV-B). Las desviaciones se solapan. Distancia de Hamming 0 en el latente: la diferencia es todo confusor (reconstrucción)."
+    }
+  ],
+  "notas_generales": "La Tabla I (Sec. IV-B) cruza latente (discreto/continuo) x reconstrucción (con/sin). Los pares que difieren solo en el latente son DreamingV2 vs Dreaming (sin reconstrucción) y DreamerV2 vs Dreamer (con reconstrucción); en ambos cambian a la vez las piezas 1-5 (distancia 5), así que no aíslan una pieza, y los confusores se listan en cada fila. Los pares DreamingV2 vs DreamerV2 tienen Hamming 0 en el latente y miden la reconstrucción (confusor). No se registran la Tabla II (horizonte de overshooting K del objetivo contrastivo, no horizonte de rollout) ni la Tabla III (dinámica auxiliar lineal vs RSSM); ninguna cambia bits. El paper no da fila agregada: se eligieron 4 tareas por par y direcciones mixtas; Dreaming gana en 2D manipulación (Reacher-hard 743±346, Finger-turn-hard 858±210) y DreamerV2 en locomoción 2D. Las magnitudes de los '≈' usan el criterio de solape de desviaciones estándar."
+}

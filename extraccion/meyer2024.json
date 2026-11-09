@@ -1,0 +1,390 @@
+{
+  "paper_id": "meyer2024",
+  "titulo": "Harnessing Discrete Representations for Continual Reinforcement Learning",
+  "enlace": "https://arxiv.org/abs/2312.01203",
+  "version_leida": "v3 (13 Jul 2024)",
+  "condiciones": [
+    {
+      "id": "meyer2024_wm_onehot",
+      "descripcion": "Modelo de mundo (MLP con capa de embedding) sobre códigos de un VQ-VAE entregados como multi-one-hot (k^2 vectores de l=64 en §3.2.3; l=1024 en Figura 2); entrenado con entropía cruzada por vector de logits y con 4 pasos de hallucinated replay; en cada paso del rollout los logits se pasan por argmax y se reconvierten a one-hot antes de reaplicar el modelo (Figura 11); el azar se modela con un vector de resultado categórico muestreado (Apéndice B).",
+      "locus": "estado",
+      "bits": "111110",
+      "dudas": {
+        "4": "reduccion: argmax sobre los logits del estado (Figura 11), pero el modelo recibe un vector de resultado categórico (32 bins, Apéndice B, Tabla 2) que se MUESTREA al usar el modelo; se codifica 1 por el muestreo del resultado. Apéndice B dice que es un método aplicado a «nuestros modelos» (§3.1), así que se asume que vale igual para todas las condiciones de modelo de mundo y se cancela en los contrastes.",
+        "3": "La nota al pie 3 (§3.1) dice que entrenar el modelo discreto con error cuadrático «hizo poca diferencia» en la exactitud final, sin cifra, tabla ni figura: no se registra como comparación.",
+        "5": "Redondeo explícito en el rollout: argmax de logits a one-hot, y ese valor es el que se propaga (Figura 11, Apéndice G). Confirma 111110 frente a la preliminar 111?10 / 111??0 de la rúbrica.",
+        "6": "Sin igualdad exacta en el algoritmo; los estados únicos contables (Tabla 4) solo los usa el evaluador (KL entre distribuciones de estados)."
+      }
+    },
+    {
+      "id": "meyer2024_wm_quantizado",
+      "descripcion": "Mismo VQ-VAE (64 embeddings de dimensión 64), pero el modelo de mundo recibe los vectores del diccionario cuantizados (continuos elemento a elemento); entrenado con error cuadrático; por lo demás mismo procedimiento (§3.2.3).",
+      "locus": "estado",
+      "bits": "1001?0",
+      "dudas": {
+        "4": "ver wm_onehot: se asume el mismo vector de resultado categórico muestreado (Apéndice B, aplicado a todos los modelos); misma salvedad.",
+        "5": "El paper no dice si, al propagar el rollout, la salida continua del modelo se proyecta al vector más cercano del diccionario; solo dice que es «discreto en el sentido de que cada uno puede tomar un número finito de valores» (§3.2.3). No permite decidir."
+      }
+    },
+    {
+      "id": "meyer2024_wm_denso",
+      "descripcion": "Modelo de mundo continuo (3 capas de 64 unidades, 32 en crossing; ReLU) sobre el latente de un autoencoder vanilla; pérdida de error cuadrático; con 4 pasos de hallucinated replay (§3.1).",
+      "locus": "estado",
+      "bits": "000100",
+      "dudas": {
+        "4": "Cuenta por el vector de resultado categórico muestreado (Apéndice B), igual que en las otras condiciones de modelo de mundo. La rúbrica preliminar daba 000000; con el método de Antonoglou et al. aplicado a todos los modelos, lo coherente con la rúbrica es 1.",
+        "6": "Evaluador cuenta estados; el algoritmo no compara por igualdad."
+      }
+    },
+    {
+      "id": "meyer2024_wm_fta",
+      "descripcion": "Modelo de mundo continuo sobre el latente de un autoencoder con activación FTA (esparso, continuo; d=64, k=16 tiles); error cuadrático (§3.1, Apéndice C).",
+      "locus": "estado",
+      "bits": "100100",
+      "dudas": {
+        "1": "Esparsidad impuesta (FTA) cuenta como bit 1 por decisión de la rúbrica (discrepa con la Tabla 3 del capítulo).",
+        "2": "FTA entrega un vector con métrica (bit 2 = 0 por la rúbrica); el paper lo describe como «fuzzy one-hot» pero es continuo.",
+        "4": "Mismo supuesto que en wm_denso (resultado categórico muestreado)."
+      }
+    },
+    {
+      "id": "meyer2024_rl_vq",
+      "descripcion": "Política y valor PPO (MLP 2x256) que reciben la representación multi-one-hot de un VQ-VAE (k^2=36 vectores, l=256, 9216 dimensiones) entrenado aparte con pérdida de reconstrucción (§4, Apéndice D).",
+      "locus": "estado",
+      "bits": "110010",
+      "dudas": {
+        "3": "na: el locus no se predice en la tarea de RL libre de modelo; la pérdida del autoencoder es reconstrucción.",
+        "4": "na: sin predictor del locus en esta tarea.",
+        "5": "El valor que recibe la política es el one-hot del índice del embedding más cercano (Apéndice A, ec. 5).",
+        "1": "l=256 implica 8 bits por unidad."
+      }
+    },
+    {
+      "id": "meyer2024_rl_fta",
+      "descripcion": "Política y valor PPO sobre la representación de un autoencoder con FTA (d=256, k=8 tiles, 2048 dimensiones post-activación) (Apéndice D).",
+      "locus": "estado",
+      "bits": "100000",
+      "dudas": {
+        "3": "na: el locus no se predice en esta tarea.",
+        "4": "na: sin predictor del locus en esta tarea.",
+        "1": "Esparsidad impuesta, decisión de la rúbrica.",
+        "2": "Vector continuo con métrica."
+      }
+    },
+    {
+      "id": "meyer2024_rl_denso",
+      "descripcion": "Política y valor PPO sobre el latente denso (d=256) de un autoencoder vanilla entrenado con reconstrucción (Apéndice D).",
+      "locus": "estado",
+      "bits": "000000",
+      "dudas": {
+        "3": "na: el locus no se predice en esta tarea.",
+        "4": "na: sin predictor del locus en esta tarea."
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "meyer2024_c1",
+      "eje": "piezas",
+      "a": "meyer2024_wm_onehot",
+      "b": "meyer2024_wm_quantizado",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Aprendizaje de modelo de mundo en Minigrid, rollouts de 30 pasos; mismo VQ-VAE, 64 embeddings de dim. 64, misma forma de latente",
+      "dominio": "RL basado en modelo",
+      "metrica": "KL media entre la distribución de estados real y la inducida por el modelo (menos es mejor), IC 95% sobre 20 corridas",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 4, sección 3.2.3",
+      "solo_figura": true,
+      "confusores": [
+        "pérdida: entropía cruzada en a, error cuadrático en b (el paper lo señala: «the quantized model is trained with the squared error loss»)",
+        "geometría de entrega: one-hot frente a vector del diccionario",
+        "posible redondeo distinto (bit 5 en b indeciso)"
+      ],
+      "certeza": "establecido",
+      "nota": "El texto dice «multi-one-hot representations vastly outperform quantized representations»; sin cifras en el texto. Control del contenido informativo (mismo VQ-VAE), pero cambian juntas al menos las piezas 2 y 3 (y quizá la 5), así que el resultado no se atribuye a una pieza sola. No se aclara en qué entornos de Minigrid se corrió; la figura tiene la línea de base uniforme."
+    },
+    {
+      "id": "meyer2024_c2",
+      "eje": "piezas",
+      "a": "meyer2024_wm_onehot",
+      "b": "meyer2024_wm_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Modelo de mundo en Minigrid crossing y door key (empty: ambos casi perfectos), rollouts de 30 pasos",
+      "dominio": "RL basado en modelo",
+      "metrica": "KL media entre distribuciones de estados real e inducida (menos es mejor), IC 95% sobre 20 corridas",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 2, sección 3.2.1 (visualizaciones en Figuras 12 y 13, Apéndice G)",
+      "solo_figura": true,
+      "confusores": [
+        "autoencoder distinto: VQ-VAE con pérdida de commitment frente a autoencoder vanilla",
+        "tamaño del latente: 6144 o 9216 valores (one-hot) frente a d=256 o 1024 (denso)",
+        "pérdida CE frente a MSE",
+        "embedding de entrada en el modelo discreto"
+      ],
+      "certeza": "sugerido",
+      "nota": "El texto dice que la brecha se ensancha de empty a crossing y a door key. En empty «all of the methods perform the same» (VQ-VAE y vanilla casi cero). El modelo continuo falla en transiciones poco frecuentes en los datos (cruzar el hueco, recoger la llave, pasar la puerta; crossing: KL crece desde el paso ~14)."
+    },
+    {
+      "id": "meyer2024_c3",
+      "eje": "piezas",
+      "a": "meyer2024_wm_fta",
+      "b": "meyer2024_wm_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Modelo de mundo en Minigrid crossing y door key, rollouts de 30 pasos",
+      "dominio": "RL basado en modelo",
+      "metrica": "KL media entre distribuciones de estados real e inducida (menos es mejor)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a ≈ b",
+      "magnitud": "",
+      "ubicacion": "Figura 2, sección 3.2.1 y 3.2.2",
+      "solo_figura": true,
+      "confusores": [
+        "dimensión del latente y número de tiles distintos tras barrido (d=64,k=16 frente a d=64/256/1024)",
+        "rangos de las tiles de FTA"
+      ],
+      "certeza": "sugerido",
+      "nota": "El texto agrupa a los dos modelos continuos (Vanilla AE y FTA AE) como incapaces de predecir las transiciones raras; no declara explícitamente que sean iguales entre sí. Dirección tomada de esa lectura agrupada; sin cifras."
+    },
+    {
+      "id": "meyer2024_c4",
+      "eje": "tamaño",
+      "a": "meyer2024_wm_denso",
+      "b": "meyer2024_wm_denso",
+      "contexto_a": "modelo de mundo grande (más unidades ocultas por capa)",
+      "contexto_b": "modelo de mundo pequeño (menos unidades ocultas por capa)",
+      "tarea": "Modelo de mundo en Minigrid, KL media sobre 30 pasos, tamaño del modelo variado con el latente re-ajustado por tamaño",
+      "dominio": "RL basado en modelo",
+      "metrica": "Mediana de KL entre distribuciones de estados, promediada sobre 30 pasos (menos es mejor), IC 95% sobre 20 corridas",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 3, sección 3.2.2",
+      "solo_figura": true,
+      "confusores": [
+        "se re-ajusta la dimensión del latente de cada autoencoder para cada tamaño (Apéndice C)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Texto: «the performance of all methods become indistinguishable beyond a certain size»; al reducir el modelo los modelos continuos se degradan más rápido. No dice en la prosa qué panel (entorno) corresponde; se registra el patrón general descrito en el texto."
+    },
+    {
+      "id": "meyer2024_c5",
+      "eje": "tamaño",
+      "a": "meyer2024_wm_onehot",
+      "b": "meyer2024_wm_onehot",
+      "contexto_a": "modelo de mundo grande",
+      "contexto_b": "modelo de mundo pequeño",
+      "tarea": "Modelo de mundo en Minigrid, KL media sobre 30 pasos, tamaño del modelo variado",
+      "dominio": "RL basado en modelo",
+      "metrica": "Mediana de KL entre distribuciones de estados, promediada sobre 30 pasos (menos es mejor)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a ≈ b",
+      "magnitud": "",
+      "ubicacion": "Figura 3, sección 3.2.2",
+      "solo_figura": true,
+      "confusores": [
+        "el latente VQ se mantiene según Apéndice C; solo cambia el MLP del modelo de mundo"
+      ],
+      "certeza": "sugerido",
+      "nota": "El texto dice que los modelos continuos se degradan más rápido al encoger el modelo y que el VQ-VAE aprende más con capacidad limitada; no afirma que el VQ-VAE no se degrade. Se registra a ≈ b solo como lectura prudente; verificar en la Figura 3. El contraste informativo es c4 frente a c5."
+    },
+    {
+      "id": "meyer2024_c6",
+      "eje": "horizonte",
+      "a": "meyer2024_wm_denso",
+      "b": "meyer2024_wm_denso",
+      "contexto_a": "pasos tempranos del rollout (antes de ~14, crossing)",
+      "contexto_b": "pasos tardíos del rollout (hacia 30, crossing)",
+      "tarea": "Modelo de mundo en Minigrid crossing, política que explora el lado derecho",
+      "dominio": "RL basado en modelo",
+      "metrica": "KL media por paso entre distribuciones de estados (menos es mejor)",
+      "valor_a": "solo figura",
+      "valor_b": "solo figura",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Figura 2, sección 3.2.1",
+      "solo_figura": true,
+      "confusores": [],
+      "certeza": "sugerido",
+      "nota": "El texto afirma que para los modelos continuos (Vanilla AE y FTA AE) en crossing la KL aumenta de forma estable desde el paso ~14, porque rara vez cruzan el hueco del muro. Los estados en los rollouts son discretos solo para el modelo one-hot."
+    },
+    {
+      "id": "meyer2024_c7",
+      "eje": "piezas",
+      "a": "meyer2024_rl_vq",
+      "b": "meyer2024_rl_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid crossing (layout aleatorizado cada 40 000 pasos), PPO retrasado hasta que los autoencoders convergen",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "674 ± 21",
+      "valor_b": "382 ± 33",
+      "resultado": "a mejor que b",
+      "magnitud": "+292 (a es 1.76 veces b)",
+      "ubicacion": "Tabla 1, sección 4.2 (Figura 6a-b)",
+      "solo_figura": false,
+      "confusores": [
+        "autoencoder distinto (VQ-VAE con commitment frente a vanilla)",
+        "tamaño del latente: 9216 frente a 256 valores",
+        "hiperparámetros barridos distintos por método (Apéndice D)",
+        "velocidad de aprendizaje del autoencoder distinta (Figura 15)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Se cambian a la vez bits 1, 2 y 5."
+    },
+    {
+      "id": "meyer2024_c8",
+      "eje": "piezas",
+      "a": "meyer2024_rl_vq",
+      "b": "meyer2024_rl_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid door key (layout aleatorizado cada 100 000 pasos), PPO retrasado",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "1324 ± 64",
+      "valor_b": "866 ± 94",
+      "resultado": "a mejor que b",
+      "magnitud": "+458 (a es 1.53 veces b)",
+      "ubicacion": "Tabla 1, sección 4.2 (Figura 6a-b)",
+      "solo_figura": false,
+      "confusores": [
+        "autoencoder distinto",
+        "tamaño del latente: 9216 frente a 256 valores",
+        "hiperparámetros barridos distintos por método",
+        "velocidad de aprendizaje del autoencoder distinta"
+      ],
+      "certeza": "sugerido",
+      "nota": "Se cambian a la vez bits 1, 2 y 5."
+    },
+    {
+      "id": "meyer2024_c9",
+      "eje": "piezas",
+      "a": "meyer2024_rl_fta",
+      "b": "meyer2024_rl_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid crossing, PPO retrasado",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "574 ± 57",
+      "valor_b": "382 ± 33",
+      "resultado": "a mejor que b",
+      "magnitud": "+192 (a es 1.50 veces b)",
+      "ubicacion": "Tabla 1, sección 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "tamaño del latente: 2048 post-activación frente a 256",
+        "autoencoder con FTA frente a vanilla; barrido de tiles k"
+      ],
+      "certeza": "sugerido",
+      "nota": "Arista de la pieza 1 (denso a FTA); los intervalos no se solapan."
+    },
+    {
+      "id": "meyer2024_c10",
+      "eje": "piezas",
+      "a": "meyer2024_rl_fta",
+      "b": "meyer2024_rl_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid door key, PPO retrasado",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "1033 ± 130",
+      "valor_b": "866 ± 94",
+      "resultado": "a ≈ b",
+      "magnitud": "+167 (a es 1.19 veces b), dentro de los IC solapados",
+      "ubicacion": "Tabla 1, sección 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "tamaño del latente: 2048 post-activación frente a 256",
+        "autoencoder con FTA frente a vanilla"
+      ],
+      "certeza": "sugerido",
+      "nota": "El texto escribe «VQ-VAE > FTA AE ≈ Vanilla AE» en door key."
+    },
+    {
+      "id": "meyer2024_c11",
+      "eje": "piezas",
+      "a": "meyer2024_rl_vq",
+      "b": "meyer2024_rl_fta",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid crossing, PPO retrasado",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "674 ± 21",
+      "valor_b": "574 ± 57",
+      "resultado": "a mejor que b",
+      "magnitud": "+100 (a es 1.17 veces b)",
+      "ubicacion": "Tabla 1, sección 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "autoencoder distinto (VQ-VAE frente a FTA)",
+        "tamaño del latente: 9216 frente a 2048"
+      ],
+      "certeza": "sugerido",
+      "nota": "Cambian bit 2 y bit 5 (ambos con bit 1 = 1); es la arista de geometría y redondeo con esparsidad constante, aunque con confusores."
+    },
+    {
+      "id": "meyer2024_c12",
+      "eje": "piezas",
+      "a": "meyer2024_rl_vq",
+      "b": "meyer2024_rl_fta",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL continuo en Minigrid door key, PPO retrasado",
+      "dominio": "RL libre de modelo continuo",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "valor_a": "1324 ± 64",
+      "valor_b": "1033 ± 130",
+      "resultado": "a mejor que b",
+      "magnitud": "+291 (a es 1.28 veces b)",
+      "ubicacion": "Tabla 1, sección 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "autoencoder distinto",
+        "tamaño del latente: 9216 frente a 2048"
+      ],
+      "certeza": "sugerido",
+      "nota": ""
+    },
+    {
+      "id": "meyer2024_c13",
+      "eje": "piezas",
+      "a": "meyer2024_rl_vq",
+      "b": "meyer2024_rl_denso",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "RL episódico (entorno estático) en Minigrid crossing y door key, PPO retrasado hasta que los autoencoders alcanzan una pérdida similar",
+      "dominio": "RL libre de modelo",
+      "metrica": "Actualizaciones de PPO hasta converger (menos es mejor)",
+      "valor_a": "around two to three times less PPO updates (texto)",
+      "valor_b": "referencia (autoencoder vanilla)",
+      "resultado": "a mejor que b",
+      "magnitud": "",
+      "ubicacion": "Sección 4.1, Figura 5c-d",
+      "solo_figura": false,
+      "confusores": [
+        "autoencoder distinto",
+        "tamaño del latente",
+        "retraso de PPO hasta igualar pérdida de reconstrucción"
+      ],
+      "certeza": "sugerido",
+      "nota": "La cifra «two to three times» viene del texto, no se lee de la figura; el texto agrupa VQ-VAE y FTA frente a vanilla. Sin retraso de PPO (Figura 5a-b) el VQ-VAE es el peor de los métodos con objetivo de representación, por su aprendizaje más lento del autoencoder."
+    }
+  ],
+  "notas_generales": "Hallazgos de lectura. (a) Rollouts: el modelo discreto produce logits, se aplica argmax y se reconvierte a one-hot antes de reaplicar el modelo (Figura 11, Apéndice G); el estado propagado es un código válido: bit 5 = 1 en la condición one-hot (111110, no 111?10). (b) Bit 4: §3.1 y Apéndice B dicen que los modelos se aumentan con un vector de resultado categórico (32 bins) muestreado (Antonoglou et al. 2022); por la rúbrica da bit 4 = 1 en todas las condiciones de modelo de mundo, incluida la densa (000100 en vez del 000000 preliminar), y se cancela en los contrastes entre ellas. Es un supuesto: el texto dice «our models» sin precisar. (c) Nota al pie 3 de §3.1 (MSE en el modelo discreto «made little difference»): sin cifra, tabla ni figura; no se registra como comparación. (d) Escalamiento por tamaño (Figura 3, §3.2.2): eje 'tamaño' (c4, c5). Horizonte (Figura 2): c6. (e) Todos los contrastes de modelo de mundo están en figuras sin cifras (Figuras 2, 3, 4): solo_figura true. Las únicas cifras copiables son la Tabla 1 (RL continuo) y «two to three times» de §4.1. (f) Ningún contraste cambia una sola pieza: el más controlado (Figura 4) cambia geometría y pérdida a la vez (y quizá redondeo); denso a FTA cambia solo el bit 1 pero con latente de distinto tamaño. (g) Apéndice F (Figura 9): barrido del nivel de esparsidad del VQ-VAE, solo figura, no registrado (cambia tamaño del codebook y de embeddings a modelo constante)."
+}

@@ -1,0 +1,162 @@
+{
+  "paper_id": "song2026mopjepa",
+  "enlace": "https://arxiv.org/abs/2607.05238",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "song2026mopjepa_c1",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+      "valor_b": "2.8426±.0046",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c2",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+      "metrica": "Brier (4 clases de endpoint, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": ".09194±.00104",
+      "condicion_b": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+      "valor_b": ".12095±.00160",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c3",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+      "metrica": "Neff = exp H(π) (soporte efectivo, más es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "5.797±.036",
+      "condicion_b": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+      "valor_b": "1.000",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c4",
+      "tarea": "Control predictor-only con ancla congelada (semillas 0–2; validación oficial usada para selección y reporte: protocolo secundario)",
+      "metrica": "Mejora del Energy Score latente / de trayectoria / de endpoint de full-set sobre K=1",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "mejoras de 26.7%, 26.3% y 26.5% sobre el predictor de rama única; soporte efectivo latente ajustado por colisión 4.26±.05",
+      "condicion_b": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+      "valor_b": "1 para el predictor puntual",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Sección «Predictor-Only Frozen-Anchor Control», Tabla S7"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c5",
+      "tarea": "Control con ancla congelada, semillas 0–2",
+      "metrica": "top-1 FDE (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "6.3528 / 6.2698 / 6.4211 (semillas 0/1/2)",
+      "condicion_b": "Standard JEPA, K=1: un solo sucesor latente (predictor ensanchado 512–3204–512 para igualar parámetros), entrenado con el mismo objetivo (Energy Score con K=1: sin término por pares)",
+      "valor_b": "5.6710 / 5.6540 / 5.7258 (semillas 0/1/2)",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla S7 (texto: «The K=1 rows have lower top-1 FDE in every seed»)"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c6",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Branch-JEPA K=6 con especialización (asignación dura a la rama más cercana, Ec. 6)",
+      "valor_b": "2.2201±.0088",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1; Tabla S4"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c7",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Branch-JEPA K=6 soft-WTA (responsabilidad suave, temperatura .25)",
+      "valor_b": "2.2041±.0089",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1; Tabla S4"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c8",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Branch-JEPA K=6 Sinkhorn parcial (ρ=.5, ε=.1)",
+      "valor_b": "2.2072±.0130",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1; Tabla S4"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c9",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Branch-JEPA K=6 full-set con masas uniformes (sin pesos de contexto)",
+      "valor_b": "2.1030±.0047",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1; Tabla S4"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c10",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas; matched-K=6",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "MDN de 6 componentes, NLL, escalas ajustadas en desarrollo; se evalúan medias y masas de componentes",
+      "valor_b": "2.3827±.0839",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1; Tabla S4"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c11",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+      "metrica": "Energy Score de trayectoria (m, menos es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.0766±.0057",
+      "condicion_b": "Control parámetro-exacto: un solo latente y K=6 cabezas residuales de trayectoria tras el decodificador (ramificación solo en la salida)",
+      "valor_b": "2.1142±.0046",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2; Tabla S5; sección «Latent Branching versus Output-Only Branching»"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c12",
+      "tarea": "Argoverse 2, validación oficial (24 988 escenas), 5 semillas, 30 épocas",
+      "metrica": "Neff = exp H(π) (soporte efectivo, más es mejor)",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "5.797±.036",
+      "condicion_b": "Control parámetro-exacto: un solo latente y K=6 cabezas residuales de trayectoria tras el decodificador (ramificación solo en la salida)",
+      "valor_b": "5.254±.051",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2; Tabla S5; resumen y texto «10.3% more effective modes»"
+    },
+    {
+      "afirmacion_id": "song2026mopjepa_c13",
+      "tarea": "Desarrollo (split derivado de entrenamiento), 5 semillas, 30 épocas",
+      "metrica": "exp ADE (m, menos es mejor); exp H(π) en segundo término",
+      "condicion_a": "Branch-JEPA K=6 con entrenamiento full-set (Energy Score sobre medida atómica ponderada; router aprendido); se devuelve el conjunto completo ponderado, nunca promediado",
+      "valor_a": "2.76438 (objetivo completo; texto: 2.7644±.0133); exp H(π) 5.806±.010",
+      "condicion_b": "Branch-JEPA K=6 full-set con solo conjunto decodificado (λz=0, λrec=0, sin gradiente por la ruta objetivo)",
+      "valor_b": "2.79041 (solo conjunto decodificado; texto: 2.7904±.0128); exp H(π) 5.593±.042",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla S6; sección «Latent-objective ablation»"
+    }
+  ]
+}

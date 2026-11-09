@@ -1,0 +1,78 @@
+{
+  "paper_id": "meyer2024",
+  "enlace": "https://arxiv.org/abs/2312.01203",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "meyer2024_c7",
+      "tarea": "RL continuo en Minigrid crossing (layout aleatorizado cada 40 000 pasos), PPO retrasado hasta que los autoencoders convergen",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO (MLP 2x256) que reciben la representación multi-one-hot de un VQ-VAE (k^2=36 vectores, l=256, 9216 dimensiones) entrenado aparte con pérdida de reconstrucción (§4, Apéndice D).",
+      "valor_a": "674 ± 21",
+      "condicion_b": "Política y valor PPO sobre el latente denso (d=256) de un autoencoder vanilla entrenado con reconstrucción (Apéndice D).",
+      "valor_b": "382 ± 33",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2 (Figura 6a-b)"
+    },
+    {
+      "afirmacion_id": "meyer2024_c8",
+      "tarea": "RL continuo en Minigrid door key (layout aleatorizado cada 100 000 pasos), PPO retrasado",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO (MLP 2x256) que reciben la representación multi-one-hot de un VQ-VAE (k^2=36 vectores, l=256, 9216 dimensiones) entrenado aparte con pérdida de reconstrucción (§4, Apéndice D).",
+      "valor_a": "1324 ± 64",
+      "condicion_b": "Política y valor PPO sobre el latente denso (d=256) de un autoencoder vanilla entrenado con reconstrucción (Apéndice D).",
+      "valor_b": "866 ± 94",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2 (Figura 6a-b)"
+    },
+    {
+      "afirmacion_id": "meyer2024_c9",
+      "tarea": "RL continuo en Minigrid crossing, PPO retrasado",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO sobre la representación de un autoencoder con FTA (d=256, k=8 tiles, 2048 dimensiones post-activación) (Apéndice D).",
+      "valor_a": "574 ± 57",
+      "condicion_b": "Política y valor PPO sobre el latente denso (d=256) de un autoencoder vanilla entrenado con reconstrucción (Apéndice D).",
+      "valor_b": "382 ± 33",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2"
+    },
+    {
+      "afirmacion_id": "meyer2024_c10",
+      "tarea": "RL continuo en Minigrid door key, PPO retrasado",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO sobre la representación de un autoencoder con FTA (d=256, k=8 tiles, 2048 dimensiones post-activación) (Apéndice D).",
+      "valor_a": "1033 ± 130",
+      "condicion_b": "Política y valor PPO sobre el latente denso (d=256) de un autoencoder vanilla entrenado con reconstrucción (Apéndice D).",
+      "valor_b": "866 ± 94",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2"
+    },
+    {
+      "afirmacion_id": "meyer2024_c11",
+      "tarea": "RL continuo en Minigrid crossing, PPO retrasado",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO (MLP 2x256) que reciben la representación multi-one-hot de un VQ-VAE (k^2=36 vectores, l=256, 9216 dimensiones) entrenado aparte con pérdida de reconstrucción (§4, Apéndice D).",
+      "valor_a": "674 ± 21",
+      "condicion_b": "Política y valor PPO sobre la representación de un autoencoder con FTA (d=256, k=8 tiles, 2048 dimensiones post-activación) (Apéndice D).",
+      "valor_b": "574 ± 57",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2"
+    },
+    {
+      "afirmacion_id": "meyer2024_c12",
+      "tarea": "RL continuo en Minigrid door key, PPO retrasado",
+      "metrica": "Recompensa media acumulada por layout (mayor es mejor), IC 95%, 30 corridas",
+      "condicion_a": "Política y valor PPO (MLP 2x256) que reciben la representación multi-one-hot de un VQ-VAE (k^2=36 vectores, l=256, 9216 dimensiones) entrenado aparte con pérdida de reconstrucción (§4, Apéndice D).",
+      "valor_a": "1324 ± 64",
+      "condicion_b": "Política y valor PPO sobre la representación de un autoencoder con FTA (d=256, k=8 tiles, 2048 dimensiones post-activación) (Apéndice D).",
+      "valor_b": "1033 ± 130",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, sección 4.2"
+    }
+  ]
+}

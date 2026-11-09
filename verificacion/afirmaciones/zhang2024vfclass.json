@@ -1,0 +1,114 @@
+{
+  "paper_id": "zhang2024vfclass",
+  "enlace": "https://arxiv.org/abs/2406.06309",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "zhang2024vfclass_c1",
+      "tarea": "D4RL Gym-MuJoCo, fila Avg",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "rebrac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "80.6",
+      "condicion_b": "rebrac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "81.2",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, fila Avg, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c2",
+      "tarea": "D4RL AntMaze, fila Avg",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "rebrac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "89.4",
+      "condicion_b": "rebrac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "76.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, fila Avg, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c4",
+      "tarea": "D4RL Gym-MuJoCo, fila Avg",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "61.6",
+      "condicion_b": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "74.1",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, fila Avg, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c5",
+      "tarea": "D4RL AntMaze, fila Avg",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "16.5",
+      "condicion_b": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "60.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, fila Avg, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c9",
+      "tarea": "D4RL Adroit, fila Avg",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "lbsac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "20.4",
+      "condicion_b": "lbsac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "31.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3, fila Avg, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c10",
+      "tarea": "D4RL Gym-MuJoCo halfcheetah-random",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "rebrac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "13.4 ± 0.8",
+      "condicion_b": "rebrac con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "29.5 ± 1.5",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1, fila hc-r, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c11",
+      "tarea": "D4RL Adroit pen-human",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "108.2 ± 8.4",
+      "condicion_b": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "21.1 ± 16.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 3, fila pen-h, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c12",
+      "tarea": "D4RL AntMaze medium-play",
+      "metrica": "Puntaje normalizado D4RL medio sobre semillas (más es mejor)",
+      "condicion_a": "iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits",
+      "valor_a": "0.2 ± 0.4",
+      "condicion_b": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "73.8 ± 5.4",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2, fila med-p, columnas MSE y CE"
+    },
+    {
+      "afirmacion_id": "zhang2024vfclass_c13",
+      "tarea": "D4RL Gym-MuJoCo, escalado de MLP del crítico",
+      "metrica": "Puntaje normalizado medio (más es mejor)",
+      "condicion_a": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_a": "74.0",
+      "condicion_b": "iql con valor entrenado con MSE sobre el objetivo TD (implementación original)",
+      "valor_b": "70.7",
+      "contexto_a": "IQL (MSE), +0 capas críticas adicionales, Gym-MuJoCo",
+      "contexto_b": "IQL (MSE), +4 capas críticas adicionales, Gym-MuJoCo",
+      "ubicacion": "Tabla 12 (Figura 3), IQL, Gym-MuJoCo"
+    }
+  ]
+}

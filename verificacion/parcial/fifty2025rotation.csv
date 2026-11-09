@@ -1,0 +1,4 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"fifty2025rotation_c6 · r-FID en validación, ImageNet (menos es mejor): A = 7.3 (nuestra corrida; reportado en el original: 7.9); B = 4.6",fifty2025rotation,"Tabla 2, filas ImageNet (VQGAN our run 7.3; VQGAN reported 7.9; VQGAN w/ Rotation Trick 4.6)",verificada,
+"fifty2025rotation_c11 · r-FID en validación, ImageNet (menos es mejor): A = 19.0; B = 16.5",fifty2025rotation,"Tabla 1, bloque 'Euclidean & 64×64×3 & 8192' (VQ-VAE 19.0; w/ Rotation Trick 16.5)",verificada,
+"fifty2025rotation_c13 · r-FVD en validación (menos es mejor): A = 1661.1 (STE sufre colapso del diccionario, uso 0.4 %); B = 21.4 (uso 43 %)",fifty2025rotation,"Tabla 5, apéndice A.1 (BAIR: TimeSformer 1661.1, uso 0.4%; w/ Rotation Trick 21.4, uso 43%)",verificada,

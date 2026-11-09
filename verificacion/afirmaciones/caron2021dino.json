@@ -1,0 +1,54 @@
+{
+  "paper_id": "caron2021dino",
+  "enlace": "https://arxiv.org/abs/2104.14294",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "caron2021dino_c1",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16, 300 epocas, ImageNet; evaluacion k-NN",
+      "metrica": "ImageNet top-1 con k-NN (mas es mejor)",
+      "condicion_a": "DINO por defecto: la cabeza de proyeccion (MLP + l2 + capa lineal con weight norm) produce K=65536 dimensiones ('prototipos'); el profesor aplica centrado + softmax con temperatura baja (sharpening) y el estudiante softmax; perdida = entropia cruzada H(Pt,Ps) ",
+      "valor_a": "72.8",
+      "condicion_b": "Variante de DINO con perdida MSE sobre salidas del profesor y del estudiante normalizadas l2 (estilo BYOL), sin sharpening ni softmax; se mantiene centrado, momentum y multi-crop (Tabla 7 fila 5; Tabla 14 fila 2; texto Apendice B: 'No sharpening is applied wit",
+      "valor_b": "52.6",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 7, filas 1 y 5, Secc. 5.1"
+    },
+    {
+      "afirmacion_id": "caron2021dino_c2",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16, 300 epocas, ImageNet; evaluacion lineal",
+      "metrica": "ImageNet top-1 con clasificador lineal (mas es mejor)",
+      "condicion_a": "DINO por defecto: la cabeza de proyeccion (MLP + l2 + capa lineal con weight norm) produce K=65536 dimensiones ('prototipos'); el profesor aplica centrado + softmax con temperatura baja (sharpening) y el estudiante softmax; perdida = entropia cruzada H(Pt,Ps) ",
+      "valor_a": "76.1",
+      "condicion_b": "Variante de DINO con perdida MSE sobre salidas del profesor y del estudiante normalizadas l2 (estilo BYOL), sin sharpening ni softmax; se mantiene centrado, momentum y multi-crop (Tabla 7 fila 5; Tabla 14 fila 2; texto Apendice B: 'No sharpening is applied wit",
+      "valor_b": "62.4",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 7, filas 1 y 5, Secc. 5.1; mismas cifras en Tabla 14, filas 1 y 2 (Apendice B)"
+    },
+    {
+      "afirmacion_id": "caron2021dino_c3",
+      "tarea": "Pre-entrenamiento SSL de ViT-S/16 sin multi-crop, 300 epocas, ImageNet; evaluacion lineal",
+      "metrica": "ImageNet top-1 con clasificador lineal (mas es mejor)",
+      "condicion_a": "DINO por defecto: la cabeza de proyeccion (MLP + l2 + capa lineal con weight norm) produce K=65536 dimensiones ('prototipos'); el profesor aplica centrado + softmax con temperatura baja (sharpening) y el estudiante softmax; perdida = entropia cruzada H(Pt,Ps) ",
+      "valor_a": "72.5",
+      "condicion_b": "Variante de DINO con perdida MSE sobre salidas del profesor y del estudiante normalizadas l2 (estilo BYOL), sin sharpening ni softmax; se mantiene centrado, momentum y multi-crop (Tabla 7 fila 5; Tabla 14 fila 2; texto Apendice B: 'No sharpening is applied wit",
+      "valor_b": "52.6",
+      "contexto_a": "sin multi-crop",
+      "contexto_b": "sin multi-crop",
+      "ubicacion": "Tabla 14, filas 4 y 9, Apendice B (texto: 'see rows (1, 2) and (4, 9)')"
+    },
+    {
+      "afirmacion_id": "caron2021dino_c4",
+      "tarea": "Pre-entrenamiento SSL de ViT-S, ablacion de la temperatura del profesor; evaluacion k-NN",
+      "metrica": "ImageNet top-1 con k-NN (mas es mejor)",
+      "condicion_a": "DINO por defecto: la cabeza de proyeccion (MLP + l2 + capa lineal con weight norm) produce K=65536 dimensiones ('prototipos'); el profesor aplica centrado + softmax con temperatura baja (sharpening) y el estudiante softmax; perdida = entropia cruzada H(Pt,Ps) ",
+      "valor_a": "69.6",
+      "condicion_b": "DINO con tau_t = 0 en el softmax del profesor (sharpening extremo = argmax, objetivo one-hot duro), fila tau_t=0 de la tabla de sharpening del Apendice D.",
+      "valor_b": "43.9",
+      "contexto_a": "tau_t = 0.04",
+      "contexto_b": "tau_t = 0 (argmax)",
+      "ubicacion": "Apendice D, tabla 'Sharpening' (tau_t: 0, 0.02, 0.04, 0.06, 0.08, 0.04->0.07 con k-NN 43.9, 66.7, 69.6, 68.7, 0.1, 69.7); texto: 'tau -> 0 corresponds to the argmax operation'"
+    }
+  ]
+}

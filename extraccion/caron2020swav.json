@@ -1,0 +1,99 @@
+{
+  "paper_id": "caron2020swav",
+  "titulo": "Unsupervised Learning of Visual Features by Contrasting Cluster Assignments (SwAV)",
+  "enlace": "https://arxiv.org/abs/2006.09882",
+  "version_leida": "v5 (8 Jan 2021)",
+  "condiciones": [
+    {
+      "id": "caron2020swav_soft",
+      "descripcion": "SwAV por defecto: los codigos q (asignacion a K=3000 prototipos entrenables) se calculan por Sinkhorn-Knopp con equiparticion en el minibatch y se conservan blandos (Q* continuo, Eq. 5); el codigo de una vista es el objetivo de la otra y la perdida es entropia cruzada con el softmax de z^T C / tau (Eq. 1-2, Secc. 3.1).",
+      "locus": "objetivo",
+      "bits": "?11?00",
+      "dudas": {
+        "1": "K=3000 (log2 K ~ 11.6 <= 16), pero el codigo es blando y el paper no lo presenta como presupuesto de informacion (dice que K importa poco, Tabla 12). No decidible con la rubrica.",
+        "2": "El codigo es un vector de probabilidades sobre K indicadores (one-hot blando); solo lo consume la perdida, no una red siguiente. Se codifica 1 por el caso de factibilidad de la rubrica; podria leerse como 0 con 'na'.",
+        "3": "Entropia cruzada entre el codigo q y p = softmax(z^T c / tau) (Eq. 2).",
+        "4": "El objetivo es la distribucion completa sobre prototipos, usada solo por la perdida; no se muestrea ni ramifica ni se toma argmax. La rubrica no distingue 'entrega la distribucion completa' de 'objetivo blando de una perdida'.",
+        "5": "El paper dice explicitamente que conserva el codigo blando en lugar de redondearlo (Secc. 3.1).",
+        "6": "Sin igualdad exacta; Sinkhorn-Knopp es una normalizacion continua."
+      }
+    },
+    {
+      "id": "caron2020swav_hard",
+      "descripcion": "SwAV con asignaciones duras: el codigo continuo Q* se redondea a un codigo discreto (un prototipo por vector) antes de usarlo como objetivo (Apendice C.3; Secc. 3.1 'rounding procedure [2]'). Mismo entrenamiento de ablacion: 400 epocas, 2x160+4x96 recortes.",
+      "locus": "objetivo",
+      "bits": "111010",
+      "dudas": {
+        "1": "Codigo discreto de K=3000 valores por unidad (log2 K ~ 11.6 <= 16). Se codifica 1 por la letra de la rubrica, aunque el paper no lo presenta como control de capacidad.",
+        "2": "Objetivo one-hot duro sobre K prototipos (misma duda que en la condicion blanda: lo consume la perdida).",
+        "3": "Entropia cruzada contra el codigo duro.",
+        "4": "reduccion: argmax/redondeo a un solo prototipo -> 0 segun la rubrica. El texto del apendice no detalla el procedimiento de redondeo exacto (se remite a Asano et al. [2]).",
+        "5": "El valor del locus se reemplaza por un elemento del conjunto finito de K prototipos y ese es el objetivo usado.",
+        "6": "Sin igualdad exacta como operacion del algoritmo (la equiparticion se impone en el redondeo, pero no hay tabla ni conteo por estado)."
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "caron2020swav_c1",
+      "eje": "piezas",
+      "a": "caron2020swav_soft",
+      "b": "caron2020swav_hard",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Preentrenamiento SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; evaluacion con clasificador lineal sobre rasgos congelados",
+      "dominio": "aprendizaje auto-supervisado de vision",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "valor_a": "73.9",
+      "valor_b": "73.3",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.6 puntos de top-1 a favor de soft",
+      "ubicacion": "Tabla 13 (derecha), Apendice C.3; Figura 7 (perdida de entrenamiento); Secc. 3.1",
+      "solo_figura": false,
+      "confusores": ["el paper no detalla el procedimiento de redondeo (remite a Asano et al.)", "una sola ejecucion, sin intervalo de error reportado", "el redondeo converge mas rapido (Fig. 7), cambia la dinamica de optimizacion"],
+      "certeza": "establecido",
+      "nota": "El texto atribuye la diferencia a que el redondeo es un paso de optimizacion mas agresivo que las actualizaciones de gradiente; es explicacion del paper, no probada aparte. La diferencia de bits depende de las dudas en los bits 1 y 4 (al menos cambia el bit 5)."
+    },
+    {
+      "id": "caron2020swav_c2",
+      "eje": "tamaño",
+      "a": "caron2020swav_soft",
+      "b": "caron2020swav_soft",
+      "contexto_a": "K = 300 prototipos",
+      "contexto_b": "K = 3000 prototipos",
+      "tarea": "SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; clasificador lineal sobre rasgos congelados",
+      "dominio": "aprendizaje auto-supervisado de vision",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "valor_a": "72.8",
+      "valor_b": "73.9",
+      "resultado": "b mejor que a",
+      "magnitud": "+1.1 puntos de top-1 con 3000 frente a 300",
+      "ubicacion": "Tabla 12, Apendice C.1",
+      "solo_figura": false,
+      "confusores": ["una sola ejecucion, sin intervalo de error reportado"],
+      "certeza": "establecido",
+      "nota": "La serie completa (Tabla 12): 300: 72.8; 1000: 73.6; 3000: 73.9; 10000: 74.1; 30000: 73.8; 100000: 73.8. El paper concluye que K entre 3k y 100k afecta como maximo 0.3."
+    },
+    {
+      "id": "caron2020swav_c3",
+      "eje": "tamaño",
+      "a": "caron2020swav_soft",
+      "b": "caron2020swav_soft",
+      "contexto_a": "K = 3000 prototipos",
+      "contexto_b": "K = 100000 prototipos",
+      "tarea": "SwAV ResNet-50 en ImageNet, 400 epocas, 2x160+4x96 recortes; clasificador lineal sobre rasgos congelados",
+      "dominio": "aprendizaje auto-supervisado de vision",
+      "metrica": "top-1 ImageNet, clasificador lineal (mas es mejor)",
+      "valor_a": "73.9",
+      "valor_b": "73.8",
+      "resultado": "a ≈ b",
+      "magnitud": "-0.1 puntos con 100000 frente a 3000",
+      "ubicacion": "Tabla 12, Apendice C.1",
+      "solo_figura": false,
+      "confusores": ["una sola ejecucion, sin intervalo de error reportado", "con K=100000 (log2 K ~ 16.6) se supera el umbral de 16 bits de la rubrica, pero el codigo es blando y el bit 1 ya era ?"],
+      "certeza": "establecido",
+      "nota": "El paper dice que mas prototipos solo aumentan el costo de computo sin ganancia apreciable."
+    }
+  ],
+  "notas_generales": "Locus = objetivo (codigo/asignacion a prototipos que una vista predice de la otra), segun la pista del cribado, confirmada en Secc. 3.1 y Apendice C.3. Codificacion analoga a DINO (caron2021dino) para la condicion blanda. No se registran como comparaciones: prototipos aprendidos vs fijos (73.9 vs 73.1, Tabla 13 izquierda, C.2) porque no cambia ninguna pieza ni encaja en los ejes; numero de iteraciones de Sinkhorn (Tabla 14, C.4), que no se leyo en detalle por quedar fuera de las piezas. Las comparaciones con otros metodos (Tablas 1-3, 6) cambian muchas cosas a la vez y no son contrastes de piezas."
+}

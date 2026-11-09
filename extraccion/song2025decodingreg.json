@@ -1,0 +1,420 @@
+{
+ "paper_id": "song2025decodingreg",
+ "titulo": "Decoding-based Regression",
+ "enlace": "https://arxiv.org/abs/2501.19383",
+ "version_leida": "v2 (12 Aug 2025)",
+ "condiciones": [
+  {
+   "id": "song2025decodingreg_pointwise",
+   "descripcion": "Cabeza puntual (escalar, MSE) sobre el mismo codificador MLP; y desplazado a [-0.5,0.5]",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "2": "na: salida final; no se entrega a otra red",
+    "3": "pérdida MSE inferida de la descripción de 'pointwise loss' y de las métricas (relative MSE); el apéndice C no nombra la pérdida explícitamente"
+   }
+  },
+  {
+   "id": "song2025decodingreg_decoder_norm_reg",
+   "descripcion": "Cabeza decodificadora normalizada (Transformer autoregresivo, dígitos en base B, y en [0,1], CE sobre tokens, muestreo con temperatura); uso como regresor puntual agregando muestras",
+   "locus": "objetivo",
+   "bits": "?11010",
+   "dudas": {
+    "1": "cada token tiene B in {2,4,8} valores (<=3 bits por token) pero la secuencia de K tokens (K in {4,6,8}) da B^K valores (hasta 24 bits); no se presenta como cuello de botella deliberado, solo como compromiso de resolución; no decidible con la rúbrica",
+    "2": "Transformer autoregresivo recibe los tokens previos vía embedding (índice + tabla); el paper no detalla el embedding de entrada, se asume tabla estándar",
+    "4": "reduccion: agregación de muestras (media, Fig. 10 y 14; en Fig. 5-7 no se especifica el agregador) a un solo valor; el decodificador sí muestrea una distribución multimodal internamente",
+    "5": "los tokens muestreados (código válido por decodificación restringida) son los que se propagan autoregresivamente; luego se agregan por media, que ya no es un elemento del conjunto finito"
+   }
+  },
+  {
+   "id": "song2025decodingreg_decoder_unnorm_reg",
+   "descripcion": "Cabeza decodificadora no normalizada (signo, exponente y mantisa en base B, tipo IEEE-754), CE sobre tokens, muestreo con temperatura; regresor puntual agregando muestras",
+   "locus": "objetivo",
+   "bits": "?11010",
+   "dudas": {
+    "1": "igual que la normalizada: tokens de <=3-4 bits (B in {4,8,10}) pero secuencia larga (E+M dígitos); sin presupuesto deliberado de información",
+    "2": "igual que la normalizada: embedding de tokens estándar no detallado",
+    "4": "reduccion: agregación de muestras a un valor (media en Fig. 10); en Fig. 5 no se especifica",
+    "5": "tokens muestreados propagados autoregresivamente; la agregación final los promedia"
+   }
+  },
+  {
+   "id": "song2025decodingreg_riemann_reg",
+   "descripcion": "Cabeza Riemann (histograma): softmax sobre n bins uniformes de [0,1] (16 a 16384), y normalizado; regresor puntual",
+   "locus": "objetivo",
+   "bits": "?01??0",
+   "dudas": {
+    "1": "bins del objetivo: por rúbrica 0 si se entrega la esperanza, pero el paper no dice cómo se obtiene el valor puntual de la cabeza Riemann",
+    "2": "na: salida final; no se entrega a otra red",
+    "3": "softmax sobre bins, entrenado como distribución (ver Sec. 2 y Teorema 1: máxima verosimilitud); el paper no escribe 'CE' para la Riemann pero es el estimador de máxima verosimilitud de un histograma",
+    "4": "el paper no dice si el valor puntual es la esperanza, la moda o una muestra del histograma",
+    "5": "idem: mecanismo de lectura no descrito"
+   }
+  },
+  {
+   "id": "song2025decodingreg_decoder_norm_dens",
+   "descripcion": "Cabeza decodificadora normalizada usada como estimador de densidad p(y|x) (NLL, muestreo con temperatura ~1.0)",
+   "locus": "objetivo",
+   "bits": "?111?0",
+   "dudas": {
+    "1": "ver decoder_norm_reg",
+    "2": "embedding de tokens estándar no detallado",
+    "5": "la NLL se calcula por verosimilitud exacta y no propaga un valor muestreado; en Fig. 8/15 se muestrea, pero la métrica de Tabla 2 no depende de ello"
+   }
+  },
+  {
+   "id": "song2025decodingreg_decoder_unnorm_dens",
+   "descripcion": "Cabeza decodificadora no normalizada como estimador de densidad (NLL)",
+   "locus": "objetivo",
+   "bits": "?111?0",
+   "dudas": {
+    "1": "ver decoder_unnorm_reg",
+    "2": "embedding de tokens estándar no detallado",
+    "5": "idem decoder_norm_dens"
+   }
+  },
+  {
+   "id": "song2025decodingreg_riemann_dens",
+   "descripcion": "Cabeza Riemann como estimador de densidad (NLL)",
+   "locus": "objetivo",
+   "bits": "?011?0",
+   "dudas": {
+    "1": "bins (16 a 16384) como soporte de la distribución entregada; la rúbrica no decide si cuentan como capacidad",
+    "2": "na: salida final de densidad; no se entrega a otra red",
+    "5": "mecanismo de lectura/muestreo del histograma no descrito"
+   }
+  },
+  {
+   "id": "song2025decodingreg_mdn_dens",
+   "descripcion": "Mixture Density Network (mezcla de M gaussianas, NLL) como estimador de densidad",
+   "locus": "objetivo",
+   "bits": "000100",
+   "dudas": {
+    "2": "na: salida final",
+    "5": "la NLL no requiere propagar una muestra; no se describe muestreo en la métrica"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "song2025decodingreg_c1",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_reg",
+   "b": "song2025decodingreg_pointwise",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "BBOB, ~100K puntos de entrenamiento, dimensión de entrada 5/10/15/20",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau medio (más es mejor)",
+   "valor_a": "89.40 / 88.54 / 86.90 / 86.02",
+   "valor_b": "89.08 / 88.25 / 88.06 / 86.78",
+   "resultado": "a ≈ b",
+   "magnitud": "diferencias: +0.32, +0.29, -1.16, -0.76 (dim 5/10/15/20); sin desviaciones reportadas",
+   "ubicacion": "Tabla 1, Sec. 4.1",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto dice 'just as well'; resultado mixto en cifras sin error reportado, se codifica a ≈ b según el paper."
+  },
+  {
+   "id": "song2025decodingreg_c2",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_unnorm_reg",
+   "b": "song2025decodingreg_pointwise",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "BBOB, ~100K puntos, dimensión 5/10/15/20",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau medio (más es mejor)",
+   "valor_a": "89.56 / 88.71 / 87.49 / 86.11",
+   "valor_b": "89.08 / 88.25 / 88.06 / 86.78",
+   "resultado": "a ≈ b",
+   "magnitud": "+0.48, +0.46, -0.57, -0.67",
+   "ubicacion": "Tabla 1, Sec. 4.1",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "song2025decodingreg_c3",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_reg",
+   "b": "song2025decodingreg_riemann_reg",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "BBOB, ~100K puntos, dimensión 5/10/15/20",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau medio (más es mejor)",
+   "valor_a": "89.40 / 88.54 / 86.90 / 86.02",
+   "valor_b": "88.94 / 88.30 / 87.42 / 86.78",
+   "resultado": "a ≈ b",
+   "magnitud": "+0.46, +0.24, -0.52, -0.76",
+   "ubicacion": "Tabla 1, Sec. 4.1",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": "Bits de la Riemann con '?' en 1, 4 y 5."
+  },
+  {
+   "id": "song2025decodingreg_c4",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_unnorm_reg",
+   "b": "song2025decodingreg_pointwise",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "AMLB y OpenML-CTR23, hasta 10K puntos, 10 repeticiones",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau por tarea (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 5, Sec. 4.2 (texto: 'in the majority of tasks, the decoder outperforms the pointwise head', brechas >0.3 en pocos casos)",
+   "solo_figura": true,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": "Sin cifras en texto; dirección según el texto. Apéndice A.3, Fig. 13 reporta lo mismo para el normalizado (solo figura)."
+  },
+  {
+   "id": "song2025decodingreg_c5",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_unnorm_reg",
+   "b": "song2025decodingreg_riemann_reg",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "AMLB y OpenML-CTR23",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau por tarea (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 6 (izquierda, UD vs Riemann), Sec. 4.2 ('both decoding heads outperform the Riemann head in the vast majority of tasks')",
+   "solo_figura": true,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": "El paper lo atribuye a eficiencia muestral por menor tamaño de vocabulario/bins; es hipótesis del paper."
+  },
+  {
+   "id": "song2025decodingreg_c6",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_reg",
+   "b": "song2025decodingreg_riemann_reg",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "AMLB y OpenML-CTR23",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "Kendall-Tau por tarea (más es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 6 (derecha, ND vs Riemann), Sec. 4.2",
+   "solo_figura": true,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": ""
+  },
+  {
+   "id": "song2025decodingreg_c7",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_reg",
+   "b": "song2025decodingreg_riemann_reg",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "tareas AMLB seleccionadas, variando tamaño de entrenamiento 10^2 a 10^4",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "MSE relativo (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 7 y Apéndice A.1 Figura 11, Sec. 4.2 ('in certain cases, the histogram head plateaus, unable to even achieve the performance of the decoder head, regardless of the amount of training data')",
+   "solo_figura": true,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7"
+   ],
+   "certeza": "sugerido",
+   "nota": "Dirección 'en ciertos casos', no en todos."
+  },
+  {
+   "id": "song2025decodingreg_c8",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_reg",
+   "b": "song2025decodingreg_pointwise",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "tareas AMLB seleccionadas, variando tamaño de entrenamiento",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "MSE relativo (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 7, Sec. 4.2 (texto: con ~10^4 datos hay casos en que la puntual se estanca antes; con ~10^1 datos la puntual puede ir peor por inestabilidad numérica; hubo que añadirle sigmoide)",
+   "solo_figura": true,
+   "confusores": [
+    "pérdida y cabeza: la cabeza decodificadora añade un Transformer (1 capa, 32 unidades; <10% de los parámetros) tras el mismo MLP",
+    "hiperparámetros barridos por cabeza (base, K/E/M, nº de bins, weight decay)",
+    "normalización de y: [0,1] en normalizado/Riemann, [-0.5,0.5] en puntual",
+    "agregación de muestras del decodificador no especificada en Fig. 5-7",
+    "la puntual necesitó una activación sigmoide en pocos datos"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mejora a ambos extremos de datos según el texto, no uniforme."
+  },
+  {
+   "id": "song2025decodingreg_c9",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_dens",
+   "b": "song2025decodingreg_riemann_dens",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UCI regresión, estimación de densidad, 10 particiones",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "NLL medio ± desv. (menos es mejor)",
+   "valor_a": "Airfoil: 0.34 ± 0.01; Bike: 0.10 ± 0.01; Protein: 0.41 ± 0.01; Yacht: 0.23 ± 0.05",
+   "valor_b": "Airfoil: 1.33 ± 0.14; Bike: 0.36 ± 0.05; Protein: 1.55 ± 0.04; Yacht: 1.29 ± 0.38",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Tabla 2, Sec. 4.3 (completo en Tabla 3, Apéndice A.5)",
+   "solo_figura": false,
+   "confusores": [
+    "cabezas con arquitecturas y barridos distintos (bins vs base/K)",
+    "mismo codificador MLP; decodificador con Transformer adicional",
+    "10 particiones de entrenamiento/prueba"
+   ],
+   "certeza": "sugerido",
+   "nota": "ND vs Riemann; 4 de 11 filas de la Tabla 2 (el texto dice que Riemann pierde en todas); Tabla 3 amplía a 25 datasets."
+  },
+  {
+   "id": "song2025decodingreg_c10",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_unnorm_dens",
+   "b": "song2025decodingreg_riemann_dens",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UCI regresión, estimación de densidad, 10 particiones",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "NLL medio ± desv. (menos es mejor)",
+   "valor_a": "Airfoil: 0.40 ± 0.01; Bike: 0.12 ± 0.00; Protein: 0.34 ± 0.00; Yacht: 0.39 ± 0.02",
+   "valor_b": "Airfoil: 1.33 ± 0.14; Bike: 0.36 ± 0.05; Protein: 1.55 ± 0.04; Yacht: 1.29 ± 0.38",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Tabla 2, Sec. 4.3 (completo en Tabla 3, Apéndice A.5)",
+   "solo_figura": false,
+   "confusores": [
+    "cabezas con arquitecturas y barridos distintos (bins vs base/K)",
+    "mismo codificador MLP; decodificador con Transformer adicional",
+    "10 particiones de entrenamiento/prueba"
+   ],
+   "certeza": "sugerido",
+   "nota": "UD vs Riemann; 4 de 11 filas de la Tabla 2 (el texto dice que Riemann pierde en todas); Tabla 3 amplía a 25 datasets."
+  },
+  {
+   "id": "song2025decodingreg_c11",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_dens",
+   "b": "song2025decodingreg_mdn_dens",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "UCI regresión, estimación de densidad",
+   "dominio": "regresión tabular / aprendizaje supervisado",
+   "metrica": "NLL medio ± desv. (menos es mejor)",
+   "valor_a": "Airfoil: 0.34 ± 0.01; Bike: 0.10 ± 0.01; Housing: 0.38 ± 0.03; Kin 40K: 0.12 ± 0.01",
+   "valor_b": "Airfoil: 0.12 ± 0.11; Bike: 4.59 ± 0.86; Housing: 0.22 ± 0.13; Kin 40K: 7.49 ± 0.73",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Tabla 2, Sec. 4.3",
+   "solo_figura": false,
+   "confusores": [
+    "cabezas con arquitecturas y barridos distintos (bins vs base/K)",
+    "mismo codificador MLP; decodificador con Transformer adicional",
+    "10 particiones de entrenamiento/prueba",
+    "MDN: mezcla gaussiana con M en {1..1000}; y centrado en [-0.5,0.5]"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto: MDN a veces la mejor y a veces muy mala; las decodificadoras fiables (NLL<0.7)."
+  },
+  {
+   "id": "song2025decodingreg_c12",
+   "eje": "piezas",
+   "a": "song2025decodingreg_decoder_norm_dens",
+   "b": "song2025decodingreg_riemann_dens",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ajuste de N(0.5, 0.25^2) truncada con tokenización binaria; N=1024 y N=16384; K=1..10 bits",
+   "dominio": "estimación de densidad sintética",
+   "metrica": "riesgo (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 2, Sec. 3.3 (texto: con N=16384 hay K≈5 óptimo; con N=1024 y K>9 el decodificador se desvía del riesgo teórico 'for the better' y la Riemann lo sigue de cerca)",
+   "solo_figura": true,
+   "confusores": [
+    "datos sintéticos 1D",
+    "tokenización binaria (B=2) en el decodificador"
+   ],
+   "certeza": "sugerido",
+   "nota": "Resultado dependiente de N y K; sintético, no regresión real."
+  },
+  {
+   "id": "song2025decodingreg_c13",
+   "eje": "tamaño",
+   "a": "song2025decodingreg_decoder_norm_dens",
+   "b": "song2025decodingreg_decoder_norm_dens",
+   "contexto_a": "cabeza decodificadora pequeña",
+   "contexto_b": "cabeza decodificadora más grande",
+   "tarea": "UCI (Bike, Energy, Housing), B=10 K=4",
+   "dominio": "estimación de densidad",
+   "metrica": "NLL (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 9, Sec. 4.4 ('larger decoding heads do sometimes help, but only up to a certain point, at which overfitting can occur')",
+   "solo_figura": true,
+   "confusores": [
+    "capas, cabezas y unidades barridas desde (3,4,128)"
+   ],
+   "certeza": "sugerido",
+   "nota": "contexto_a/b: cabeza pequeña vs grande."
+  }
+ ],
+ "notas_generales": "Locus = objetivo y (la cabeza de salida). Todas las cabezas comparten el mismo codificador MLP. Las comparaciones de regresión puntual (Tabla 1, Figuras 5-7) y de densidad (Tablas 2-3) se separan en condiciones distintas porque la lectura de la salida (bit 4) difiere. Los bits 1 y 5 de las cabezas decodificadoras y Riemann son dudosos (ver dudas). Las cifras de Tablas 1-2 se copian tal cual; las Figuras 5-7, 9, 2 no tienen cifras en el texto y se marcan solo_figura. Ninguna comparación aísla un solo bit: todas cambian varios (pérdida, geometría de entrega, lectura) y además hiperparámetros y normalización."
+}

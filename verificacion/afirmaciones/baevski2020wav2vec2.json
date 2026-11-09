@@ -1,0 +1,30 @@
+{
+  "paper_id": "baevski2020wav2vec2",
+  "enlace": "https://arxiv.org/abs/2006.11477",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "baevski2020wav2vec2_c1",
+      "tarea": "Preentrenamiento BASE en LS-960 (250k actualizaciones, p=0.075) y ajuste fino en train-10h; WER en dev-clean+dev-other, 3 semillas",
+      "metrica": "WER medio (menos es mejor) y desviación estándar",
+      "condicion_a": "Objetivo contrastivo cuantizado: salida del codificador z pasa por cuantización de producto (G=2 libros, V=320 entradas, Gumbel softmax duro con straight-through; hacia delante se toma argmax), q_t = concatenación lineal de entradas; la pérdida InfoNCE (cos. s",
+      "valor_a": "7.97 (std 0.02)",
+      "condicion_b": "Objetivo contrastivo continuo: se usan directamente las representaciones latentes z (continuas) como objetivos de la pérdida contrastiva, sin módulo de cuantización. Entrada del Transformer continua o cuantizada según contexto.",
+      "valor_b": "8.58 (std 0.08)",
+      "contexto_a": "entradas continuas (Baseline)",
+      "contexto_b": "entradas continuas",
+      "ubicacion": "Tabla 4, sección 5.4 (repetida en Tabla 13, Apéndice F)"
+    },
+    {
+      "afirmacion_id": "baevski2020wav2vec2_c3",
+      "tarea": "Igual que c1",
+      "metrica": "WER medio (menos es mejor) y desviación estándar",
+      "condicion_a": "Entrada del Transformer continua: z (salida del codificador de características) entra directamente a la red de contexto (Baseline de wav2vec 2.0). Objetivos cuantizados o continuos según contexto.",
+      "valor_a": "7.97 (std 0.02)",
+      "condicion_b": "Entrada del Transformer (red de contexto) cuantizada: el q_t discretizado por cuantización de producto sustituye a z como entrada de la red de contexto (como en vq-wav2vec). Objetivos cuantizados o continuos según contexto.",
+      "valor_b": "12.18 (std 0.41)",
+      "contexto_a": "objetivos cuantizados (Baseline)",
+      "contexto_b": "objetivos cuantizados",
+      "ubicacion": "Tabla 4, sección 5.4"
+    }
+  ]
+}

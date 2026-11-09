@@ -1,0 +1,386 @@
+{
+ "paper_id": "xu2025gaussianq",
+ "titulo": "Training-Free Vector Quantization via Gaussian VAEs",
+ "enlace": "https://arxiv.org/abs/2512.06609",
+ "version_leida": "desconocida",
+ "condiciones": [
+  {
+   "id": "xu2025gaussianq_gvae",
+   "descripcion": "Gaussian VAE continuo sin restricción de tasa, latente muestreado z~q(Z|X) (Tabla 1 fila 'Gaussian VAE'; bpp '≈', sin K)",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "dudas": {
+    "1": "El paper reporta bpp aproximado (≈0.25/0.50/1.00) como KL medio, pero Tabla 5 muestra Ri sin control (0.26-27.29 bits); la tasa no es un control explícito -> 0 según rúbrica. La pista del cribado (capacidad igualada = 1) no se sostiene para esta fila.",
+    "2": "na: el decodificador recibe un vector continuo",
+    "3": "reconstrucción (distorsión) + KL gaussiano: regresión",
+    "4": "gaussiana unimodal",
+    "5": "se propaga z muestreado continuo (Tabla 16), sin proyección a conjunto finito",
+    "6": "na: sin comparación exacta"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_gvae_mean",
+   "descripcion": "Gaussian VAE (con TDC) decodificando la media posterior µ, 16 bits por latente (Tabla 16)",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "dudas": {
+    "1": "16 bits por latente = float, sin cuello de botella explícito en inferencia (umbral >=16 -> 0)",
+    "5": "sin proyección"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_gvae_tdc",
+   "descripcion": "Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'",
+   "locus": "tokens_imagen",
+   "bits": "100000",
+   "dudas": {
+    "1": "TDC fija explícitamente la tasa por dimensión (objetivo de tasa como control de capacidad, noise calibrado) -> 1. Es la lectura de la rúbrica; en esta condición el latente sigue siendo continuo.",
+    "2": "na: vector continuo",
+    "5": "se propaga la muestra gaussiana continua",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_gq",
+   "descripcion": "Gaussian Quant (GQ): VAE con TDC convertido a VQ-VAE sin entrenamiento; codebook gaussiano fijo K=2^16, vecino más cercano a la media posterior (Ec. 3, 8)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "1": "log2 K = 16 por token (m dim); log2 K=Ri ≈ 4 bits por latente -> <=16",
+    "2": "el decodificador recibe el vector del codebook gaussiano (métrica impuesta; no es tabla libre) -> 0",
+    "3": "distorsión de reconstrucción (MSE/LPIPS/GAN, App. C), no CE",
+    "4": "codificación determinista (sin muestreo)",
+    "6": "na: lookup de codebook, no comparación exacta"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_vqgan",
+   "descripcion": "VQGAN factorizado, K=2^16, m=16, pérdidas codebook+commitment (Tabla 1, 13)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "2": "el decodificador recibe el vector del diccionario -> 0",
+    "3": "reconstrucción + codebook/commitment: regresión",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_fsq",
+   "descripcion": "FSQ, niveles 16 por unidad (Tabla 1, 13)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "2": "niveles escalares -> 0",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_lfq",
+   "descripcion": "LFQ, K=2^8, m=8, n variable (Tabla 1, 13)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "2": "K=2 por unidad: forma de entrega como vector ±1 -> 0; one-hot y vector no se distinguen en geometría",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_bsq",
+   "descripcion": "BSQ, K=2^1, m=1, n=16/32/64 (Tabla 1, 13)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "2": "K=2 por unidad: entrega vector esférico -> 0",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_tokenbridge",
+   "descripcion": "TokenBridge: PTQ de un Gaussian VAE vanilla (sin TDC) a centroides gaussianos equiprobables (Tabla 3)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "1": "codebook finito de pocos bits por dimensión; el VAE subyacente no controla Ri pero la discretización final sí es de K códigos",
+    "2": "vector de centroides -> 0",
+    "6": "na"
+   }
+  },
+  {
+   "id": "xu2025gaussianq_tokenbridge_tdc",
+   "descripcion": "TokenBridge aplicado a un Gaussian VAE entrenado con TDC (Tabla 3)",
+   "locus": "tokens_imagen",
+   "bits": "100010",
+   "dudas": {
+    "2": "vector de centroides -> 0",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "xu2025gaussianq_c1",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae_tdc",
+   "b": "xu2025gaussianq_gq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "28.05 (rFID 0.535)",
+   "valor_b": "27.61 (rFID 0.529)",
+   "resultado": "mixto",
+   "magnitud": "PSNR: 0.44 dB a favor de a; rFID: 0.006 a favor de b",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "bpp de a es '≈', no exactamente igual"
+   ],
+   "certeza": "establecido",
+   "nota": "Solo cambia el redondeo (bit 5). Otras métricas: LPIPS 0.053 vs 0.059, SSIM 0.829 vs 0.807 (a mejor). El texto dice que la cuantización de GQ es marginal frente al VAE gaussiano (Sec. 4.2)."
+  },
+  {
+   "id": "xu2025gaussianq_c2",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae_tdc",
+   "b": "xu2025gaussianq_gq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 1.00 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "32.75 (rFID 0.294)",
+   "valor_b": "32.47 (rFID 0.322)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 0.28 dB; rFID: 0.028",
+   "ubicacion": "Tabla 1 (fila 1.00 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [],
+   "certeza": "establecido",
+   "nota": "Mismo bit 5. Con ViT 1.00 bpp: PSNR 32.05 vs 31.71 pero rFID 0.397 vs 0.349 (mixto)."
+  },
+  {
+   "id": "xu2025gaussianq_c3",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae_tdc",
+   "b": "xu2025gaussianq_gq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet validation, UNet, 1.00 bpp, latente muestreado vs GQ",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "32.61 dB (rFID 0.46; 4.26 bits por latente)",
+   "valor_b": "32.11 dB (rFID 0.414; 4 bits por latente)",
+   "resultado": "mixto",
+   "magnitud": "PSNR: 0.50 dB a favor de a; rFID: 0.046 a favor de b",
+   "ubicacion": "Tabla 16 (App. D.2); Tabla 4 da 32.75 vs 32.11 para las mismas condiciones",
+   "solo_figura": false,
+   "confusores": [
+    "a usa 4.26 bits y b 4 bits por latente"
+   ],
+   "certeza": "establecido",
+   "nota": "Ablación limpia del bit 5 (redondeo) con TDC fijo. Las cifras de GQ difieren entre Tabla 1 (32.47) y Tablas 4/16 (32.11); no se explica en el texto."
+  },
+  {
+   "id": "xu2025gaussianq_c4",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae",
+   "b": "xu2025gaussianq_gvae_tdc",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "28.60 (rFID 0.556)",
+   "valor_b": "28.05 (rFID 0.535)",
+   "resultado": "mixto",
+   "magnitud": "PSNR: 0.55 dB a favor de a; rFID: 0.021 a favor de b",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "el VAE con TDC se entrena con otra regla de λ; mismo UNet/ViT y mismo conjunto de datos",
+    "la tasa de 'a' no está controlada"
+   ],
+   "certeza": "sugerido",
+   "nota": "Arista del bit 1 si se acepta que TDC es control de capacidad (duda de codificación de 'gvae')."
+  },
+  {
+   "id": "xu2025gaussianq_c5",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae",
+   "b": "xu2025gaussianq_gvae_tdc",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 1.00 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "rFID↓; también PSNR↑ (dB)",
+   "valor_a": "0.490 (PSNR 32.73)",
+   "valor_b": "0.294 (PSNR 32.75)",
+   "resultado": "b mejor que a",
+   "magnitud": "rFID: 0.196; PSNR: 0.02 dB (≈)",
+   "ubicacion": "Tabla 1 (fila 1.00 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "el VAE con TDC se entrena con otra regla de λ; mismo UNet/ViT y mismo conjunto de datos"
+   ],
+   "certeza": "sugerido",
+   "nota": "PSNR prácticamente igual; la mejora de b es en rFID. Con ViT 1.00 bpp: rFID 0.469 vs 0.397, PSNR 32.28 vs 32.05."
+  },
+  {
+   "id": "xu2025gaussianq_c6",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae_mean",
+   "b": "xu2025gaussianq_gvae_tdc",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet validation, UNet, VAE con TDC, 1.00 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "32.92 dB (rFID 0.46; 16 bits por latente)",
+   "valor_b": "32.61 dB (rFID 0.46; 4.26 bits por latente)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 0.31 dB; LPIPS 0.020 vs 0.021; rFID igual",
+   "ubicacion": "Tabla 16 (App. D.2)",
+   "solo_figura": false,
+   "confusores": [
+    "mismo modelo; cambia usar la media frente a una muestra"
+   ],
+   "certeza": "establecido",
+   "nota": "Arista del bit 1 en el mismo modelo entrenado (media = sin ruido vs muestra con ruido calibrado)."
+  },
+  {
+   "id": "xu2025gaussianq_c7",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gvae",
+   "b": "xu2025gaussianq_gq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "28.60 (rFID 0.556)",
+   "valor_b": "27.61 (rFID 0.529)",
+   "resultado": "mixto",
+   "magnitud": "PSNR: 0.99 dB a favor de a; rFID: 0.027 a favor de b",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "el VAE con TDC se entrena con otra regla de λ; mismo UNet/ViT y mismo conjunto de datos",
+    "a no tiene TDC ni cuantización"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia 2 (bits 1 y 5). El paper la usa para decir que GQ pierde poco frente al VAE continuo."
+  },
+  {
+   "id": "xu2025gaussianq_c8",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gq",
+   "b": "xu2025gaussianq_vqgan",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "27.61 (rFID 0.529)",
+   "valor_b": "26.51 (rFID 5.714)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 1.10 dB",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "método de cuantización y entrenamiento (STE/pérdidas auxiliares frente a conversión sin entrenamiento); las etiquetas de bits son iguales, distancia 0"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma arquitectura y bpp. Distancia 0: lo que cambia son confusores del método (STE y pérdidas auxiliares frente a conversión sin entrenamiento). También en ViT 0.25 bpp GQ supera a este método en PSNR (Tabla 1)."
+  },
+  {
+   "id": "xu2025gaussianq_c9",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gq",
+   "b": "xu2025gaussianq_fsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "27.61 (rFID 0.529)",
+   "valor_b": "26.34 (rFID 1.125)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 1.27 dB",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "método de cuantización y entrenamiento (STE/pérdidas auxiliares frente a conversión sin entrenamiento); las etiquetas de bits son iguales, distancia 0"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma arquitectura y bpp. Distancia 0: lo que cambia son confusores del método (STE y pérdidas auxiliares frente a conversión sin entrenamiento). También en ViT 0.25 bpp GQ supera a este método en PSNR (Tabla 1)."
+  },
+  {
+   "id": "xu2025gaussianq_c10",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gq",
+   "b": "xu2025gaussianq_lfq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "27.61 (rFID 0.529)",
+   "valor_b": "24.74 (rFID 16.337)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 2.87 dB",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "método de cuantización y entrenamiento (STE/pérdidas auxiliares frente a conversión sin entrenamiento); las etiquetas de bits son iguales, distancia 0"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma arquitectura y bpp. Distancia 0: lo que cambia son confusores del método (STE y pérdidas auxiliares frente a conversión sin entrenamiento). También en ViT 0.25 bpp GQ supera a este método en PSNR (Tabla 1)."
+  },
+  {
+   "id": "xu2025gaussianq_c11",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_gq",
+   "b": "xu2025gaussianq_bsq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256x256, UNet, 0.25 bpp (K×N = 2^16×1024)",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "27.61 (rFID 0.529)",
+   "valor_b": "25.62 (rFID 1.080)",
+   "resultado": "a mejor que b",
+   "magnitud": "PSNR: 1.99 dB",
+   "ubicacion": "Tabla 1 (fila 0.25 bpp, UNet)",
+   "solo_figura": false,
+   "confusores": [
+    "método de cuantización y entrenamiento (STE/pérdidas auxiliares frente a conversión sin entrenamiento); las etiquetas de bits son iguales, distancia 0"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma arquitectura y bpp. Distancia 0: lo que cambia son confusores del método (STE y pérdidas auxiliares frente a conversión sin entrenamiento). También en ViT 0.25 bpp GQ supera a este método en PSNR (Tabla 1)."
+  },
+  {
+   "id": "xu2025gaussianq_c12",
+   "eje": "piezas",
+   "a": "xu2025gaussianq_tokenbridge",
+   "b": "xu2025gaussianq_tokenbridge_tdc",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet validation, UNet, 1.00 bpp (2^16×4096)",
+   "dominio": "tokenizadores de imagen (reconstrucción)",
+   "metrica": "PSNR↑ (dB); también rFID↓",
+   "valor_a": "28.24 (rFID 0.823)",
+   "valor_b": "31.67 (rFID 0.385)",
+   "resultado": "b mejor que a",
+   "magnitud": "PSNR: 3.43 dB; rFID: 0.438",
+   "ubicacion": "Tabla 3 (ImageNet validation)",
+   "solo_figura": false,
+   "confusores": [
+    "distinto entrenamiento del VAE (TDC)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma etiqueta de bits; distancia 0, todo es confusor (calidad del VAE previo a la conversión). COCO: 28.19 vs 31.56 PSNR."
+  }
+ ],
+ "notas_generales": "Pista del cribado corregida: el VAE gaussiano continuo no tiene capacidad igualada en el sentido de la rúbrica; su bpp '≈' es solo el KL medio reportado (Tabla 5: Ri sin control, 0.26-27.29 bits). Lo que sí limita la tasa es TDC (bit 1 = 1). El contraste más limpio es gvae_tdc (100000) vs gq (100010): arista del bit 5 (redondeo), Tablas 1, 4 y 16. La arista del bit 1 (gvae 000000 vs gvae_tdc 100000, o media vs muestra) depende de aceptar TDC como control de capacidad. Los comparadores VQGAN/FSQ/LFQ/BSQ/GQ tienen todos 100010 (distancia 0) y solo miden calidad del método. Cifras de GQ inconsistentes entre Tabla 1 (UNet 1.00 bpp PSNR 32.47) y Tablas 4/16 (32.11); se copian tal cual con su ubicación. Solo se registran filas UNet salvo mención; Tabla 15 (COCO) no se extrajo."
+}

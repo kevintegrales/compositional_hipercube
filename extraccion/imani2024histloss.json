@@ -1,0 +1,442 @@
+{
+ "paper_id": "imani2024histloss",
+ "titulo": "Investigating the Histogram Loss in Regression",
+ "enlace": "https://arxiv.org/abs/2402.13425",
+ "version_leida": "v3 (JMLR 27 (2026), arXiv:2402.13425v3, 8 Jun 2026)",
+ "condiciones": [
+  {
+   "id": "imani2024histloss_l2",
+   "descripcion": "Red con salida escalar y pérdida de error cuadrado (ℓ2); objetivos normalizados a [0,1]",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na: salida escalar continua",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "3": "regresión (MSE)",
+    "4": "na: predicción puntual",
+    "5": "na",
+    "6": "na: no hay comparación exacta sobre valores del locus"
+   }
+  },
+  {
+   "id": "imani2024histloss_hlgauss",
+   "descripcion": "HL-Gauss: salida softmax de 100 bins, CE/KL contra gaussiana truncada (σ = ancho de bin; en la receta final σ = 2 anchos de bin); predicción = media del histograma",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "los 100 bins son soporte de la pérdida; lo que se usa es la media del histograma (un número continuo). Por rúbrica, bit 1 = 0",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "4": "reduccion: esperanza. El predictor entrega un histograma (softmax) pero la predicción evaluada es su media; no se conserva más de una alternativa",
+    "5": "na: no se proyecta el valor propagado; la discretización solo está en el soporte de la pérdida durante el entrenamiento",
+    "6": "na: no hay comparación exacta sobre valores del locus"
+   }
+  },
+  {
+   "id": "imani2024histloss_hlonebin",
+   "descripcion": "HL-OneBin: igual que HL-Gauss pero con objetivo Dirac (un solo bin)",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "los 100 bins son soporte de la pérdida; lo que se usa es la media del histograma (un número continuo). Por rúbrica, bit 1 = 0",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "4": "reduccion: esperanza. El predictor entrega un histograma (softmax) pero la predicción evaluada es su media; no se conserva más de una alternativa",
+    "5": "na: no se proyecta el valor propagado; la discretización solo está en el soporte de la pérdida durante el entrenamiento",
+    "6": "na: no hay comparación exacta sobre valores del locus",
+    "3": "CE sobre bins con objetivo Dirac; la diferencia con HL-Gauss es la distribución objetivo (sesgo de discretización), que ningún bit codifica"
+   }
+  },
+  {
+   "id": "imani2024histloss_hlprojected",
+   "descripcion": "HL-Projected: objetivo histograma con masa repartida entre los dos bins vecinos de y, de media exactamente y (sesgo de discretización nulo)",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "los 100 bins son soporte de la pérdida; lo que se usa es la media del histograma (un número continuo). Por rúbrica, bit 1 = 0",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "4": "reduccion: esperanza. El predictor entrega un histograma (softmax) pero la predicción evaluada es su media; no se conserva más de una alternativa",
+    "5": "na: no se proyecta el valor propagado; la discretización solo está en el soporte de la pérdida durante el entrenamiento",
+    "6": "na: no hay comparación exacta sobre valores del locus",
+    "3": "CE sobre bins; la diferencia con HL-Gauss es solo la distribución objetivo, que ningún bit codifica"
+   }
+  },
+  {
+   "id": "imani2024histloss_l2softmax",
+   "descripcion": "ℓ2+Softmax: capa softmax de k bins con pérdida ℓ2 (texto extraído: suma_i (f_i(x_j) m_i − y_j)^2, m_i centros de bin), resto igual que HL-Gauss",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "mismos bins que HL-Gauss, soporte de la pérdida; sin límite de información entregado aguas abajo",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "3": "la pérdida es ℓ2 (regresión), no CE; el texto extraído de la fórmula está garbled y el paper no dice con qué se compara cada bin ni cómo se obtiene la predicción en inferencia, así que se asume 0 por ser ℓ2",
+    "4": "no se ve cómo se predice en inferencia; se asume punto/esperanza",
+    "5": "na",
+    "6": "na: no hay comparación exacta sobre valores del locus"
+   }
+  },
+  {
+   "id": "imani2024histloss_mdn",
+   "descripcion": "MDN: mezcla de gaussianas (2-32 componentes, elegidas por Test MAE); predicción = media de la mezcla",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na: salida continua",
+    "2": "na: el locus (objetivo) no se entrega a ninguna red; la salida es el valor final",
+    "3": "NLL de mezcla gaussiana; no es CE sobre clases finitas",
+    "4": "reduccion: esperanza. Hay mezcla, pero la predicción es su media (Apéndice D.2); no se conserva más de una alternativa",
+    "5": "na",
+    "6": "na: no hay comparación exacta sobre valores del locus"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "imani2024histloss_c1",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "CT Position, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "0.176(±0.034)",
+   "valor_b": "0.098(±0.005)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.078 menos de Test MAE",
+   "ubicacion": "Tabla 1, sección 4.5",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura de salida: 1 unidad escalar en ℓ2 frente a 100 unidades softmax en HL-Gauss (inseparable de cambiar la pérdida)",
+    "preprocesado del objetivo: ℓ2 con objetivos normalizados a [0,1]; HL usa el rango del objetivo con 10 bins de relleno por lado",
+    "arquitectura, tasa de aprendizaje y épocas elegidas por mejor Test MAE de ℓ2 (limitación declarada en 4.10), lo que favorece a ℓ2"
+   ],
+   "certeza": "sugerido",
+   "nota": "Una de 4 tareas; se registran las 4. Error estándar sobre 5 ejecuciones (sección 4.3). Cambia pérdida y cabeza a la vez, por eso es sugerido."
+  },
+  {
+   "id": "imani2024histloss_c2",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Song Year, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "6.016(±0.022)",
+   "valor_b": "5.903(±0.010)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.113 menos",
+   "ubicacion": "Tabla 7 (bloque Song Year), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura de salida: 1 unidad escalar en ℓ2 frente a 100 unidades softmax en HL-Gauss (inseparable de cambiar la pérdida)",
+    "preprocesado del objetivo: ℓ2 con objetivos normalizados a [0,1]; HL usa el rango del objetivo con 10 bins de relleno por lado",
+    "arquitectura, tasa de aprendizaje y épocas elegidas por mejor Test MAE de ℓ2 (limitación declarada en 4.10), lo que favorece a ℓ2"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c3",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Bike Sharing, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "31.029(±0.258)",
+   "valor_b": "25.525(±0.331)",
+   "resultado": "b mejor que a",
+   "magnitud": "5.504 menos",
+   "ubicacion": "Tabla 7 (bloque Bike Sharing), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura de salida: 1 unidad escalar en ℓ2 frente a 100 unidades softmax en HL-Gauss (inseparable de cambiar la pérdida)",
+    "preprocesado del objetivo: ℓ2 con objetivos normalizados a [0,1]; HL usa el rango del objetivo con 10 bins de relleno por lado",
+    "arquitectura, tasa de aprendizaje y épocas elegidas por mejor Test MAE de ℓ2 (limitación declarada en 4.10), lo que favorece a ℓ2"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c4",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Pole, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "1.131(±0.024)",
+   "valor_b": "0.714(±0.024)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.417 menos",
+   "ubicacion": "Tabla 7 (bloque Pole), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura de salida: 1 unidad escalar en ℓ2 frente a 100 unidades softmax en HL-Gauss (inseparable de cambiar la pérdida)",
+    "preprocesado del objetivo: ℓ2 con objetivos normalizados a [0,1]; HL usa el rango del objetivo con 10 bins de relleno por lado",
+    "arquitectura, tasa de aprendizaje y épocas elegidas por mejor Test MAE de ℓ2 (limitación declarada en 4.10), lo que favorece a ℓ2"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c5",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2softmax",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "CT Position, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "0.105(±0.006)",
+   "valor_b": "0.098(±0.005)",
+   "resultado": "a ≈ b",
+   "magnitud": "0.007 más de Test MAE en a",
+   "ubicacion": "Tabla 1, sección 4.5",
+   "solo_figura": false,
+   "confusores": [
+    "la forma exacta de la pérdida por bin de ℓ2+Softmax y su objetivo no se ven en el texto extraído; la misma salida softmax de 100 bins y los mismos hiperparámetros por lo demás (sección 4.4)",
+    "ℓ2+Softmax se afinó como baseline por Test MAE; HL-Gauss no se afinó por dataset"
+   ],
+   "certeza": "sugerido",
+   "nota": "Contraste que aísla la pérdida (mismo head softmax de 100 bins): es el más limpio del paper para el bit 3. El paper lo lee como: el softmax explica parte de la ganancia pero no toda (sección 4.5, 4.10 punto 2). En CT la diferencia cae dentro de ~1 error estándar (el paper dice 'close to')."
+  },
+  {
+   "id": "imani2024histloss_c6",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2softmax",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Song Year, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "5.947(±0.012)",
+   "valor_b": "5.903(±0.010)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.044 más en a",
+   "ubicacion": "Tabla 7 (bloque Song Year), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "la forma exacta de la pérdida por bin de ℓ2+Softmax y su objetivo no se ven en el texto extraído; la misma salida softmax de 100 bins y los mismos hiperparámetros por lo demás (sección 4.4)",
+    "ℓ2+Softmax se afinó como baseline por Test MAE; HL-Gauss no se afinó por dataset"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c7",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2softmax",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Bike Sharing, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "27.827(±0.253)",
+   "valor_b": "25.525(±0.331)",
+   "resultado": "b mejor que a",
+   "magnitud": "2.302 más en a",
+   "ubicacion": "Tabla 7 (bloque Bike Sharing), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "la forma exacta de la pérdida por bin de ℓ2+Softmax y su objetivo no se ven en el texto extraído; la misma salida softmax de 100 bins y los mismos hiperparámetros por lo demás (sección 4.4)",
+    "ℓ2+Softmax se afinó como baseline por Test MAE; HL-Gauss no se afinó por dataset"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c8",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2softmax",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Pole, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "0.950(±0.016)",
+   "valor_b": "0.714(±0.024)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.236 más en a",
+   "ubicacion": "Tabla 7 (bloque Pole), Apéndice F.1",
+   "solo_figura": false,
+   "confusores": [
+    "la forma exacta de la pérdida por bin de ℓ2+Softmax y su objetivo no se ven en el texto extraído; la misma salida softmax de 100 bins y los mismos hiperparámetros por lo demás (sección 4.4)",
+    "ℓ2+Softmax se afinó como baseline por Test MAE; HL-Gauss no se afinó por dataset"
+   ],
+   "certeza": "sugerido",
+   "nota": "Misma comparación en otra tarea."
+  },
+  {
+   "id": "imani2024histloss_c9",
+   "eje": "piezas",
+   "a": "imani2024histloss_hlonebin",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "Dirac",
+   "contexto_b": "gaussiana truncada",
+   "tarea": "CT Position, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "0.335(±0.004)",
+   "valor_b": "0.098(±0.005)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.237 menos en b",
+   "ubicacion": "Tabla 1 (y Tabla 2), secciones 4.5-4.6",
+   "solo_figura": false,
+   "confusores": [
+    "solo cambia la distribución objetivo (Dirac frente a gaussiana truncada); ambos 001000, distancia de Hamming 0"
+   ],
+   "certeza": "establecido",
+   "nota": "Eje piezas con distancia 0: todo el efecto es confusor (sesgo de discretización del objetivo). El paper lo atribuye en gran parte al sesgo de HL-OneBin (4.6). Otras tareas en Tabla 2: Song Year 5.906(±0.020) vs 5.903(±0.010), Bike 26.689(±0.280) vs 25.525(±0.331), Pole 1.264(±0.019) vs 0.714(±0.024). HL-Projected frente a HL-Gauss en CT: 0.103(±0.003) vs 0.098(±0.005) (Tabla 2)."
+  },
+  {
+   "id": "imani2024histloss_c10",
+   "eje": "piezas",
+   "a": "imani2024histloss_mdn",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "CT Position, MLP, 5 ejecuciones",
+   "dominio": "regresión supervisada (tabular)",
+   "metrica": "Test MAE (menos es mejor), media (± error estándar)",
+   "valor_a": "0.153(±0.004)",
+   "valor_b": "0.098(±0.005)",
+   "resultado": "b mejor que a",
+   "magnitud": "0.055 más en a",
+   "ubicacion": "Tabla 1, sección 4.5",
+   "solo_figura": false,
+   "confusores": [
+    "cabeza distinta: mezcla de gaussianas (número de componentes afinado) frente a histograma de 100 bins",
+    "MDN con estabilización numérica ad hoc (softplus + 1e-2)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo bit 3 = 0 frente a 1 que ℓ2 frente a HL-Gauss pero con cabeza que modela una distribución; el paper concluye que modelar la distribución no basta (4.5)."
+  },
+  {
+   "id": "imani2024histloss_c11",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ETD ETTh1, arquitectura Linear, predicción de 96 pasos de temperatura del aceite, 5 semillas",
+   "dominio": "series temporales",
+   "metrica": "Test MSE (menos es mejor), media ± intervalo de confianza al 95%",
+   "valor_a": "0.07105 ± 0.001022",
+   "valor_b": "0.3826 ± 0.003224",
+   "resultado": "a mejor que b",
+   "magnitud": "0.31155 más de Test MSE en b",
+   "ubicacion": "Tabla 4, sección 5.1 (MAE en Tabla 6, Apéndice E)",
+   "solo_figura": false,
+   "confusores": [
+    "cabeza de regresión frente a cabeza HL-Gauss de 100 bins sobre el mismo vector de características",
+    "misma tasa de aprendizaje y épocas para ambas (AdamW 1e-4, máx. 10 épocas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "4 de 16 celdas (4 arquitecturas x 4 datasets), una por arquitectura para mostrar la dependencia de arquitectura: HL-Gauss gana en LSTM/GRU, pierde en lineal, mixto en Transformer (el paper dice 'mostly ties'). Intervalos al 95% (no error estándar). En ETTm2 LSTM los intervalos no se solapan; en el Transformer ETTh2 ℓ2 es claramente mejor."
+  },
+  {
+   "id": "imani2024histloss_c12",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ETD ETTm2, arquitectura LSTM, predicción de 96 pasos de temperatura del aceite, 5 semillas",
+   "dominio": "series temporales",
+   "metrica": "Test MSE (menos es mejor), media ± intervalo de confianza al 95%",
+   "valor_a": "0.5605 ± 0.1366",
+   "valor_b": "0.3241 ± 0.08616",
+   "resultado": "b mejor que a",
+   "magnitud": "0.2364 menos en b",
+   "ubicacion": "Tabla 4, sección 5.1 (MAE en Tabla 6, Apéndice E)",
+   "solo_figura": false,
+   "confusores": [
+    "cabeza de regresión frente a cabeza HL-Gauss de 100 bins sobre el mismo vector de características",
+    "misma tasa de aprendizaje y épocas para ambas (AdamW 1e-4, máx. 10 épocas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "4 de 16 celdas (4 arquitecturas x 4 datasets), una por arquitectura para mostrar la dependencia de arquitectura: HL-Gauss gana en LSTM/GRU, pierde en lineal, mixto en Transformer (el paper dice 'mostly ties'). Intervalos al 95% (no error estándar). En ETTm2 LSTM los intervalos no se solapan; en el Transformer ETTh2 ℓ2 es claramente mejor."
+  },
+  {
+   "id": "imani2024histloss_c13",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ETD ETTm1, arquitectura GRU, predicción de 96 pasos de temperatura del aceite, 5 semillas",
+   "dominio": "series temporales",
+   "metrica": "Test MSE (menos es mejor), media ± intervalo de confianza al 95%",
+   "valor_a": "0.399 ± 0.0299",
+   "valor_b": "0.2468 ± 0.02231",
+   "resultado": "b mejor que a",
+   "magnitud": "0.1522 menos en b",
+   "ubicacion": "Tabla 4, sección 5.1 (MAE en Tabla 6, Apéndice E)",
+   "solo_figura": false,
+   "confusores": [
+    "cabeza de regresión frente a cabeza HL-Gauss de 100 bins sobre el mismo vector de características",
+    "misma tasa de aprendizaje y épocas para ambas (AdamW 1e-4, máx. 10 épocas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "4 de 16 celdas (4 arquitecturas x 4 datasets), una por arquitectura para mostrar la dependencia de arquitectura: HL-Gauss gana en LSTM/GRU, pierde en lineal, mixto en Transformer (el paper dice 'mostly ties'). Intervalos al 95% (no error estándar). En ETTm2 LSTM los intervalos no se solapan; en el Transformer ETTh2 ℓ2 es claramente mejor."
+  },
+  {
+   "id": "imani2024histloss_c14",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ETD ETTh2, arquitectura Transformer, predicción de 96 pasos de temperatura del aceite, 5 semillas",
+   "dominio": "series temporales",
+   "metrica": "Test MSE (menos es mejor), media ± intervalo de confianza al 95%",
+   "valor_a": "1.922 ± 0.3305",
+   "valor_b": "4.082 ± 0.7923",
+   "resultado": "a mejor que b",
+   "magnitud": "2.16 más de Test MSE en b",
+   "ubicacion": "Tabla 4, sección 5.1 (MAE en Tabla 6, Apéndice E)",
+   "solo_figura": false,
+   "confusores": [
+    "cabeza de regresión frente a cabeza HL-Gauss de 100 bins sobre el mismo vector de características",
+    "misma tasa de aprendizaje y épocas para ambas (AdamW 1e-4, máx. 10 épocas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "4 de 16 celdas (4 arquitecturas x 4 datasets), una por arquitectura para mostrar la dependencia de arquitectura: HL-Gauss gana en LSTM/GRU, pierde en lineal, mixto en Transformer (el paper dice 'mostly ties'). Intervalos al 95% (no error estándar). En ETTm2 LSTM los intervalos no se solapan; en el Transformer ETTh2 ℓ2 es claramente mejor."
+  },
+  {
+   "id": "imani2024histloss_c15",
+   "eje": "piezas",
+   "a": "imani2024histloss_l2",
+   "b": "imani2024histloss_hlgauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "predicción de valor de estado, 55 juegos de Atari 2600 (benchmark de Javed et al. 2023), CNN de 3 capas conv + FC",
+   "dominio": "RL (predicción de valor)",
+   "metrica": "Test RMSE y Test MAE por juego (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 11, sección 5.2",
+   "solo_figura": true,
+   "confusores": [
+    "cabeza de regresión frente a cabeza HL-Gauss de 100 bins",
+    "relleno de HL-Gauss ψσ = 4 en Atari (3 en ETD)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: HL-Gauss da menores errores en la mayoría de los juegos; t-test sobre log-razones de error: p = 0.0294 (Test RMSE) y p < 10^-5 (Test MAE). Sin cifras por juego en el texto; la dirección viene del texto, no de la lectura de la figura."
+  }
+ ],
+ "notas_generales": "Locus único: objetivo (valor de regresión). Ninguna condición pasa de 001000: los bins son soporte de la pérdida y la predicción es la media. El paper compara pérdida ℓ2 con HL (CE sobre bins), pero ese cambio arrastra la arquitectura de salida (escalar frente a 100 unidades softmax), por eso las comparaciones ℓ2 frente a HL-Gauss son 'sugerido'. El contraste que solo cambia la pérdida con la misma cabeza softmax es ℓ2+Softmax frente a HL-Gauss (c5-c8), aunque la fórmula de ℓ2+Softmax está garbled en el texto extraído. Hiperparámetros de arquitectura elegidos para ℓ2 (4.10, limitaciones). No se registraron: Tabla 3/9 (representación fija/inicializada/aleatoria, ℓ2 frente a HL-Gauss con features compartidas; no cambia el vértice), Figuras 6/17 (número de bins, solo figura), Figuras 7/19/20 (Multi-Task con KL auxiliar, solo figura), Figura 9 (annealing de σ), Figura 10 (objetivos corrompidos), ni ℓ1/ℓ2+Noise/ℓ2+Clip (misma codificación 000000 que ℓ2, sin cambio de piezas)."
+}

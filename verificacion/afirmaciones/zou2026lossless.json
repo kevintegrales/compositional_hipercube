@@ -1,0 +1,126 @@
+{
+  "paper_id": "zou2026lossless",
+  "enlace": "https://arxiv.org/abs/2610.37662",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "zou2026lossless_c1",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "QwenViT original, características continuas entregadas al VLM (Tabla 2, fila 'Continuous')",
+      "valor_a": "64.6",
+      "condicion_b": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_b": "51.2",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y VQ"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c2",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "QwenViT original, características continuas entregadas al VLM (Tabla 2, fila 'Continuous')",
+      "valor_a": "64.6",
+      "condicion_b": "RVQ L=8, B=112",
+      "valor_b": "64.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y RVQ L=8"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c3",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "QwenViT original, características continuas entregadas al VLM (Tabla 2, fila 'Continuous')",
+      "valor_a": "64.6",
+      "condicion_b": "FVQ L=16, B=224",
+      "valor_b": "65.3",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas Continuous y FVQ L=16"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c4",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "51.2",
+      "condicion_b": "RVQ L=2, B=28",
+      "valor_b": "59.8",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=2"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c5",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "51.2",
+      "condicion_b": "RVQ L=4, B=56",
+      "valor_b": "63.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=4"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c6",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "51.2",
+      "condicion_b": "RVQ L=8, B=112",
+      "valor_b": "64.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y RVQ L=8"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c7",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "51.2",
+      "condicion_b": "PQ L=8, B=112 (canales particionados, cuantizados en paralelo)",
+      "valor_b": "64.1",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y PQ L=8"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c8",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks, mayor es mejor",
+      "condicion_a": "RVQ L=8, B=112",
+      "valor_a": "64.0",
+      "condicion_b": "RVQ L=16, B=224",
+      "valor_b": "64.0",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas RVQ L=8 y L=16"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c9",
+      "tarea": "Comprensión multimodal, QwenViT, ImageNet val para MSE",
+      "metrica": "Avg. de 8 benchmarks (mayor es mejor) y MSE de reconstrucción de características (menor es mejor)",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "Avg. 51.2; MSE 0.027",
+      "condicion_b": "RVQ de 8 grupos reteniendo solo los 4 grupos impares (Tabla 1), 4x14=56 bits/parche",
+      "valor_b": "Avg. 60.7; MSE 0.246",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 1 (Sec. 2.1), filas VQ y RVQ (Odd)"
+    },
+    {
+      "afirmacion_id": "zou2026lossless_c10",
+      "tarea": "Comprensión multimodal, QwenViT, escenario compartido (Qwen3-1.7B, LLaVA-OneVision)",
+      "metrica": "Avg. de 8 benchmarks (MathVista, RealWorldQA, MMStar, OCRBench/10, TextVQA, AI2D, ChartQA, DocVQA), mayor es mejor",
+      "condicion_a": "VQ de un codebook, C=16,384, L=1, 14 bits; índices -> embeddings nuevos del LLM",
+      "valor_a": "51.2",
+      "condicion_b": "SimVQ (Zhu et al. 2025b), L=1, C=16,384, 14 bits",
+      "valor_b": "41.9",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla 2 (arXiv:2610.37662, Sec. 4.2), Qwen3-1.7B, escenario compartido, filas VQ y SimVQ"
+    }
+  ]
+}

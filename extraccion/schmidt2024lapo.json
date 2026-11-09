@@ -1,0 +1,43 @@
+{
+  "paper_id": "schmidt2024lapo",
+  "titulo": "Learning to Act without Actions (LAPO)",
+  "enlace": "https://arxiv.org/abs/2312.10812",
+  "version_leida": "v2 (27 Mar 2024, ICLR 2024)",
+  "condiciones": [
+    {"id": "schmidt2024lapo_vq", "descripcion": "LAPO con VQ: la IDM produce una acción latente continua de 128 dim., dividida y cuantizada con VQ (EMA) en 8 latentes discretos (2 codebooks x 4 latentes, 64 embeddings de dim. 16); la FDM recibe los vectores del codebook; política latente por clonación de conducta (MSE); variante de decodificación 'RL, no-SL' (decoder entrenado solo con PPO)",
+     "locus": "accion", "bits": "100010",
+     "dudas": {"1": "log2(64)=6 bits por latente (Tabla 1, A.4), cuello de botella explícito y deliberado (Sec. 4.1)", "2": "la FDM recibe el vector del diccionario (embedding de 16 dim. compartido con el codificador), no one-hot: métrica impuesta", "3": "la FDM se entrena con ||ô_{t+1}-o_{t+1}||² (Sec. 4.1) y la política latente con ||π(o_t)-z_t||² (Sec. 4.2); ninguna CE sobre el locus", "4": "IDM y FDM deterministas (Sec. 3.3); un solo valor por transición", "5": "el valor propagado a la FDM se reemplaza por el vecino más cercano del codebook; no se ve si el objetivo de la clonación de conducta (z_t) es pre o post cuantización, ni que al decodificar online se proyecte la salida de la política", "6": "sin igualdad exacta sobre los códigos en el algoritmo"}},
+    {"id": "schmidt2024lapo_novq", "descripcion": "LAPO sin VQ: la acción latente continua (128 dim.) pasa directamente a la FDM; variante 'RL, no-SL, no-VQ' (decoder solo con PPO)",
+     "locus": "accion", "bits": "000000",
+     "dudas": {"1": "latente continuo sin ruido ni esparsidad impuesta; el paper sí dice que VQ actúa como cuello de botella y que sin VQ pasa más información (A.2), pero no impone otro límite", "3": "MSE sobre la observación siguiente", "4": "determinista", "5": "se propaga el valor continuo"}}
+  ],
+  "comparaciones": [
+    {"id": "schmidt2024lapo_c1", "eje": "piezas",
+     "a": "schmidt2024lapo_vq", "b": "schmidt2024lapo_novq",
+     "contexto_a": "RL, no-SL", "contexto_b": "RL, no-SL, no-VQ",
+     "tarea": "Procgen (16 juegos, modo easy), decodificación online de la política latente, 4M pasos de entorno", "dominio": "RL / acciones latentes desde video",
+     "metrica": "retorno episódico medio de test relativo al experto, promediado en 16 entornos (más es mejor)",
+     "valor_a": "solo figura", "valor_b": "solo figura",
+     "resultado": "a mejor que b",
+     "magnitud": "",
+     "ubicacion": "Figura 3 (derecha y curvas por juego), texto Sec. 6.1; reiterado en A.2",
+     "solo_figura": true,
+     "confusores": ["la IDM sin VQ pasa la acción continua de 128 dim. a la FDM (cambia también la entrada de la FDM)", "una cuantización cambia a la vez cuello de botella y redondeo; el paper no los separa", "3 semillas; barras de desviación estándar solo en figura"],
+     "certeza": "sugerido",
+     "nota": "El texto dice que 'VQ is an important component' y A.2 que 'the No-VQ ablation performs worse in terms of online performance'; sin cifras en el texto. Cambian los bits 1 y 5 (distancia 2)."},
+    {"id": "schmidt2024lapo_c2", "eje": "piezas",
+     "a": "schmidt2024lapo_vq", "b": "schmidt2024lapo_novq",
+     "contexto_a": "", "contexto_b": "",
+     "tarea": "Procgen (16 juegos), entrenamiento de la IDM/FDM sobre datos solo de observación", "dominio": "RL / acciones latentes desde video",
+     "metrica": "pérdida de la FDM (predicción de la observación siguiente; menos es mejor como ajuste)",
+     "valor_a": "no reportado numéricamente", "valor_b": "'significantly lower' (texto)",
+     "resultado": "b mejor que a",
+     "magnitud": "",
+     "ubicacion": "Apéndice A.2 (texto bajo la Figura 7)",
+     "solo_figura": false,
+     "confusores": ["sin cifras ni figura de la pérdida: solo la afirmación cualitativa del texto"],
+     "certeza": "sugerido",
+     "nota": "Evidencia del mecanismo: sin VQ la FDM predice mejor pero la representación sirve peor para la política; los autores lo leen como VQ = cuello de botella de información."}
+  ],
+  "notas_generales": "Única ablación relevante: VQ frente a sin VQ sobre la acción latente (locus accion). No hay cifras en el texto; la comparación de rendimiento está solo en la Figura 3. La Figura 7 (UMAP sin VQ) es cualitativa y no se registra como comparación. Las demás comparaciones (ILPO, PPO desde cero, control continuo) cambian el método entero, no las piezas."
+}

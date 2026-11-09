@@ -1,0 +1,23 @@
+documento,cifra,contexto
+000000.md,259,"- Contrastes que lo tocan: 259 en el eje de piezas (más 6 de otros ejes). Los de distancia exacta 1 y limpios están en la sección siguiente. Los vecinos 010000 (pieza 2) y 000010 (pieza 5) solo tienen evidencia ambigua, sin aristas limpias; el vecino 000001 (pieza 6) no tiene evidencia."
+000000.md,768,"- Condiciones observadas en este vértice: 77 condiciones sin «?» en `condiciones.csv`. Ejemplos con paper_id: `assran2023ijepa_repr` y `assran2023ijepa_pixeles` (ablación de la pérdida); `baek2025discretejepa_ijepa_bb`, `_ds_concat` y `_ds_avgpool` (I-JEPA continuo, MSE, dim. 768); `baevski2020wav2v"
+000100.md,0.0026,
+010010.md,224,"- zou2026lossless_c8 (Tabla 2): 64.0 frente a 64.0 al pasar de 112 a 224 bits por parche (saturación), con ambos lados en `?10010`. **Sugerido**."
+010110.md,2026,"- Falta un contraste con redondeo y modos sin cuello de botella ni pérdida CE, es decir, un latente discretizado con retícula fina y muestreo. Nakhaei et al. (2026) es el candidato más cercano, pero hay que decidir sus bits 1, 2, 4 y 5 en su extracción."
+011110.md,390,"- Condiciones observadas en este vértice (3, todas lin2026ifsq, arXiv 2601.17124, tokens_imagen): ifsq5_d4_llamagen (5 bits/dim, dim 4), ifsq6_d4_llamagen (6 bits/dim, dim 4), ifsq2_d8_llamagen (2 bits/dim, dim 8, L=5, 390 625 códigos). Ubicación de sus cifras: Tabla 2, sec. 4.1.3."
+011110.md,561,- c12: 29.02 frente a 29.12; a ≈ b. Confusor: vocabulario 6 561 frente a ~1.19 M.
+011110.md,625,"- Condiciones observadas en este vértice (3, todas lin2026ifsq, arXiv 2601.17124, tokens_imagen): ifsq5_d4_llamagen (5 bits/dim, dim 4), ifsq6_d4_llamagen (6 bits/dim, dim 4), ifsq2_d8_llamagen (2 bits/dim, dim 8, L=5, 390 625 códigos). Ubicación de sus cifras: Tabla 2, sec. 4.1.3."
+100100.md,3.1,
+101010.md,768,"- baek2025discretejepa_c7, c8 (1?1?10→000000, Figura 3; arXiv 2506.14373): solo figura, con confusores (CE vs MSE, dimensión 96 vs 768). Sugerido."
+110010.md,16.384,
+110010.md,9216,"- meyer2024_rl_vq (arXiv:2312.01203): VQ-VAE multi-one-hot, k^2=36 vectores, l=256, 9216 dim; resultados en Tabla 1, sec. 4.2."
+110011.md,2000,"Ejemplo de modelo en este vértice: tokens de voz discretos como entrada de un LLM (HuBERT/WavLM -> K-means 2000 centroides -> de-duplicación -> BPE 6000 -> índices; Qwen1.5-0.5B, Llama3.1-8B con LoRA), condición `wang2025speechdisc_disc` (arXiv 2508.17863, Tabla 1, sec. 3.2)."
+110011.md,6000,"Ejemplo de modelo en este vértice: tokens de voz discretos como entrada de un LLM (HuBERT/WavLM -> K-means 2000 centroides -> de-duplicación -> BPE 6000 -> índices; Qwen1.5-0.5B, Llama3.1-8B con LoRA), condición `wang2025speechdisc_disc` (arXiv 2508.17863, Tabla 1, sec. 3.2)."
+110110.md,3.1,
+111010.md,11.6,
+111010.md,3.1,
+111110.md,625,"- Casi limpia, sugerido: pieza 1 (111110→011110), lin2026ifsq_c13 (arXiv 2601.17124, Tabla 2, §4.1.3): gFID 31.09 (625 códigos) vs 32.60 (~17.8 M códigos), a mejor que b. El vocabulario cambia a la vez (confusor)."
+informe.md,0.85,
+informe.md,106,"- Corpus: 106 papers revisados, 59 incluidos (53 con contrastes de piezas, 6 solo de eje). De ellos salen 305 condiciones y 484 comparaciones."
+informe.md,2026,"Muchas comparaciones usan figuras sin cifras (101 de 484) y muchas condiciones dejan bits en «?» (92 de 305), por lo que la cobertura real puede ser mayor que la limpia. Los papers de 2026 no fueron contrastados con otras fuentes."
+informe.md,305,"- Corpus: 106 papers revisados, 59 incluidos (53 con contrastes de piezas, 6 solo de eje). De ellos salen 305 condiciones y 484 comparaciones."

@@ -1,0 +1,54 @@
+{
+  "paper_id": "li2024mar",
+  "enlace": "https://arxiv.org/abs/2406.11838",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "li2024mar_c1",
+      "tarea": "Generación condicional de ImageNet 256x256",
+      "metrica": "FID (menos es mejor), sin CFG / con CFG",
+      "condicion_a": "Tokenizador continuo KL-16 (LDM, sin cuantización vectorial) con pérdida de difusión: configuración por defecto de MAR",
+      "valor_a": "3.50 (w/o CFG); 1.98 (w/ CFG)",
+      "condicion_b": "MAR/AR con tokenizador VQ-16 (LDM) y entropía cruzada: z se proyecta con un clasificador de K vías, p(x|z)=softmax(Wz/tau), se muestrea con temperatura (Sec. 3.1)",
+      "valor_b": "8.79 (w/o CFG); 3.69 (w/ CFG)",
+      "contexto_a": "MAR por defecto (rand, bidirect, >1 preds), MAR-L ~400M, 400 épocas",
+      "contexto_b": "igual, con CrossEnt y VQ-16",
+      "ubicacion": "Tabla 1, fila MAR (default); texto Sec. 5.1 'Diffusion Loss vs. Cross-entropy Loss'"
+    },
+    {
+      "afirmacion_id": "li2024mar_c2",
+      "tarea": "Generación condicional de ImageNet 256x256",
+      "metrica": "FID (menos es mejor), sin CFG / con CFG",
+      "condicion_a": "Pérdida de difusión con el mismo tokenizador VQ-16: 'tratamos el latente continuo antes de la capa VQ como los tokens' (Sec. 5.1, Tabla 2). Los tokens que modela y genera la red son continuos",
+      "valor_a": "7.82 (w/o CFG); 3.64 (w/ CFG)",
+      "condicion_b": "MAR/AR con tokenizador VQ-16 (LDM) y entropía cruzada: z se proyecta con un clasificador de K vías, p(x|z)=softmax(Wz/tau), se muestrea con temperatura (Sec. 3.1)",
+      "valor_b": "8.79 (w/o CFG); 3.69 (w/ CFG)",
+      "contexto_a": "VQ-16 con difusión sobre el latente previo a VQ, MAR-L, 400 épocas",
+      "contexto_b": "VQ-16 con CrossEnt (mismo tokenizador), MAR por defecto",
+      "ubicacion": "Tabla 2 (fila VQ-16, Diff Loss) frente a Tabla 1 (MAR default, CrossEnt); texto Sec. 5.1 'Flexibility of Diffusion Loss'"
+    },
+    {
+      "afirmacion_id": "li2024mar_c3",
+      "tarea": "Generación condicional de ImageNet 256x256",
+      "metrica": "FID (menos es mejor) sin CFG / con CFG; rFID del tokenizador",
+      "condicion_a": "Tokenizador continuo KL-16 (LDM, sin cuantización vectorial) con pérdida de difusión: configuración por defecto de MAR",
+      "valor_a": "FID 3.50 (w/o CFG), 1.98 (w/ CFG); rFID 1.43",
+      "condicion_b": "Pérdida de difusión con el mismo tokenizador VQ-16: 'tratamos el latente continuo antes de la capa VQ como los tokens' (Sec. 5.1, Tabla 2). Los tokens que modela y genera la red son continuos",
+      "valor_b": "FID 7.82 (w/o CFG), 3.64 (w/ CFG); rFID 5.87",
+      "contexto_a": "KL-16 con Diff Loss",
+      "contexto_b": "VQ-16 con Diff Loss (latente previo a VQ)",
+      "ubicacion": "Tabla 2, filas VQ-16 y KL-16 [42]; texto Sec. 5.1 'Flexibility of Diffusion Loss'"
+    },
+    {
+      "afirmacion_id": "li2024mar_c6",
+      "tarea": "Generación condicional de ImageNet 256x256",
+      "metrica": "FID (menos es mejor) sin CFG / con CFG",
+      "condicion_a": "Tokenizador continuo KL-16 (LDM, sin cuantización vectorial) con pérdida de difusión: configuración por defecto de MAR",
+      "valor_a": "3.43 (w/o CFG); 1.84 (w/ CFG)",
+      "condicion_b": "MAR/AR con tokenizador VQ-16 (LDM) y entropía cruzada: z se proyecta con un clasificador de K vías, p(x|z)=softmax(Wz/tau), se muestrea con temperatura (Sec. 3.1)",
+      "valor_b": "8.75 (w/o CFG); 3.50 (w/ CFG)",
+      "contexto_a": "MAR, rand, bidirectional, 1 pred, Diff Loss",
+      "contexto_b": "MAR, rand, bidirectional, 1 pred, CrossEnt",
+      "ubicacion": "Tabla 1, filas MAR rand bidirect, # preds 1"
+    }
+  ]
+}

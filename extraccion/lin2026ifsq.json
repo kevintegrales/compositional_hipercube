@@ -1,0 +1,577 @@
+{
+ "paper_id": "lin2026ifsq",
+ "titulo": "iFSQ: Improving FSQ for Image Generation with 1 Line of Code",
+ "enlace": "https://arxiv.org/abs/2601.17124",
+ "version_leida": "v2 (27 Ene 2026)",
+ "condiciones": [
+  {
+   "id": "lin2026ifsq_ae_dit",
+   "descripcion": "AE continuo sin KL (4 dims, f8, 16 bit en inferencia) + DiT-L/2, sin REPA y con REPA",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "dudas": {
+    "1": "na: vector continuo de 16 bits por canal, sin cuello de botella explícito",
+    "2": "DiT recibe z continuo como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "5": "latente continuo, sin proyección",
+    "6": "na: sin comparaciones exactas"
+   }
+  },
+  {
+   "id": "lin2026ifsq_fsq4_dit",
+   "descripcion": "FSQ original (tanh) 4 bits/dim, 4 dims, + DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "?001?0",
+   "dudas": {
+    "1": "4 dims con L=2^4+1=17 niveles: log2(17^4)=16.35 bits por token, justo sobre el umbral de 16 (nominal 4x4=16); no se decide",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq4_dit",
+   "descripcion": "iFSQ (2σ(1.6x)−1) 4 bits/dim, 4 dims, + DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "?001?0",
+   "dudas": {
+    "1": "4 dims con L=2^4+1=17 niveles: log2(17^4)=16.35 bits por token, justo sobre el umbral de 16 (nominal 4x4=16); no se decide",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq2_dit",
+   "descripcion": "iFSQ 2 bits/dim, 4 dims (L=5, 625 códigos, ~9.3 bits/token), DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "1001?0",
+   "dudas": {
+    "1": "5^4=625 códigos por token: ≤16 bits (nominal 8)",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq3_dit",
+   "descripcion": "iFSQ 3 bits/dim, 4 dims (nominal 12 bits/token), DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "1001?0",
+   "dudas": {
+    "1": "nominal 12 bits por token (<16)",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq5_dit",
+   "descripcion": "iFSQ 5 bits/dim, 4 dims (nominal 20 bits/token), DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "0001?0",
+   "dudas": {
+    "1": "nominal 20 bits por token (>16): no es bit 1",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq8_dit",
+   "descripcion": "iFSQ 8 bits/dim, 4 dims (nominal 32 bits/token), DiT-L/2",
+   "locus": "tokens_imagen",
+   "bits": "0001?0",
+   "dudas": {
+    "1": "nominal 32 bits por token (>16)",
+    "2": "DiT recibe z_quant como vector numérico en [-1,1] (ec. 2): métrica impuesta",
+    "3": "pérdida de flujo/velocidad v = x − ε (MSE), apéndice A",
+    "4": "pérdida de difusión: muestrea una distribución multimodal (rúbrica, bit 4)",
+    "6": "na: sin comparaciones exactas",
+    "5": "no se dice si el latente generado por DiT se redondea a la retícula antes del decodificador (el DiT se entrena con z_quant en la retícula, ec. 2); no se decide"
+   }
+  },
+  {
+   "id": "lin2026ifsq_vq14_d4_llamagen",
+   "descripcion": "VQ-VAE 14 bits (16 384 códigos), dim 4, LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2 16384 = 14 ≤ 16; unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_vq14_d8_llamagen",
+   "descripcion": "VQ-VAE 14 bits (16 384 códigos), dim 8, LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "log2 16384 = 14 ≤ 16; unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_fsq2_d4_llamagen",
+   "descripcion": "FSQ (tanh) 2 bits/dim, dim 4 (L=5, 625 códigos), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "5^4=625 códigos (9.3 bits); unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq2_d4_llamagen",
+   "descripcion": "iFSQ 2 bits/dim, dim 4 (625 códigos), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "5^4=625 códigos (9.3 bits); unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq3_d4_llamagen",
+   "descripcion": "iFSQ 3 bits/dim, dim 4 (nominal 12 bits), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "111110",
+   "dudas": {
+    "1": "nominal 12 bits por token; unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq4_d4_llamagen",
+   "descripcion": "iFSQ 4 bits/dim, dim 4, LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "?11110",
+   "dudas": {
+    "1": "4 dims con L=2^4+1=17 niveles: log2(17^4)=16.35 bits por token, justo sobre el umbral de 16 (nominal 4x4=16); no se decide",
+    "2": "índice a tabla de embeddings propia (rúbrica: 1); el paper no dice si se inicializa con el diccionario",
+    "3": "CE sobre el índice (apéndice A)",
+    "4": "se muestrea el token (ajustes de LlamaGen)",
+    "5": "el token muestreado se propaga",
+    "6": "na"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq5_d4_llamagen",
+   "descripcion": "iFSQ 5 bits/dim, dim 4 (nominal 20 bits), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "011110",
+   "dudas": {
+    "1": "nominal 20 bits por token (>16); unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq6_d4_llamagen",
+   "descripcion": "iFSQ 6 bits/dim, dim 4 (nominal 24 bits), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "011110",
+   "dudas": {
+    "1": "nominal 24 bits por token (>16); unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "lin2026ifsq_ifsq2_d8_llamagen",
+   "descripcion": "iFSQ 2 bits/dim, dim 8 (L=5, 5^8=390 625 códigos, 18.6 bits), LlamaGen-L + REPA",
+   "locus": "tokens_imagen",
+   "bits": "011110",
+   "dudas": {
+    "1": "5^8=390 625 códigos: 18.6 bits por token (>16); unidad = token (vector de d dimensiones, |C|=L^d, log2|C| = d·log2 L, ec. 12-13 y apéndice B)",
+    "2": "índice entero a tabla de embeddings propia de LlamaGen (rúbrica: 1); el paper no dice si se inicializa con el diccionario VQ",
+    "3": "entropía cruzada sobre el índice del siguiente token (ec. de AR, apéndice A)",
+    "4": "se muestrea el token (ajustes de inferencia de LlamaGen, apéndice D: inferido, el paper no detalla top-k/temperatura)",
+    "5": "el token muestreado es un código válido que se propaga",
+    "6": "na: sin comparaciones exactas por estado"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "lin2026ifsq_c1",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ae_dit",
+   "b": "lin2026ifsq_ifsq4_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "13.78 (10.67)",
+   "valor_b": "12.76 (10.48)",
+   "resultado": "b mejor que a",
+   "magnitud": "−1.02 (−0.19 con REPA)",
+   "ubicacion": "Tabla 1, sec. 4.1.2; texto en sec. 4.1.2",
+   "solo_figura": false,
+   "confusores": [
+    "AE entrenado en precisión mixta e inferido en 16 bit; iFSQ/FSQ comprimen 4x más (CR 96 vs 24)",
+    "tokenizadores reentrenados por separado (25 épocas c/u), no el mismo tokenizador congelado",
+    "resolución de la retícula y función de acotación (tanh/2σ(1.6x)−1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia de Hamming no determinable: bits 1 y 5 de iFSQ son '?'. El texto dice que con REPA iFSQ 4 bits queda 'comparable' a AE."
+  },
+  {
+   "id": "lin2026ifsq_c2",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ae_dit",
+   "b": "lin2026ifsq_fsq4_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "13.78 (10.67)",
+   "valor_b": "13.38 (11.04)",
+   "resultado": "mixto",
+   "magnitud": "−0.40 sin REPA; +0.37 con REPA (AE mejor)",
+   "ubicacion": "Tabla 1, sec. 4.1.2",
+   "solo_figura": false,
+   "confusores": [
+    "AE entrenado en precisión mixta e inferido en 16 bit; iFSQ/FSQ comprimen 4x más (CR 96 vs 24)",
+    "tokenizadores reentrenados por separado (25 épocas c/u), no el mismo tokenizador congelado",
+    "resolución de la retícula y función de acotación (tanh/2σ(1.6x)−1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Sin REPA FSQ mejor; con REPA AE mejor."
+  },
+  {
+   "id": "lin2026ifsq_c3",
+   "eje": "piezas",
+   "a": "lin2026ifsq_fsq4_dit",
+   "b": "lin2026ifsq_ifsq4_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "13.38 (11.04)",
+   "valor_b": "12.76 (10.48)",
+   "resultado": "b mejor que a",
+   "magnitud": "−0.62 (−0.56 con REPA)",
+   "ubicacion": "Tabla 1, sec. 4.1.2",
+   "solo_figura": false,
+   "confusores": [
+    "función de acotación: tanh vs 2σ(1.6x)−1 (cambia la ocupación de los bins, no las 6 piezas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia 0 en las 6 piezas: todo lo que cambia es un confusor (distribución de uso de bins). Se registra con eje piezas por indicación del cribado; el paper no reporta réplicas ni intervalos."
+  },
+  {
+   "id": "lin2026ifsq_c4",
+   "eje": "tamaño",
+   "a": "lin2026ifsq_ifsq2_dit",
+   "b": "lin2026ifsq_ifsq3_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "18.52 (14.97)",
+   "valor_b": "14.51 (11.74)",
+   "resultado": "b mejor que a",
+   "magnitud": "−4.01 (−3.23 con REPA)",
+   "ubicacion": "Tabla 1, sec. 4.1.2; texto sec. 4.1.2",
+   "solo_figura": false,
+   "confusores": [
+    "CR 192 vs 128"
+   ],
+   "certeza": "sugerido",
+   "nota": "Barrido de bits por dimensión; ambos ≤16 bits por token, no cruza el umbral."
+  },
+  {
+   "id": "lin2026ifsq_c5",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ifsq3_dit",
+   "b": "lin2026ifsq_ifsq8_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "14.51 (11.74)",
+   "valor_b": "14.06 (10.54)",
+   "resultado": "b mejor que a",
+   "magnitud": "−0.45 (−1.20 con REPA)",
+   "ubicacion": "Tabla 1, sec. 4.1.2",
+   "solo_figura": false,
+   "confusores": [
+    "CR 128 vs 48",
+    "el barrido sin REPA fluctúa de forma no monótona (5–8 bits: 14.35, 15.02, 12.80, 14.06); una sola semilla"
+   ],
+   "certeza": "sugerido",
+   "nota": "Cruza el umbral de 16 bits (bit 1: 1→0). El paper dice que para bit>4 no hay mejora consistente."
+  },
+  {
+   "id": "lin2026ifsq_c6",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ae_dit",
+   "b": "lin2026ifsq_ifsq8_dit",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, DiT-L/2 sin CFG, 100k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor); entre paréntesis, con REPA",
+   "valor_a": "13.78 (10.67)",
+   "valor_b": "14.06 (10.54)",
+   "resultado": "a ≈ b",
+   "magnitud": "+0.28 (−0.13 con REPA)",
+   "ubicacion": "Tabla 1, sec. 4.1.2; texto sec. 4.1.2 ('iFSQ at 5–8 bits does not differ markedly from AE')",
+   "solo_figura": false,
+   "confusores": [
+    "AE en 16 bit, mixto; CR 24 vs 48",
+    "tokenizadores reentrenados"
+   ],
+   "certeza": "sugerido",
+   "nota": "Casi distancia 1: solo bit 5 ('?') y bit 1 (la lectura estricta daría 0 en iFSQ-8 y 0 en AE): 000100 vs 0001?0."
+  },
+  {
+   "id": "lin2026ifsq_c7",
+   "eje": "piezas",
+   "a": "lin2026ifsq_vq14_d4_llamagen",
+   "b": "lin2026ifsq_ifsq2_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "33.90",
+   "valor_b": "31.09",
+   "resultado": "b mejor que a",
+   "magnitud": "−2.81",
+   "ubicacion": "Tabla 2, sec. 4.1.3; texto sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "codebook explícito aprendido (VQ, 16 384 códigos) frente a retícula implícita (625 códigos)",
+    "tokenizadores reentrenados",
+    "VQ 14 bits vs 2 bits/dim"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismas 6 piezas (111110 ambos): distancia 0, diferencias son confusores."
+  },
+  {
+   "id": "lin2026ifsq_c8",
+   "eje": "piezas",
+   "a": "lin2026ifsq_vq14_d8_llamagen",
+   "b": "lin2026ifsq_ifsq2_d8_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "29.91",
+   "valor_b": "26.02",
+   "resultado": "b mejor que a",
+   "magnitud": "−3.89",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "codebook explícito vs retícula implícita (390 625 códigos)",
+    "tokenizadores reentrenados"
+   ],
+   "certeza": "sugerido",
+   "nota": "Bit 1 difiere (1 vs 0) solo bajo conteo exacto por token; el paper presenta ambos como 'dim 8'."
+  },
+  {
+   "id": "lin2026ifsq_c9",
+   "eje": "piezas",
+   "a": "lin2026ifsq_vq14_d4_llamagen",
+   "b": "lin2026ifsq_fsq2_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "33.90",
+   "valor_b": "32.48",
+   "resultado": "b mejor que a",
+   "magnitud": "−1.42",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "codebook explícito vs retícula implícita",
+    "tokenizadores reentrenados"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia 0."
+  },
+  {
+   "id": "lin2026ifsq_c10",
+   "eje": "piezas",
+   "a": "lin2026ifsq_fsq2_d4_llamagen",
+   "b": "lin2026ifsq_ifsq2_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "32.48",
+   "valor_b": "31.09",
+   "resultado": "b mejor que a",
+   "magnitud": "−1.39",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "función de acotación tanh vs 2σ(1.6x)−1"
+   ],
+   "certeza": "sugerido",
+   "nota": "Distancia 0 en las 6 piezas."
+  },
+  {
+   "id": "lin2026ifsq_c11",
+   "eje": "tamaño",
+   "a": "lin2026ifsq_ifsq2_d4_llamagen",
+   "b": "lin2026ifsq_ifsq3_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "31.09",
+   "valor_b": "29.02",
+   "resultado": "b mejor que a",
+   "magnitud": "−2.07",
+   "ubicacion": "Tabla 2, sec. 4.1.3; texto sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "tamaño del vocabulario 625 vs 6 561"
+   ],
+   "certeza": "sugerido",
+   "nota": "Barrido de bits; no cruza el umbral."
+  },
+  {
+   "id": "lin2026ifsq_c12",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ifsq3_d4_llamagen",
+   "b": "lin2026ifsq_ifsq5_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "29.02",
+   "valor_b": "29.12",
+   "resultado": "a ≈ b",
+   "magnitud": "+0.10",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "vocabulario 6 561 vs ~1.19 M; mismo tamaño de LlamaGen-L"
+   ],
+   "certeza": "sugerido",
+   "nota": "Cruza el umbral de 16 bits (bit 1: 1→0). Paper: rendimiento máximo a 4 bits (28.07) y empeora con más bits (6 bits: 32.60); conjetura propia del paper: el AR debe escalar con el vocabulario."
+  },
+  {
+   "id": "lin2026ifsq_c13",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ifsq2_d4_llamagen",
+   "b": "lin2026ifsq_ifsq6_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "31.09",
+   "valor_b": "32.60",
+   "resultado": "a mejor que b",
+   "magnitud": "+1.51 (peor a 6 bits)",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "vocabulario 625 vs ~17.8 M"
+   ],
+   "certeza": "sugerido",
+   "nota": "Cruza el umbral (bit 1: 1→0)."
+  },
+  {
+   "id": "lin2026ifsq_c14",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ifsq2_d4_llamagen",
+   "b": "lin2026ifsq_ifsq2_d8_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, LlamaGen-L sin CFG (gFID con LlamaGen-REPA), 500k iter.",
+   "dominio": "generación de imágenes",
+   "metrica": "gFID (menos es mejor)",
+   "valor_a": "31.09",
+   "valor_b": "26.02",
+   "resultado": "b mejor que a",
+   "magnitud": "−5.07",
+   "ubicacion": "Tabla 2, sec. 4.1.3",
+   "solo_figura": false,
+   "confusores": [
+    "dimensión del latente 4 vs 8 (cambia el contenido de información)",
+    "vocabulario 625 vs 390 625"
+   ],
+   "certeza": "sugerido",
+   "nota": "Bit 1 1→0 pero confundido con la dimensión del latente."
+  },
+  {
+   "id": "lin2026ifsq_c15",
+   "eje": "piezas",
+   "a": "lin2026ifsq_ifsq4_dit",
+   "b": "lin2026ifsq_ifsq4_d4_llamagen",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "ImageNet 256, mismo tokenizador iFSQ: DiT-L/2 vs LlamaGen-L, FID frente a cómputo de entrenamiento",
+   "dominio": "generación de imágenes",
+   "metrica": "FID vs GFLOPs totales de entrenamiento (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 4, sec. 4.1.4",
+   "solo_figura": true,
+   "confusores": [
+    "arquitectura y paradigma generativo distintos (DiT vs LlamaGen)",
+    "iteraciones y cómputo distintos"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto y la figura muestran sin ambigüedad: AR converge más rápido al inicio; la difusión supera a AR más allá de un punto de cruce con más cómputo. Pieza 3/4: difusión/MSE frente a CE/muestreo, distancia incierta (bits 1 y 5 de DiT con '?'). El tokenizador exacto de la Fig. 4 no se detalla en el texto ('the same iFSQ')."
+  }
+ ],
+ "notas_generales": "Locus: tokens_imagen. Unidad del bit 1 = token (log2 L^d); el paper reporta 'bits por dimensión' (nominal) y levels=2^n+1 en Fig. 5, por lo que los umbrales de 16 bits dependen de esa lectura. Todas las cifras son de una sola corrida, sin intervalos. Fig. 5 y Fig. 10 (reconstrucción PSNR/SSIM/LPIPS/FID vs bits y dimensión) y Tabla 4 (VQ-f8 vs AE-f8 reconstrucción) no se registran: miden reconstrucción, no generación, y Fig. 5/10 son solo figura. Fig. 3 (barrido de α) es FSQ vs iFSQ en reconstrucción, solo figura."
+}

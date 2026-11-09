@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+"wong2026probdream_c1 · Performance (media +- std sobre 5 semillas; 0 es perfecto, mas alto es mejor): A = -8.79 (±0.68); B = -9.74 (±0.79)",wong2026probdream,"Tabla 1, Sec. 3.1 (filas ProbDreamer Lite 1 y BaseDreamer 2)",verificada,
+"wong2026probdream_c2 · Performance (media +- std sobre 5 semillas; 0 es perfecto): A = -8.79 (±0.68); B = -9.21 (±0.80)",wong2026probdream,"Tabla 1 y texto de Sec. 3.1 (filas ProbDreamer Lite 1 y BaseDreamer 1)",verificada,"Texto de Sec. 3.1 confirma 4 de 5 semillas, 4.5% de mejora y 28% menos varianza."

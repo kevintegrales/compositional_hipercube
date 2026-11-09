@@ -1,0 +1,18 @@
+{
+  "paper_id": "okada2022dreamingv2",
+  "enlace": "https://arxiv.org/abs/2203.00494",
+  "afirmaciones": [
+    {
+      "afirmacion_id": "okada2022dreamingv2_c3",
+      "tarea": "Finger-turn-hard",
+      "metrica": "retorno de episodio a 500K pasos, media±desv. estándar sobre 8 semillas (más es mejor)",
+      "condicion_a": "DreamingV2: latente z de 32 categóricas de 32 clases (one-hot), gradiente straight-through, entrenamiento sin reconstrucción (InfoNCE + KL + InfoNCE auxiliar)",
+      "valor_a": "484±434",
+      "condicion_b": "Dreaming: latente gaussiano/continuo sobre la hiperesfera, sin reconstrucción (InfoNCE+KL), reimplementado sobre el código de DreamingV2",
+      "valor_b": "858±210",
+      "contexto_a": "",
+      "contexto_b": "",
+      "ubicacion": "Tabla I, Sec. IV-B"
+    }
+  ]
+}

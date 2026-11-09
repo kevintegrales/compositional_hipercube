@@ -1,0 +1,3 @@
+afirmacion,paper_id,ubicacion,estado,nota
+hafner2021dreamerv2_c1 · Clipped Record Mean (normalizada por récord humano y recortada a 1; más es mejor): A = 0.25 (DreamerV2); B = 0.19 (No Discrete Latents),hafner2021dreamerv2,"Tabla 2 (última columna), §3.2; Figura 5 (panel Latent Variables)",verificada,
+hafner2021dreamerv2_c4 · Clipped Record Mean (más es mejor): A = 0.25 (DreamerV2); B = 0.16 (No KL Balancing),hafner2021dreamerv2,"Tabla 2 (última columna), §3.2; Figura 5 (panel KL Balancing)",verificada,
