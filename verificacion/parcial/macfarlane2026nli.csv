@@ -1,3 +1,4 @@
 afirmacion,paper_id,ubicacion,estado,nota
 "macfarlane2026nli_c1 · Exactitud final en el split OOD (más es mejor), media de 3 semillas: A = Shift-L 0.99; Shift-P 1.00; Comp-I 0.91; B = Shift-L 0.03; Shift-P 0.00; Comp-I 0.29",macfarlane2026nli,"Tabla 1, sec. 4.1 (filas NLI Gradient Search y LPN Gradient Search, columnas OOD); Tablas 4 y 5 (apéndice C)",verificada,
 "macfarlane2026nli_c2 · Exactitud final en el split OOD (más es mejor), media de 3 semillas: A = Shift-L 0.99; Shift-P 1.00; Comp-I 0.91; B = Shift-L 0.01; Shift-P 0.00; Comp-I 0.20",macfarlane2026nli,"Tabla 1, sec. 4.1 (fila D-LPN Gradient Search, columnas OOD); Apéndice B.1; Tabla 6",verificada,
+"macfarlane2026nli_c3 · Exactitud final en el split OOD (más es mejor), media de 3 semillas: A = Shift-L 0.00; Shift-P 0.00; Comp-I 0.17; B = Shift-L 0.02; Shift-P 0.00; Comp-I 0.15",macfarlane2026nli,"Tabla 1, sec. 4.1 (filas NLI y D-LPN, columnas OOD); Apéndice B.1; Tabla 6",verificada,

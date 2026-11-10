@@ -15,6 +15,18 @@
       "ubicacion": "Tabla 1, columna 1000 pasos; Figura 4; sección 5.1.1"
     },
     {
+      "afirmacion_id": "baek2025discretejepa_c3",
+      "tarea": "Blinking-Ball, rollout corto (10 pasos)",
+      "metrica": "LPIPS (menos es mejor)",
+      "condicion_a": "Discrete-JEPA en Blinking-Ball: tokens semánticos cuantizados por VQ (SVQ, codebook 1024, 32 tokens por imagen, dim. 96); modelo de mundo I2I (índices re-embebidos con embedding aprendido, predice índices con entropía cruzada), rollout autoregresivo",
+      "valor_a": "0.0028",
+      "condicion_b": "I-JEPA continuo en Blinking-Ball: modelo de mundo R2R sobre tokens-parche continuos (dim. 768), pérdida MSE, rollout autoregresivo",
+      "valor_b": "0.0001",
+      "contexto_a": "10 pasos de rollout",
+      "contexto_b": "10 pasos de rollout",
+      "ubicacion": "Tabla 1, columna 10 pasos; pie de la Tabla 1 ('I-JEPA shows better initial performance')"
+    },
+    {
       "afirmacion_id": "baek2025discretejepa_c5",
       "tarea": "Blinking-Ball, error de Discrete-JEPA frente al horizonte",
       "metrica": "LPIPS (menos es mejor)",

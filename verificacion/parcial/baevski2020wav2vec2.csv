@@ -1,0 +1,5 @@
+afirmacion,paper_id,ubicacion,estado,nota
+baevski2020wav2vec2_c1 · WER medio (menos es mejor) y desviación estándar: A = 7.97 (std 0.02); B = 8.58 (std 0.08),baevski2020wav2vec2,"Tabla 4, sección 5.4 (repetida en Tabla 13, Apéndice F)",verificada,
+baevski2020wav2vec2_c2 · WER medio (menos es mejor) y desviación estándar: A = 12.18 (std 0.41); B = 11.18 (std 0.16),baevski2020wav2vec2,"Tabla 4, sección 5.4",verificada,
+baevski2020wav2vec2_c3 · WER medio (menos es mejor) y desviación estándar: A = 7.97 (std 0.02); B = 12.18 (std 0.41),baevski2020wav2vec2,"Tabla 4, sección 5.4",verificada,
+baevski2020wav2vec2_c4 · WER medio (menos es mejor) y desviación estándar: A = 8.58 (std 0.08); B = 11.18 (std 0.16),baevski2020wav2vec2,"Tabla 4, sección 5.4",verificada,
