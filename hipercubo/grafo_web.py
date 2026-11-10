@@ -1,0 +1,62 @@
+"""Genera hipercubo/grafo.html: grafo interactivo de las 192 aristas del hipercubo {0,1}^6.
+
+Determinista, sin LLM. Lee hipercubo/contrastes.csv y extraccion/*.json.
+Uso (desde la raíz):  python3 hipercubo/grafo_web.py   y abrir hipercubo/grafo.html en el navegador.
+
+Clasificación de cada arista (reglas de rubrica/rubrica.md, «Reglas del cruce»):
+  revisada    al menos un contraste limpio (eje piezas, distancia exacta 1, establecido)
+  dudosa      sin limpios, pero algún contraste de piezas puede caer en ella:
+              distancia exacta 1 con certeza «sugerido», o «posible arista» (con «?»)
+              cuya resolución de los «?» da esa arista
+  no revisada ningún contraste
+"""
+
+import csv
+import glob
+import json
+from itertools import product
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+PIEZAS = ["Capacidad", "Geometría", "Pérdida", "Modos", "Redondeo", "Identidad"]
+
+
+def resoluciones(bits):
+    return ["".join(v) for v in product(*[("0", "1") if c == "?" else (c,) for c in bits])]
+
+
+def main():
+    papers = {}
+    for ruta in glob.glob(str(RAIZ / "extraccion" / "*.json")):
+        d = json.load(open(ruta, encoding="utf-8"))
+        papers[d["paper_id"]] = {"titulo": d.get("titulo", ""), "enlace": d.get("enlace", "")}
+
+    aristas = {}  # "u-v" -> lista de contrastes
+    for x in csv.DictReader(open(RAIZ / "hipercubo" / "contrastes.csv", encoding="utf-8")):
+        if x["eje"] != "piezas" or x["dist_min"] not in ("0", "1") or int(x["dist_max"]) < 1:
+            continue
+        candidatas = set()
+        for a in resoluciones(x["bits_a"]):
+            for b in resoluciones(x["bits_b"]):
+                if sum(p != q for p, q in zip(a, b)) == 1:
+                    candidatas.add("-".join(sorted((a, b))))
+        tipo = "limpia" if x["limpia"] == "sí" else "dudosa"
+        info = {k: x[k] for k in ("paper_id", "comparacion_id", "bits_a", "bits_b", "certeza",
+                                  "resultado", "metrica", "valor_a", "valor_b", "tarea",
+                                  "ubicacion", "confusores", "contexto_a", "contexto_b")}
+        info["tipo"] = tipo
+        info["n_candidatas"] = len(candidatas)
+        for e in candidatas:
+            aristas.setdefault(e, []).append(info)
+
+    datos = {"piezas": PIEZAS, "papers": papers, "aristas": aristas}
+    plantilla = (RAIZ / "hipercubo" / "grafo_plantilla.html").read_text(encoding="utf-8")
+    html = plantilla.replace("/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
+    (RAIZ / "hipercubo" / "grafo.html").write_text(html, encoding="utf-8")
+    n_rev = sum(any(c["tipo"] == "limpia" for c in v) for v in aristas.values())
+    print(f"aristas revisadas: {n_rev} · dudosas: {len(aristas) - n_rev} · "
+          f"no revisadas: {192 - len(aristas)}")
+
+
+if __name__ == "__main__":
+    main()

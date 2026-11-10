@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Hipercubo: aristas revisadas</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;display:flex;height:100vh;color:#222}
+#izq{flex:1;display:flex;flex-direction:column}
+#barra{padding:8px 12px;border-bottom:1px solid #ddd;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+svg{flex:1;width:100%}
+#panel{width:420px;overflow:auto;border-left:1px solid #ddd;padding:12px}
+.e{cursor:pointer}.e:hover{stroke-width:7!important}
+.sel{stroke:#000!important;stroke-width:6!important}
+.c{border:1px solid #ddd;border-radius:6px;padding:8px;margin:8px 0}
+.limpia{border-left:5px solid #1a7f37}.dudosa{border-left:5px solid #d4a017}
+small{color:#666}code{font-size:13px}
+</style></head><body>
+<div id="izq">
+<div id="barra">
+<b>Hipercubo {0,1}⁶</b>
+<label><input type="checkbox" id="vRev" checked> revisadas (limpias)</label>
+<label><input type="checkbox" id="vDud" checked> dudosas</label>
+<label><input type="checkbox" id="vNo" checked> no revisadas</label>
+<label>color: <select id="modo"><option value="estado">estado</option><option value="pieza">pieza</option></select></label>
+<small>bits: 1 Cap · 2 Geo · 3 Pérd · 4 Modos · 5 Redondeo · 6 Identidad</small>
+</div>
+<svg id="g"></svg>
+</div>
+<div id="panel"><p>Haz clic en una arista (o en un vértice) para ver los contrastes que la estudian.</p>
+<p><span style="color:#1a7f37">■</span> revisada: ≥1 ablación limpia (establecido, distancia exacta 1)<br>
+<span style="color:#d4a017">■</span> dudosa: solo contrastes «sugerido» o con «?» que podrían caer aquí<br>
+<span style="color:#bbb">■</span> no revisada</p></div>
+<script>
+const D=/*DATOS*/null;
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("g");
+const COLP=["#1b9e77","#7570b3","#d95f02","#e7298a","#66a61e","#a6761d"];
+const V=[...Array(64).keys()].map(i=>i.toString(2).padStart(6,"0"));
+const W=1200,H=820;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const capas={};V.forEach(v=>{const k=[...v].filter(c=>c=="1").length;(capas[k]=capas[k]||[]).push(v)});
+const pos={};for(const k in capas){const vs=capas[k].sort().reverse(),n=vs.length;
+ vs.forEach((v,i)=>pos[v]=[W/2+(i-(n-1)/2)*56,H-50-k*120])}
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+const aristas=[];V.forEach(u=>{for(let i=0;i<6;i++)if(u[i]=="0"){const v=u.slice(0,i)+"1"+u.slice(i+1);
+ const id=[u,v].sort().join("-"),cs=D.aristas[id]||[];
+ aristas.push({id,u,v,p:i,cs,est:cs.some(c=>c.tipo=="limpia")?"rev":cs.length?"dud":"no"})}});
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+let sel=null;
+function dibujar(){svg.innerHTML="";const modo=document.getElementById("modo").value;
+ const vis={rev:vRev.checked,dud:vDud.checked,no:vNo.checked};
+ for(const est of ["no","dud","rev"])for(const a of aristas){if(a.est!=est||!vis[est])continue;
+  const [x1,y1]=pos[a.u],[x2,y2]=pos[a.v];
+  const col=modo=="pieza"&&est!="no"?COLP[a.p]:{rev:"#1a7f37",dud:"#d4a017",no:"#ddd"}[est];
+  const w=est=="no"?1:est=="dud"?1.5+Math.min(a.cs.length,8)*.4:3+Math.min(a.cs.length,10)*.5;
+  const l=el("line",{x1,y1,x2,y2,stroke:col,"stroke-width":w,class:"e"+(sel==a.id?" sel":""),
+   "stroke-dasharray":est=="dud"?"6 4":""});
+  l.innerHTML=`<title>${a.id} · pieza ${a.p+1} ${D.piezas[a.p]} · ${a.cs.length} contrastes</title>`;
+  l.onclick=()=>{sel=a.id;mostrarArista(a);dibujar()}}
+ for(const v of V){const [x,y]=pos[v];
+  const c=el("circle",{cx:x,cy:y,r:9,fill:"#fff",stroke:"#555","stroke-width":1.2,class:"e"});
+  c.innerHTML=`<title>${v}</title>`;c.onclick=()=>mostrarVertice(v);
+  const t=el("text",{x,y:y+22,"text-anchor":"middle","font-size":10,"font-family":"monospace"});t.textContent=v}
+ for(let k=0;k<=6;k++)el("text",{x:8,y:H-46-k*120,"font-size":12,fill:"#888"}).textContent=k+" activas"}
+function tarjeta(c){const p=D.papers[c.paper_id]||{};
+ return `<div class="c ${c.tipo}"><b>${esc(c.comparacion_id)}</b> <small>(${c.tipo}, ${esc(c.certeza)}${c.n_candidatas>1?`, ${c.n_candidatas} aristas posibles`:""})</small><br>
+ <a href="${esc(p.enlace)}" target="_blank">${esc(p.titulo||c.paper_id)}</a><br>
+ <code>a=${esc(c.bits_a)}</code> ${esc(c.contexto_a)}<br><code>b=${esc(c.bits_b)}</code> ${esc(c.contexto_b)}<br>
+ <b>${esc(c.resultado)}</b> — ${esc(c.metrica)}: a = ${esc(c.valor_a)}; b = ${esc(c.valor_b)}<br>
+ <small>Tarea: ${esc(c.tarea)}<br>Ubicación: ${esc(c.ubicacion)}${c.confusores?`<br>Confusores: ${esc(c.confusores)}`:""}</small></div>`}
+function mostrarArista(a){const cs=[...a.cs].sort((x,y)=>(y.tipo=="limpia")-(x.tipo=="limpia"));
+ panel.innerHTML=`<h3><code>${a.u} — ${a.v}</code></h3><p>Cambia la pieza ${a.p+1} (${D.piezas[a.p]}). Estado: <b>${{rev:"revisada",dud:"dudosa",no:"no revisada"}[a.est]}</b> · ${cs.length} contrastes</p>`+
+ (cs.length?cs.map(tarjeta).join(""):"<p>Ningún contraste del corpus cae en esta arista.</p>")}
+function mostrarVertice(v){const inc=aristas.filter(a=>a.u==v||a.v==v);
+ panel.innerHTML=`<h3><code>${v}</code></h3><ul>`+inc.map(a=>`<li><a href="#" data-id="${a.id}">${a.id}</a> pieza ${a.p+1}: ${{rev:"revisada",dud:"dudosa",no:"no revisada"}[a.est]} (${a.cs.length})</li>`).join("")+"</ul>";
+ panel.querySelectorAll("a[data-id]").forEach(x=>x.onclick=e=>{e.preventDefault();const a=aristas.find(a=>a.id==x.dataset.id);sel=a.id;mostrarArista(a);dibujar()})}
+["vRev","vDud","vNo","modo"].forEach(i=>document.getElementById(i).onchange=dibujar);dibujar();
+</script></body></html>
