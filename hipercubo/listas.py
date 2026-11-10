@@ -82,9 +82,14 @@ for k, (nombre, por_que, como) in GRUPOS.items():
           "| Vértice | Piezas activas | Otras familias | Evidencia en el corpus |", "|---|---|---|---|"]
     for b in vs:
         otras = ", ".join(x for x in grupo(b) if x != k) or "—"
-        e = ev(b)
-        detalle = cob[b]["papers"].replace(";", ", ") if e != "ninguna" else ""
-        D.append(f"| `{b}` | {vert[b]['piezas_activas']} | {otras} | {e}{(': ' + detalle) if detalle else ''} |")
+        firm = sorted({c["paper_id"] for c in cond if c["bits"] == b})
+        amb = sorted({c["paper_id"] for c in cond if c["ambigua"] == "sí" and b in c["vertices"].split(";")})
+        partes = []
+        if firm:
+            partes.append("firme: " + ", ".join(firm))
+        if amb:
+            partes.append(f"con «?»: {len(amb)} papers")
+        D.append(f"| `{b}` | {vert[b]['piezas_activas']} | {otras} | {'; '.join(partes) or 'ninguna'} |")
     D.append("")
 n_estr = sum(1 for b in dud if set(grupo(b)) & {"A", "B"})
 D += ["## Resumen", "",

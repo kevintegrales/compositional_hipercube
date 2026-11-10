@@ -10,22 +10,22 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 
 | Vértice | Piezas activas | Otras familias | Evidencia en el corpus |
 |---|---|---|---|
-| `010000` | 2 Geometría | — | ambigua: hansen2024tdmpc2, macfarlane2026nli, mao2022, nakhaei2026temporal, oord2017vqvae, wang2026highfreqlatent |
+| `010000` | 2 Geometría | — | con «?»: 6 papers |
 | `010001` | 2 Geometría · 6 Identidad | B | ninguna |
-| `010100` | 2 Geometría · 4 Modos | — | ambigua: macfarlane2026nli, nakhaei2026temporal, oord2017vqvae |
+| `010100` | 2 Geometría · 4 Modos | — | con «?»: 3 papers |
 | `010101` | 2 Geometría · 4 Modos · 6 Identidad | B | ninguna |
-| `011000` | 2 Geometría · 3 Pérdida | — | ambigua: caron2020swav, caron2021dino, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, wang2026highfreqlatent |
+| `011000` | 2 Geometría · 3 Pérdida | — | con «?»: 6 papers |
 | `011001` | 2 Geometría · 3 Pérdida · 6 Identidad | B | ninguna |
-| `011100` | 2 Geometría · 3 Pérdida · 4 Modos | — | ambigua: caron2020swav, caron2021dino, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, song2025decodingreg |
+| `011100` | 2 Geometría · 3 Pérdida · 4 Modos | — | con «?»: 6 papers |
 | `011101` | 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | B | ninguna |
-| `110000` | 1 Capacidad · 2 Geometría | — | ambigua: hansen2024tdmpc2, macfarlane2026nli, mao2022, meo2025gitstorm, nakhaei2026temporal, oord2017vqvae, scannell2025dcwm, wang2026highfreqlatent |
-| `110001` | 1 Capacidad · 2 Geometría · 6 Identidad | B | ambigua: meo2025gitstorm |
-| `110100` | 1 Capacidad · 2 Geometría · 4 Modos | — | ambigua: macfarlane2026nli, meo2025gitstorm, nakhaei2026temporal, oord2017vqvae, scannell2025dcwm |
-| `110101` | 1 Capacidad · 2 Geometría · 4 Modos · 6 Identidad | B | ambigua: meo2025gitstorm |
-| `111000` | 1 Capacidad · 2 Geometría · 3 Pérdida | — | ambigua: caron2020swav, caron2021dino, macfarlane2026nli, meo2025gitstorm, nakhaei2026temporal, oord2017vqvae, scannell2025dcwm, wang2026highfreqlatent |
-| `111001` | 1 Capacidad · 2 Geometría · 3 Pérdida · 6 Identidad | B | ambigua: meo2025gitstorm |
-| `111100` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos | — | ambigua: caron2020swav, caron2021dino, macfarlane2026nli, meo2025gitstorm, nakhaei2026temporal, oord2017vqvae, scannell2025dcwm, song2025decodingreg |
-| `111101` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | B | ambigua: meo2025gitstorm |
+| `110000` | 1 Capacidad · 2 Geometría | — | con «?»: 8 papers |
+| `110001` | 1 Capacidad · 2 Geometría · 6 Identidad | B | con «?»: 1 papers |
+| `110100` | 1 Capacidad · 2 Geometría · 4 Modos | — | con «?»: 5 papers |
+| `110101` | 1 Capacidad · 2 Geometría · 4 Modos · 6 Identidad | B | con «?»: 1 papers |
+| `111000` | 1 Capacidad · 2 Geometría · 3 Pérdida | — | con «?»: 8 papers |
+| `111001` | 1 Capacidad · 2 Geometría · 3 Pérdida · 6 Identidad | B | con «?»: 1 papers |
+| `111100` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos | — | con «?»: 8 papers |
+| `111101` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | B | con «?»: 1 papers |
 
 ## B. Identidad exacta sin redondeo (identidad 1, redondeo 0) — 16 vértices
 
@@ -43,14 +43,14 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 | `010101` | 2 Geometría · 4 Modos · 6 Identidad | A | ninguna |
 | `011001` | 2 Geometría · 3 Pérdida · 6 Identidad | A | ninguna |
 | `011101` | 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | A | ninguna |
-| `100001` | 1 Capacidad · 6 Identidad | — | firme: meo2025gitstorm, tang2017simhash |
-| `100101` | 1 Capacidad · 4 Modos · 6 Identidad | — | ambigua: meo2025gitstorm |
-| `101001` | 1 Capacidad · 3 Pérdida · 6 Identidad | — | ambigua: meo2025gitstorm |
-| `101101` | 1 Capacidad · 3 Pérdida · 4 Modos · 6 Identidad | — | ambigua: meo2025gitstorm |
-| `110001` | 1 Capacidad · 2 Geometría · 6 Identidad | A | ambigua: meo2025gitstorm |
-| `110101` | 1 Capacidad · 2 Geometría · 4 Modos · 6 Identidad | A | ambigua: meo2025gitstorm |
-| `111001` | 1 Capacidad · 2 Geometría · 3 Pérdida · 6 Identidad | A | ambigua: meo2025gitstorm |
-| `111101` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | A | ambigua: meo2025gitstorm |
+| `100001` | 1 Capacidad · 6 Identidad | — | firme: tang2017simhash; con «?»: 1 papers |
+| `100101` | 1 Capacidad · 4 Modos · 6 Identidad | — | con «?»: 1 papers |
+| `101001` | 1 Capacidad · 3 Pérdida · 6 Identidad | — | con «?»: 1 papers |
+| `101101` | 1 Capacidad · 3 Pérdida · 4 Modos · 6 Identidad | — | con «?»: 1 papers |
+| `110001` | 1 Capacidad · 2 Geometría · 6 Identidad | A | con «?»: 1 papers |
+| `110101` | 1 Capacidad · 2 Geometría · 4 Modos · 6 Identidad | A | con «?»: 1 papers |
+| `111001` | 1 Capacidad · 2 Geometría · 3 Pérdida · 6 Identidad | A | con «?»: 1 papers |
+| `111101` | 1 Capacidad · 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | A | con «?»: 1 papers |
 
 ## C. Redondeo sin cuello de botella (redondeo 1, capacidad 0) — 16 vértices
 
@@ -60,21 +60,21 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 
 | Vértice | Piezas activas | Otras familias | Evidencia en el corpus |
 |---|---|---|---|
-| `000010` | 5 Redondeo | — | ambigua: bu2025laof, liang2025clam, macfarlane2026nli, mao2022, nakhaei2026temporal, oord2017vqvae, smap2026, wang2026highfreqlatent, yu2024magvit2, zhu2025contrec |
+| `000010` | 5 Redondeo | — | con «?»: 10 papers |
 | `000011` | 5 Redondeo · 6 Identidad | — | ninguna |
-| `000110` | 4 Modos · 5 Redondeo | — | ambigua: chen2025softvq, li2024mar, liang2025clam, lin2026ifsq, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, smap2026, zhu2025contrec |
+| `000110` | 4 Modos · 5 Redondeo | — | con «?»: 9 papers |
 | `000111` | 4 Modos · 5 Redondeo · 6 Identidad | — | ninguna |
-| `001010` | 3 Pérdida · 5 Redondeo | — | ambigua: liang2025clam, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, song2025decodingreg, wang2026highfreqlatent, zhu2025contrec |
+| `001010` | 3 Pérdida · 5 Redondeo | — | con «?»: 7 papers |
 | `001011` | 3 Pérdida · 5 Redondeo · 6 Identidad | — | ninguna |
-| `001110` | 3 Pérdida · 4 Modos · 5 Redondeo | — | ambigua: li2024mar, liang2025clam, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, song2025decodingreg, zhu2025contrec |
+| `001110` | 3 Pérdida · 4 Modos · 5 Redondeo | — | con «?»: 7 papers |
 | `001111` | 3 Pérdida · 4 Modos · 5 Redondeo · 6 Identidad | — | ninguna |
-| `010010` | 2 Geometría · 5 Redondeo | — | ambigua: liang2025clam, macfarlane2026nli, mao2022, nakhaei2026temporal, oord2017vqvae, wang2026highfreqlatent, zou2026lossless |
+| `010010` | 2 Geometría · 5 Redondeo | — | con «?»: 7 papers |
 | `010011` | 2 Geometría · 5 Redondeo · 6 Identidad | — | ninguna |
-| `010110` | 2 Geometría · 4 Modos · 5 Redondeo | — | ambigua: liang2025clam, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae |
+| `010110` | 2 Geometría · 4 Modos · 5 Redondeo | — | con «?»: 4 papers |
 | `010111` | 2 Geometría · 4 Modos · 5 Redondeo · 6 Identidad | — | ninguna |
-| `011010` | 2 Geometría · 3 Pérdida · 5 Redondeo | — | ambigua: caron2021dino, liang2025clam, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, song2025decodingreg, wang2026highfreqlatent |
+| `011010` | 2 Geometría · 3 Pérdida · 5 Redondeo | — | con «?»: 7 papers |
 | `011011` | 2 Geometría · 3 Pérdida · 5 Redondeo · 6 Identidad | — | ninguna |
-| `011110` | 2 Geometría · 3 Pérdida · 4 Modos · 5 Redondeo | — | firme: caron2021dino, li2024mar, liang2025clam, lin2026ifsq, macfarlane2026nli, nakhaei2026temporal, oord2017vqvae, song2025decodingreg, yu2024magvit2, yu2024multitask |
+| `011110` | 2 Geometría · 3 Pérdida · 4 Modos · 5 Redondeo | — | firme: lin2026ifsq; con «?»: 10 papers |
 | `011111` | 2 Geometría · 3 Pérdida · 4 Modos · 5 Redondeo · 6 Identidad | — | ninguna |
 
 ## Resumen
