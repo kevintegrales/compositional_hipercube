@@ -1,74 +1,246 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Hipercubo: aristas revisadas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hipercubo del paquete</title>
 <style>
-body{margin:0;font:14px system-ui,sans-serif;display:flex;height:100vh;color:#222}
-#izq{flex:1;display:flex;flex-direction:column}
-#barra{padding:8px 12px;border-bottom:1px solid #ddd;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-svg{flex:1;width:100%}
-#panel{width:420px;overflow:auto;border-left:1px solid #ddd;padding:12px}
-.e{cursor:pointer}.e:hover{stroke-width:7!important}
-.sel{stroke:#000!important;stroke-width:6!important}
-.c{border:1px solid #ddd;border-radius:6px;padding:8px;margin:8px 0}
-.limpia{border-left:5px solid #1a7f37}.dudosa{border-left:5px solid #d4a017}
-small{color:#666}code{font-size:13px}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1f2328;--mute:#6b6f76;--line:#e3e1dc;--soft:#efede8;
+ --rev:#1f8a4c;--dud:#d29a10;--no:#d5d3cd;--node:#2b3a55;--amb:#9fb0cc;--accent:#2f6fb5}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2228;--ink:#e6e6e6;--mute:#9aa0a8;--line:#30343b;
+ --soft:#272b32;--rev:#3fbf74;--dud:#e8b53a;--no:#3a3e46;--node:#c9d6ee;--amb:#56657f;--accent:#6aa5e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter",system-ui,-apple-system,sans-serif;
+ display:grid;grid-template-columns:310px 1fr 420px;grid-template-rows:auto 1fr;height:100vh}
+header{grid-column:1/-1;padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px;max-width:720px}
+.stats{display:flex;gap:10px;margin-left:auto}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:86px}
+.stat b{display:block;font-size:20px;line-height:1.1}.stat span{font-size:11px;color:var(--mute)}
+aside,#panel{overflow:auto;padding:16px 18px}
+aside{border-right:1px solid var(--line)}#panel{border-left:1px solid var(--line);background:var(--card)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:18px 0 8px;font-weight:600}
+h2:first-child{margin-top:0}
+.ley{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:13px}
+.ley svg{flex:none;margin-top:2px}.ley small{color:var(--mute);display:block}
+.pz{display:grid;grid-template-columns:22px 1fr;gap:6px;margin:6px 0;font-size:12.5px}
+.pz i{width:14px;height:14px;border-radius:4px;margin-top:3px;display:block}
+.pz small{color:var(--mute)}
+main{display:flex;flex-direction:column;min-width:0}
+.ctrl{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}
+.tog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;
+ font:inherit;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tog[aria-pressed=false]{opacity:.45}
+.tog .dot{width:10px;height:10px;border-radius:50%}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+svg#g{flex:1;width:100%;min-height:0}
+.e{cursor:pointer;transition:opacity .15s}.e:hover{filter:brightness(1.15)}
+.dim .e:not(.hl){opacity:.12}.dim .vx:not(.hl){opacity:.3}
+.vx{cursor:pointer}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.bits{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.06em}
+.bits .ch{padding:0 1px;border-radius:3px}
+.bits .ch.on{background:var(--soft);font-weight:700}
+.bits .ch.cambia{color:#fff}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:600;vertical-align:middle}
+.b-rev{background:color-mix(in srgb,var(--rev) 18%,transparent);color:var(--rev)}
+.b-dud{background:color-mix(in srgb,var(--dud) 22%,transparent);color:var(--dud)}
+.b-no{background:var(--soft);color:var(--mute)}
+.c{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;border-left:4px solid}
+.c.limpia{border-left-color:var(--rev)}.c.dudosa{border-left-color:var(--dud)}
+.c h4{margin:0 0 2px;font-size:13.5px}.c a{color:var(--accent);text-decoration:none}.c a:hover{text-decoration:underline}
+.ab{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;margin:10px 0;align-items:baseline;font-size:13px}
+.ab .val{font-weight:650;text-align:right;white-space:nowrap}
+.ab .win{color:var(--rev)}
+.res{font-weight:600;margin:6px 0}
+details{font-size:12.5px;color:var(--mute);margin-top:6px}summary{cursor:pointer}
+.hint{color:var(--mute);font-size:13px}
+.box{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+ul.inc{list-style:none;padding:0;margin:0}ul.inc li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ul.inc li:hover{color:var(--accent)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:6px;display:none;z-index:9}
+@media (max-width:1100px){body{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
+ aside,#panel{border:none}svg#g{height:70vh}}
 </style></head><body>
-<div id="izq">
-<div id="barra">
-<b>Hipercubo {0,1}⁶</b>
-<label><input type="checkbox" id="vRev" checked> revisadas (limpias)</label>
-<label><input type="checkbox" id="vDud" checked> dudosas</label>
-<label><input type="checkbox" id="vNo" checked> no revisadas</label>
-<label>color: <select id="modo"><option value="estado">estado</option><option value="pieza">pieza</option></select></label>
-<small>bits: 1 Cap · 2 Geo · 3 Pérd · 4 Modos · 5 Redondeo · 6 Identidad</small>
-</div>
-<svg id="g"></svg>
-</div>
-<div id="panel"><p>Haz clic en una arista (o en un vértice) para ver los contrastes que la estudian.</p>
-<p><span style="color:#1a7f37">■</span> revisada: ≥1 ablación limpia (establecido, distancia exacta 1)<br>
-<span style="color:#d4a017">■</span> dudosa: solo contrastes «sugerido» o con «?» que podrían caer aquí<br>
-<span style="color:#bbb">■</span> no revisada</p></div>
+<header>
+ <div><h1>El hipercubo del paquete</h1>
+ <p>Cada vértice es una combinación de las 6 piezas de «discretizar». Cada arista une dos combinaciones que difieren en <b>una sola pieza</b>: es la comparación ideal para aislar el efecto de esa pieza. El grafo muestra qué aristas ha estudiado la literatura del corpus.</p></div>
+ <div class="stats" id="stats"></div>
+</header>
+
+<aside>
+ <h2>Cómo leer un vértice</h2>
+ <div class="box">Un vértice es un string de 6 bits, uno por pieza, en orden 1→6. <span class="mono">1</span> = la pieza está presente, <span class="mono">0</span> = ausente.<br>
+ Ej.: <span class="bits" id="ejemplo"></span> = Capacidad + Redondeo.<br>
+ Las filas agrupan los vértices por número de piezas activas: abajo el continuo puro, arriba el paquete completo.</div>
+ <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--node)"/></svg><div>Evidencia firme<small>al menos una condición experimental de un paper cae exactamente aquí</small></div></div>
+ <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--amb)" stroke="var(--node)" stroke-dasharray="2 2"/></svg><div>Evidencia ambigua<small>solo condiciones con «?» (el paper no permite decidir algún bit) podrían caer aquí</small></div></div>
+ <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--card)" stroke="var(--mute)"/></svg><div>Sin evidencia<small>ninguna condición del corpus</small></div></div>
+
+ <h2>Cómo leer una arista</h2>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--rev)" stroke-width="5" stroke-linecap="round"/></svg><div><b>Revisada</b><small>≥ 1 ablación limpia: el paper cambia solo esa pieza (distancia exacta 1) y el resultado es «establecido» (experimento controlado, sin confusores relevantes)</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--dud)" stroke-width="3" stroke-dasharray="6 4"/></svg><div><b>Dudosa</b><small>hay contrastes que <i>podrían</i> estar aquí, pero son «sugerido» (con confusores: cambia también tamaño, arquitectura…) o tienen bits «?» y caen aquí solo para algunas resoluciones</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--no)" stroke-width="1.5"/></svg><div><b>No revisada</b><small>ningún contraste del corpus cae en esta arista</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="4" x2="34" y2="4" stroke="var(--mute)" stroke-width="1.5"/><line x1="2" y1="11" x2="34" y2="11" stroke="var(--mute)" stroke-width="5"/></svg><div>Grosor<small>más gruesa = más contrastes</small></div></div>
+
+ <h2>Locus</h2>
+ <p class="hint" style="margin-top:0">El <b>locus</b> es el objeto que se discretiza (estado, objetivo, acción…). Las piezas se codifican respecto de él, y dos condiciones solo forman un contraste si comparten el locus. Con el selector <b>Locus</b> puedes ver el grafo de un solo locus: se recalculan las aristas, los totales y la evidencia de los vértices. El número entre paréntesis es cuántos contrastes caen en aristas para ese locus.</p>
+ <h2>Las 6 piezas (bit = 1 si…)</h2>
+ <div id="piezas"></div>
+ <p class="hint">Con «color: por pieza» cada arista se pinta según la pieza que cambia. Definiciones completas en <code>rubrica/rubrica.md</code>.</p>
+</aside>
+
+<main>
+ <div class="ctrl">
+  <button class="tog" data-k="rev" aria-pressed="true"><span class="dot" style="background:var(--rev)"></span>Revisadas</button>
+  <button class="tog" data-k="dud" aria-pressed="true"><span class="dot" style="background:var(--dud)"></span>Dudosas</button>
+  <button class="tog" data-k="no" aria-pressed="true"><span class="dot" style="background:var(--no)"></span>No revisadas</button>
+  <span class="sep"></span>
+  <button class="tog" id="modo" aria-pressed="true">Color: por estado</button>
+  <span class="sep"></span>
+  <label class="hint" for="selLocus">Locus:</label><select id="selLocus" class="tog" style="width:auto"></select>
+  <span class="hint" style="margin-left:auto">Pasa el cursor para resaltar · clic para ver detalles</span>
+ </div>
+ <div class="hint" id="ayudaLocus" style="padding:0 16px"></div>
+ <svg id="g"></svg>
+</main>
+
+<div id="panel"></div>
+<div id="tip"></div>
+
 <script>
 const D=/*DATOS*/null;
-const NS="http://www.w3.org/2000/svg",svg=document.getElementById("g");
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("g"),panel=document.getElementById("panel"),tip=document.getElementById("tip");
 const COLP=["#1b9e77","#7570b3","#d95f02","#e7298a","#66a61e","#a6761d"];
+const EST={rev:"Revisada",dud:"Dudosa",no:"No revisada"};
 const V=[...Array(64).keys()].map(i=>i.toString(2).padStart(6,"0"));
-const W=1200,H=820;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-const capas={};V.forEach(v=>{const k=[...v].filter(c=>c=="1").length;(capas[k]=capas[k]||[]).push(v)});
+const W=1200,H=840;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const nAct=v=>[...v].filter(c=>c=="1").length;
+const capas={};V.forEach(v=>(capas[nAct(v)]=capas[nAct(v)]||[]).push(v));
 const pos={};for(const k in capas){const vs=capas[k].sort().reverse(),n=vs.length;
- vs.forEach((v,i)=>pos[v]=[W/2+(i-(n-1)/2)*56,H-50-k*120])}
-const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+ vs.forEach((v,i)=>pos[v]=[W/2+30+(i-(n-1)/2)*54,H-50-k*122])}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NOMBRE_LOCUS={todos:"Todos los locus",estado:"Estado",objetivo:"Objetivo",tokens_imagen:"Tokens de imagen",tokens_entrada:"Tokens de entrada",accion:"Acción",otros:"Otros"};
+const AYUDA_LOCUS={todos:"Se juntan todos los locus. Ojo: un contraste solo es válido dentro de un locus, así que una arista puede mezclar evidencias de cosas distintas.",
+ estado:"El estado latente del modelo.",
+ objetivo:"El objetivo de la pérdida: lo que se compara con la predicción al entrenar.",
+ tokens_imagen:"Los tokens con que se representa una imagen (p. ej., la salida de un tokenizador).",
+ tokens_entrada:"Los tokens de entrada que recibe el modelo.",
+ accion:"La acción latente.",
+ otros:"Locus con pocos contrastes: representación, programa, clave de conteo, audio, etc. (se ve cuál en cada tarjeta)."};
+let locus="todos";
 const aristas=[];V.forEach(u=>{for(let i=0;i<6;i++)if(u[i]=="0"){const v=u.slice(0,i)+"1"+u.slice(i+1);
- const id=[u,v].sort().join("-"),cs=D.aristas[id]||[];
- aristas.push({id,u,v,p:i,cs,est:cs.some(c=>c.tipo=="limpia")?"rev":cs.length?"dud":"no"})}});
-const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
-let sel=null;
-function dibujar(){svg.innerHTML="";const modo=document.getElementById("modo").value;
- const vis={rev:vRev.checked,dud:vDud.checked,no:vNo.checked};
+ const id=[u,v].sort().join("-");aristas.push({id,u,v,p:i,todos:D.aristas[id]||[]})}});
+function recalcular(){for(const a of aristas){a.cs=locus=="todos"?a.todos:a.todos.filter(c=>c.grupo==locus);
+ a.est=a.cs.some(c=>c.tipo=="limpia")?"rev":a.cs.length?"dud":"no"}
+ const cnt=k=>aristas.filter(a=>a.est==k).length;
+ document.getElementById("stats").innerHTML=[["rev","revisadas"],["dud","dudosas"],["no","no revisadas"]].map(([k,t])=>
+  `<div class="stat"><b style="color:var(--${k})">${cnt(k)}</b><span>${t} de 192</span></div>`).join("");
+ document.getElementById("ayudaLocus").textContent=AYUDA_LOCUS[locus]}
+const infoV=v=>(locus=="todos"?D.vertices[v]:D.vlocus[locus]?.[v])||{evidencia:"ninguna",firmes:0,ambiguas:0,papers:[]};
+const nLoc=g=>new Set(Object.values(D.aristas).flat().filter(c=>g=="todos"||c.grupo==g).map(c=>c.comparacion_id)).size;
+const vis={rev:true,dud:true,no:true};let porPieza=false,sel=null;
+
+// bits con resaltado: piezas activas sombreadas; la pieza que cambia, con su color
+function bits(b,cambia=-1){return `<span class="bits">${[...b].map((c,i)=>
+ `<span class="ch ${c=="1"?"on":""} ${i==cambia?"cambia":""}" title="${i+1} ${D.piezas[i]}" ${i==cambia?`style="background:${COLP[i]}"`:""}>${c}</span>`).join("")}</span>`}
+const badge=e=>`<span class="badge b-${e}">${EST[e]}</span>`;
+
+document.getElementById("ejemplo").innerHTML=bits("100010");
+document.getElementById("piezas").innerHTML=D.piezas.map((p,i)=>
+ `<div class="pz"><i style="background:${COLP[i]}"></i><div><b>${i+1} · ${p}</b><br><small>${esc(D.def_piezas[i])}</small></div></div>`).join("");
+
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const showTip=(ev,h)=>{tip.innerHTML=h;tip.style.display="block";tip.style.left=ev.clientX+14+"px";tip.style.top=ev.clientY+10+"px"};
+const hideTip=()=>tip.style.display="none";
+
+function dibujar(){svg.innerHTML="";
+ for(let k=0;k<=6;k++){const y=H-50-k*122;
+  el("line",{x1:70,x2:W-10,y1:y,y2:y,stroke:css("--line"),"stroke-dasharray":"2 6"});
+  el("text",{x:8,y:y+4,"font-size":12,fill:css("--mute")}).textContent=k==0?"0 · continuo":k==6?"6 · todo":k==1?"1 pieza":k+" piezas"}
+ const gE=el("g",{}),gV=el("g",{});
  for(const est of ["no","dud","rev"])for(const a of aristas){if(a.est!=est||!vis[est])continue;
   const [x1,y1]=pos[a.u],[x2,y2]=pos[a.v];
-  const col=modo=="pieza"&&est!="no"?COLP[a.p]:{rev:"#1a7f37",dud:"#d4a017",no:"#ddd"}[est];
-  const w=est=="no"?1:est=="dud"?1.5+Math.min(a.cs.length,8)*.4:3+Math.min(a.cs.length,10)*.5;
-  const l=el("line",{x1,y1,x2,y2,stroke:col,"stroke-width":w,class:"e"+(sel==a.id?" sel":""),
-   "stroke-dasharray":est=="dud"?"6 4":""});
-  l.innerHTML=`<title>${a.id} · pieza ${a.p+1} ${D.piezas[a.p]} · ${a.cs.length} contrastes</title>`;
-  l.onclick=()=>{sel=a.id;mostrarArista(a);dibujar()}}
- for(const v of V){const [x,y]=pos[v];
-  const c=el("circle",{cx:x,cy:y,r:9,fill:"#fff",stroke:"#555","stroke-width":1.2,class:"e"});
-  c.innerHTML=`<title>${v}</title>`;c.onclick=()=>mostrarVertice(v);
-  const t=el("text",{x,y:y+22,"text-anchor":"middle","font-size":10,"font-family":"monospace"});t.textContent=v}
- for(let k=0;k<=6;k++)el("text",{x:8,y:H-46-k*120,"font-size":12,fill:"#888"}).textContent=k+" activas"}
-function tarjeta(c){const p=D.papers[c.paper_id]||{};
- return `<div class="c ${c.tipo}"><b>${esc(c.comparacion_id)}</b> <small>(${c.tipo}, ${esc(c.certeza)}${c.n_candidatas>1?`, ${c.n_candidatas} aristas posibles`:""})</small><br>
- <a href="${esc(p.enlace)}" target="_blank">${esc(p.titulo||c.paper_id)}</a><br>
- <code>a=${esc(c.bits_a)}</code> ${esc(c.contexto_a)}<br><code>b=${esc(c.bits_b)}</code> ${esc(c.contexto_b)}<br>
- <b>${esc(c.resultado)}</b> — ${esc(c.metrica)}: a = ${esc(c.valor_a)}; b = ${esc(c.valor_b)}<br>
- <small>Tarea: ${esc(c.tarea)}<br>Ubicación: ${esc(c.ubicacion)}${c.confusores?`<br>Confusores: ${esc(c.confusores)}`:""}</small></div>`}
+  const col=porPieza&&est!="no"?COLP[a.p]:css("--"+est);
+  const w=est=="no"?1.2:est=="dud"?1.8+Math.min(a.cs.length,8)*.35:3.5+Math.min(a.cs.length,10)*.45;
+  if(sel==a.id)el("line",{x1,y1,x2,y2,stroke:css("--ink"),"stroke-width":w+5,"stroke-linecap":"round",opacity:.25},gE);
+  const l=el("line",{x1,y1,x2,y2,stroke:col,"stroke-width":w,"stroke-linecap":"round",class:"e","data-u":a.u,"data-v":a.v,
+   "stroke-dasharray":est=="dud"?"7 5":""},gE);
+  // zona de clic más ancha
+  const hit=el("line",{x1,y1,x2,y2,stroke:"transparent","stroke-width":12,class:"e","data-u":a.u,"data-v":a.v},gE);
+  for(const t of [l,hit]){
+   t.onmousemove=ev=>showTip(ev,`<b>${a.u} — ${a.v}</b><br>cambia pieza ${a.p+1} · ${D.piezas[a.p]}<br>${EST[a.est]} · ${a.cs.length} contraste(s)`);
+   t.onmouseleave=hideTip;t.onclick=()=>{sel=a.id;mostrarArista(a);dibujar()}}}
+ for(const v of V){const [x,y]=pos[v],ev=infoV(v).evidencia;
+  const g=el("g",{class:"vx","data-v":v},gV);
+  el("circle",{cx:x,cy:y,r:9.5,fill:ev=="firme"?css("--node"):ev=="ambigua"?css("--amb"):css("--card"),
+   stroke:ev=="ninguna"?css("--mute"):css("--node"),"stroke-width":1.3,"stroke-dasharray":ev=="ambigua"?"2 2":""},g);
+  const t=el("text",{x,y:y+24,"text-anchor":"middle","font-size":10.5,fill:css("--ink"),"font-family":"ui-monospace,Menlo,monospace"},g);t.textContent=v;
+  g.onmouseenter=()=>{svg.classList.add("dim");g.classList.add("hl");
+   svg.querySelectorAll(`.e[data-u="${v}"],.e[data-v="${v}"]`).forEach(e=>{e.classList.add("hl");
+    const o=e.dataset.u==v?e.dataset.v:e.dataset.u;svg.querySelector(`.vx[data-v="${o}"]`).classList.add("hl")})};
+  g.onmousemove=e=>showTip(e,`<b>${v}</b> · ${({firme:"evidencia firme",ambigua:"evidencia ambigua",ninguna:"sin evidencia"})[ev]}`);
+  g.onmouseleave=()=>{svg.classList.remove("dim");svg.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));hideTip()};
+  g.onclick=()=>mostrarVertice(v)}}
+
+function resultado(c){const r=c.resultado;
+ const gana=r=="a mejor que b"?"a":r=="b mejor que a"?"b":"";
+ const txt={"a mejor que b":"Gana a","b mejor que a":"Gana b","a ≈ b":"Empate (a ≈ b)","mixto":"Mixto (depende de la métrica o tarea)"}[r]||r;
+ return {gana,txt}}
+function tarjeta(c,pieza){const p=D.papers[c.paper_id]||{},{gana,txt}=resultado(c);
+ const tag=c.tipo=="limpia"?badge("rev").replace("Revisada","Ablación limpia"):badge("dud").replace("Dudosa",c.n_candidatas>1?`Dudosa · «?» (${c.n_candidatas} aristas posibles)`:"Dudosa · sugerido");
+ return `<div class="c ${c.tipo}">
+ <h4><a href="${esc(p.enlace)}" target="_blank" rel="noopener">${esc(p.titulo||c.paper_id)}</a></h4>
+ <div class="hint mono" style="font-size:11.5px">${esc(c.comparacion_id)} · certeza: ${esc(c.certeza)} · locus: <b>${esc(c.locus)}</b></div>
+ <div style="margin-top:6px">${tag}</div>
+ <div class="ab">
+  <b class="${gana=="a"?"win":""}">a</b><div>${bits(c.bits_a,pieza)}<div class="hint">${esc(c.contexto_a)}</div></div><div class="val ${gana=="a"?"win":""}">${esc(c.valor_a)}</div>
+  <b class="${gana=="b"?"win":""}">b</b><div>${bits(c.bits_b,pieza)}<div class="hint">${esc(c.contexto_b)}</div></div><div class="val ${gana=="b"?"win":""}">${esc(c.valor_b)}</div>
+ </div>
+ <div class="res">${txt}</div><div class="hint">${esc(c.metrica)}</div>
+ <details><summary>Tarea, ubicación y confusores</summary>
+  <p><b>Tarea:</b> ${esc(c.tarea)}</p><p><b>Ubicación en el paper:</b> ${esc(c.ubicacion)}</p>
+  ${c.confusores?`<p><b>Confusores</b> (lo que cambia además de la pieza):</p><ul>${c.confusores.split(" | ").map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>Sin confusores registrados.</p>"}
+ </details></div>`}
+
 function mostrarArista(a){const cs=[...a.cs].sort((x,y)=>(y.tipo=="limpia")-(x.tipo=="limpia"));
- panel.innerHTML=`<h3><code>${a.u} — ${a.v}</code></h3><p>Cambia la pieza ${a.p+1} (${D.piezas[a.p]}). Estado: <b>${{rev:"revisada",dud:"dudosa",no:"no revisada"}[a.est]}</b> · ${cs.length} contrastes</p>`+
- (cs.length?cs.map(tarjeta).join(""):"<p>Ningún contraste del corpus cae en esta arista.</p>")}
-function mostrarVertice(v){const inc=aristas.filter(a=>a.u==v||a.v==v);
- panel.innerHTML=`<h3><code>${v}</code></h3><ul>`+inc.map(a=>`<li><a href="#" data-id="${a.id}">${a.id}</a> pieza ${a.p+1}: ${{rev:"revisada",dud:"dudosa",no:"no revisada"}[a.est]} (${a.cs.length})</li>`).join("")+"</ul>";
- panel.querySelectorAll("a[data-id]").forEach(x=>x.onclick=e=>{e.preventDefault();const a=aristas.find(a=>a.id==x.dataset.id);sel=a.id;mostrarArista(a);dibujar()})}
-["vRev","vDud","vNo","modo"].forEach(i=>document.getElementById(i).onchange=dibujar);dibujar();
+ const nl=cs.filter(c=>c.tipo=="limpia").length;
+ const locs=[...new Set(cs.map(c=>c.locus))];
+ const aviso=locs.length>1?`<div class="box" style="border-left:4px solid var(--dud)"><b>Mezcla ${locs.length} locus</b> (${locs.map(esc).join(", ")}). Los contrastes de locus distintos no miden lo mismo: filtra por locus arriba para verlos por separado.</div>`:"";
+ panel.innerHTML=`<h2>Arista</h2>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${bits(a.u,a.p)} <span>—</span> ${bits(a.v,a.p)} ${badge(a.est)}</div>
+ <div class="box"><b style="color:${COLP[a.p]}">Pieza ${a.p+1} · ${D.piezas[a.p]}</b>: es lo único que cambia entre los dos vértices.<br><small class="hint">${esc(D.def_piezas[a.p])}</small></div>
+ <p class="hint">${cs.length?`${cs.length} contraste(s): ${nl} limpio(s), ${cs.length-nl} dudoso(s). En cada tarjeta, <b>a</b> y <b>b</b> son las dos condiciones comparadas; el valor ganador va en verde. Los bits «?» son los que el paper no permite decidir.`:"Ningún contraste del corpus cae en esta arista."}</p>
+ ${aviso}${cs.map(c=>tarjeta(c,a.p)).join("")}`;panel.scrollTop=0}
+
+function mostrarVertice(v){const inc=aristas.filter(a=>a.u==v||a.v==v),info=infoV(v);
+ const act=[...v].map((c,i)=>c=="1"?D.piezas[i]:null).filter(Boolean);
+ panel.innerHTML=`<h2>Vértice</h2>${bits(v)}
+ <div class="box">Piezas activas: <b>${act.length?act.join(", "):"ninguna (continuo puro)"}</b><br>
+ ${locus=="todos"?"":`En el locus <b>${NOMBRE_LOCUS[locus]}</b>: `}Condiciones: ${info.firmes||0} firmes, ${info.ambiguas||0} ambiguas · ${info.papers.length} paper(s)</div>
+ <h2>Sus 6 aristas</h2><ul class="inc">${inc.map(a=>{const o=a.u==v?a.v:a.u;
+  return `<li data-id="${a.id}"><i style="width:10px;height:10px;border-radius:3px;background:${COLP[a.p]}"></i>
+  <span style="flex:1">${a.u==v?"+":"−"} ${D.piezas[a.p]} → <span class="mono">${o}</span></span>${badge(a.est)}<span class="hint">${a.cs.length}</span></li>`}).join("")}</ul>
+ ${info.papers.length?`<h2>Papers con condiciones aquí</h2><p class="hint">${info.papers.map(p=>`<a href="${esc(D.papers[p]?.enlace)}" target="_blank" style="color:var(--accent)">${esc(p)}</a>`).join(" · ")}</p>`:""}`;
+ panel.querySelectorAll("li[data-id]").forEach(x=>x.onclick=()=>{const a=aristas.find(a=>a.id==x.dataset.id);sel=a.id;mostrarArista(a);dibujar()});
+ panel.scrollTop=0}
+
+function inicio(){panel.innerHTML=`<h2>Empieza aquí</h2>
+ <p>Haz <b>clic en una arista</b> para ver qué papers la estudian, qué condiciones compararon (a y b) y qué resultado obtuvieron.</p>
+ <p>Haz <b>clic en un vértice</b> para ver sus 6 vecinos y en qué estado está cada arista.</p>
+ <div class="box">Sugerencia: las aristas verdes son las pocas ablaciones limpias del corpus. Prueba con <a href="#" id="ir" style="color:var(--accent)">000000 — 001000</a> (pérdida: regresión vs. entropía cruzada).</div>
+ <h2>Glosario</h2>
+ <p><b>Contraste:</b> una comparación del paper entre dos condiciones (a, b).<br>
+ <b>Establecido:</b> experimento controlado. <b>Sugerido:</b> evidencia indirecta o con confusores.<br>
+ <b>«?»:</b> bit que el paper no permite decidir; el contraste se asigna a todas las aristas compatibles.<br>
+ <b>Confusores:</b> lo que cambia además de la pieza (tamaño, arquitectura, hiperparámetros…).</p>`;
+ document.getElementById("ir").onclick=e=>{e.preventDefault();const a=aristas.find(a=>a.id=="000000-001000");sel=a.id;mostrarArista(a);dibujar()}}
+
+document.querySelectorAll(".tog[data-k]").forEach(b=>b.onclick=()=>{vis[b.dataset.k]=!vis[b.dataset.k];b.setAttribute("aria-pressed",vis[b.dataset.k]);dibujar()});
+document.getElementById("modo").onclick=e=>{porPieza=!porPieza;e.currentTarget.textContent="Color: "+(porPieza?"por pieza":"por estado");dibujar()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",dibujar);
+const sl=document.getElementById("selLocus");
+sl.innerHTML=["todos",...D.grupos].map(g=>`<option value="${g}">${NOMBRE_LOCUS[g]||g} (${nLoc(g)})</option>`).join("");
+sl.onchange=()=>{locus=sl.value;recalcular();const a=aristas.find(a=>a.id==sel);if(a)mostrarArista(a);dibujar()};
+recalcular();inicio();dibujar();
 </script></body></html>
