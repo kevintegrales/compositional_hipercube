@@ -1,6 +1,6 @@
 """Genera hipercubo/grafo.html: grafo interactivo de las 192 aristas del hipercubo {0,1}^6.
 
-Determinista, sin LLM. Lee hipercubo/contrastes.csv y extraccion/*.json.
+Determinista, sin LLM. Lee hipercubo/contrastes.csv, hipercubo/vertices_cobertura.csv y extraccion/*.json.
 Uso (desde la raíz):  python3 hipercubo/grafo_web.py   y abrir hipercubo/grafo.html en el navegador.
 
 Clasificación de cada arista (reglas de rubrica/rubrica.md, «Reglas del cruce»):
@@ -19,6 +19,15 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 PIEZAS = ["Capacidad", "Geometría", "Pérdida", "Modos", "Redondeo", "Identidad"]
+# Resumen de una línea de la regla «Bit = 1» de cada pieza (texto completo en rubrica/rubrica.md)
+DEF_PIEZAS = [
+    "límite de información explícito y deliberado: pocos bits por unidad (p. ej., código de K valores con log₂ K ≤ 16)",
+    "la red siguiente recibe el locus en la base de indicadores (one-hot, o índice a una tabla de embeddings propia)",
+    "la predicción del locus se entrena con entropía cruzada sobre clases o bins (CE, two-hot, HL-Gauss, KL categórica)",
+    "el predictor entrega una categórica o mezcla y el sistema conserva más de una alternativa (muestrea, ramifica)",
+    "en el rollout el valor del locus se reemplaza por un estado válido de un conjunto finito y ese valor se propaga",
+    "el algoritmo usa igualdad exacta entre valores del locus (tablas, conteo, enumeración, deduplicación, verificación)",
+]
 
 
 def resoluciones(bits):
@@ -49,7 +58,13 @@ def main():
         for e in candidatas:
             aristas.setdefault(e, []).append(info)
 
-    datos = {"piezas": PIEZAS, "papers": papers, "aristas": aristas}
+    vertices = {}
+    for f in csv.DictReader(open(RAIZ / "hipercubo" / "vertices_cobertura.csv", encoding="utf-8")):
+        vertices[f["bits"]] = {"evidencia": f["evidencia"], "firmes": int(f["n_condiciones_firmes"]),
+                               "ambiguas": int(f["n_condiciones_ambiguas"]),
+                               "papers": [x for x in f["papers"].split(";") if x]}
+    datos = {"piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers,
+             "aristas": aristas, "vertices": vertices}
     plantilla = (RAIZ / "hipercubo" / "grafo_plantilla.html").read_text(encoding="utf-8")
     html = plantilla.replace("/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
     (RAIZ / "hipercubo" / "grafo.html").write_text(html, encoding="utf-8")
