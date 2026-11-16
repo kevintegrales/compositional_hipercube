@@ -29,6 +29,13 @@ DEF_PIEZAS = [
     "el algoritmo usa igualdad exacta entre valores del locus (tablas, conteo, enumeración, deduplicación, verificación)",
 ]
 
+# Locus con más contrastes de piezas; el resto se agrupa en «otros»
+LOCUS_PRINCIPALES = ["estado", "objetivo", "tokens_imagen", "tokens_entrada", "accion"]
+
+
+def grupo(locus):
+    return locus if locus in LOCUS_PRINCIPALES else "otros"
+
 
 def resoluciones(bits):
     return ["".join(v) for v in product(*[("0", "1") if c == "?" else (c,) for c in bits])]
@@ -50,10 +57,11 @@ def main():
                 if sum(p != q for p, q in zip(a, b)) == 1:
                     candidatas.add("-".join(sorted((a, b))))
         tipo = "limpia" if x["limpia"] == "sí" else "dudosa"
-        info = {k: x[k] for k in ("paper_id", "comparacion_id", "bits_a", "bits_b", "certeza",
+        info = {k: x[k] for k in ("paper_id", "comparacion_id", "locus", "bits_a", "bits_b", "certeza",
                                   "resultado", "metrica", "valor_a", "valor_b", "tarea",
                                   "ubicacion", "confusores", "contexto_a", "contexto_b")}
         info["tipo"] = tipo
+        info["grupo"] = grupo(x["locus"])
         info["n_candidatas"] = len(candidatas)
         for e in candidatas:
             aristas.setdefault(e, []).append(info)
@@ -63,8 +71,20 @@ def main():
         vertices[f["bits"]] = {"evidencia": f["evidencia"], "firmes": int(f["n_condiciones_firmes"]),
                                "ambiguas": int(f["n_condiciones_ambiguas"]),
                                "papers": [x for x in f["papers"].split(";") if x]}
-    datos = {"piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers,
-             "aristas": aristas, "vertices": vertices}
+    # evidencia de vértices por grupo de locus (mismas reglas que construir.py, filtrando por locus)
+    vlocus = {}
+    for f in csv.DictReader(open(RAIZ / "hipercubo" / "condiciones.csv", encoding="utf-8")):
+        g = grupo(f["locus"])
+        for v in f["vertices"].split(";"):
+            d = vlocus.setdefault(g, {}).setdefault(v, {"firmes": 0, "ambiguas": 0, "papers": set()})
+            d["ambiguas" if f["ambigua"] == "sí" else "firmes"] += 1
+            d["papers"].add(f["paper_id"])
+    for g in vlocus.values():
+        for d in g.values():
+            d["evidencia"] = "firme" if d["firmes"] else "ambigua"
+            d["papers"] = sorted(d["papers"])
+    datos = {"piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers, "aristas": aristas,
+             "vertices": vertices, "vlocus": vlocus, "grupos": LOCUS_PRINCIPALES + ["otros"]}
     plantilla = (RAIZ / "hipercubo" / "grafo_plantilla.html").read_text(encoding="utf-8")
     html = plantilla.replace("/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
     (RAIZ / "hipercubo" / "grafo.html").write_text(html, encoding="utf-8")
