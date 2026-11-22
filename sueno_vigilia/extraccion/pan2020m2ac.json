@@ -666,9 +666,9 @@
     "tipo": "ablacion",
     "confusores": [],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "Rollouts largos acumulan error; con w cercano a 1 se deja pasar más transiciones inciertas (Sec. 5.4, Sec. 3.3).",
-    "nota": "Texto: «Only setting w too close to one (w = 0.9) in long model rollouts degrades the performance»; w = 0.25 funciona «fairly well». El paper no dice el Hmax exacto de cada curva. Es una serie (D8), no una arista."
+    "nota": "Texto: «Only setting w too close to one (w = 0.9) in long model rollouts degrades the performance»; w = 0.25 funciona «fairly well». El paper no dice el Hmax exacto de cada curva. Es una serie (D8), no una arista. || verificación Fase 5 (bajar_a_sugerido, condición 4): Cambiar w altera cuántos estados imaginarios genera el rollout y el paper no dice que iguale cómputo."
    },
    {
     "id": "pan2020m2ac_m8",
@@ -762,9 +762,9 @@
     "tipo": "ablacion",
     "confusores": [],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "«the non-stop mode leads to a substantially richer distribution of imaginary transitions, which enhances the generalization power of the actor-critic part» (Sec. 5.4).",
-    "nota": "Hard-stop corre más rápido (Sec. 5.4). Podría leerse como cambio de D6 (longitud efectiva) y de D8 (dosis); el paper no lo descompone."
+    "nota": "Hard-stop corre más rápido (Sec. 5.4). Podría leerse como cambio de D6 (longitud efectiva) y de D8 (dosis); el paper no lo descompone. || verificación Fase 5 (bajar_a_sugerido, condición 4): Hard-stop genera menos datos imaginarios y corre más rápido; cómputo no igualado."
    },
    {
     "id": "pan2020m2ac_m11",

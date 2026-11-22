@@ -1116,9 +1116,9 @@
     "tipo": "ablacion",
     "confusores": [],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
-    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura."
+    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura. || verificación Fase 5 (direccion_incorrecta, condición direccion): El texto no dice nada de trpo mean; «mixto» no está respaldado por texto ni pie de figura."
    },
    {
     "id": "kurutach2018metrpo_m14",
@@ -1212,9 +1212,9 @@
     "tipo": "ablacion",
     "confusores": [],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
-    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura."
+    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura. || verificación Fase 5 (direccion_incorrecta, condición direccion): El texto no trata «one model» por separado; solo dice que el ensamble rinde bien en todos los entornos, no «mixto»."
    },
    {
     "id": "kurutach2018metrpo_m17",

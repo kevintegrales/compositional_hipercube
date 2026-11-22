@@ -259,9 +259,9 @@
      "σ = 0.2 elegido sin que se diga con qué datos (en CIFAR10 se barre σ en el test, Figura 3)"
     ],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
-    "nota": "Mismos Esleep = 5 epochs con y sin ruido (Sec. IV.B), por eso no se marca actualizaciones_no_igualadas. El ruido es manipulación de calidad del sueño (v2.1): serie, no arista."
+    "nota": "Mismos Esleep = 5 epochs con y sin ruido (Sec. IV.B), por eso no se marca actualizaciones_no_igualadas. El ruido es manipulación de calidad del sueño (v2.1): serie, no arista. || verificación Fase 5 (bajar_a_sugerido, condición 4): σ=0.2 elegido sin decir con qué datos (barrido en test en Fig. 3) y Tabla IV sin corridas ni ±."
    },
    {
     "id": "seslr2025_m4",
@@ -294,9 +294,9 @@
      "σ = 0.2 elegido sin que se diga con qué datos"
     ],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
-    "nota": "Igual que m3."
+    "nota": "Igual que m3. || verificación Fase 5 (bajar_a_sugerido, condición 4): σ=0.2 elegido sin decir con qué datos (barrido en test en Fig. 3) y Tabla IV sin corridas ni ±."
    },
    {
     "id": "seslr2025_m5",

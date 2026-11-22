@@ -1117,9 +1117,9 @@
      "un experimento complementario con corpus reales y un lector fuerte encontró paridad (McNemar p = 1.00, Sec. 4.3)"
     ],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "'consolidation is a distinct capability beyond single-record retrieval over the same store when the reader is bounded' (Sec. 4.3)",
-    "nota": "Mejoras por tipo: conteo de distintos 81% frente a 56%; dirección de tendencia 37% frente a 19% (Sec. 4.3)."
+    "nota": "Mejoras por tipo: conteo de distintos 81% frente a 56%; dirección de tendencia 37% frente a 19% (Sec. 4.3). || verificación Fase 5 (bajar_a_sugerido, condición 4): La pasada de consolidación añade cómputo offline sobre la línea base de recuperación y el paper no dice que se iguale; el efecto no replica con corpus reales y lector fuerte."
    }
   ]
  },

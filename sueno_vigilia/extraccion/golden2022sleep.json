@@ -420,9 +420,9 @@
      "tasas por neurona frente a tasa uniforme implican distinto número de eventos STDP (el paper no lo iguala)"
     ],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "El paper concluye que las propiedades de la entrada que impulsa el disparo durante el sueño no son esenciales: basta actividad aleatoria similar a la de vigilia en H y O (Results, «Sleep can protect synaptic configuration…», último párrafo).",
-    "nota": "El texto de Results escribe «InterleavedUS,T1» donde la leyenda de S4 dice InterleavedUS,T2: se toma la leyenda (Task 2 es la tarea entrenada en esa secuencia). No es arista de D0-D7: es una serie de fidelidad."
+    "nota": "El texto de Results escribe «InterleavedUS,T1» donde la leyenda de S4 dice InterleavedUS,T2: se toma la leyenda (Task 2 es la tarea entrenada en esa secuencia). No es arista de D0-D7: es una serie de fidelidad. || verificación Fase 5 (bajar_a_sugerido, condición 4): El paper no iguala eventos STDP/duración entre tasa por neurona y uniforme (S4 Fig solo dice «similar»)."
    },
    {
     "id": "golden2022sleep_m7",
@@ -454,9 +454,9 @@
      "tasas por neurona frente a tasa uniforme implican distinto número de eventos STDP (el paper no lo iguala)"
     ],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "El paper concluye que las propiedades de la entrada que impulsa el disparo durante el sueño no son esenciales: basta actividad aleatoria similar a la de vigilia en H y O (Results, «Sleep can protect synaptic configuration…», último párrafo).",
-    "nota": "Serie de fidelidad; no es arista."
+    "nota": "Serie de fidelidad; no es arista. || verificación Fase 5 (bajar_a_sugerido, condición 4): El paper no iguala eventos STDP/duración entre tasa por neurona y uniforme (S4 Fig solo dice «similar»)."
    },
    {
     "id": "golden2022sleep_m8",

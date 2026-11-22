@@ -6,7 +6,7 @@ D0: no — sí,resultado,eficiencia,55,7,48,32,2,47,6
 D0: no — sí,resultado,generalizacion,37,6,31,12,3,33,1
 D0: no — sí,resultado,olvido,89,3,86,28,2,78,9
 D0: no — sí,resultado,otro,6,2,4,3,0,5,1
-D0: no — sí,resultado,rendimiento_final,146,9,137,33,17,106,23
+D0: no — sí,resultado,rendimiento_final,146,8,138,33,17,106,23
 D1: ? — generada,resultado,rendimiento_final,1,0,1,1,1,0,0
 D1: ? — mezcla,resultado,eficiencia,1,0,1,1,0,1,0
 D1: generada — mezcla,resultado,olvido,1,0,1,0,0,0,1

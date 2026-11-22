@@ -268,8 +268,8 @@ golden2022sleep,golden2022sleep_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí
 golden2022sleep,golden2022sleep_m3,sugerido,sistema,,,ok,,sí,,0.68 ± 0.03,0.70 ± 0.03,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F"
 golden2022sleep,golden2022sleep_m4,sugerido,sistema,,,ok,,sí,,0.65 ± 0.04,0.68 ± 0.05,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F"
 golden2022sleep,golden2022sleep_m5,sugerido,sistema,,,ok,,sí,,0.52 ± 0.02,0.68 ± 0.03,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 2 (cifras en el texto); Figura 3A-B y 3C-D"
-golden2022sleep,golden2022sleep_m6,establecido,sueño,,,ok,,sin_ref,,0.70 ± 0.03,0.67 ± 0.05,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
-golden2022sleep,golden2022sleep_m7,establecido,sueño,,,ok,,sin_ref,,0.68 ± 0.05,0.69 ± 0.03,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m6,sugerido,sueño,,,ok,,sin_ref,,0.70 ± 0.03,0.67 ± 0.05,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m7,sugerido,sueño,,,ok,,sin_ref,,0.68 ± 0.05,0.69 ± 0.03,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
 golden2022sleep,golden2022sleep_m8,sugerido,vigilia,,,ok,,sin_ref,,0.68 ± 0.05,0.51 ± 0.02,"S4 Fig, leyenda (C-D); Results, «Sleep can protect synaptic configuration…», párrafo 1"
 golden2022sleep,golden2022sleep_m9,sugerido,sistema,,,ok,,sin_ref,,0.70 ± 0.03,0.54 ± 0.02,"S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
 golden2022sleep,golden2022sleep_m10,sugerido,sistema,,,ok,,sin_ref,,0.68 ± 0.05,0.68 ± 0.03,"S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
@@ -525,10 +525,10 @@ kurutach2018metrpo,kurutach2018metrpo_m9,establecido,sueño,,,solo_figura,,sí,,
 kurutach2018metrpo,kurutach2018metrpo_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
 kurutach2018metrpo,kurutach2018metrpo_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
 kurutach2018metrpo,kurutach2018metrpo_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
-kurutach2018metrpo,kurutach2018metrpo_m13,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m13,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
 kurutach2018metrpo,kurutach2018metrpo_m14,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
 kurutach2018metrpo,kurutach2018metrpo_m15,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
-kurutach2018metrpo,kurutach2018metrpo_m16,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
 kurutach2018metrpo,kurutach2018metrpo_m17,sugerido,sistema,,,ok,,sí,,≈ 100× menos datos que los métodos libres de modelo (texto),TRPO libre de modelo (referencia),Sección 6.2 (texto); Figura 2 (curvas)
 lai2020bmpo,lai2020bmpo_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(b); texto Sec. 6.3.2
 lai2020bmpo,lai2020bmpo_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(b); texto Sec. 6.3.2
@@ -615,7 +615,7 @@ llmdream2026,llmdream2026_m10,sugerido,sueño,,,ok,,sí,,76 ± 5,70 ± 5,"Tabla 
 llmdream2026,llmdream2026_m11,sugerido,sueño,,,ok,,sí,,76 ± 5,76 ± 3,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
 llmdream2026,llmdream2026_m12,establecido,sueño,,,ok,,sí,,71 ± 7,45 ± 5,"Tabla 2, columna Multi-session recall; Sec. 4.3"
 llmdream2026,llmdream2026_m13,sugerido,sueño,,,ok,,sí,,71 ± 7,73 ± 12,"Tabla 2, columna Multi-session recall; Sec. 4.3"
-llmdream2026,llmdream2026_m14,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; Sec. 4.3
+llmdream2026,llmdream2026_m14,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; Sec. 4.3
 llmdream2026,llmdream2026_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; Sec. 4.3
 llmdream2026,llmdream2026_m16,establecido,sueño,,,ok,,sí,,8 ± 2,21 ± 2,"Tabla 2, columna Overnight loss; Sec. 4.2"
 llmdream2026,llmdream2026_m17,sugerido,sueño,,,ok,,sí,,8 ± 2,14 ± 3,"Tabla 2, columna Overnight loss; Sec. 4.2"
@@ -662,8 +662,8 @@ marinari2026dreaming,marinari2026dreaming_m6,sugerido,sueño,,,sin_texto,,sin_re
 meo2025gitstorm,meo2025gitstorm_m1,sugerido,sueño,,,ok,,sí,,81,0,"Tabla 7, Apéndice E.3"
 meo2025gitstorm,meo2025gitstorm_m2,sugerido,sueño,,,ok,,sí,,13351,0,"Tabla 7, Apéndice E.3"
 meo2025gitstorm,meo2025gitstorm_m3,sugerido,sueño,,,ok,,sí,,1877,255,"Tabla 7, Apéndice E.3"
-meo2025gitstorm,meo2025gitstorm_m4,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1 ('the removal of the MaskGIT head consistently results in poorer downstream performance')
-meo2025gitstorm,meo2025gitstorm_m5,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1
+meo2025gitstorm,meo2025gitstorm_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1 ('the removal of the MaskGIT head consistently results in poorer downstream performance')
+meo2025gitstorm,meo2025gitstorm_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1
 meo2025gitstorm,meo2025gitstorm_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 15 y Apéndice E.4.1; Sección 5 ('the simplest one (e.g., concatenation of zt and at) is the only one that works meaningfully')"
 meo2025gitstorm,meo2025gitstorm_m7,sugerido,sistema,,,ok,,sí,,0.522,0.426,"Tabla 5, Apéndice (fila IQM)"
 meo2025gitstorm,meo2025gitstorm_m8,sugerido,sistema,,,ok,,sí,,13,0,Tabla 5; Sección 5 (Discussion)
@@ -719,10 +719,10 @@ pan2020m2ac,pan2020m2ac_m3,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_fi
 pan2020m2ac,pan2020m2ac_m4,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,"Figura 4, fila Walker2d; Sec. 5.3"
 pan2020m2ac,pan2020m2ac_m5,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 3 (Hmax = 1); Sec. 5.2
 pan2020m2ac,pan2020m2ac_m6,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 3 (Hmax > 1); Sec. 5.2
-pan2020m2ac,pan2020m2ac_m7,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 arriba; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 arriba; Sec. 5.4
 pan2020m2ac,pan2020m2ac_m8,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
 pan2020m2ac,pan2020m2ac_m9,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
-pan2020m2ac,pan2020m2ac_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m10,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
 pan2020m2ac,pan2020m2ac_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
 pan2020m2ac,pan2020m2ac_m12,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
 pan2020m2ac,pan2020m2ac_m13,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; Sec. 5.2
@@ -795,8 +795,8 @@ sekar2020plan2explore,sekar2020plan2explore_m14,sugerido,sistema,,,ok,,sí,,563.
 sekar2020plan2explore,sekar2020plan2explore_m15,sugerido,sistema,,,ok,,sí,,643.73,700.27,"Tabla 2 (Apéndice A, p. 12), fila Task Average"
 seslr2025,seslr2025_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,82.28,87.93,"Tabla IV (Ablation study), columnas NMNIST Acc(%)"
 seslr2025,seslr2025_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,41.50,54.60,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)"
-seslr2025,seslr2025_m3,establecido,sueño,,,ok,,sí,,87.93,93.60,"Tabla IV (Ablation study), columnas NMNIST Acc(%)"
-seslr2025,seslr2025_m4,establecido,sueño,,,ok,,sí,,54.60,57.60,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)"
+seslr2025,seslr2025_m3,sugerido,sueño,,,ok,,sí,,87.93,93.60,"Tabla IV (Ablation study), columnas NMNIST Acc(%)"
+seslr2025,seslr2025_m4,sugerido,sueño,,,ok,,sí,,54.60,57.60,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)"
 seslr2025,seslr2025_m5,sugerido,vigilia,,,ok,,sí,,83.61,82.28,"Tabla IV (Ablation study), columnas NMNIST Acc(%) y Mem(KB)"
 seslr2025,seslr2025_m6,sugerido,vigilia,,,ok,,sí,,42.10,41.50,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%) y Mem(MB)"
 seslr2025,seslr2025_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,82.00 ± 2.10,91.50 ± 1.35,"Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna MNIST, buffer 50"
@@ -1093,7 +1093,7 @@ zahn2026dreaming,zahn2026dreaming_m14,sugerido,sueño,dudoso,D0: no — sí,ok,,
 zahn2026dreaming,zahn2026dreaming_m15,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−0.72 ± 1.38 pp (p ≈ 0.46),0 (referencia no_consolidation),Tabla 2 (Sec. 3.4)
 zahn2026dreaming,zahn2026dreaming_m16,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"+2.56 pp medio (9 de 9 celdas positivas, sign-test p = 0.004)",0 (referencia no_consolidation),Sec. 3.4 ('Cross-architecture replication at r=256')
 zahn2026dreaming,zahn2026dreaming_m17,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"−4.29 pp medio (0 de 9 celdas positivas, sign-test p = 0.004)",0 (referencia no_consolidation),Sec. 3.4 ('Cross-architecture replication at r=256')
-zahn2026dreaming,zahn2026dreaming_m18,establecido,sueño,limpio,D0: no — sí,ok,,sí,,52.2%,34.4%,"Sec. 4.3 ('Functional synthesis test', McNemar 18 frente a 2, p = 0.0004; a nivel de plantilla 7 frente a 0, p = 0.016)"
+zahn2026dreaming,zahn2026dreaming_m18,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,52.2%,34.4%,"Sec. 4.3 ('Functional synthesis test', McNemar 18 frente a 2, p = 0.0004; a nivel de plantilla 7 frente a 0, p = 0.016)"
 zhang2022genGap,zhang2022genGap_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('sleep phase out-performs the wake phase')"
 zhang2022genGap,zhang2022genGap_m2,sugerido,sueño,dudoso,D4: autosupervisada — causa_conocida,solo_figura,,sí,,solo figura,solo figura,"Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('reverse sleep inference achieves the best BPD')"
 zhang2022genGap,zhang2022genGap_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3 y Sec. 3.2 ('the reverse sleep inference achieves the best BPD')

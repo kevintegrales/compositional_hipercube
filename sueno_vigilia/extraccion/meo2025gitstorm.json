@@ -457,7 +457,7 @@
     "confusores": [],
     "control_descrito": "sí",
     "mecanismo_declarado": "'By improving the quality of the predicted trajectories, the agent is able to learn a superior policy' (Sección 3.4); 'high quality and accurate representations are essential to guarantee and enhance agent policy learning in imagination' (Sección 5)",
-    "nota": "La figura no imprime números; la dirección es la que afirma el texto para los seis entornos. Tabla 8: MaskGIT 4 capas, dim 128 (E.2: parámetros similares al prior MLP). El cambio es de arquitectura del generador; el cruce lo trata como serie de fidelidad, no como arista.",
+    "nota": "La figura no imprime números; la dirección es la que afirma el texto para los seis entornos. Tabla 8: MaskGIT 4 capas, dim 128 (E.2: parámetros similares al prior MLP). El cambio es de arquitectura del generador; el cruce lo trata como serie de fidelidad, no como arista. || verificación Fase 5 (bajar_a_sugerido, condición 2): Se cambia un componente arquitectónico (cabeza MaskGIT por MLP), no la fidelidad manipulada; no se iguala parámetros ni cómputo.",
     "solo_figura": true,
     "eje_b": "sueño",
     "a": "meo2025gitstorm_gitstorm",
@@ -482,14 +482,14 @@
     "direccion": "a mejor que b",
     "ubicacion": "Figura 12 y texto del Apéndice E.1 ('the removal of the MaskGIT head consistently results in poorer downstream performance')",
     "tipo": "ablacion",
-    "certeza": "establecido"
+    "certeza": "sugerido"
    },
    {
     "id": "meo2025gitstorm_m5",
     "confusores": [],
     "control_descrito": "sí",
     "mecanismo_declarado": "El paper no explica el mecanismo; dice que su eficacia 'may be context-dependent' (Apéndice E.1).",
-    "nota": "Texto: efecto 'substantial' en Freeway, Walker Walk y Quadruped Run, 'negligible' en Hero y Walker Run; Boxing no se menciona. Por eso direccion = mixto.",
+    "nota": "Texto: efecto 'substantial' en Freeway, Walker Walk y Quadruped Run, 'negligible' en Hero y Walker Run; Boxing no se menciona. Por eso direccion = mixto. || verificación Fase 5 (bajar_a_sugerido, condición 2): Cambio arquitectónico de la cabeza de logits; la fidelidad no se manipula ni se mide aquí, y no se iguala cómputo.",
     "solo_figura": true,
     "eje_b": "sueño",
     "a": "meo2025gitstorm_gitstorm",
@@ -514,7 +514,7 @@
     "direccion": "mixto",
     "ubicacion": "Figura 12 y texto del Apéndice E.1",
     "tipo": "ablacion",
-    "certeza": "establecido"
+    "certeza": "sugerido"
    },
    {
     "id": "meo2025gitstorm_m6",

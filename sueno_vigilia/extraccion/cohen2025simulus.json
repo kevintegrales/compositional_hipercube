@@ -1,445 +1,445 @@
 {
-  "paper_id": "cohen2025simulus",
-  "titulo": "Simulus: Combining Improvements in Sample-Efficient World Model Agents",
-  "enlace": "https://arxiv.org/abs/2502.11537",
-  "version_leida": "v4 (10 May 2026)",
-  "condiciones": [
-    {
-      "id": "cohen2025simulus_rac",
-      "descripcion": "Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
-      "locus": "objetivo",
-      "bits": "001000",
-      "dudas": {
-        "1": "0 por decision de rubrica: los 128 bins son soporte de la perdida; lo que se usa es la esperanza continua",
-        "2": "na: el valor/recompensa es salida final del predictor; no se entrega como entrada a otra red",
-        "4": "reduccion: esperanza (Sec. 2.3, ecuacion de y-hat)",
-        "5": "el valor propagado es la esperanza continua; la categorica solo es objetivo de entrenamiento",
-        "6": "sin comparacion exacta"
-      },
-      "fase": "ambas",
-      "rol_locus": "aprendiz"
-    },
-    {
-      "id": "cohen2025simulus_mse",
-      "descripcion": "Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
-      "locus": "objetivo",
-      "bits": "000000",
-      "dudas": {
-        "1": "na: escalar continuo",
-        "2": "na: salida final del predictor",
-        "3": "MSE inferido del rotulo 'MSE Regression' de la Figura 6; el texto del paper no detalla la perdida ni si se conservan los bins exponenciales/symlog en la ablacion",
-        "4": "punto determinista",
-        "5": "sin proyeccion",
-        "6": "sin comparacion exacta"
-      },
-      "fase": "ambas",
-      "rol_locus": "aprendiz"
-    }
-  ],
-  "comparaciones": [
-    {
-      "id": "cohen2025simulus_c1",
-      "eje": "piezas",
-      "a": "cohen2025simulus_rac",
-      "b": "cohen2025simulus_mse",
-      "contexto_a": "",
-      "contexto_b": "",
-      "tarea": "Atari 100K, subconjunto de 8 juegos (nombres en Apendice C)",
-      "dominio": "RL basado en modelo (agente de world model con tokens)",
-      "metrica": "IQM de puntaje normalizado a humano (mas es mejor); P(Simulus > Y)",
-      "valor_a": "solo figura",
-      "valor_b": "solo figura",
-      "resultado": "a mejor que b",
-      "magnitud": "",
-      "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
-      "solo_figura": true,
-      "confusores": [
-        "Ninguno relevante declarado: se desactiva un solo componente (Sec. 3.3). No se detalla que cambia exactamente en la rama MSE (bins/symlog)"
-      ],
-      "certeza": "establecido",
-      "nota": "Texto: 'all components contributed to Simulus's final performance'; RaC y repeticion priorizada 'enhance the effectiveness of intrinsic rewards'. La direccion por ablacion individual proviene de la afirmacion general del texto y de la figura, sin cifras. Subconjunto de 8 juegos elegidos por 'significant performance variation'."
-    },
-    {
-      "id": "cohen2025simulus_c2",
-      "eje": "piezas",
-      "a": "cohen2025simulus_rac",
-      "b": "cohen2025simulus_mse",
-      "contexto_a": "",
-      "contexto_b": "",
-      "tarea": "DeepMind Control Suite Proprioception 500K, subconjunto de 8 tareas (nombres en Apendice C)",
-      "dominio": "RL basado en modelo, control continuo",
-      "metrica": "IQM de retorno (mas es mejor); P(Simulus > Y)",
-      "valor_a": "solo figura",
-      "valor_b": "solo figura",
-      "resultado": "a mejor que b",
-      "magnitud": "",
-      "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
-      "solo_figura": true,
-      "confusores": [
-        "Ninguno relevante declarado: se desactiva un solo componente. No se detalla que cambia exactamente en la rama MSE"
-      ],
-      "certeza": "establecido",
-      "nota": "La direccion se apoya en 'all components contributed' del texto; la magnitud por ablacion en DMC no se lee sin cifras. Si la figura mostrara solapamiento con 0.5 en P(Simulus > Y), la direccion seria debil; no se verifico a ojo."
-    }
-  ],
-  "notas_generales": "Unica ablacion con bits distintos: RaC (HL-Gauss, bins exponenciales) vs regresion MSE sobre recompensa y valor (locus objetivo, bit 3). Sin cifras en texto ni tabla: Figura 6 es solo grafica. Otras ablaciones (recompensas intrinsecas, repeticion priorizada) no cambian bits; el apendice B.1 (PWM vs PWM-decoupled, optimizacion desacoplada del encoder en RSSM con latentes discretos) cambia el gradiente/optimizacion, no las piezas, y es de una sola semilla en 4 juegos, por lo que no se registra. El modelo de mundo (tokens VQ/categoricos con CE, embedding propio) no se compara contra variante alguna: sin contraste en locus estado/tokens. | SV: soñar es el diseño base (C entrena solo en imaginacion; ver B1). Ninguna ablacion de Figura 6 cambia D0-D8: replay priorizado es de vigilia; recompensa intrinseca y RaC caen en sin_dimension. Figura 6 incluye ademas REM como fila de referencia (entre sistemas, solo figura), que no se registra. Sin cifras en el texto para ninguna ablacion.",
-  "nivel": "imaginacion",
-  "sv": {
-    "roles": {
-      "fuente": "modelo de mundo M (transformer sobre tokens VQ/categoricos) que genera estados, recompensas y terminaciones imaginados",
-      "aprendiz": [
-        "controlador C (actor y critico, entrenados solo con trayectorias imaginadas; critico con HL-Gauss)"
-      ],
-      "vigilia": "V (tokenizador) y M se entrenan con el buffer de interaccion real (CE sobre tokens; muestreo uniforme o mezcla priorizada por perdida); el predictor de recompensa de M tambien",
-      "ciclo": "por epoca: se recolectan 200 pasos de entorno (Atari) con la politica, luego se entrenan V, M y C (200,200,80 pasos); C entrena en imaginacion partiendo de segmentos del buffer (Tabla 2, Sec. 2.3)"
-    },
-    "variantes": [
-      {
-        "id": "simulus_completo",
-        "descripcion": "Simulus completo: recompensa intrinseca, replay priorizado del modelo (alpha=0.3), RaC con HL-Gauss",
-        "D0": "sí",
-        "D5": {
-          "valor": "no",
-          "objeto": "na"
-        },
-        "fidelidad": "",
-        "sueños": [
-          {
-            "nombre": "imaginacion del controlador",
-            "D1": "generada",
-            "D2": "anclado_real",
-            "D3": [
-              "actuar"
-            ],
-            "D4": [
-              "critico"
-            ],
-            "D6": {
-              "longitud": "secuencia",
-              "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
-              "cierre": "valor_aprendido"
-            },
-            "D7": "ninguna",
-            "D8": {
-              "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
-              "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
-            },
-            "dudas": {
-              "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
-              "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
-            }
-          }
-        ]
-      },
-      {
-        "id": "simulus_sin_intrinseca",
-        "descripcion": "Sin recompensas intrinsecas: C se entrena solo con la recompensa predicha por M",
-        "D0": "sí",
-        "D5": {
-          "valor": "no",
-          "objeto": "na"
-        },
-        "fidelidad": "",
-        "sueños": [
-          {
-            "nombre": "imaginacion del controlador",
-            "D1": "generada",
-            "D2": "anclado_real",
-            "D3": [
-              "actuar"
-            ],
-            "D4": [
-              "critico"
-            ],
-            "D6": {
-              "longitud": "secuencia",
-              "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
-              "cierre": "valor_aprendido"
-            },
-            "D7": "ninguna",
-            "D8": {
-              "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
-              "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
-            },
-            "dudas": {
-              "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2) Aqui sin el termino intrinseco.",
-              "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
-            }
-          }
-        ]
-      },
-      {
-        "id": "simulus_sin_replay_prio",
-        "descripcion": "Sin replay priorizado: M se entrena con muestreo uniforme del buffer (alpha=0); el sueño de C no cambia",
-        "D0": "sí",
-        "D5": {
-          "valor": "no",
-          "objeto": "na"
-        },
-        "fidelidad": "",
-        "sueños": [
-          {
-            "nombre": "imaginacion del controlador",
-            "D1": "generada",
-            "D2": "anclado_real",
-            "D3": [
-              "actuar"
-            ],
-            "D4": [
-              "critico"
-            ],
-            "D6": {
-              "longitud": "secuencia",
-              "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
-              "cierre": "valor_aprendido"
-            },
-            "D7": "ninguna",
-            "D8": {
-              "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
-              "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
-            },
-            "dudas": {
-              "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
-              "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
-            }
-          }
-        ]
-      },
-      {
-        "id": "simulus_mse",
-        "descripcion": "Sin regresion-como-clasificacion: recompensa y valor por regresion MSE (rotulo 'MSE Regression', Figura 6); el texto no detalla el resto",
-        "D0": "sí",
-        "D5": {
-          "valor": "no",
-          "objeto": "na"
-        },
-        "fidelidad": "",
-        "sueños": [
-          {
-            "nombre": "imaginacion del controlador",
-            "D1": "generada",
-            "D2": "anclado_real",
-            "D3": [
-              "actuar"
-            ],
-            "D4": [
-              "critico"
-            ],
-            "D6": {
-              "longitud": "secuencia",
-              "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
-              "cierre": "valor_aprendido"
-            },
-            "D7": "ninguna",
-            "D8": {
-              "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
-              "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
-            },
-            "dudas": {
-              "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
-              "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
-            }
-          }
-        ]
-      }
-    ],
-    "cmo": [
-      {
-        "id": "cohen2025simulus_m1",
-        "eje_b": "sueño",
-        "a": "simulus_completo",
-        "b": "simulus_sin_intrinseca",
-        "mecanismo": [
-          "sin_dimension: recompensa intrinseca (desacuerdo de un ensamble de 4 cabezas, JSD) sumada a la recompensa del modelo durante la imaginacion; apagarla no es una dimension D0-D8"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "imagen"
-        },
-        "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [],
-        "control_descrito": "sí",
-        "certeza": "establecido",
-        "mecanismo_declarado": "'encouraging the controller to explore regions of high epistemic uncertainty through intrinsic rewards significantly improves its performance in world model agents' (Sec. 3.3)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. El texto dice que la recompensa intrinseca fue 'especialmente crucial' en ambos benchmarks."
-      },
-      {
-        "id": "cohen2025simulus_m2",
-        "eje_b": "vigilia",
-        "a": "simulus_completo",
-        "b": "simulus_sin_replay_prio",
-        "mecanismo": [
-          "vigilia: muestreo del buffer para entrenar M, uniforme frente a mezcla alpha=0.3 priorizada por perdida (no cambia D0-D8)"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "imagen"
-        },
-        "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [],
-        "control_descrito": "sí",
-        "certeza": "establecido",
-        "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura."
-      },
-      {
-        "id": "cohen2025simulus_m3",
-        "eje_b": "sueño",
-        "a": "simulus_completo",
-        "b": "simulus_mse",
-        "mecanismo": [
-          "sin_dimension: forma de la perdida del critico y del predictor de recompensa (HL-Gauss con bins symexp frente a MSE); cambia a la vez la vigilia (recompensa) y el sueño (critico)"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "imagen"
-        },
-        "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [
-          "el texto no describe que mas cambia en la rama MSE (bins, symlog)"
-        ],
-        "control_descrito": "no",
-        "certeza": "sugerido",
-        "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. Es la misma ablacion RaC del Tarea A (c1/c2); aqui control_descrito = no porque el paper no detalla la rama MSE."
-      },
-      {
-        "id": "cohen2025simulus_m4",
-        "eje_b": "sueño",
-        "a": "simulus_completo",
-        "b": "simulus_sin_intrinseca",
-        "mecanismo": [
-          "sin_dimension: recompensa intrinseca (desacuerdo de un ensamble de 4 cabezas, JSD) sumada a la recompensa del modelo durante la imaginacion; apagarla no es una dimension D0-D8"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "estado"
-        },
-        "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de retorno; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [],
-        "control_descrito": "sí",
-        "certeza": "establecido",
-        "mecanismo_declarado": "'encouraging the controller to explore regions of high epistemic uncertainty through intrinsic rewards significantly improves its performance in world model agents' (Sec. 3.3)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. El texto dice que la recompensa intrinseca fue 'especialmente crucial' en ambos benchmarks."
-      },
-      {
-        "id": "cohen2025simulus_m5",
-        "eje_b": "vigilia",
-        "a": "simulus_completo",
-        "b": "simulus_sin_replay_prio",
-        "mecanismo": [
-          "vigilia: muestreo del buffer para entrenar M, uniforme frente a mezcla alpha=0.3 priorizada por perdida (no cambia D0-D8)"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "estado"
-        },
-        "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de retorno; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [],
-        "control_descrito": "sí",
-        "certeza": "establecido",
-        "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura."
-      },
-      {
-        "id": "cohen2025simulus_m6",
-        "eje_b": "sueño",
-        "a": "simulus_completo",
-        "b": "simulus_mse",
-        "mecanismo": [
-          "sin_dimension: forma de la perdida del critico y del predictor de recompensa (HL-Gauss con bins symexp frente a MSE); cambia a la vez la vigilia (recompensa) y el sueño (critico)"
-        ],
-        "contexto": {
-          "dominio": "rl",
-          "presupuesto": "restringido",
-          "no_estacionario": "",
-          "n_tareas": "",
-          "estocastico": "",
-          "horizonte": "",
-          "observacion": "estado"
-        },
-        "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
-        "resultado_tipo": "eficiencia",
-        "metrica": "IQM de retorno; P(Simulus > Y)",
-        "valor_a": "solo figura",
-        "valor_b": "solo figura",
-        "direccion": "a mejor que b",
-        "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
-        "solo_figura": true,
-        "tipo": "ablacion",
-        "confusores": [
-          "el texto no describe que mas cambia en la rama MSE (bins, symlog)"
-        ],
-        "control_descrito": "no",
-        "certeza": "sugerido",
-        "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
-        "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. Es la misma ablacion RaC del Tarea A (c1/c2); aqui control_descrito = no porque el paper no detalla la rama MSE."
-      }
-    ]
+ "paper_id": "cohen2025simulus",
+ "titulo": "Simulus: Combining Improvements in Sample-Efficient World Model Agents",
+ "enlace": "https://arxiv.org/abs/2502.11537",
+ "version_leida": "v4 (10 May 2026)",
+ "condiciones": [
+  {
+   "id": "cohen2025simulus_rac",
+   "descripcion": "Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "0 por decision de rubrica: los 128 bins son soporte de la perdida; lo que se usa es la esperanza continua",
+    "2": "na: el valor/recompensa es salida final del predictor; no se entrega como entrada a otra red",
+    "4": "reduccion: esperanza (Sec. 2.3, ecuacion de y-hat)",
+    "5": "el valor propagado es la esperanza continua; la categorica solo es objetivo de entrenamiento",
+    "6": "sin comparacion exacta"
+   },
+   "fase": "ambas",
+   "rol_locus": "aprendiz"
+  },
+  {
+   "id": "cohen2025simulus_mse",
+   "descripcion": "Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "1": "na: escalar continuo",
+    "2": "na: salida final del predictor",
+    "3": "MSE inferido del rotulo 'MSE Regression' de la Figura 6; el texto del paper no detalla la perdida ni si se conservan los bins exponenciales/symlog en la ablacion",
+    "4": "punto determinista",
+    "5": "sin proyeccion",
+    "6": "sin comparacion exacta"
+   },
+   "fase": "ambas",
+   "rol_locus": "aprendiz"
   }
+ ],
+ "comparaciones": [
+  {
+   "id": "cohen2025simulus_c1",
+   "eje": "piezas",
+   "a": "cohen2025simulus_rac",
+   "b": "cohen2025simulus_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Atari 100K, subconjunto de 8 juegos (nombres en Apendice C)",
+   "dominio": "RL basado en modelo (agente de world model con tokens)",
+   "metrica": "IQM de puntaje normalizado a humano (mas es mejor); P(Simulus > Y)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado: se desactiva un solo componente (Sec. 3.3). No se detalla que cambia exactamente en la rama MSE (bins/symlog)"
+   ],
+   "certeza": "establecido",
+   "nota": "Texto: 'all components contributed to Simulus's final performance'; RaC y repeticion priorizada 'enhance the effectiveness of intrinsic rewards'. La direccion por ablacion individual proviene de la afirmacion general del texto y de la figura, sin cifras. Subconjunto de 8 juegos elegidos por 'significant performance variation'."
+  },
+  {
+   "id": "cohen2025simulus_c2",
+   "eje": "piezas",
+   "a": "cohen2025simulus_rac",
+   "b": "cohen2025simulus_mse",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "DeepMind Control Suite Proprioception 500K, subconjunto de 8 tareas (nombres en Apendice C)",
+   "dominio": "RL basado en modelo, control continuo",
+   "metrica": "IQM de retorno (mas es mejor); P(Simulus > Y)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
+   "solo_figura": true,
+   "confusores": [
+    "Ninguno relevante declarado: se desactiva un solo componente. No se detalla que cambia exactamente en la rama MSE"
+   ],
+   "certeza": "establecido",
+   "nota": "La direccion se apoya en 'all components contributed' del texto; la magnitud por ablacion en DMC no se lee sin cifras. Si la figura mostrara solapamiento con 0.5 en P(Simulus > Y), la direccion seria debil; no se verifico a ojo."
+  }
+ ],
+ "notas_generales": "Unica ablacion con bits distintos: RaC (HL-Gauss, bins exponenciales) vs regresion MSE sobre recompensa y valor (locus objetivo, bit 3). Sin cifras en texto ni tabla: Figura 6 es solo grafica. Otras ablaciones (recompensas intrinsecas, repeticion priorizada) no cambian bits; el apendice B.1 (PWM vs PWM-decoupled, optimizacion desacoplada del encoder en RSSM con latentes discretos) cambia el gradiente/optimizacion, no las piezas, y es de una sola semilla en 4 juegos, por lo que no se registra. El modelo de mundo (tokens VQ/categoricos con CE, embedding propio) no se compara contra variante alguna: sin contraste en locus estado/tokens. | SV: soñar es el diseño base (C entrena solo en imaginacion; ver B1). Ninguna ablacion de Figura 6 cambia D0-D8: replay priorizado es de vigilia; recompensa intrinseca y RaC caen en sin_dimension. Figura 6 incluye ademas REM como fila de referencia (entre sistemas, solo figura), que no se registra. Sin cifras en el texto para ninguna ablacion.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "modelo de mundo M (transformer sobre tokens VQ/categoricos) que genera estados, recompensas y terminaciones imaginados",
+   "aprendiz": [
+    "controlador C (actor y critico, entrenados solo con trayectorias imaginadas; critico con HL-Gauss)"
+   ],
+   "vigilia": "V (tokenizador) y M se entrenan con el buffer de interaccion real (CE sobre tokens; muestreo uniforme o mezcla priorizada por perdida); el predictor de recompensa de M tambien",
+   "ciclo": "por epoca: se recolectan 200 pasos de entorno (Atari) con la politica, luego se entrenan V, M y C (200,200,80 pasos); C entrena en imaginacion partiendo de segmentos del buffer (Tabla 2, Sec. 2.3)"
+  },
+  "variantes": [
+   {
+    "id": "simulus_completo",
+    "descripcion": "Simulus completo: recompensa intrinseca, replay priorizado del modelo (alpha=0.3), RaC con HL-Gauss",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginacion del controlador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
+       "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
+      },
+      "dudas": {
+       "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
+       "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "simulus_sin_intrinseca",
+    "descripcion": "Sin recompensas intrinsecas: C se entrena solo con la recompensa predicha por M",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginacion del controlador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
+       "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
+      },
+      "dudas": {
+       "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2) Aqui sin el termino intrinseco.",
+       "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "simulus_sin_replay_prio",
+    "descripcion": "Sin replay priorizado: M se entrena con muestreo uniforme del buffer (alpha=0); el sueño de C no cambia",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginacion del controlador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
+       "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
+      },
+      "dudas": {
+       "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
+       "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "simulus_mse",
+    "descripcion": "Sin regresion-como-clasificacion: recompensa y valor por regresion MSE (rotulo 'MSE Regression', Figura 6); el texto no detalla el resto",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginacion del controlador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (Atari-100K); 20 (DMC) (Tabla 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "segmentos de H pasos, lote de C = 128 (Tabla 2); numero de segmentos por epoca no reportado",
+       "frecuencia": "cada epoca, 80 pasos de C por epoca en Atari y 100 en DMC; C empieza tras la epoca 50 (Atari) / 20 (DMC) (Tabla 2)"
+      },
+      "dudas": {
+       "D4": "el critico (V^pi) y el predictor de recompensa dan el aprendizaje; ademas hay recompensa intrinseca (JSD de un ensamble) sumada en imaginacion (Sec. 2.2)",
+       "D6": "cierre: G_H = V^pi_H (Apendice A.5.2), valor aprendido que cierra el horizonte"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "cohen2025simulus_m1",
+    "eje_b": "sueño",
+    "a": "simulus_completo",
+    "b": "simulus_sin_intrinseca",
+    "mecanismo": [
+     "sin_dimension: recompensa intrinseca (desacuerdo de un ensamble de 4 cabezas, JSD) sumada a la recompensa del modelo durante la imaginacion; apagarla no es una dimension D0-D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'encouraging the controller to explore regions of high epistemic uncertainty through intrinsic rewards significantly improves its performance in world model agents' (Sec. 3.3)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. El texto dice que la recompensa intrinseca fue 'especialmente crucial' en ambos benchmarks."
+   },
+   {
+    "id": "cohen2025simulus_m2",
+    "eje_b": "vigilia",
+    "a": "simulus_completo",
+    "b": "simulus_sin_replay_prio",
+    "mecanismo": [
+     "vigilia: muestreo del buffer para entrenar M, uniforme frente a mezcla alpha=0.3 priorizada por perdida (no cambia D0-D8)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura."
+   },
+   {
+    "id": "cohen2025simulus_m3",
+    "eje_b": "sueño",
+    "a": "simulus_completo",
+    "b": "simulus_mse",
+    "mecanismo": [
+     "sin_dimension: forma de la perdida del critico y del predictor de recompensa (HL-Gauss con bins symexp frente a MSE); cambia a la vez la vigilia (recompensa) y el sueño (critico)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100K, subconjunto de 8 juegos (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de puntaje normalizado a humano; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel Atari 100K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el texto no describe que mas cambia en la rama MSE (bins, symlog)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. Es la misma ablacion RaC del Tarea A (c1/c2); aqui control_descrito = no porque el paper no detalla la rama MSE."
+   },
+   {
+    "id": "cohen2025simulus_m4",
+    "eje_b": "sueño",
+    "a": "simulus_completo",
+    "b": "simulus_sin_intrinseca",
+    "mecanismo": [
+     "sin_dimension: recompensa intrinseca (desacuerdo de un ensamble de 4 cabezas, JSD) sumada a la recompensa del modelo durante la imaginacion; apagarla no es una dimension D0-D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de retorno; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'encouraging the controller to explore regions of high epistemic uncertainty through intrinsic rewards significantly improves its performance in world model agents' (Sec. 3.3)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. El texto dice que la recompensa intrinseca fue 'especialmente crucial' en ambos benchmarks."
+   },
+   {
+    "id": "cohen2025simulus_m5",
+    "eje_b": "vigilia",
+    "a": "simulus_completo",
+    "b": "simulus_sin_replay_prio",
+    "mecanismo": [
+     "vigilia: muestreo del buffer para entrenar M, uniforme frente a mezcla alpha=0.3 priorizada por perdida (no cambia D0-D8)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de retorno; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura."
+   },
+   {
+    "id": "cohen2025simulus_m6",
+    "eje_b": "sueño",
+    "a": "simulus_completo",
+    "b": "simulus_mse",
+    "mecanismo": [
+     "sin_dimension: forma de la perdida del critico y del predictor de recompensa (HL-Gauss con bins symexp frente a MSE); cambia a la vez la vigilia (recompensa) y el sueño (critico)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "DMC Proprioception 500K, subconjunto de 8 tareas (Apendice C)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "IQM de retorno; P(Simulus > Y)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (panel DMC Proprioception 500K), Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el texto no describe que mas cambia en la rama MSE (bins, symlog)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'both prioritized world model replay and regression-as-classification enhance the effectiveness of intrinsic rewards' (Sec. 3.3, sugerencia del texto, no probada aisladamente)",
+    "nota": "Direccion tomada del texto 'all components contributed to Simulus's final performance' (Sec. 3.3); sin cifras en la figura. Es la misma ablacion RaC del Tarea A (c1/c2); aqui control_descrito = no porque el paper no detalla la rama MSE."
+   }
+  ]
+ }
 }

@@ -132,3 +132,24 @@ alfabético, y la orientación se toma de las variantes.
 **Advertencia.** Ninguna cifra de la Fase 3 está verificada todavía. Los «establecidos» incluyen filas de
 solo figura (`feinberg2018mve`, `robinson2022sleep`, `fachechi2019dream`) y casos frontera. La Fase 5 debe
 revisar primero las 123 filas de sueño marcadas `establecido` en la Tarea B, porque de ellas depende el color verde del grafo.
+
+---
+
+## Fase 5 · Verificación (cerrada)
+
+Hecha con **2 subagentes** (decisión del usuario: menos subagentes) más un script.
+1. **Cifras, automática** (`verificacion/verificar_auto.py` → `verificacion/auto.csv`): en 1158 filas CMO, las
+   763 con cifras aparecen completas en el texto del paper. 3 filas tienen una suma calculada por el extractor
+   (declarada como tal) y 3 citan la «Fig. 4» de liu2024teach, que no está en el texto de Europe PMC (sus
+   estadísticos sí aparecen). **Ninguna cifra copiada falta.** 373 filas son «solo figura» y no tienen cifras
+   que verificar.
+2. **Criterio, por subagentes independientes** (sin ver las extracciones; `verificacion/verificacion_sv.csv`):
+   de las 123 filas de sueño marcadas `establecido`, se confirmaron 111, 9 bajaron a `sugerido` (7 por
+   cómputo o actualizaciones no igualados y 2 por cambiar más de una dimensión) y 3 tenían una dirección sin
+   respaldo, que quedó como `mixto` y `sugerido`. Aplicado con `verificacion/aplicar_criterio.py`.
+   El orquestador revisó al azar las confirmaciones de MVE (el paper iguala los pasos de gradiente con DDPG) y
+   de Robinson et al. (el replay va en la misma pérdida, con 10 000 iteraciones fijas por tarea): son correctas.
+3. **Efecto en el cruce:** siguen 7 arcos revisados; D0 tiene 26 ablaciones limpias (antes 27).
+
+**Límite.** El criterio se revisó solo en las filas `establecido`. Las `sugerido` conservan la lectura del
+extractor; para ellas solo se verificaron las cifras.

@@ -1,0 +1,62 @@
+cmo_id,veredicto,condicion_fallida,motivo,cita
+agliari2023unlearn_m1,confirmado,,"Kernel de forma cerrada, sin gradiente; el texto respalda b mejor que a.","we find that, in any case, d¯ξ and d¯ζ are monotonically decreasing with td as long as td is relatively small (Sec. 5.1)"
+agliari2023unlearn_m2,confirmado,,Kernel de forma cerrada; el texto respalda que td=0 cae en fallo y td medio abre región de éxito.,"at very low td , the system is always in a failure regime (Sec. 5.1)"
+agliari2023unlearn_m3,confirmado,,Solo cambia td; el texto respalda a mejor que b.,"for large dreaming times, d¯ζ grows (Sec. 5.1)"
+capone2022dream_m4,confirmado,,Solo se congela el modelo; el texto respalda a mejor que b.,"We show that when we stop the update of the model, the policy doesn’t improve anymore (Sec. 3.2)"
+deperrois2022dreaming_m5,confirmado,,Mismo protocolo y épocas; solo cambia la entrada del REM.,"Mean and SEM over 4 different initial condition ... at the end of training (epoch 50) (Supplements 6.2, Table 1)"
+deperrois2022dreaming_m6,confirmado,,Mismo protocolo y épocas; solo cambia la entrada del REM.,"Mean and SEM over 4 different initial condition ... at the end of training (epoch 50) (Supplements 6.2, Table 1)"
+deperrois2022dreaming_m12,confirmado,,Texto respalda a ≈ b.,These different mixing strategies do not show a big difference in linear separability over training epochs. (Supplements 6.3)
+deperrois2022dreaming_m13,confirmado,,Texto respalda a ≈ b.,These different mixing strategies do not show a big difference in linear separability over training epochs. (Supplements 6.3)
+deperrois2022dreaming_m14,confirmado,,Texto respalda a mejor que b.,The better performance of a single replay suggests that replay from single episodic memories as postulated to occur during NREM sleep is more efficient (Supplements 6.5)
+ellis2023codeit_m1,confirmado,,Mismo número de experiencias por meta-iteración (rt+rp fijos); solo cambia el muestreo.,We train on all experiences in the buffer... A3: draw experiences uniformly from the buffer in the learning stage (Sec. 3.3)
+ellis2023codeit_m2,confirmado,,Mismo número de experiencias por meta-iteración; solo cambia el muestreo.,"A3 leads to a small reduction in cumulative performance, but a large reduction in policy performance (Sec. 3.3)"
+fachechi2019dream_m1,confirmado,,Resultado analítico de un kernel cerrado; sin gradiente.,in the opposite limit t → ∞ we have the upper bound αc ∼ 1.07 (Sec. 2.3)
+fachechi2019dream_m2,confirmado,,Resultado analítico de un kernel cerrado.,αc (t = 1) ≈ 0.4 and αc (t = 5) ≈ 0.8 (Sec. 2.3)
+fachechi2019dream_m3,confirmado,,Solo cambia t; resultado analítico.,αc (t = 1) ≈ 0.4 and αc (t = 5) ≈ 0.8 (Sec. 2.3)
+fachechi2019dream_m4,confirmado,,El texto respalda la dirección.,"as t increases, the Mattis magnetization m1 ... vanishes at larger values of T and α (Sec. 2.5.1)"
+fachechi2019dream_m5,confirmado,,El texto respalda la dirección.,our algorithm has the effect of making the basins of the pure attractors more stable with the sleeping session (Sec. 2.5.3)
+fachechi2019dream_m6,confirmado,,"El texto respalda estrechamiento de campos con t (lectura de «mejor» como regularización, según el paper).",the fields distribution P (h) become more and more narrow and peaked as the sleep extent increases (Sec. 2.5.2)
+fachechi2019dream_m7,confirmado,,Descomposición del mismo kernel; un solo término cambia.,"in the large unlearning time limit the former is mashed on the α axes and, actually, no robustness is retained (Sec. 2.2)"
+fachechi2019dream_m8,confirmado,,Descomposición del mismo kernel; un solo término cambia.,The model is formally identical to the Hopfield one with a rescaled thermal noise (Sec. 2.2)
+franceschelli2024dream_m3,confirmado,,Mismos hiperparámetros y 1M pasos; el texto respalda b mejor que a.,we find that it helps obtain better generalization scores even without any further transformation (Sec. 5.2)
+franceschelli2024dream_m4,confirmado,,Mismos hiperparámetros y presupuesto; el texto respalda b mejor (margen pequeño).,variants of our proposed solution exceed standard imagination with random initial states (in green) by a very small margin (Sec. 5.3)
+franceschelli2024dream_m7,confirmado,,Texto respalda efecto mixto según entorno.,results from densely rewarded environments ... suggest that our method and in general imagination are of little help (Sec. 5.3)
+kurutach2018metrpo_m7,confirmado,,Un solo cambio por vez (App. D); el texto respalda equivalencia/mixto.,"having an estimate of the model uncertainty, such as in (1) and (2), is the principled way to avoid overfitting (App. D.1)"
+kurutach2018metrpo_m8,confirmado,,Un solo cambio por vez; el texto respalda a mejor que b.,using the median or the mean of the predictions does not prevent overfitting (App. D.1)
+kurutach2018metrpo_m9,confirmado,,Un solo cambio por vez; el texto respalda a mejor que b.,using the median or the mean of the predictions does not prevent overfitting (App. D.1)
+kurutach2018metrpo_m10,confirmado,,Un solo cambio por vez; el texto respalda a mejor que b.,Using the gradient average (5) also provides room for the policy to overfit to one or more models. (App. D.1)
+kurutach2018metrpo_m11,confirmado,,Un solo cambio por vez; el texto respalda a mejor que b.,using the next step as the prediction of a randomly sampled model from our ensemble is the most robust method across environments (App. D.1)
+kurutach2018metrpo_m13,direccion_incorrecta,direccion,El texto no dice nada de trpo mean; «mixto» no está respaldado por texto ni pie de figura.,using the ensemble of models has good performance across environments without adding extra hyper-parameters (App. D.2)
+kurutach2018metrpo_m14,confirmado,,La dosis es la variable manipulada; el texto respalda mixto.,Stopping the gradient after a fixed number of updates results in good performance if the right number of updates is set. (App. D.2)
+kurutach2018metrpo_m15,confirmado,,La dosis es la variable manipulada; el texto respalda mixto.,Stopping the gradient after a fixed number of updates results in good performance if the right number of updates is set. (App. D.2)
+kurutach2018metrpo_m16,direccion_incorrecta,direccion,"El texto no trata «one model» por separado; solo dice que el ensamble rinde bien en todos los entornos, no «mixto».",using the ensemble of models has good performance across environments without adding extra hyper-parameters (App. D.2)
+llmdream2026_m4,confirmado,,Misma reescritura y presupuesto; solo cambia la corrupción.,"The clean rewrite reaches 76 ± 5. (Sec. 4.1, Tabla 2)"
+llmdream2026_m5,confirmado,,Solo cambia la corrupción.,"Detail corruption lowers final recall as the rate rises, to 60 ± 4 at 40 percent (Sec. 4.1)"
+llmdream2026_m6,confirmado,,Solo cambia la corrupción.,The difference at 20 percent (−7 ± 7) is within run-to-run variation. (Sec. 4.1)
+llmdream2026_m7,confirmado,,Solo cambia la corrupción.,a paired difference of −17 ± 5 points from the clean rewrite (Sec. 4.1)
+llmdream2026_m12,confirmado,,Solo cambia la corrupción.,"Detail corruption lowers it to 67, 61, 59 and 45 percent at the four rates. (Sec. 4.3)"
+llmdream2026_m14,direccion_incorrecta,direccion,"El texto dice que ninguna condición corrompida supera a la limpia (a ≥ b), no «mixto».",no corrupted condition outperformed the clean rewrite beyond run-to-run variation (Sec. 4.3)
+llmdream2026_m16,confirmado,,Solo cambia la corrupción.,Overnight loss rises from 8 ± 2 points with the clean rewrite to 21 ± 2 points with 40 percent detail corruption (Sec. 4.2)
+meo2025gitstorm_m4,bajar_a_sugerido,2,"Se cambia un componente arquitectónico (cabeza MaskGIT por MLP), no la fidelidad manipulada; no se iguala parámetros ni cómputo.",the removal of the MaskGIT head consistently results in poorer downstream performance (App. E.1)
+meo2025gitstorm_m5,bajar_a_sugerido,2,"Cambio arquitectónico de la cabeza de logits; la fidelidad no se manipula ni se mide aquí, y no se iguala cómputo.",its influence appears negligible in other environments like Hero and Walker Run (App. E.1)
+trappe2026phasor_m2,confirmado,,Control gate-off genera el sueño sin plasticidad: cómputo de generación igualado.,"idle time-matched (same offline budget, no learning) (Sec. 5.3.6)"
+trappe2026phasor_m6,confirmado,,Presupuesto de actualización igualado explícitamente.,"phases randomly permuted each step, destroying structure while preserving amplitude and total update budget (Sec. 5.3.3)"
+vandeven2018rtf_m7,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill outperformed DGR in all scenarios (Sec. 5, Tabla 3)"
+vandeven2018rtf_m8,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill outperformed DGR in all scenarios (Sec. 5, Tabla 3)"
+vandeven2018rtf_m9,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill outperformed DGR in all scenarios (Sec. 5, Tabla 3)"
+vandeven2018rtf_m10,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill again always outperformed DGR (Sec. 5, Tabla 4)"
+vandeven2018rtf_m11,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill again always outperformed DGR (Sec. 5, Tabla 4)"
+vandeven2018rtf_m12,confirmado,,"Mismos iteraciones, optimizador e hiperparámetros; solo cambia el objetivo de réplica.","DGR+distill again always outperformed DGR (Sec. 5, Tabla 4)"
+zahn2026dreaming_m1,confirmado,,Presupuesto de iteraciones igualado y control descrito; la fragilidad (iter 141) no rompe las cuatro condiciones.,positive consolidation effect at Llama-3.1-8B r=256 under the matched 141-iteration budget (Sec. 3.4)
+zahn2026dreaming_m2,confirmado,,Presupuesto de iteraciones igualado y control descrito; la fragilidad (iter 141) no rompe las cuatro condiciones.,positive consolidation effect at Llama-3.1-8B r=256 under the matched 141-iteration budget (Sec. 3.4)
+zahn2026dreaming_m3,confirmado,,Presupuesto de iteraciones igualado y control descrito; la fragilidad (iter 141) no rompe las cuatro condiciones.,positive consolidation effect at Llama-3.1-8B r=256 under the matched 141-iteration budget (Sec. 3.4)
+zahn2026dreaming_m4,confirmado,,Presupuesto de iteraciones igualado y control descrito; la fragilidad (iter 141) no rompe las cuatro condiciones.,positive consolidation effect at Llama-3.1-8B r=256 under the matched 141-iteration budget (Sec. 3.4)
+zahn2026dreaming_m5,confirmado,,Mismo protocolo igualado; resultado nulo.,within ±1.2 pp of zero; per-seed McNemar p > 0.5 on every cell (Sec. 3.3)
+zahn2026dreaming_m18,bajar_a_sugerido,4,La pasada de consolidación añade cómputo offline sobre la línea base de recuperación y el paper no dice que se iguale; el efecto no replica con corpus reales y lector fuerte.,"adding a consolidation pass to a retrieval-only baseline (top-k=12 search, weak reader) raises accuracy from 34.4% to 52.2% (Sec. 4.3)"
+zhao2024ssr_m4,confirmado,,La dosis r es la variable manipulada; mismo protocolo.,RandSel(10%) 50.81 -2.32 50.04 -3.31 50.11 -3.42 50.32 -3.02 (Tabla 1)
+zhao2024ssr_m5,confirmado,,Mismo r; solo cambia la selección.,KMeansSel(10%) 50.44 -3.03 50.61 -2.32 49.89 -3.53 50.31 -2.96 (Tabla 1)
+zhao2024ssr_m6,confirmado,,Mismo r; solo cambia la selección.,KMeansSel(1%) 50.20 -3.12 49.75 -4.11 50.12 -3.61 50.02 -3.61 (Tabla 1)
+zhao2024ssr_m14,confirmado,,Mismo SSR y mismo número de instancias; solo cambia el LLM del ICL.,Llama-2-7b⇒Llama-7b 52.71 -0.36 (Tabla 4)
+zhao2024ssr_m15,confirmado,,Mismo SSR; solo cambia el LLM del ICL.,Llama-2-7b⇒Alpaca-7b 52.07 -0.78 (Tabla 4)
+zhao2024ssr_m16,confirmado,,Mismo SSR; solo cambian las demostraciones.,train demos⇒new demos 52.54 -0.44 (Tabla 4)
+zhao2024ssr_m17,confirmado,,Mismo SSR; solo cambian las demostraciones.,ICL with input-only demonstrations also yields comparable performance (Sec. 5.5)

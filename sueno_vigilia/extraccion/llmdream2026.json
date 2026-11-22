@@ -851,9 +851,9 @@
     "tipo": "ablacion",
     "confusores": [],
     "control_descrito": "sí",
-    "certeza": "establecido",
+    "certeza": "sugerido",
     "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
-    "nota": "Sec. 4.3 da solo rangos agregados (corruptas: 53–64% en similares, 36–44% en distintas; limpia 64 ± 21 y 53 ± 17), sin cifra por condición. Texto: «no corrupted condition outperformed the clean rewrite beyond run-to-run variation»; la figura no se lee a ojo."
+    "nota": "Sec. 4.3 da solo rangos agregados (corruptas: 53–64% en similares, 36–44% en distintas; limpia 64 ± 21 y 53 ± 17), sin cifra por condición. Texto: «no corrupted condition outperformed the clean rewrite beyond run-to-run variation»; la figura no se lee a ojo. || verificación Fase 5 (direccion_incorrecta, condición direccion): El texto dice que ninguna condición corrompida supera a la limpia (a ≥ b), no «mixto»."
    },
    {
     "id": "llmdream2026_m15",
