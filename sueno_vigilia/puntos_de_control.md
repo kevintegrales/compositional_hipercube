@@ -82,3 +82,9 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
 - **Pendiente antes del cruce final:** armonizar el bit 4 de SRC (ver arriba), D3 de dream2learn2026 →
   `anticipar` y D4 de WSCL y SESLR → `etiqueta_real`, decidir si los casos frontera entran al mapa (filtro
   por nivel en el grafo) y revisar las 265 filas `sin_dimension` como candidatas a dimensiones nuevas.
+
+### Cambio de procedimiento (a pedido del usuario)
+Los 15 papers restantes de la Fase 2 se extraen con **3 subagentes Sonnet de 5 papers cada uno** (agrupados por
+tema) en vez de uno por paper, para no repetir 15 veces la lectura de rúbricas e instrucciones. Se aparta de
+la regla «un subagente por unidad» de `CLAUDE.md` por decisión explícita del usuario (costo). Cada subagente
+escribe un JSON por paper y no acumula contenido entre papers más allá de lo necesario.
