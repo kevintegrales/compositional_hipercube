@@ -16,7 +16,7 @@
     "1": "na: latente y salida continuos, sin cuello de información declarado",
     "2": "na: el DQN recibe la imagen generada como tensor continuo",
     "3": "la pérdida es adversaria (WGAN-GP), no CE sobre un conjunto finito (rúbrica, aclaración del GAN de replay)",
-    "4": "bit 1 por la regla de la rúbrica (muestreo de ruido, distribución multimodal por analogía con difusión); el paper no dice que los modos importen",
+    "4": "bit 4 = 1 por la regla de la rúbrica (muestreo de ruido, distribución multimodal por analogía con difusión); el paper no dice que los modos importen",
     "5": "na: la salida tanh es continua, sin proyección a código",
     "6": "na: no hay igualdad exacta sobre el locus"
    }
@@ -934,7 +934,7 @@
     "tipo": "ablacion",
     "confusores": [
      "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
-     "α no igualado entre PR y RePR en la Tabla 3 (no dicho)"
+     "α de PR en la Tabla 3 no reportado"
     ],
     "control_descrito": "sí",
     "certeza": "sugerido",
@@ -967,7 +967,7 @@
     "tipo": "ablacion",
     "confusores": [
      "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
-     "α no igualado entre PR y RePR en la Tabla 3 (no dicho)"
+     "α de PR en la Tabla 3 no reportado"
     ],
     "control_descrito": "sí",
     "certeza": "sugerido",
@@ -1000,7 +1000,7 @@
     "tipo": "ablacion",
     "confusores": [
      "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
-     "α no igualado entre PR y RePR en la Tabla 3 (no dicho)"
+     "α de PR en la Tabla 3 no reportado"
     ],
     "control_descrito": "sí",
     "certeza": "sugerido",
@@ -1541,5 +1541,5 @@
    }
   ]
  },
- "notas_generales": "Decisión de criterio: el sueño es solo el pseudo-rehearsal (estados generados por el GAN, Eq. 4 término 2 y Eq. 7). La destilación de la tarea nueva con estados reales del replay de corto plazo se codifica como vigilia (datos reales de la tarea actual), por analogía con Shin et al. 2017; el paper la llama «consolidation» y la enlaza con el replay hipocampal durante el sueño (Sec. 2.2, Sec. 3), así que otra lectura la trataría como un sueño real_guardada con D3 incorporar, y entonces no-reh sería D0 = sí. El vínculo con el sueño es en el paper motivacional (Sec. 2.2). Tarea A: no hay comparación de bits controlada; solo c1 (Q con MSE frente a política con CE), solo figura. Omitidas por el tope de filas: EWC y online-EWC frente a RePR (Tabla 3, Sec. 6.3; entre sistemas, sin sueño), Tabla D.8 (barrido de α, una semilla, PR frente a RePR) y la Tabla B.6 de la política en esquema corto (Figura B.6). Las DE de las tablas son sobre 30 episodios por semilla, no entre semillas; las direcciones 'a ≈ b' se asignan cuando la diferencia cae dentro de la DE reportada, salvo donde el paper afirma una dirección en el texto. Ninguna fila iguala las actualizaciones de gradiente de forma explícita para las ablaciones con GAN; el LTM sí recibe los mismos 20m de frames en todas las condiciones (Sec. 5)."
+ "notas_generales": "Decisión de criterio: el sueño es solo el pseudo-rehearsal (estados generados por el GAN, Eq. 4 término 2 y Eq. 7). La destilación de la tarea nueva con estados reales del replay de corto plazo se codifica como vigilia (datos reales de la tarea actual), por analogía con Shin et al. 2017; el paper la llama «consolidation» y la enlaza con el replay hipocampal durante el sueño (Sec. 2.2, Sec. 3), así que otra lectura la trataría como un sueño real_guardada con D3 incorporar, y entonces no-reh sería D0 = sí. El vínculo con el sueño es en el paper motivacional (Sec. 2.2). Tarea A: no hay comparación de bits controlada; solo c1 (Q con MSE frente a política con CE), solo figura. Omitidas por el tope de filas: EWC y online-EWC frente a RePR (Tabla 3, Sec. 6.3; entre sistemas, sin sueño), Tabla D.8 (barrido de α, una semilla, PR frente a RePR) y la Figura B.6 (EWC, online-EWC y RePR con política en esquema corto, una semilla). Las DE de las tablas son sobre 30 episodios por semilla, no entre semillas; las direcciones 'a ≈ b' se asignan cuando la diferencia cae dentro de la DE reportada, salvo donde el paper afirma una dirección en el texto. Ninguna fila iguala las actualizaciones de gradiente de forma explícita para las ablaciones con GAN; el LTM sí recibe los mismos 20m de frames en todas las condiciones (Sec. 5)."
 }
