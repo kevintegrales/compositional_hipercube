@@ -1,0 +1,162 @@
+{
+ "paper_id": "agliari2019dreamrig",
+ "titulo": "Dreaming neural networks: rigorous results",
+ "enlace": "https://arxiv.org/abs/1812.09077",
+ "version_leida": "arXiv v1 (21 dic 2018), texto en papers/agliari2019dreamrig.txt (pdftotext -layout del PDF); publicado como J. Stat. Mech. 2019",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "agliari2019dreamrig_rr",
+   "descripcion": "Red de Hopfield de neuronas Ising (sigma = ±1) con núcleo sináptico 'reinforcement&removal' (1+t)/(I+tC): Hebb para t = 0, pseudo-inversa (Kanter-Sompolinsky) para t → infinito. Mismo locus con y sin sueño; solo cambia t.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; el paper no usa el número de unidades como control de capacidad del locus (la capacidad alpha = P/N es del almacén de patrones)",
+    "2": "K = 2: se codifica según la entrega (escalar ±1, no one-hot); con K = 2 no se distingue",
+    "3": "na: no se predice el locus con una pérdida (el análisis es de energía libre)",
+    "4": "na: dinámica de Boltzmann a temperatura T sobre un valor unimodal por neurona; el análisis es de campo medio",
+    "5": "1: el estado propagado es siempre ±1 y la recuperación es convergencia a un atractor (Sección 1; Figura 6)",
+    "6": "sin comparación exacta de estados; la recuperación se mide con solapamiento"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "No hay generador ni muestras: el núcleo de sueño se calcula a partir de los patrones guardados en vigilia y su matriz de correlación C (Def. 1).",
+   "sueño": "na como dato: el sueño es una transformación algebraica del núcleo sináptico (Remark 2), no un dato que un aprendiz consuma.",
+   "aprendiz": [
+    "matriz sináptica J de la red de Hopfield (núcleo (1+t)(I+tC)^-1)"
+   ],
+   "vigilia": "Aprendizaje hebbiano de los patrones (Sección 1: 'the network is fed with inputs that are stored in an Hebbian fashion').",
+   "ciclo": "Vigilia hebbiana seguida de una sesión de sueño parametrizada por t (t = 0 sin sueño; t → infinito sesión completa); el paper estudia el diagrama de fases en función de t, no un ciclo iterado (Sección 1; Sección 2.1)."
+  },
+  "variantes": [
+   {
+    "id": "hopfield_t0",
+    "descripcion": "Núcleo hebbiano estándar (t = 0): la red nunca durmió.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "rr_t_inf",
+    "descripcion": "Núcleo RR con sueño largo (t = 1000 en las figuras, 'long sleep limit'): se acerca al núcleo pseudo-inversa.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño RR (reinforcement&removal, t)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na (sin despliegue temporal: el sueño entra como un núcleo analítico)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "extensión de sueño t ∈ R+ (t = 0 sin sueño; t → ∞ sesión completa); figuras con t = 0, 0.1, 1, 1000 (Figura 1) y 0, 0.1, 1, 2 (Figura 4)",
+       "frecuencia": "no reportado (el modelo no simula ciclos vigilia-sueño)"
+      },
+      "dudas": {
+       "D1": "El núcleo (1+t)(I+tC)^-1 se construye con los patrones guardados (xi) y su matriz de correlación C (Def. 1, Sección 2.1); no hay muestras generadas ni dinámica simulada. Se codifica real_guardada por exclusión; podría ser un sueño sin datos (propiedad algebraica del núcleo).",
+       "D2": "na: D1 = real_guardada",
+       "D3": "? el sueño elimina estados espurios y refuerza los puros para subir la capacidad crítica (Abstract); no encaja limpio en recordar/incorporar",
+       "D4": "? la regla de olvido/refuerzo viene de [33] (no leído); aquí solo aparece el núcleo en forma cerrada, sin pérdida ni regla local explícita",
+       "D7": "ninguna: el núcleo se aplica a todos los patrones"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "agliari2019dreamrig_m1",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "rr_t_inf",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Recuperación de patrones en la red de Hopfield, teoría de campo medio simétrico en réplica (alpha = P/N)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rango de alpha en que los patrones puros son mínimos globales de energía libre",
+    "valor_a": "alpha < 0.05 (Hopfield clásico)",
+    "valor_b": "alpha ~ 0.85 (sueño largo); capacidad crítica alpha_c = 1 (alpha ~ 1.07 en réplica simétrica, nota 3)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 1 (Introduction), 2.º párrafo y nota al pie 3; Figura 1 (inset)",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [
+     "resultado teórico en réplica simétrica (aproximación; el propio paper dice que alpha ~ 1.07 > 1 es una 'quimera' del régimen)",
+     "no hay experimento: los valores resumen resultados del trabajo previo [33] que este paper confirma analíticamente (Conclusions)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño elimina combinatoriamente los estados espurios y refuerza los puros: 'the denominator yields to the remotion of unwanted mixture states, while the numerator reinforces the pure memories' (Sección 2.1, tras la Remark 2).",
+    "nota": "Cifras copiadas del texto introductorio, que remite a la Figura 1 (sin números impresos). Tipo afirmacion: cálculo analítico, no experimento controlado; no entra al mapa. El valor 0.05 para Hopfield es el que da el texto; el paper no da aquí el alpha_c clásico (~0.14)."
+   },
+   {
+    "id": "agliari2019dreamrig_m2",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "rr_t_inf",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Diagrama de fases (alpha, T) para t = 0, 0.1, 1, 1000",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Extensión de las regiones de recuperación, ergódica y vidrio de espín",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6 (texto del pie) y Figura 5; Sección 3.2, Remark 11",
+    "solo_figura": true,
+    "tipo": "afirmacion",
+    "confusores": [
+     "resultado teórico (análisis de fluctuaciones de Guerra), no experimento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Al crecer t las regiones de recuperación y ergódica se ensanchan a costa del vidrio de espín, que colapsa cuando t → infinito: 'the ergodic region phagocytes the spin-glass region' (Remark 11, Sección 3.2; pie de Figura 6).",
+    "nota": "Dirección tomada del pie de Figura 6 y de la Conclusion; sin cifras. Solo figura."
+   }
+  ]
+ },
+ "notas_generales": "Paper teórico (mecánica estadística, interpolación de Guerra) sobre el núcleo 'reinforcement&removal' de Fachechi-Agliari-Barra [33], que modela el sueño como t ∈ R+ (extensión de la sesión de sueño). No hay entrenamiento con datos ni simulación de sueño: nivel frontera por no tener dato soñado ni aprendiz con pérdida. Tarea A: una sola condición, comparaciones = [] porque t cambia el núcleo sináptico pero no una pieza del locus. Cada fila CMO es afirmacion (cálculo analítico, no entra al mapa). La Figura 4 compara teoría y solución numérica de las ecuaciones de autoconsistencia (no es contraste de sueño) y la Figura 3 muestra parámetros de orden en t = 1000 (sin contraste); no se registraron. Las pistas del corpus mencionaban un contraste Monte Carlo: no aparece en el texto leído. Las variantes t = 0.1 y 1 aparecen solo en figuras como dosis; no se crean variantes ni filas para ellas."
+}

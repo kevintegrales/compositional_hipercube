@@ -1,0 +1,436 @@
+{
+ "paper_id": "gonzalez2020sleep",
+ "titulo": "Can sleep protect memories from catastrophic forgetting?",
+ "enlace": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7440920 (eLife 9:e51005, doi 10.7554/eLife.51005)",
+ "version_leida": "eLife 2020 (PMC7440920), texto completo de Europe PMC en papers/gonzalez2020sleep.txt (sin pie de figura numérico; solo texto y leyendas)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "gonzalez2020sleep_tcx",
+   "descripcion": "Red tálamo-cortical de espigas (neuronas PY, IN, TC, RE) con STDP en las sinapsis PY-PY; entrenamiento de secuencias en vigilia con STDP sesgada a LTP, sueño N3 sin estímulo con STDP balanceada. Un único locus: actividad de espigas, igual en vigilia y sueño.",
+   "locus": "estado (actividad de espigas)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? la actividad es de espigas (K = 2 por paso), pero el paper no la presenta como control de capacidad",
+    "2": "K = 2: se codifica según la entrega (espiga 0/1 escalar); con K = 2 no se distingue",
+    "3": "na: no hay predicción ni pérdida; el aprendizaje es STDP",
+    "4": "na: las espigas surgen de la dinámica de membrana; solo el ruido sináptico miniatura es Poisson (Methods)",
+    "5": "1: la espiga reemplaza el voltaje por un evento 0/1 que se propaga (modelo de integración y disparo con corrientes dependientes de voltaje; Methods)",
+    "6": "sin comparación exacta de estados; el rendimiento se mide con similitud (umbral SM >= 0.8, Methods)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red tálamo-cortical: actividad espontánea de los estados Up de la oscilación lenta, sin estímulo externo, que repite secuencias escritas en los pesos (Results, Figura 3; Discussion).",
+   "sueño": "Replay parcial de transiciones de las secuencias entrenadas durante los estados Up (Figura 3, Figura 6).",
+   "aprendiz": [
+    "pesos sinápticos PY-PY de la corteza (plásticos por STDP; las demás sinapsis no son plásticas)"
+   ],
+   "vigilia": "Entrenamiento de secuencias estimulando grupos de neuronas con STDP sesgada a LTP (Results, primer apartado; Methods).",
+   "ciclo": "Vigilia (entrenar S1, S2, S1* en secuencia) seguida de sueño N3 sin estímulo y pruebas en vigilia antes y después (Figura 5A); variante: sueño tras cada entrenamiento (Figura 5 suplemento 1)."
+  },
+  "variantes": [
+   {
+    "id": "sin_sueno",
+    "descripcion": "Red tras entrenar S1, S2 y S1* en vigilia, antes del sueño (prueba 'before sleep'); S1 dañado por S1*.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "con_sueno",
+    "descripcion": "Misma red tras una sesión de sueño N3 sin estímulo.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño SWS (N3) con replay espontáneo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "duración de la sesión de sueño no reportada en el texto leído (ciclos Up/Down de la oscilación lenta)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una sesión de sueño N3 sin estímulo; duración en segundos no reportada en el texto leído (entrenamiento de S1* en 300 s o 350 s, Figura 4D, Figura 5 suplemento 1)",
+       "frecuencia": "tras entrenar S1, S2 y S1* en secuencia (Figura 5A) o tras cada entrenamiento (Figura 5 suplemento 1)"
+      },
+      "dudas": {
+       "D1": "No hay entrada en sueño: la actividad espontánea de los estados Up reproduce las secuencias que están en los pesos ('spontaneous activity during sleep combined with unsupervised plasticity can trigger reactivation of previously learned memory patterns', Discussion). Se codifica generada (la propia red produce el replay); alternativa real_guardada o ruido. Nivel frontera.",
+       "D2": "libre: la actividad parte de la dinámica intrínseca de la red (Up states), sin ancla en un ejemplo concreto",
+       "D3": "recordar e incorporar: revierte el daño a la memoria vieja S1 y mejora la nueva S1* ('combining consolidation of new memory traces with reconsolidation of old memory traces', Abstract)",
+       "D4": "regla_local: STDP balanceada (LTD/LTP = 1) sin pérdida (Methods; Results, primer apartado)",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "con_sueno_LTD",
+    "descripcion": "Sueño N3 con STDP sesgada hacia LTD (A+/A- = 0.0019/0.002).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño SWS (N3) con replay espontáneo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "duración de la sesión de sueño no reportada en el texto leído (ciclos Up/Down de la oscilación lenta)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una sesión de sueño N3 sin estímulo; duración en segundos no reportada en el texto leído (entrenamiento de S1* en 300 s o 350 s, Figura 4D, Figura 5 suplemento 1)",
+       "frecuencia": "tras entrenar S1, S2 y S1* en secuencia (Figura 5A) o tras cada entrenamiento (Figura 5 suplemento 1)"
+      },
+      "dudas": {
+       "D1": "No hay entrada en sueño: la actividad espontánea de los estados Up reproduce las secuencias que están en los pesos ('spontaneous activity during sleep combined with unsupervised plasticity can trigger reactivation of previously learned memory patterns', Discussion). Se codifica generada (la propia red produce el replay); alternativa real_guardada o ruido. Nivel frontera.",
+       "D2": "libre: la actividad parte de la dinámica intrínseca de la red (Up states), sin ancla en un ejemplo concreto",
+       "D3": "recordar e incorporar: revierte el daño a la memoria vieja S1 y mejora la nueva S1* ('combining consolidation of new memory traces with reconsolidation of old memory traces', Abstract)",
+       "D4": "regla_local: STDP balanceada (LTD/LTP = 1) sin pérdida (Methods; Results, primer apartado)",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "con_sueno_LTP",
+    "descripcion": "Sueño N3 con STDP sesgada hacia LTP (A+/A- = 0.0021/0.002).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño SWS (N3) con replay espontáneo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "duración de la sesión de sueño no reportada en el texto leído (ciclos Up/Down de la oscilación lenta)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una sesión de sueño N3 sin estímulo; duración en segundos no reportada en el texto leído (entrenamiento de S1* en 300 s o 350 s, Figura 4D, Figura 5 suplemento 1)",
+       "frecuencia": "tras entrenar S1, S2 y S1* en secuencia (Figura 5A) o tras cada entrenamiento (Figura 5 suplemento 1)"
+      },
+      "dudas": {
+       "D1": "No hay entrada en sueño: la actividad espontánea de los estados Up reproduce las secuencias que están en los pesos ('spontaneous activity during sleep combined with unsupervised plasticity can trigger reactivation of previously learned memory patterns', Discussion). Se codifica generada (la propia red produce el replay); alternativa real_guardada o ruido. Nivel frontera.",
+       "D2": "libre: la actividad parte de la dinámica intrínseca de la red (Up states), sin ancla en un ejemplo concreto",
+       "D3": "recordar e incorporar: revierte el daño a la memoria vieja S1 y mejora la nueva S1* ('combining consolidation of new memory traces with reconsolidation of old memory traces', Abstract)",
+       "D4": "regla_local: STDP balanceada (LTD/LTP = 1) sin pérdida (Methods; Results, primer apartado)",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "entrenamiento_intercalado",
+    "descripcion": "Control: entrenamiento intercalado de S1/S1* en vigilia (estímulo externo, STDP balanceada), sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "gonzalez2020sleep_m1",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "con_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Secuencias solapadas S1 (A-E) y S1* (E-A) más S2 separada; tasa de completado de patrones por secuencia",
+    "resultado_tipo": "olvido",
+    "metrica": "rendimiento de completado de secuencia (similitud SM >= 0.8 con el patrón ideal, Methods)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5C (barras rojas tras el sueño) y texto del apartado 'Sleep prevents interference...'",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "comparación antes y después sobre la misma red, no corridas paralelas con y sin sueño de igual duración",
+     "STDP durante el sueño añade cambios de pesos que no se igualan con vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reproduce espontáneamente ambas secuencias en los estados Up y refina la conectividad sináptica, dejando representaciones ortogonales que coexisten en neuronas solapadas (Discussion, primer párrafo; Figura 8E).",
+    "nota": "El texto dice que el sueño mejora S1, S2 y S1* ('sleep improves sequence completion performance for all three memories'), sin cifras. Diez simulaciones con semillas distintas (Methods)."
+   },
+   {
+    "id": "gonzalez2020sleep_m2",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "con_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Dos secuencias en regiones separadas S1 y S2, entrenadas y luego sueño N3",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento de completado de secuencia",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2B-C (barras rojas tras el sueño); texto del apartado 'Training of spatially separated memory sequences does not lead to interference'",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "comparación antes y después sobre la misma red"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Replay de la secuencia durante los estados Up refuerza las sinapsis en la dirección de la secuencia y mejora el completado (Figura 3, texto del apartado 'Sleep replay improves pattern completion performance').",
+    "nota": "Sin cifras. Una variante con secuencia no lineal larga BACEDFHGIJ también mejora tras el sueño (Figura 2 suplemento 1D), también sin cifras."
+   },
+   {
+    "id": "gonzalez2020sleep_m3",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "con_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "S1 entrenado, sueño, S1* entrenado en las mismas neuronas, segundo sueño (protocolo con sueño intermedio)",
+    "resultado_tipo": "olvido",
+    "metrica": "rendimiento de completado de S1 y S1*",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5 suplemento 1C-D (barras rojas tras cada sueño); texto del apartado 'Sleep prevents interference...'",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "comparación antes y después sobre la misma red"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño revierte el daño a la memoria vieja si la huella sináptica no se borró del todo ('as long as damage to the old memory is not sufficient to completely erase its synaptic footprint', Discussion, 'Model predictions').",
+    "nota": "S1* entrenado 350 s (A) o 450 s (D), según leyenda de la suplementaria."
+   },
+   {
+    "id": "gonzalez2020sleep_m4",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "con_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Región entrenada (neuronas 200-249) con S1 y S1* solapadas; fracción de conexiones recurrentes tras el entrenamiento y tras el sueño",
+    "resultado_tipo": "otro",
+    "metrica": "número de conexiones sinápticas funcionalmente recurrentes (bidireccionales)",
+    "valor_a": "referencia: tras el entrenamiento (sin cifra absoluta)",
+    "valor_b": "tras el sueño: 'just about 15% of what it was after training'",
+    "direccion": "mixto",
+    "ubicacion": "Figura 7E; texto del apartado 'Sleep replay leads to competition between synapses'",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "comparación antes y después sobre la misma red",
+     "métrica de mecanismo (conectividad), no de rendimiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño convierte conexiones recurrentes en unidireccionales específicas de cada memoria (reforzando una dirección y debilitando la otra), lo que permite que memorias solapadas coexistan (texto del apartado, y Figura 8E).",
+    "nota": "Cifra copiada del texto. direccion = mixto porque no es una métrica de mejor o peor. El entrenamiento intercalado produce cambios 'similar but smaller' (Figura 7 suplemento 1C-E)."
+   },
+   {
+    "id": "gonzalez2020sleep_m5",
+    "eje_b": "sistema",
+    "a": "entrenamiento_intercalado",
+    "b": "con_sueno",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: el control presenta de nuevo los estímulos reales completos en vigilia (replay externo), el sueño usa replay interno parcial"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "S1/S1* solapadas: separación de pesos y rendimiento tras entrenamiento intercalado frente a sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento de completado y separación de pesos (índice de direccionalidad)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4 suplemento 1C-F (intercalado) frente a Figura 5C-E (sueño); Figura 7 suplemento 1; Discussion, apartado 'Catastrophic forgetting and continual learning'",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "los lados se miden en figuras distintas, sin comparación directa de cifras",
+     "el intercalado usa estímulo externo en vigilia",
+     "STDP balanceada en ambos (aclarado en la respuesta a revisores)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El entrenamiento intercalado evita el olvido pero 'does not necessarily achieve optimal separation' entre trazas solapadas, pues cada fase mejora una traza y daña la otra, mientras que el replay en sueño usa subconjuntos específicos de neuronas y sinapsis (Discussion).",
+    "nota": "Ambos mejoran S1 y S1*; el paper afirma que el sueño separa mejor las trazas. La respuesta del texto es cualitativa, sin cifras comparables. direccion = mixto."
+   },
+   {
+    "id": "gonzalez2020sleep_m6",
+    "eje_b": "sueño",
+    "a": "con_sueno",
+    "b": "con_sueno_LTD",
+    "mecanismo": [
+     "sin_dimension: balance LTP/LTD de la STDP durante el sueño (balanceado frente a A+/A- = 0.0019/0.002)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "S1 y S1* solapadas; sueño con STDP sesgada hacia LTD frente al sueño balanceado (LTD/LTP = 1)",
+    "resultado_tipo": "otro",
+    "metrica": "ortogonalización de las representaciones (dispersión de pesos recurrentes)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 7 suplemento 2A; texto del apartado 'LTP or LTD biased synaptic plasticity still leads to orthogonalization...'",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sesgo cambia además el balance neto de pesos (sin homeostasis: LTD reduce la fuerza total)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La ortogonalización de las trazas durante el sueño no depende del balance exacto LTP/LTD (texto del apartado).",
+    "nota": "Parámetro de la regla local, que no cabe en D0-D8 (sin_dimension). Sin cifras de rendimiento; el texto dice que en ambos casos el sueño produjo ortogonalización. Con LTD hubo reducción neta de fuerza sináptica (texto)."
+   },
+   {
+    "id": "gonzalez2020sleep_m7",
+    "eje_b": "sueño",
+    "a": "con_sueno",
+    "b": "con_sueno_LTP",
+    "mecanismo": [
+     "sin_dimension: balance LTP/LTD de la STDP durante el sueño (balanceado frente a A+/A- = 0.0021/0.002)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "S1 y S1* solapadas; sueño con STDP sesgada hacia LTP frente al sueño balanceado (LTD/LTP = 1)",
+    "resultado_tipo": "otro",
+    "metrica": "ortogonalización de las representaciones (dispersión de pesos recurrentes)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 7 suplemento 2B; texto del apartado 'LTP or LTD biased synaptic plasticity still leads to orthogonalization...'",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sesgo cambia además el balance neto de pesos (sin homeostasis: LTP aumenta la fuerza total)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La ortogonalización de las trazas durante el sueño no depende del balance exacto LTP/LTD (texto del apartado).",
+    "nota": "Igual que m6 con sesgo a LTP. Sin cifras de rendimiento."
+   }
+  ]
+ },
+ "notas_generales": "Paper de neurociencia computacional (tálamo-corteza de espigas). El sueño es N3 sin estímulo con STDP, que repite espontáneamente las secuencias entrenadas; nivel frontera por ser actividad de la propia red sin generador aprendido ni datos guardados (D1 = generada con dudas). Tarea A: una condición, comparaciones = [] porque sueño frente a vigilia cambia fase y no una pieza del locus. Todas las filas CMO son figuras sin números impresos salvo el 15% del texto (m4). Las comparaciones por duración del entrenamiento de S1* (Figura 4D) son del daño en vigilia y no se registraron. Se mencionó, sin mostrar datos, que sustituir los ciclos Up/Down por actividad continua tipo REM da dinámica de pesos similar (Discussion, 'Model predictions'); no se registró por no tener cifra. La duración del sueño no aparece en el texto leído."
+}

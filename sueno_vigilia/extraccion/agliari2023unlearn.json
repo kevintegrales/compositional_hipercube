@@ -1,0 +1,331 @@
+{
+ "paper_id": "agliari2023unlearn",
+ "titulo": "Regularization, early-stopping and dreaming: a Hopfield-like setup to address generalization and overfitting",
+ "enlace": "https://arxiv.org/abs/2308.01421",
+ "version_leida": "arXiv v2 (20 feb 2024), texto en papers/agliari2023unlearn.txt (pdftotext -layout del PDF)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "agliari2023unlearn_hebb_dreaming",
+   "descripcion": "Red de Hopfield con núcleo J(D) = (1/P) xi [td/(I + td C)] xi^T (Ec. 3.5; Ec. 3.4 con eps_J = 1/td): td = 0 es Hebb; td creciente aproxima el proyector de Kohonen. Se evalúa recuperación y generalización desde ejemplos corruptos.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; no se usa el número de unidades como control de capacidad del locus",
+    "2": "K = 2: se codifica según la entrega (escalar ±1); con K = 2 no se distingue",
+    "3": "na: la pérdida (MSE regularizada) es sobre J, no sobre una predicción del locus",
+    "4": "na: actualización determinista sign(J sigma) hasta convergencia (Sección 1)",
+    "5": "1: el estado es ±1 y la recuperación converge a un punto fijo (Sección 1; Sección 5.1)",
+    "6": "sin comparación exacta de estados; la recuperación se mide con distancia de Hamming normalizada"
+   }
+  },
+  {
+   "id": "agliari2023unlearn_early_stop",
+   "descripcion": "Mismo problema de pérdida sin regularización (eps_J = 0), descenso de gradiente detenido en t* (Ec. 3.12); es el control de la equivalencia regularización = parada temprana.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; no se usa el número de unidades como control de capacidad del locus",
+    "2": "K = 2: se codifica según la entrega (escalar ±1); con K = 2 no se distingue",
+    "3": "na: la pérdida (MSE regularizada) es sobre J, no sobre una predicción del locus",
+    "4": "na: actualización determinista sign(J sigma) hasta convergencia (Sección 1)",
+    "5": "1: el estado es ±1 y la recuperación converge a un punto fijo (Sección 1; Sección 5.1)",
+    "6": "sin comparación exacta de estados; la recuperación se mide con distancia de Hamming normalizada"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Los propios ejemplos guardados xi (con ruido de calidad r respecto de patrones base); no hay generador ni actividad espontánea (Sección 4.1).",
+   "sueño": "na como dato: el 'dreaming' es el parámetro td = 1/eps_J del núcleo, equivalente a td iteraciones de desaprendizaje (Sección 3).",
+   "aprendiz": [
+    "matriz de interacción J (descenso de gradiente sobre la pérdida regularizada, Sección 2-3)"
+   ],
+   "vigilia": "Los ejemplos se almacenan con el núcleo hebbiano (td = 0); no hay fase de vigilia separada del cálculo del núcleo (Sección 2).",
+   "ciclo": "Un solo entrenamiento de J con parámetro td (o parada temprana en t*); no hay alternancia vigilia-sueño (Sección 3)."
+  },
+  "variantes": [
+   {
+    "id": "hebb_td0",
+    "descripcion": "Núcleo hebbiano sin sueño (td = 0).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "dreaming_td_medio",
+    "descripcion": "Dreaming Hopfield model con td intermedio (óptimo para generalizar en los diagramas).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Dreaming (td intermedio)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "td intermedio (valor óptimo depende de alpha, K, r; Figura 5, 6); td/(1+td) en el eje",
+       "frecuencia": "no aplica: kernel de forma cerrada / un solo entrenamiento, sin ciclos de vigilia y sueño"
+      },
+      "dudas": {
+       "D1": "El núcleo J(D) minimiza una MSE regularizada sobre los ejemplos guardados xi (Ec. 2.7, 3.4); td equivale a las iteraciones de 'unlearning' del Dreaming Hopfield Model (Sección 3). No hay muestras generadas: se codifica real_guardada por exclusión, con el encuadre de 'dreaming' del paper.",
+       "D2": "na: D1 = real_guardada",
+       "D3": "? el desaprendizaje reduce la interferencia y permite generalizar o sobreajustar a partir de ejemplos (Sección 4); no es recordar ni incorporar en el sentido de la rúbrica",
+       "D4": "autosupervisada: la pérdida regularizada es un error cuadrático entre J xi y gamma xi (reconstrucción de los propios ejemplos, Ec. 2.7); no hay etiqueta externa",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreaming_td_alto",
+    "descripcion": "Dreaming Hopfield model con td >> 1 (sobreajuste).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Dreaming (td alto)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "td >> 1 (cercano al proyector de Kohonen)",
+       "frecuencia": "no aplica: kernel de forma cerrada / un solo entrenamiento, sin ciclos de vigilia y sueño"
+      },
+      "dudas": {
+       "D1": "El núcleo J(D) minimiza una MSE regularizada sobre los ejemplos guardados xi (Ec. 2.7, 3.4); td equivale a las iteraciones de 'unlearning' del Dreaming Hopfield Model (Sección 3). No hay muestras generadas: se codifica real_guardada por exclusión, con el encuadre de 'dreaming' del paper.",
+       "D2": "na: D1 = real_guardada",
+       "D3": "? el desaprendizaje reduce la interferencia y permite generalizar o sobreajustar a partir de ejemplos (Sección 4); no es recordar ni incorporar en el sentido de la rúbrica",
+       "D4": "autosupervisada: la pérdida regularizada es un error cuadrático entre J xi y gamma xi (reconstrucción de los propios ejemplos, Ec. 2.7); no hay etiqueta externa",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "early_stop_gd",
+    "descripcion": "Descenso de gradiente sin regularización detenido en t*(td); sin dreaming.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "agliari2023unlearn_m1",
+    "eje_b": "sueño",
+    "a": "hebb_td0",
+    "b": "dreaming_td_medio",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizado (Otsu), N = 784, K = 10 clases; retrieval a partir de ejemplos con ruido; distancia de Hamming a la clase base d_zeta (Figura 5, panel estructurado)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "distancia de Hamming normalizada media al patrón base (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5 (paneles MNIST/Fashion-MNIST), texto de la Sección 5.1 (párrafo bajo Fig. 5)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "td es hiperparámetro de regularización: no se dice que se iguale el cómputo (no aplica a un kernel de forma cerrada)",
+     "un valor td se elige para cada panel; no hay barras de error ni repeticiones declaradas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Aumentar td desentrelaza primero las correlaciones inter-clase (minimos de clases distintas se separan) y el sistema generaliza; con td mayor desentrelaza también las intra-clase y sobreajusta (Introduction; Sección 4).",
+    "nota": "Texto: 'd_xi y d_zeta decrecen monótonamente con td mientras td es relativamente pequeño' (Sección 5.1); para MNIST 'd_zeta exhibe un mínimo a valores intermedios de td'. Sin cifras impresas. El valor td = 0 es la regla de Hebb (Sección 3)."
+   },
+   {
+    "id": "agliari2023unlearn_m2",
+    "eje_b": "sueño",
+    "a": "hebb_td0",
+    "b": "dreaming_td_medio",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Datos sintéticos (N = 200, K = 10 clases, r = 0.7), diagrama (alpha, td/(1+td)) de resultados success/overfitting/failure",
+    "resultado_tipo": "generalizacion",
+    "metrica": "región del diagrama (success S / overfitting O / failure F)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6a y texto de la Sección 5.1 (primeros párrafos)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "td es hiperparámetro de regularización; barrido de td, alpha, K y r en un diagrama"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "A td bajo el núcleo es casi hebbiano y las interferencias inter-ejemplo llevan a estados espurios inter-clase; al aumentar td esas interferencias se eliminan (Sección 5.1, comentario a Figura 6a).",
+    "nota": "Texto: a td muy bajo (núcleo ~ Hebb) el sistema está siempre en failure; al aumentar td pasa a overfitting (alpha bajo) o success (alpha alto). Sin cifras impresas; los diagramas son regiones."
+   },
+   {
+    "id": "agliari2023unlearn_m3",
+    "eje_b": "sueño",
+    "a": "dreaming_td_medio",
+    "b": "dreaming_td_alto",
+    "mecanismo": [
+     "D8: dosis td intermedio → td >> 1"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST (K = 10) y sintético; d_zeta frente a td",
+    "resultado_tipo": "generalizacion",
+    "metrica": "distancia de Hamming normalizada media al patrón base",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5; Sección 5.1 ('for large dreaming times, d_zeta grows'); Figura 6 (región O a td >> 1)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "dosis (td) como serie: no genera arista (Regla B5.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Cuando td >> 1 y hay muchos ejemplos 'give rise to spurious attractors, but not large enough to make these attractors close to the ground truths' (Sección 5.1, tras Figura 5).",
+    "nota": "Contraste de dosis D8 (serie). Texto: 'for large dreaming times, d_zeta grows' (MNIST)."
+   },
+   {
+    "id": "agliari2023unlearn_m4",
+    "eje_b": "vigilia",
+    "a": "dreaming_td_medio",
+    "b": "early_stop_gd",
+    "mecanismo": [
+     "na: ningún cambio de D0-D8; regularización frente a parada temprana (ambos son formas de entrenar J)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Aleatorio (N = 200), MNIST y Fashion-MNIST (N = 784), P/N = 0.2, 0.3, 0.5; d(xi, sigma_inf) frente a td/(1+td)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "distancia de Hamming normalizada media entre el patrón objetivo y el estado final (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 1 (pie) y Figura 10 (aproximación de primer orden de t*)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "t* se elige para minimizar la distancia de Frobenius entre núcleos (Ec. 3.12): equivalencia por construcción, no ablación"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La solución regularizada plenamente entrenada y la solución sin regularización detenida en t* coinciden: 'the dreaming mechanism can be interpreted as a training' (Sección 3, párrafo tras Ec. 3.12).",
+    "nota": "Ambos lados son aprendizaje con datos externos (eje_b vigilia). El texto y la Figura 1 muestran coincidencia, sin cifras impresas."
+   },
+   {
+    "id": "agliari2023unlearn_m5",
+    "eje_b": "vigilia",
+    "a": "dreaming_td_medio",
+    "b": "early_stop_gd",
+    "mecanismo": [
+     "na: ningún cambio de D0-D8; correspondencia td - t*"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Relación td - t*(td): ajuste t*(td) = a log(1 + b td)",
+    "resultado_tipo": "otro",
+    "metrica": "coeficientes (a, b) del ajuste por mínimos cuadrados",
+    "valor_a": "a = 0.66, b = 0.54 (aleatorio); a = 0.11, b = 3.25 (MNIST); a = 0.19, b = 1.67 (Fashion-MNIST)",
+    "valor_b": "na (no hay sueño en early_stop_gd)",
+    "direccion": "mixto",
+    "ubicacion": "Figura 2 (pie)",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [
+     "no es un contraste de rendimiento: describe la correspondencia entre la dosis td y el tiempo de parada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Relación logarítmica justificada analíticamente en el Apéndice C: t*(td) = a log(1 + b td).",
+    "nota": "Se registra como serie de la equivalencia td <-> t*; sin contraste de rendimiento (direccion = mixto por no haber mejor/peor). Datos: N = 784, gamma = 1, P/N = 0.2 (pie de Figura 2)."
+   }
+  ]
+ },
+ "notas_generales": "Teoría y numérica de un Hopfield tipo 'Dreaming Hopfield Model' (DHM): el 'dreaming time' td es el inverso del parámetro de regularización eps_J y equivale a td iteraciones de desaprendizaje (Sección 3). No hay actividad generada ni memoria de repetición: nivel frontera, D1 = real_guardada por exclusión (D3 y D4 con dudas). Tarea A: comparaciones = [] porque td cambia el núcleo sináptico, no una pieza del locus. Las comparaciones entre td (Figuras 5 y 6) son figuras sin números impresos. Se dejó fuera Figura 4 (relajación a puntos fijos, descriptiva), Figura 7-8 (clustering) y Figura 9 (pérdida de entrenamiento y test frente al tiempo, sin contraste de sueño). El campo 'ubicacion' de las filas 1-3 remite a texto y figura sin cifras."
+}

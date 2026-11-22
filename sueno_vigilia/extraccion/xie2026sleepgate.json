@@ -1,0 +1,305 @@
+{
+ "paper_id": "xie2026sleepgate",
+ "titulo": "Learning to Forget: Sleep-Inspired Memory Consolidation for Resolving Proactive Interference in Large Language Models (SleepGate)",
+ "enlace": "https://arxiv.org/abs/2603.14517",
+ "version_leida": "v1 (arXiv:2603.14517v1 [cs.AI], 15 Mar 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "xie2026sleepgate_sleepgate_soft",
+   "descripcion": "SleepGate con sesgo suave de atención: la compuerta Gθ (MLP de 2 capas) da una puntuación de retención r_i en [0,1] por entrada de la caché KV; se suma b_i = β·log r_i a los logits de atención (Ec. 10-11). En entrenamiento, relajación Gumbel-sigmoide.",
+   "locus": "retencion_cache",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "puntuación continua en [0,1]; sin límite explícito de información",
+    "2": "la red recibe un escalar continuo (sesgo aditivo)",
+    "3": "la compuerta se entrena con el objetivo de sueño (log-verosimilitud del valor, Ec. 19) y una pérdida de compresión (Ec. 20); no hay CE sobre clases del locus. En la variante dura (no usada en los experimentos) hay 3 acciones keep/compress/evict con Gumbel-softmax (Ec. 8-9)",
+    "4": "un escalar por entrada, sin mezcla de alternativas",
+    "5": "el sesgo suave no proyecta a un conjunto finito; 'degrades gracefully: entries are downweighted, not deleted' (Sec. 3.3). La variante dura (Ec. 6) sí redondearía, pero no se evalúa",
+    "6": "la detección de conflicto usa similitud coseno con umbral δ (Ec. 4), es decir tolerancia, no igualdad exacta"
+   }
+  },
+  {
+   "id": "xie2026sleepgate_decay_only",
+   "descripcion": "Ablación 'Decay Only': decaimiento exponencial de claves, sin compuerta ni consolidación (Sec. 6.4, ítem 5)",
+   "locus": "retencion_cache",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: no hay locus discreto",
+    "2": "na",
+    "3": "na: sin objetivo de retención aprendido",
+    "4": "na",
+    "5": "na: el decaimiento es continuo",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La caché KV del contexto actual (entradas clave-valor de la secuencia sintética de actualizaciones). No hay generador ni memoria entre episodios.",
+   "sueño": "Un segundo pase hacia delante sobre la caché con los sesgos aditivos de la compuerta; los logits sesgados alimentan L_sleep (Sec. 6.3, Ec. 17-19).",
+   "aprendiz": [
+    "etiquetador temporal (proyección de firma semántica, 16 576 parámetros)",
+    "compuerta de olvido Gθ (74 241)",
+    "módulo de consolidación (33 152; en la variante de expulsión dura, no en la de sesgo suave de los experimentos)"
+   ],
+   "vigilia": "Pérdida de modelado de lenguaje autorregresivo sobre el transformador base de 4 capas (L_wake, Ec. 18), logits sin sesgo.",
+   "ciclo": "No hay alternancia temporal de entrenamiento: en cada paso de la etapa 2 un solo pase produce logits sin sesgo (L_wake) y con sesgo (L_sleep). En inferencia, microciclos de sueño disparados por entropía, densidad de conflicto o Nmax (Sec. 3.5). Currículo: 10 épocas de arranque, 5 de preentrenar la compuerta, 30 conjuntas (Sec. 6.3)."
+  },
+  "variantes": [
+   {
+    "id": "sleepgate",
+    "descripcion": "SleepGate con sesgo suave (variante usada en los experimentos)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_microciclo_cache",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un segundo pase hacia delante con sesgos aditivos b_i = β·log(max(r_i, ε)), β = 5.0 (Ec. 10, Sec. 6.3); sin número de microciclos reportado",
+       "frecuencia": "disparador adaptativo por entropía de atención, densidad de conflicto o cada Nmax tokens (Ec. 16, Sec. 3.5); en los experimentos, un pase post-sueño por episodio (Sec. 6.3)"
+      },
+      "dudas": {
+       "D3": "el sueño no repite datos ni fija conocimiento en pesos: reordena la atención sobre la caché KV del contexto actual. Ningún valor de D3 (percibir, actuar, recordar, incorporar, generar, anticipar) describe 'resolver interferencia proactiva'; candidato a dimensión nueva.",
+       "D4": "L_sleep = -log p(v|k, C'+) es verosimilitud del siguiente token (valor más reciente) tras el sesgo; la etiqueta sale del propio episodio sintético (Ec. 19, Sec. 4).",
+       "D1": "los datos del sueño son las entradas de la caché del propio contexto, no una memoria almacenada entre episodios; 'real_guardada' es la opción menos mala."
+      }
+     }
+    ]
+   },
+   {
+    "id": "decay_only",
+    "descripcion": "Decaimiento exponencial de claves sin compuerta ni consolidación",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "full_kv",
+    "descripcion": "Caché KV completa, sin gestión",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "xie2026sleepgate_m1",
+    "eje_b": "sueño",
+    "a": "sleepgate",
+    "b": "decay_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PI-LLM sintético, profundidad n = 2",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retrieval accuracy / stale retrieval rate (%), exact-match sobre el valor más reciente; 200 episodios por profundidad",
+    "valor_a": "99.0 / 0.5",
+    "valor_b": "12.5 / 7.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la ablación quita a la vez etiquetador temporal, compuerta aprendida, consolidación y la pérdida de sueño; queda solo el decaimiento exponencial de claves",
+     "actualizaciones_no_igualadas",
+     "evaluación post-sueño (segundo pase con sesgo suave) frente a un solo pase",
+     "sin semillas ni intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exponential key decay without learned gating is insufficient. The full SleepGate framework with its trained forgetting gate is essential' (Sec. 7.2, 'Decay Only vs. SleepGate')",
+    "nota": ""
+   },
+   {
+    "id": "xie2026sleepgate_m2",
+    "eje_b": "sueño",
+    "a": "sleepgate",
+    "b": "decay_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PI-LLM sintético, profundidad n = 5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retrieval accuracy / stale retrieval rate (%), exact-match sobre el valor más reciente; 200 episodios por profundidad",
+    "valor_a": "99.5 / 0.0",
+    "valor_b": "7.0 / 22.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la ablación quita a la vez etiquetador temporal, compuerta aprendida, consolidación y la pérdida de sueño; queda solo el decaimiento exponencial de claves",
+     "actualizaciones_no_igualadas",
+     "evaluación post-sueño (segundo pase con sesgo suave) frente a un solo pase",
+     "sin semillas ni intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exponential key decay without learned gating is insufficient. The full SleepGate framework with its trained forgetting gate is essential' (Sec. 7.2, 'Decay Only vs. SleepGate')",
+    "nota": ""
+   },
+   {
+    "id": "xie2026sleepgate_m3",
+    "eje_b": "sueño",
+    "a": "sleepgate",
+    "b": "decay_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PI-LLM sintético, profundidad n = 10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retrieval accuracy / stale retrieval rate (%), exact-match sobre el valor más reciente; 200 episodios por profundidad",
+    "valor_a": "97.0 / 3.5",
+    "valor_b": "7.5 / 23.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la ablación quita a la vez etiquetador temporal, compuerta aprendida, consolidación y la pérdida de sueño; queda solo el decaimiento exponencial de claves",
+     "actualizaciones_no_igualadas",
+     "evaluación post-sueño (segundo pase con sesgo suave) frente a un solo pase",
+     "sin semillas ni intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exponential key decay without learned gating is insufficient. The full SleepGate framework with its trained forgetting gate is essential' (Sec. 7.2, 'Decay Only vs. SleepGate')",
+    "nota": ""
+   },
+   {
+    "id": "xie2026sleepgate_m4",
+    "eje_b": "sueño",
+    "a": "sleepgate",
+    "b": "decay_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PI-LLM sintético, profundidad n = 30",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retrieval accuracy / stale retrieval rate (%), exact-match sobre el valor más reciente; 200 episodios por profundidad",
+    "valor_a": "16.5 / 62.0",
+    "valor_b": "4.5 / 22.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la ablación quita a la vez etiquetador temporal, compuerta aprendida, consolidación y la pérdida de sueño; queda solo el decaimiento exponencial de claves",
+     "actualizaciones_no_igualadas",
+     "evaluación post-sueño (segundo pase con sesgo suave) frente a un solo pase",
+     "sin semillas ni intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exponential key decay without learned gating is insufficient. The full SleepGate framework with its trained forgetting gate is essential' (Sec. 7.2, 'Decay Only vs. SleepGate')",
+    "nota": "A n = 30 la tasa de recuperación obsoleta de SleepGate (62.0) es mayor que la de decay-only (22.5); el paper lo discute como modo de fallo en Sec. 7.3."
+   },
+   {
+    "id": "xie2026sleepgate_m5",
+    "eje_b": "sueño",
+    "a": "sleepgate",
+    "b": "full_kv",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PI-LLM sintético, profundidad n = 5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retrieval accuracy / stale retrieval rate (%), exact-match sobre el valor más reciente; 200 episodios por profundidad",
+    "valor_a": "99.5 / 0.0",
+    "valor_b": "3.5 / 21.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la ablación quita a la vez etiquetador temporal, compuerta aprendida, consolidación y la pérdida de sueño; queda solo el decaimiento exponencial de claves",
+     "actualizaciones_no_igualadas",
+     "evaluación post-sueño (segundo pase con sesgo suave) frente a un solo pase",
+     "sin semillas ni intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exponential key decay without learned gating is insufficient. The full SleepGate framework with its trained forgetting gate is essential' (Sec. 7.2, 'Decay Only vs. SleepGate')",
+    "nota": "Baseline sin gestión de la caché; 8.0 / 0.0 a n = 1 (SleepGate 82.5 / 0.0)."
+   }
+  ]
+ },
+ "notas_generales": "Preprint de prueba de concepto: modelo de 4 capas (793 344 parámetros) entrenado desde cero en una tarea sintética de interferencia proactiva (100 entidades, 500 valores, 200 episodios por profundidad; Sec. 6.1-6.2), sin semillas ni intervalos reportados. Nivel frontera, no replay_real como sugería el corpus: el 'sueño' no entrena con datos guardados o generados fuera del flujo, sino que sesga la atención sobre la caché del contexto actual con una compuerta entrenada; solo la compuerta y el etiquetador reciben gradiente de L_sleep. No hay dimensión D3 que encaje (sin_dimension, ver dudas del sueño). La tabla 2 no es un contraste limpio de D0: decay-only quita varias piezas a la vez. Locus 'retencion_cache' propuesto por mí; los bits 000000 son la codificación trivial del locus continuo y no hay comparación de bits (comparaciones: [])."
+}

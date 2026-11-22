@@ -1,0 +1,463 @@
+{
+ "paper_id": "ye2026autodreamer",
+ "titulo": "Auto-Dreamer: Learning Offline Memory Consolidation for Language Agents",
+ "enlace": "https://arxiv.org/abs/2605.20616",
+ "version_leida": "desconocida (arXiv:2605.20616; el texto no muestra número de versión)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "ye2026autodreamer_consolidador",
+   "descripcion": "Consolidador Cθ (Qwen3-14B con GRPO): reescribe una región del banco de memoria de entradas textuales tipadas, emitiendo un conjunto de reemplazo (reescritura de región, Ec. 1)",
+   "locus": "memoria_texto",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "entradas de texto libre; sin cuello de botella explícito",
+    "2": "na: texto que lee un LLM, sin código discreto",
+    "3": "na: política entrenada con GRPO (recompensa de tarea), no CE sobre un conjunto de clases del locus",
+    "4": "na: la política muestrea texto, pero el locus no es una categórica sobre alternativas",
+    "5": "na: sin conjunto finito de estados válidos",
+    "6": "la recuperación usa coseno entre embeddings (Ec. 1), tolerancia; los punteros de procedencia son referencias, no comparaciones de igualdad entre valores del locus"
+   }
+  },
+  {
+   "id": "ye2026autodreamer_escritor",
+   "descripcion": "Escritor por sesión (congelado, con prompt): agrega entradas tipadas a partir de cada trayectoria, sin buscar ni reescribir el banco",
+   "locus": "memoria_texto",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "texto libre",
+    "2": "na",
+    "3": "na: sin entrenamiento en este paper",
+    "4": "na",
+    "5": "na",
+    "6": "sin comparación exacta: 'append-only' (Sec. 4.1)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria de datos reales guardados: entradas de memoria tipadas (semánticas y procedimentales) escritas a partir de trayectorias reales, más el registro de trayectorias T accesible por procedencia (Sec. 3). No hay generador.",
+   "sueño": "Una región R del banco con sus trayectorias fuente TR; el consolidador la lee como evidencia de solo lectura y emite un conjunto de reemplazo S (Sec. 4.1, Ec. 1). En entrenamiento, S se evalúa en un banco local B*g = Sg con el agente congelado (Sec. 4.3).",
+   "aprendiz": [
+    "consolidador Cθ (Qwen3-14B), por GRPO en entrenamiento offline (Alg. 1)",
+    "banco de memoria B, que se reescribe en cada consolidación (no son parámetros)"
+   ],
+   "vigilia": "Escritor por sesión (prompt, sin entrenar) que agrega entradas tras cada trayectoria; el agente de tarea, el recuperador y el esquema están congelados (Sec. 4.1).",
+   "ciclo": "Entrenamiento: el escritor corre una vez sobre trayectorias de ScienceWorld y el consolidador se entrena offline con GRPO (200 pasos, Tabla 6). Despliegue: tras cada sesión el escritor añade entradas; cada k sesiones el consolidador entrenado reescribe la región de trabajo (Sec. 4.2). Se aplica sin más actualizaciones a ALFWorld y WebArena."
+  },
+  "variantes": [
+   {
+    "id": "autodreamer",
+    "descripcion": "Auto-Dreamer completo: escritor + consolidador entrenado con GRPO y recompensa con término contrafactual",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_region",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "entrenamiento: 200 pasos GRPO, lote de 16 prompts, grupo de 8 rollouts, J trayectorias de soporte por región (valor de J no reportado en lo leído) (Tabla 6, Ap. B.3); despliegue: región de trabajo = entradas nuevas más recuperadas desde la última consolidación, rollout de herramientas con presupuesto de turnos fijo (Sec. 4.2)",
+       "frecuencia": "cada k sesiones: k = 8 ALFWorld, k = 10 ScienceWorld, k = 5 WebArena (Ap. B.2 'Consolidation cadence'); en el control de la Tabla 1B, una sola vez sobre el banco B0"
+      },
+      "dudas": {
+       "D1": "lo que se consolida son entradas de memoria escritas por el escritor (abstracciones textuales de trayectorias reales) más las trayectorias originales vía procedencia (Sec. 3); no hay datos generados nuevos. D1 = real_guardada.",
+       "D3": "incorporar: fija en el banco el conocimiento nuevo de las sesiones recientes (Sec. 4.2). También tiene componente 'recordar' (olvido por omisión, deduplicación).",
+       "D4": "En entrenamiento la señal es el retorno de la tarea con el banco local B*g = Sg más el término contrafactual (Ec. 2-3), por eso recompensa_tarea. En despliegue no hay señal: la política entrenada reescribe el banco."
+      }
+     }
+    ]
+   },
+   {
+    "id": "autodreamer_untrained",
+    "descripcion": "Mismo pipeline de reescritura de región, rollout de herramientas y procedencia, sin entrenamiento GRPO (Tabla 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_region",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "entrenamiento: 200 pasos GRPO, lote de 16 prompts, grupo de 8 rollouts, J trayectorias de soporte por región (valor de J no reportado en lo leído) (Tabla 6, Ap. B.3); despliegue: región de trabajo = entradas nuevas más recuperadas desde la última consolidación, rollout de herramientas con presupuesto de turnos fijo (Sec. 4.2)",
+       "frecuencia": "cada k sesiones: k = 8 ALFWorld, k = 10 ScienceWorld, k = 5 WebArena (Ap. B.2 'Consolidation cadence'); en el control de la Tabla 1B, una sola vez sobre el banco B0"
+      },
+      "dudas": {
+       "D1": "lo que se consolida son entradas de memoria escritas por el escritor (abstracciones textuales de trayectorias reales) más las trayectorias originales vía procedencia (Sec. 3); no hay datos generados nuevos. D1 = real_guardada.",
+       "D3": "incorporar: fija en el banco el conocimiento nuevo de las sesiones recientes (Sec. 4.2). También tiene componente 'recordar' (olvido por omisión, deduplicación).",
+       "D4": "Sin entrenamiento no hay señal de recompensa: la política base reescribe por prompt. D4 = na."
+      }
+     }
+    ]
+   },
+   {
+    "id": "writer_only",
+    "descripcion": "Mismo agente, recuperador, esquema y escritor por sesión, sin consolidación (Tabla 2)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ye2026autodreamer_m1",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "writer_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ALFWorld, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%) macro sobre familias; entre paréntesis #Tok del banco final",
+    "valor_a": "60.2 (10,954 tok)",
+    "valor_b": "48.0 (50,735 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "apagar el sueño quita también el aprendizaje del consolidador (entrenado en ScienceWorld)",
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'region rewriting is the primary compactness mechanism: replacing a region with a synthesized set induces compression before learning' (Sec. 5.4, tras Tabla 2)",
+    "nota": ""
+   },
+   {
+    "id": "ye2026autodreamer_m2",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "writer_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ScienceWorld, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "41.1 (6,947 tok)",
+    "valor_b": "29.6 (61,679 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'region rewriting is the primary compactness mechanism: replacing a region with a synthesized set induces compression before learning' (Sec. 5.4, tras Tabla 2)",
+    "nota": ""
+   },
+   {
+    "id": "ye2026autodreamer_m3",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "writer_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "52.3 (927 tok)",
+    "valor_b": "44.2 (6,421 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'region rewriting is the primary compactness mechanism: replacing a region with a synthesized set induces compression before learning' (Sec. 5.4, tras Tabla 2)",
+    "nota": ""
+   },
+   {
+    "id": "ye2026autodreamer_m4",
+    "eje_b": "sueño",
+    "a": "autodreamer_untrained",
+    "b": "writer_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ALFWorld, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "59.2 (6,900 tok)",
+    "valor_b": "48.0 (50,735 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'region rewriting is the primary compactness mechanism: replacing a region with a synthesized set induces compression before learning' (Sec. 5.4, tras Tabla 2)",
+    "nota": "Con ScienceWorld y WebArena (31.4 frente a 29.6; 46.6 frente a 44.2) el efecto del pipeline sin entrenar es mucho menor en SR; la reducción del banco es 6-11x (texto Sec. 5.4)."
+   },
+   {
+    "id": "ye2026autodreamer_m5",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "autodreamer_untrained",
+    "mecanismo": [
+     "D4: recompensa_tarea → na"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ScienceWorld, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "41.1 (6,947 tok)",
+    "valor_b": "31.4 (5,700 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)",
+     "el consolidador se entrenó en ScienceWorld, mismo dominio de esta evaluación"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'GRPO training then changes the quality and selectivity of the rewrite policy' (Sec. 5.4, tras Tabla 2)",
+    "nota": "Aísla el efecto del entrenamiento GRPO del consolidador. Lo codifico como cambio de D4 (la señal que guía lo que el aprendiz aprende del sueño) y no como D0."
+   },
+   {
+    "id": "ye2026autodreamer_m6",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "autodreamer_untrained",
+    "mecanismo": [
+     "D4: recompensa_tarea → na"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ALFWorld, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "60.2 (10,954 tok)",
+    "valor_b": "59.2 (6,900 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)",
+     "entrenado en ScienceWorld, evaluado fuera de dominio"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'GRPO training then changes the quality and selectivity of the rewrite policy' (Sec. 5.4, tras Tabla 2)",
+    "nota": "El texto (Sec. 5.4) reporta +1.0 pp en ALFWorld y que el banco crece; en la familia look_at_obj_in_light el entrenamiento empeora (Sec. 5.4 y Patrón 3, Sec. 5.5)."
+   },
+   {
+    "id": "ye2026autodreamer_m7",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "autodreamer_untrained",
+    "mecanismo": [
+     "D4: recompensa_tarea → na"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena, despliegue continuo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SR (%)",
+    "valor_a": "52.3 (927 tok)",
+    "valor_b": "46.6 (1,067 tok)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única 42 sin intervalos (Tabla 6, Apéndice B.3)",
+     "entrenado en ScienceWorld, evaluado fuera de dominio y con otro escritor (Gemini-3.1-flash-lite-preview)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'GRPO training then changes the quality and selectivity of the rewrite policy' (Sec. 5.4, tras Tabla 2)",
+    "nota": ""
+   },
+   {
+    "id": "ye2026autodreamer_m8",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "autodreamer",
+    "mecanismo": [
+     "sin_dimension: quitar el término contrafactual r_cf de la recompensa (conformación de la recompensa)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ScienceWorld, dinámica de entrenamiento (puntaje y tamaño del banco)",
+    "resultado_tipo": "otro",
+    "metrica": "puntaje de entorno y tamaño del banco durante el entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 3c-d (Sec. 5.4, 'Ablating counterfactual utility reward')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'it encourages compact, load-bearing memory banks without a measurable cost in task success' (Sec. 5.4)",
+    "nota": "La variante 'a' y 'b' son versiones con y sin r_cf del mismo consolidador; no las separo como variantes porque el paper no da cifras. El texto dice que sin r_cf el banco crece rápido y con r_cf el rendimiento es 'competitive'."
+   },
+   {
+    "id": "ye2026autodreamer_m9",
+    "eje_b": "sueño",
+    "a": "autodreamer",
+    "b": "autodreamer",
+    "mecanismo": [
+     "D8: frecuencia k = 8 (ALFWorld, valor principal) → k ∈ {1, 5, 20}"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "ALFWorld y ScienceWorld, barrido de cadencia de consolidación",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ΔSR respecto del k principal",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 3f (Sec. 5.4, 'Ablating consolidation cadence')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'very small intervals provide insufficient cross-session evidence for useful abstraction'; 'too infrequent... a larger and noisier working region that strains its context and tool-use budget' (Sec. 5.4)",
+    "nota": "Serie D8, no arista. Texto: en ScienceWorld el k principal (10) supera a k = 1 y k = 20; en ALFWorld el rango es de unos 5 pp y k = 5 supera al principal en 1.1 pp. Sin cifras impresas en la figura."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera (el corpus decía lo mismo). El paper no llama 'sueño' a la fase pero la nombra Auto-Dreamer y la funda en la teoría CLS (Sec. 1) como consolidación offline, separada de la vigilia; no cambia los pesos del agente, solo el banco de memoria y, en entrenamiento, los pesos del consolidador. D5 = refactoriza (objeto aprendiz) es un juicio mío: la reescritura de región sintetiza entradas abstractas y elimina duplicados ('abstraction, deduplication, contradiction resolution, and omission-based forgetting', Sec. 4.1); podría leerse como comprime. Tabla 2 es la ablación de D0 más cercana a limpia, pero apagar el sueño quita también el consolidador entrenado en ScienceWorld, y las ablaciones no igualan actualizaciones; por eso quedan en sugerido. Semilla única 42 (Tabla 6), sin intervalos. Los valores de la Tabla 1 (Auto-Dreamer frente a otros métodos de memoria) son entre sistemas y no se registran. La Tabla 2 (WebArena) usa un escritor distinto (Gemini) en vez de Qwen3-14B. No hay comparación de bits (comparaciones: [])."
+}

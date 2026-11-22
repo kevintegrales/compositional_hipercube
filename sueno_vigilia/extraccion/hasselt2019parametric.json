@@ -1,0 +1,596 @@
+{
+ "paper_id": "hasselt2019parametric",
+ "titulo": "When to use parametric models in reinforcement learning?",
+ "enlace": "https://arxiv.org/abs/1906.05243",
+ "version_leida": "arXiv:1906.05243v1 (12 jun 2019)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "hasselt2019parametric_estado_tabular",
+   "descripcion": "Estado de las cuatro habitaciones: Q y modelo tabulares, el modelo aprende distribuciones de siguiente estado con a priori Dirichlet(1) (Sec. 3, Figura 2); bit 2 = 1 porque la tabla es equivalente a indicadores (sin métrica entre estados); bit 3 = 1 porque contar con Dirichlet es máxima verosimilitud categórica; bit 5 = 1 porque el locus es discreto por construcción; bit 6 = 1 porque las tablas se indexan por igualdad de estado",
+   "locus": "estado",
+   "bits": "?11?11",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "el paper no trata el tamaño del conjunto de estados como control de capacidad; es una rejilla discreta por construcción",
+    "4": "el paper no dice si el despliegue muestrea de la distribución del modelo o usa su moda (en el entorno determinista es indiferente)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo del entorno aprendido (parametrico en Figura 1 y en SimPLe, tabular en Figura 2) o replay de transiciones reales; el modelo solo se consulta en estados observados (Sec. 1.1, 2)",
+   "sueño": "transición (s̃, ã, r̃, s̃') generada por el modelo a partir de un estado/acción muestreados del replay (Algoritmo 1, líneas 16-18); en la versión hacia atrás, el predecesor imaginado",
+   "aprendiz": [
+    "función de valor y política del agente (Q en Dyna-Q; política en SimPLe); el modelo no cambia con el sueño"
+   ],
+   "vigilia": "cada interacción real actualiza el modelo (línea 11) y el agente (línea 12) (Algoritmo 1)",
+   "ciclo": "K iteraciones de M interacciones reales seguidas de P pasos de planificación (Algoritmo 1). SimPLe: K=16, M=6400. Rainbow eficiente: K=100,000, M=1, P=32"
+  },
+  "variantes": [
+   {
+    "id": "dyna_adelante",
+    "descripcion": "Dyna-Q hacia adelante: Q-learning con perceptrón multicapa; modelo de transición, terminación y recompensa de redes idénticas; estado muestreado del replay y un paso con el modelo (Sec. 2, Figura 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "el modelo se aprende del mismo flujo de experiencia; no se mide su error",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna: estado real muestreado del replay y un paso adelante con el modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 paso (Sec. 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "pasos de planificación por paso real: eje x de la Figura 1, de 0.1 a 3.0 actualizaciones por paso (rótulos de eje; sin cifras de resultado)",
+       "frecuencia": "tras cada interacción real (Algoritmo 1, Sec. 1.1)"
+      },
+      "dudas": {
+       "D4": "el objetivo es Q-learning con la recompensa y el siguiente estado del modelo y el valor Q propio como cierre; el paper no usa la palabra crítico"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dyna_adelante_tabular",
+    "descripcion": "Q-learning tabular con modelo tabular hacia adelante (Dirichlet(1) a priori) en las cuatro habitaciones (Sec. 3, Figura 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna: estado real muestreado del replay y un paso adelante con el modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 paso (Sec. 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "pasos de planificación por paso real: eje x de la Figura 1, de 0.1 a 3.0 actualizaciones por paso (rótulos de eje; sin cifras de resultado)",
+       "frecuencia": "tras cada interacción real (Algoritmo 1, Sec. 1.1)"
+      },
+      "dudas": {
+       "D4": "el objetivo es Q-learning con la recompensa y el siguiente estado del modelo y el valor Q propio como cierre; el paper no usa la palabra crítico"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dyna_atras",
+    "descripcion": "Q-learning tabular con modelo tabular hacia atrás Pr(s,a | r,γ,s') (Dirichlet(1) a priori) en las cuatro habitaciones (Sec. 3, Figura 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna hacia atrás: estado real del replay y un paso atrás con el modelo inverso",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 paso hacia atrás (Sec. 3)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto (Figura 2: curva por episodios)",
+       "frecuencia": "tras cada interacción real (Algoritmo 1)"
+      },
+      "dudas": {
+       "D4": "ídem Dyna hacia adelante: Q-learning con la transición imaginada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "replay",
+    "descripcion": "Q-learning (con perceptrón en la Figura 1, tabular en la Figura 2) que repite transiciones reales del replay; el paper no lo presenta como sueño",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida",
+    "sueños": []
+   },
+   {
+    "id": "simple",
+    "descripcion": "SimPLe (Kaiser et al., 2019): actualiza la política solo con datos del modelo paramétrico; cifras copiadas de ese trabajo (Sec. 4, Tabla 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida",
+    "sueños": [
+     {
+      "nombre": "SimPLe: el agente se actualiza solo con datos muestreados del modelo paramétrico",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "?",
+       "H": "valor no reportado en este paper (el paper de SimPLe, Kaiser et al., no se lee aquí)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "similar a P = 800,000 muestras del modelo por iteración; 19 × 800,000 = 15.2 millones de muestras en total (Sec. 4 y nota 2)",
+       "frecuencia": "K × M = 16 × 6400 = 102,400 interacciones; K = 16 iteraciones (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "este paper no dice desde dónde parten los despliegues de SimPLe; solo describe 'data sampled from a learnt parametric model' (Sec. 4)",
+       "D4": "el paper no describe la señal con que SimPLe actualiza la política",
+       "D6": "longitud, H y cierre dependen del paper de SimPLe, no leído aquí"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rainbow_eficiente",
+    "descripcion": "Rainbow DQN ajustado a pocos datos: K = 100,000, M = 1, P = 32, retornos a 20 pasos, replay desde 1600 pasos; sin modelo (Sec. 4.1, Tabla 2)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "hasselt2019parametric_m1",
+    "eje_b": "sueño",
+    "a": "dyna_adelante",
+    "b": "replay",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cuarto con laberinto (Sutton y Barto), pasos totales para completar 25 episodios",
+    "resultado_tipo": "eficiencia",
+    "metrica": "pasos totales hasta completar 25 episodios (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 1 (derecha), Sección 2; texto: 'scale similarly with the amount of planning'",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el control no sueña pero repite transiciones reales del replay",
+     "actualizaciones por paso real igualadas (eje x), pero el modelo se aprende con los mismos datos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo que genera transiciones desde estados observados y una regla de actualización libre de modelo, el replay debería ser competitivo o mejor que el modelo paramétrico (Resumen y Sec. 5)",
+    "nota": "Solo figura: rótulos de ejes sin cifras de resultado. La dirección viene del texto."
+   },
+   {
+    "id": "hasselt2019parametric_m2",
+    "eje_b": "sueño",
+    "a": "dyna_adelante_tabular",
+    "b": "replay",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cuatro habitaciones determinista, tabular",
+    "resultado_tipo": "eficiencia",
+    "metrica": "longitud del episodio (escala logarítmica; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 2 (centro-derecha), Sección 3, texto",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el control no sueña pero repite transiciones reales del replay",
+     "actualizaciones por paso real igualadas (eje x), pero el modelo se aprende con los mismos datos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo que genera transiciones desde estados observados y una regla de actualización libre de modelo, el replay debería ser competitivo o mejor que el modelo paramétrico (Resumen y Sec. 5)",
+    "nota": "Texto: el modelo hacia adelante 'catches up later in learning, reaching the same performance of replay after 2000 episodes'; replay aprende más rápido al principio."
+   },
+   {
+    "id": "hasselt2019parametric_m3",
+    "eje_b": "sueño",
+    "a": "dyna_atras",
+    "b": "replay",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cuatro habitaciones determinista, tabular",
+    "resultado_tipo": "eficiencia",
+    "metrica": "longitud del episodio (escala logarítmica; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 2 (centro-derecha), Sección 3, texto",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el control no sueña pero repite transiciones reales del replay",
+     "actualizaciones por paso real igualadas (eje x), pero el modelo se aprende con los mismos datos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo que genera transiciones desde estados observados y una regla de actualización libre de modelo, el replay debería ser competitivo o mejor que el modelo paramétrico (Resumen y Sec. 5)",
+    "nota": "Texto: el modelo hacia atrás es competitivo con replay al principio pero rinde 'slightly worse later in training'."
+   },
+   {
+    "id": "hasselt2019parametric_m4",
+    "eje_b": "sueño",
+    "a": "dyna_atras",
+    "b": "dyna_adelante_tabular",
+    "mecanismo": [
+     "sin_dimension: sentido del paso imaginado (sucesor imaginado de un estado real → predecesor imaginado de un estado real)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cuatro habitaciones determinista, tabular",
+    "resultado_tipo": "eficiencia",
+    "metrica": "longitud del episodio (escala logarítmica; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (centro-derecha), Sección 3, texto",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "los dos modelos aprenden distribuciones distintas (Pr(r,γ,s'|s,a) frente a Pr(s,a|r,γ,s'))"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Si el modelo es malo, planificar un paso adelante actualiza un estado real con una transición engañosa; hacia atrás se actualiza un estado ficticio, menos dañino (Sec. 3)",
+    "nota": "Texto: 'in both cases, using backward planning resulted in faster learning than forward planning'."
+   },
+   {
+    "id": "hasselt2019parametric_m5",
+    "eje_b": "sueño",
+    "a": "dyna_atras",
+    "b": "dyna_adelante_tabular",
+    "mecanismo": [
+     "sin_dimension: sentido del paso imaginado (sucesor imaginado de un estado real → predecesor imaginado de un estado real)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cuatro habitaciones estocástica (20% de salto a celda adyacente al azar), tabular",
+    "resultado_tipo": "eficiencia",
+    "metrica": "longitud del episodio (escala logarítmica; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (derecha), Sección 3, texto",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "los dos modelos aprenden distribuciones distintas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Si el modelo es malo, planificar un paso adelante actualiza un estado real con una transición engañosa; hacia atrás se actualiza un estado ficticio, menos dañino (Sec. 3)",
+    "nota": "Mismo texto de la fila anterior; 'in both cases' cubre el entorno estocástico."
+   },
+   {
+    "id": "hasselt2019parametric_m6",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)",
+     "además cambian la arquitectura, el algoritmo de aprendizaje y el modelo (sistemas distintos)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "mediana normalizada por humano y azar (más es mejor)",
+    "valor_a": "línea punteada de referencia (Figura 3), sin cifra en el texto",
+    "valor_b": "aprox. 25% más que SimPLe a 100,000 interacciones; igualó a SimPLe con 70,000 interacciones (texto)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 y Sección 4.2, texto",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas: SimPLe usó 15.2 millones de muestras del modelo frente a 3.2 millones de transiciones de replay",
+     "algoritmos y arquitecturas distintos",
+     "cifras de SimPLe tomadas de Kaiser et al.",
+     "interacciones: 102,400 frente a 100,000"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El replay es más eficiente y una versión bien ajustada de Rainbow supera al modelo paramétrico bajo esa distribución de estados (Sec. 4.2 y 5)",
+    "nota": "Mediana normalizada por humano y azar. 'Roughly 25% higher' se copia del texto."
+   },
+   {
+    "id": "hasselt2019parametric_m7",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "juegos ganados de 26 (más es mejor)",
+    "valor_a": "SimPLe supera a Rainbow en 9 de 26 juegos (complemento de 17 de 26)",
+    "valor_b": "Rainbow superior a SimPLe en 17 de 26 juegos",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, texto; Tabla 1 (Apéndice E)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "El texto dice 'superior to that of SimPLe in 17 out of 26 games'. El valor de SimPLe es el complemento calculado."
+   },
+   {
+    "id": "hasselt2019parametric_m8",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Alien",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio por episodio al final del entrenamiento (más es mejor)",
+    "valor_a": "405.2",
+    "valor_b": "739.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Apéndice E)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos",
+     "SimPLe de Kaiser et al.; Rainbow promedia 5 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Se copian 4 de 26 juegos, dos donde gana cada sistema, como ilustración. Pong: -19.3 en la tabla, con signo menos."
+   },
+   {
+    "id": "hasselt2019parametric_m9",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Hero",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio por episodio al final del entrenamiento (más es mejor)",
+    "valor_a": "1295.1",
+    "valor_b": "6857.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Apéndice E)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos",
+     "SimPLe de Kaiser et al.; Rainbow promedia 5 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Se copian 4 de 26 juegos, dos donde gana cada sistema, como ilustración. Pong: -19.3 en la tabla, con signo menos."
+   },
+   {
+    "id": "hasselt2019parametric_m10",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Boxing",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio por episodio al final del entrenamiento (más es mejor)",
+    "valor_a": "9.1",
+    "valor_b": "0.2",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice E)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos",
+     "SimPLe de Kaiser et al.; Rainbow promedia 5 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Se copian 4 de 26 juegos, dos donde gana cada sistema, como ilustración. Pong: -19.3 en la tabla, con signo menos."
+   },
+   {
+    "id": "hasselt2019parametric_m11",
+    "eje_b": "sistema",
+    "a": "simple",
+    "b": "rainbow_eficiente",
+    "mecanismo": [
+     "D0: sí → no (el control repite transiciones reales guardadas; el paper no lo presenta como sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Pong",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio por episodio al final del entrenamiento (más es mejor)",
+    "valor_a": "5.2",
+    "valor_b": "−19.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice E)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos",
+     "SimPLe de Kaiser et al.; Rainbow promedia 5 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Se copian 4 de 26 juegos, dos donde gana cada sistema, como ilustración. Pong: -19.3 en la tabla, con signo menos."
+   }
+  ]
+ },
+ "notas_generales": "Sin extracción previa. Nivel frontera: es un paper de posición con experimentos pequeños; no llama sueño a la planificación Dyna y la comparación en Atari es entre sistemas distintos (SimPLe frente a Rainbow). Se codifica replay y Rainbow como D0 = no, porque la rúbrica solo admite replay real como sueño si el paper lo presenta así. Esto vuelve la comparación Dyna frente a replay un contraste D0 con el confusor 'replay real como sustituto'. Las Figuras 1 y 2 no tienen cifras; las filas m1-m5 son solo figura con dirección tomada del texto. Se omitió el experimento de planificación hacia adelante para actuar (Figura 2, centro-izquierda) porque no entrena nada con lo imaginado. Los ablaciones de Rainbow (Figura 5: N, M, P) cambian la vigilia o el replay de un sistema sin sueño y no se registran. No hay comparaciones de bits (Tarea A vacía)."
+}
