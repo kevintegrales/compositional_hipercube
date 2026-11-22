@@ -17,16 +17,16 @@ Rúbrica v2 en `rubrica_sv.md`, calibrada con 6 papers. El resumen está en la c
 
 **Qué se hizo.** 8 subagentes Sonnet, uno por grupo de búsqueda, revisaron **180 filas**. Tras unir los
 identificadores duplicados (el mismo arXiv con dos nombres; lista `ALIAS` en `corpus/unir.py`) quedaron
-**169 candidatos distintos** en `corpus/corpus_sv.csv`.
+**168 candidatos distintos** en `corpus/corpus_sv.csv`.
 
 | Resultado | Papers |
 |---|---|
-| Entran (`incluido = sí`) | 97 |
-| Son SV pero sin comparación (`sin_comparacion`) | 13 |
-| No entran | 51 |
+| Entran (`incluido = sí`) | 100 |
+| Son SV pero sin comparación (`sin_comparacion`) | 14 |
+| No entran | 46 |
 | Sin texto accesible | 8 |
 
-**Composición de los 97.** Por nivel: imaginación 33, frontera 31, replay generado 13, núcleo 12, replay real 8.
+**Composición de los 100** (antes de la reevaluación del grupo 4). Por nivel: imaginación 33, frontera 31, replay generado 13, núcleo 12, replay real 8.
 Por dominio: RL 47, neuro 12, lenguaje 12, continuo 10, composicional 7, percepción 7, mixto 2.
 59 tienen comparaciones del sueño con cifras y 33 solo en figuras. Solo 7 aportan a la Tarea A (6 bits).
 
@@ -41,8 +41,9 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
    en el corpus general.
 3. **Replay generativo sin la palabra «sueño».** El grupo 4 había excluido el replay generativo clásico (van
    de Ven 2018 y 2020, Atkinson, Ketz y otros) por no presentarse como sueño. La rúbrica lo incluye: el
-   camino (a) de la sección 0 no exige el encuadre. Se le pidió al subagente reevaluar esas filas. **Pendiente
-   al escribir esto.**
+   camino (a) de la sección 0 no exige el encuadre. Se le pidió al subagente reevaluarlas: pasan a `sv = sí`, nivel `replay_generado`, y entran cinco
+   (atkinson2018pseudo, ketz2019world, vandeven2018rtf, vandeven2020bir, kim2025birstudy); Pomponi 2020 queda
+   `sin_comparacion`.
 4. **Frontera.** 31 papers son frontera. Sobre todo son LLMs cuyo «sueño» reorganiza memoria o contexto sin
    entrenar pesos (sleep-time compute, MemDream), y planificación con el modelo que entrena la política en
    estados reales (MuZero, EfficientZero, Hamrick et al.). Se conservan, marcados, para no perder diseños; el

@@ -32,7 +32,8 @@ ALIAS = {"notjustone2026": "bazhenov2026src",
          "kubo2025ep": "kubo2025eqprop",  # 2508.14081
          "micheli2022iris": "micheli2023iris",  # 2209.00588
          "smith2023decompiling": "palmarini2024decompiler",  # 2306.07856, primer autor Palmarini
-         "tadros2022multsleep": "robinson2022sleep",  # 2209.05245, primer autor Robinson
+         "tadros2022multsleep": "robinson2022sleep",
+         "deperrois2022pad": "deperrois2022dreaming",  # 2109.04261  # 2209.05245, primer autor Robinson
          }
 RANGO = {"sí": 4, "figura": 3, "sin_comparacion": 2, "dudoso": 1}
 
