@@ -37,11 +37,16 @@
    "id": "dreamer_accion_discreta",
    "descripcion": "Acción categórica en Atari y DMLab (logits, gradiente straight-through en imaginación, Apéndice A «Discrete control»).",
    "locus": "accion",
-   "bits": "?",
+   "bits": "??????",
    "fase": "sueño",
    "rol_locus": "aprendiz",
    "dudas": {
-    "general": "el paper no compara variantes de este locus; no se codifica (K de acciones ≤ 18 en Atari pero no se verificó). La rúbrica no dice si la política cuenta como locus de la Tarea A."
+    "1": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)",
+    "2": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)",
+    "3": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)",
+    "4": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)",
+    "5": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)",
+    "6": "el paper no compara variantes de este locus y no permite decidir (acción categórica con gradiente straight-through, Apéndice A «Discrete control»)"
    }
   }
  ],
