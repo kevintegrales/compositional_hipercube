@@ -1,0 +1,585 @@
+{
+ "paper_id": "robinson2022sleep",
+ "titulo": "Continual learning benefits from multiple sleep mechanisms: NREM, REM, and Synaptic Downscaling",
+ "enlace": "https://arxiv.org/abs/2209.05245",
+ "version_leida": "v1 (9 Sep 2022)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "robinson2022sleep_vae_latente",
+   "descripcion": "VAE simétrico sobre características intermedias h (1,024) con z gaussiana de 100 unidades; el generador produce ĥ muestreando z; el clasificador softmax cuelga del último encoder. Es el locus de replay en todas las variantes.",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "KL gaussiana del VAE, no presentada como control de capacidad",
+    "2": "na: latente continuo",
+    "3": "la pérdida del generador L_G sobre h no se detalla; se asume regresión/ELBO gaussiano; la CE (L_C) es sobre las etiquetas, no sobre el locus",
+    "4": "gaussiana muestreada, unimodal",
+    "5": "na: sin proyección a conjunto finito",
+    "6": "na: sin comparaciones exactas"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "REM: generador VAE sobre características intermedias h (z muestreada, produce ĥ de tareas previas); NREM: características h de la tarea actual",
+   "aprendiz": [
+    "clasificador softmax y VAE (encoder/decoder); ambos cambian con NREM y REM; las 5 capas convolucionales están preentrenadas en CIFAR-10"
+   ],
+   "vigilia": "aprendizaje de la tarea actual con pérdida CE sobre sus etiquetas (término L_C current, Sec. II)",
+   "ciclo": "10 tareas en secuencia (class-incremental), 10,000 iteraciones ADAM por tarea con NREM y REM intercalados; el downscaling (poner a cero la fracción p de pesos más pequeños por capa) se aplica una vez al comienzo de cada tarea (Sec. II). No entrena con datos, así que va en el ciclo y no es un sueño; se codifica como sin_dimension (D5 = no: los pesos pueden volver a entrenarse)."
+  },
+  "variantes": [
+   {
+    "id": "nrem_solo",
+    "descripcion": "Sin replay generativo REM; solo entrena con la tarea actual (NREM). La línea punteada de la Figura 2 agrupa todos los niveles de p.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "características intermedias h de las muestras de la tarea actual (peso 1/N en la pérdida); proporción por iteración: valor no reportado",
+       "frecuencia": "durante las 10,000 iteraciones por tarea (Sec. II)"
+      },
+      "dudas": {
+       "D1": "son datos de la tarea actual en capas intermedias, no memoria guardada de tareas pasadas; el paper los llama replay veridical de NREM (Sec. II) y por eso entran por el camino (b)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "tripartito_p0",
+    "descripcion": "NREM + REM generativo, sin downscaling (p = 0).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "características intermedias h de las muestras de la tarea actual (peso 1/N en la pérdida); proporción por iteración: valor no reportado",
+       "frecuencia": "durante las 10,000 iteraciones por tarea (Sec. II)"
+      },
+      "dudas": {
+       "D1": "son datos de la tarea actual en capas intermedias, no memoria guardada de tareas pasadas; el paper los llama replay veridical de NREM (Sec. II) y por eso entran por el camino (b)"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "muestras ĥ_j de las tareas 1..N-1 generadas muestreando z; mezcla en la pérdida con peso (1-1/N) replay y 1/N tarea actual (L_C y L_G); número de muestras por iteración: valor no reportado",
+       "frecuencia": "intercalado durante las 10,000 iteraciones (ADAM) de cada tarea, N = 10 tareas (Sec. II)"
+      },
+      "dudas": {
+       "D2": "z se muestrea de la prior sin condicionar por clase según el texto (Sec. II); no se dice explícitamente que sea libre",
+       "D4": "el clasificador antiguo etiqueta ĥ_j (pérdida de destilación, Sec. II) = maestro; el generador se entrena con L_G sobre ĥ_j = autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "tripartito_p05",
+    "descripcion": "NREM + REM generativo, downscaling p = 0.5.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "características intermedias h de las muestras de la tarea actual (peso 1/N en la pérdida); proporción por iteración: valor no reportado",
+       "frecuencia": "durante las 10,000 iteraciones por tarea (Sec. II)"
+      },
+      "dudas": {
+       "D1": "son datos de la tarea actual en capas intermedias, no memoria guardada de tareas pasadas; el paper los llama replay veridical de NREM (Sec. II) y por eso entran por el camino (b)"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "muestras ĥ_j de las tareas 1..N-1 generadas muestreando z; mezcla en la pérdida con peso (1-1/N) replay y 1/N tarea actual (L_C y L_G); número de muestras por iteración: valor no reportado",
+       "frecuencia": "intercalado durante las 10,000 iteraciones (ADAM) de cada tarea, N = 10 tareas (Sec. II)"
+      },
+      "dudas": {
+       "D2": "z se muestrea de la prior sin condicionar por clase según el texto (Sec. II); no se dice explícitamente que sea libre",
+       "D4": "el clasificador antiguo etiqueta ĥ_j (pérdida de destilación, Sec. II) = maestro; el generador se entrena con L_G sobre ĥ_j = autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "tripartito_p075",
+    "descripcion": "NREM + REM generativo, downscaling p = 0.75 (el nivel que el paper destaca).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "características intermedias h de las muestras de la tarea actual (peso 1/N en la pérdida); proporción por iteración: valor no reportado",
+       "frecuencia": "durante las 10,000 iteraciones por tarea (Sec. II)"
+      },
+      "dudas": {
+       "D1": "son datos de la tarea actual en capas intermedias, no memoria guardada de tareas pasadas; el paper los llama replay veridical de NREM (Sec. II) y por eso entran por el camino (b)"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "muestras ĥ_j de las tareas 1..N-1 generadas muestreando z; mezcla en la pérdida con peso (1-1/N) replay y 1/N tarea actual (L_C y L_G); número de muestras por iteración: valor no reportado",
+       "frecuencia": "intercalado durante las 10,000 iteraciones (ADAM) de cada tarea, N = 10 tareas (Sec. II)"
+      },
+      "dudas": {
+       "D2": "z se muestrea de la prior sin condicionar por clase según el texto (Sec. II); no se dice explícitamente que sea libre",
+       "D4": "el clasificador antiguo etiqueta ĥ_j (pérdida de destilación, Sec. II) = maestro; el generador se entrena con L_G sobre ĥ_j = autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "tripartito_p09",
+    "descripcion": "NREM + REM generativo, downscaling extremo p = 0.9.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "características intermedias h de las muestras de la tarea actual (peso 1/N en la pérdida); proporción por iteración: valor no reportado",
+       "frecuencia": "durante las 10,000 iteraciones por tarea (Sec. II)"
+      },
+      "dudas": {
+       "D1": "son datos de la tarea actual en capas intermedias, no memoria guardada de tareas pasadas; el paper los llama replay veridical de NREM (Sec. II) y por eso entran por el camino (b)"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "muestras ĥ_j de las tareas 1..N-1 generadas muestreando z; mezcla en la pérdida con peso (1-1/N) replay y 1/N tarea actual (L_C y L_G); número de muestras por iteración: valor no reportado",
+       "frecuencia": "intercalado durante las 10,000 iteraciones (ADAM) de cada tarea, N = 10 tareas (Sec. II)"
+      },
+      "dudas": {
+       "D2": "z se muestrea de la prior sin condicionar por clase según el texto (Sec. II); no se dice explícitamente que sea libre",
+       "D4": "el clasificador antiguo etiqueta ĥ_j (pérdida de destilación, Sec. II) = maestro; el generador se entrena con L_G sobre ĥ_j = autosupervisada"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "robinson2022sleep_m1",
+    "eje_b": "sueño",
+    "a": "nrem_solo",
+    "b": "tripartito_p0",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media de test µ_N(i) sobre todas las clases vistas, por iteración de entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2 (línea punteada vs líneas de color, con IC bootstrap al 95%); texto Sec. III",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«generative replay is necessary to mitigate catastrophic forgetting» (Sec. III, Results)",
+    "nota": "Sin REM la precisión colapsa para todos los niveles de p (la línea punteada los agrupa). Figura sin cifras impresas; no se leen valores. Número de semillas no reportado en el texto."
+   },
+   {
+    "id": "robinson2022sleep_m2",
+    "eje_b": "sueño",
+    "a": "nrem_solo",
+    "b": "tripartito_p0",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de test en clases de tareas previas por iteración, panel superior",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 (panel superior); texto Sec. III («complete collapse on accuracy from previous tasks»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«generative replay is necessary to mitigate catastrophic forgetting» (Sec. III, Results)",
+    "nota": "Con REM apagado la precisión en la tarea actual es alta pero la de tareas previas colapsa por completo (texto Sec. III). Sin cifras impresas."
+   },
+   {
+    "id": "robinson2022sleep_m3",
+    "eje_b": "sueño",
+    "a": "tripartito_p0",
+    "b": "tripartito_p075",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0 → 0.75"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión máxima de test durante el entrenamiento de cada tarea, máx de µ_N(i)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5; texto Sec. III («for later tasks, there is a trend for maximum accuracy to increase up to p = 0.75»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "La mejora aparece en tareas tardías; en las tempranas la precisión máxima se mantiene relativamente igual (Sec. III). Sin cifras."
+   },
+   {
+    "id": "robinson2022sleep_m4",
+    "eje_b": "sueño",
+    "a": "tripartito_p075",
+    "b": "tripartito_p09",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0.75 → 0.9"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión máxima de test durante el entrenamiento de cada tarea, máx de µ_N(i)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5; texto Sec. III («decrease as downscaling levels increase further»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "Compromiso: más downscaling protege tareas tempranas pero reduce la precisión en las recientes (Sec. IV). Sin cifras."
+   },
+   {
+    "id": "robinson2022sleep_m5",
+    "eje_b": "sueño",
+    "a": "tripartito_p0",
+    "b": "tripartito_p075",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0 → 0.75"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "otro",
+    "metrica": "uniformidad de la precisión entre tareas, KL_N(i) respecto de una distribución uniforme (menor KL = más balance)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figuras 6 y 7; texto Sec. III («minimum KL_N(i) value ... with downscaling at p = 0.75»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "Sin downscaling domina la precisión de tareas recientes; con p = 0.75 las tareas previas quedan balanceadas (Fig. 8, Sec. III). Sin cifras."
+   },
+   {
+    "id": "robinson2022sleep_m6",
+    "eje_b": "sueño",
+    "a": "tripartito_p0",
+    "b": "tripartito_p09",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0 → 0.9"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión recuperada de un conjunto de clases tras entrenar tareas posteriores, f_C^m(i)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figuras 9 y 10; texto Sec. III («larger amounts of downscaling resulting in larger recovery of accuracies»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "El texto dice que las tareas iniciales pueden pasar de 60% de precisión con downscaling (Fig. 10, sin comparación numérica con p = 0), pero no se copia como cifra comparativa. Sin cifras."
+   },
+   {
+    "id": "robinson2022sleep_m7",
+    "eje_b": "sueño",
+    "a": "tripartito_p0",
+    "b": "tripartito_p09",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0 → 0.9"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión en clases de tareas recientes (panel inferior de Figura 3) y balance de tareas (Figura 8)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (panel inferior), Figura 8; texto Sec. III y Sec. IV («performance on recently learned tasks began to be severely degraded»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "Con p = 0.9 la precisión global la dominan las tareas tempranas a costa de las recientes (Sec. III, Fig. 8). El texto de la Discusión dice «greater than 90%», aunque el máximo evaluado es p = 0.9; inconsistencia menor del paper."
+   },
+   {
+    "id": "robinson2022sleep_m8",
+    "eje_b": "sueño",
+    "a": "tripartito_p0",
+    "b": "tripartito_p05",
+    "mecanismo": [
+     "sin_dimension: nivel de downscaling sináptico p (fracción de los pesos más pequeños de cada capa puesta a cero antes de entrenar cada tarea): 0 → 0.5"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100 class-incremental, 10 tareas de 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media de test µ_N(i) durante las primeras iteraciones de cada tarea",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4; texto Sec. III («Without any downscaling or with lower levels of downscaling (p <= 0.5), the trajectory looks similar»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«With p = 0.75, there is a prolonged maintenance of replayed accuracy that overlaps with an increase in current task accuracy, leading to a higher maximum accuracy level» (Sec. III); interpretación posible, no probada: el downscaling implementa compresión del modelo y los pesos reducidos se reutilizan en tareas siguientes (Sec. IV, Discussion)",
+    "nota": "El efecto observable del downscaling empieza por encima de 50% (Sec. IV). Sin cifras."
+   }
+  ]
+ },
+ "notas_generales": "No hay comparaciones de bits (todas las variantes comparten el locus continuo: 000000). Todos los resultados están en figuras sin números impresos, así que todas las filas CMO son solo figura. El downscaling por p no cabe en D0–D8 (sin_dimension): es una operación de pesos sin datos, que el paper presenta como poda por magnitud (compresión del modelo); no se codificó como D5 poda porque no elimina piezas de forma permanente. Es candidato a dimensión nueva. NREM, como lo define el paper (reutilizar la tarea actual en capas intermedias), podría no contar como sueño según la rúbrica; se codificó por el camino (b) por el encuadre explícito del paper. No hay control de NREM apagado. Número de semillas/repeticiones no reportado en el texto."
+}

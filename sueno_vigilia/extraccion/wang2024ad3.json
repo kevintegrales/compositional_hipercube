@@ -1,0 +1,762 @@
+{
+ "paper_id": "wang2024ad3",
+ "titulo": "AD3: Implicit Action is the Key for World Models to Distinguish the Diverse Visual Distractors",
+ "enlace": "https://arxiv.org/abs/2403.09976",
+ "version_leida": "v2 (5 Jun 2024)",
+ "condiciones": [
+  {
+   "id": "wang2024ad3_categorico",
+   "descripcion": "IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²",
+   "locus": "accion",
+   "bits": "110?10",
+   "dudas": {
+    "3": "na: la acción implícita la produce el codificador (TAID) a partir de (s_t, a_t, s_t+1); no hay predictor ni prior categórico entrenado con CE/KL sobre ella, y el paper no menciona un término KL",
+    "4": "se muestrea un one-hot de cada categórica (B.2), pero es la posterior de un codificador determinista respecto a su entrada, no un predictor que reparta masa entre futuros; no se ve si se conserva más de una alternativa. No se adivina",
+    "5": "el valor propagado es el one-hot muestreado, un elemento del conjunto finito de códigos (rúbrica: muestrear un código cuenta como redondeo)",
+    "6": "no hay igualdad exacta entre códigos en el algoritmo; el paper solo usa índices para visualizar (Figura 4)",
+    "1": "d categóricas por acción con d=4..12 (log2 d <= 3.6 bits por unidad); el paper la presenta como cuello de botella explícito contra atajos (Sec. 4.1, Apéndice B.2 y E.4)"
+   },
+   "fase": "vigilia"
+  },
+  {
+   "id": "wang2024ad3_vq",
+   "descripcion": "Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)",
+   "locus": "accion",
+   "bits": "100010",
+   "dudas": {
+    "3": "na: igual que en la condición categórica, la acción implícita no se predice con CE/MSE",
+    "4": "el paper no describe el VQ con detalle; se asume vecino más cercano determinista (Kohonen; van den Oord et al.), sin distribución, por tanto 0",
+    "5": "se asume cuantización al vector del libro y que ese es el valor propagado (el paper solo dice «usando VQ»)",
+    "2": "vector del diccionario con métrica impuesta (dimensión d), según la rúbrica; el paper no dice si hay embedding aparte",
+    "6": "sin igualdad exacta explícita",
+    "1": "libro de 20 códigos (log2 20 ≈ 4.3 bits por acción)"
+   },
+   "fase": "vigilia"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "wang2024ad3_c1",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah Run + NBV",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "658 ± 104",
+   "valor_b": "276 ± 176",
+   "resultado": "a mejor que b",
+   "magnitud": "+382 (a es 2.4 veces b, 658/276)",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Cheetah Run + NBV; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia fuera del error reportado."
+  },
+  {
+   "id": "wang2024ad3_c2",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Walker Run + AS",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "435 ± 85",
+   "valor_b": "245 ± 159",
+   "resultado": "a ≈ b",
+   "magnitud": "+190 a favor de a",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Walker Run + AS; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia dentro de la suma de las std; el paper concluye de forma global que las categóricas son el diseño más importante."
+  },
+  {
+   "id": "wang2024ad3_c3",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Finger Spin + NBV",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "491 ± 189",
+   "valor_b": "381 ± 81",
+   "resultado": "a ≈ b",
+   "magnitud": "+110 a favor de a",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Finger Spin + NBV; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Diferencia dentro del error reportado."
+  },
+  {
+   "id": "wang2024ad3_c4",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Hopper Hop + AS",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+   "valor_a": "99 ± 31",
+   "valor_b": "3 ± 4",
+   "resultado": "a mejor que b",
+   "magnitud": "+96 (a es unas 33 veces b, 99/3)",
+   "ubicacion": "Tabla 1, sección 5.4 (columna Hopper Hop + AS; filas «AD3» y «No Categorical Variables»)",
+   "solo_figura": false,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Las 4 tareas de Tabla 1 registradas; no hay fila agregada."
+  },
+  {
+   "id": "wang2024ad3_c5",
+   "eje": "piezas",
+   "a": "wang2024ad3_categorico",
+   "b": "wang2024ad3_vq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Cheetah Run + NBV y Hopper Hop + AS, curvas de entrenamiento de IAG",
+   "dominio": "RL basado en modelo con distractores visuales (DMC)",
+   "metrica": "valor de las tres pérdidas de IAG (ciclo, diferencia, un paso) durante el entrenamiento (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 9, Apéndice E.4 (el texto dice «more rapid decrease and reach comparable or lower values», sobre todo en la pérdida de consistencia de ciclo)",
+   "solo_figura": true,
+   "confusores": [
+    "representación: vector de d variables categóricas de tamaño d (dimensión real d²) frente a vector de dimensión d con libro de 20 códigos",
+    "optimización: straight-through de DreamerV2 en a; VQ con pérdidas de libro y de compromiso (E.4 dice que las categóricas las eliminan)",
+    "número de códigos por unidad (d=4..12 categorías frente a un libro de 20 vectores): capacidad de información distinta",
+    "el resto de IAG (marco, tres pérdidas) y el entrenamiento son iguales"
+   ],
+   "certeza": "sugerido",
+   "nota": "Dirección tomada solo del texto del paper («comparable or lower»), sin leer cifras del gráfico; la métrica es la pérdida de entrenamiento, no el retorno."
+  }
+ ],
+ "notas_generales": "Pista del cribado confirmada: Tabla 1 / Sec. 5.4 compara categóricas (one-hot, muestreo, straight-through) frente a VQ para la acción implícita. El contraste no es limpio: cambian a la vez geometría (bit 2), libro/dimensión y pérdidas auxiliares del VQ; bit 4 de la condición categórica queda en ? y es la duda principal (por eso la distancia de Hamming es 1 a 2 según cómo se lea). El paper atribuye la ventaja a flexibilidad de libros implícitos y a esparsidad (E.4), explicaciones que son hipótesis del paper, no experimentos. Las demás filas de Tabla 1 (sin acción del agente, sin pérdidas) no cambian piezas y no se registran. | SV: el paper no manipula el sueño (la imaginación solo entrena la política en el modelo task-relevant, Sec. 4.3). Todas las filas CMO son eje_b vigilia (ablaciones de IAG, Tabla 1) o sistema (AD3 frente a Dreamer, Tabla 2); ninguna entra al mapa. Tarea A copiada tal cual del corpus general, con fase = vigilia. H, dosis, D2 y cierre de D6 no se declaran en el texto leído. No se registran las ablaciones de ciclo, diferencia y un paso (Tabla 1), ni Figura 3 (solo figura), ni Tabla 3.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: el modelo de dinámica task-relevant (RSSM) y el decodificador de recompensa despliegan estados latentes (Sec. 4.3)",
+   "sueño": "trayectorias latentes imaginadas con la política y el modelo task-relevant, con recompensas del decodificador de recompensa (Sec. 4.3; Algorithm 1)",
+   "aprendiz": [
+    "política π (maximiza recompensa acumulada)",
+    "modelo de valor v(z+) (Sec. 4.3)"
+   ],
+   "vigilia": "IAG (Ec. 5), los dos RSSM separados, el codificador variacional, los decodificadores y el decodificador de recompensa, con datos reales del buffer (Algorithm 1; B.4.1 y B.4.2)",
+   "ciclo": "por iteración: actualizar IAG con el buffer, inferir y guardar acciones implícitas, actualizar modelos separados con la Ec. 21, y luego optimizar la política por imaginación (Algorithm 1, B.3); IAG se entrena cada 10 000 pasos de entorno con 1 000 actualizaciones (B.4.1, Training Details); resto de hiperparámetros iguales a TIA (B.4.2)"
+  },
+  "variantes": [
+   {
+    "id": "ad3",
+    "descripcion": "AD3 completo: IAG con categóricas (one-hot, straight-through), acción del agente en TAID y tres pérdidas; modelos de mundo separados (RSSM de TIA); política entrenada solo en el estado latente task-relevant por imaginación (Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper (la calidad del modelo task-relevant cambia con la ablación, pero no se mide como fidelidad)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo task-relevant",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado (Sec. 4.3 usa H en la Ec. del modelo de valor; B.4.2: igual que TIA)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado (B.4.2: política y optimización idénticas a TIA)",
+       "frecuencia": "una actualización de política por iteración de entrenamiento It, tras actualizar IAG y los modelos separados (Algorithm 1, B.3); valor de It no reportado en el texto leído"
+      },
+      "dudas": {
+       "D2": "Sec. 4.3 solo dice «imagining rollouts»; el punto de partida de los rollouts no se declara, se asume el de Dreamer/TIA (estados latentes del buffer real)",
+       "D6": "el paper no imprime H; la ecuación del modelo de valor (Sec. 4.3) suma hasta H pero no dice si hay valor de cierre (V_λ). cierre = ?",
+       "D7": "el paper no menciona filtrado; se codifica ninguna por ausencia",
+       "D3": "política y modelo de valor son aprendices (Sec. 4.3); se lista actuar una vez"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ad3_vq",
+    "descripcion": "«No Categorical Variables»: IAG con VQ (libro de 20 códigos) en lugar de categóricas (Sec. 5.4, Tabla 1; B.4.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper (la calidad del modelo task-relevant cambia con la ablación, pero no se mide como fidelidad)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo task-relevant",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado (Sec. 4.3 usa H en la Ec. del modelo de valor; B.4.2: igual que TIA)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado (B.4.2: política y optimización idénticas a TIA)",
+       "frecuencia": "una actualización de política por iteración de entrenamiento It, tras actualizar IAG y los modelos separados (Algorithm 1, B.3); valor de It no reportado en el texto leído"
+      },
+      "dudas": {
+       "D2": "Sec. 4.3 solo dice «imagining rollouts»; el punto de partida de los rollouts no se declara, se asume el de Dreamer/TIA (estados latentes del buffer real)",
+       "D6": "el paper no imprime H; la ecuación del modelo de valor (Sec. 4.3) suma hasta H pero no dice si hay valor de cierre (V_λ). cierre = ?",
+       "D7": "el paper no menciona filtrado; se codifica ninguna por ausencia",
+       "D3": "política y modelo de valor son aprendices (Sec. 4.3); se lista actuar una vez"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ad3_sin_accion_agente",
+    "descripcion": "«No Agent Action»: TAID sin la acción del agente como entrada (Sec. 5.4, Tabla 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper (la calidad del modelo task-relevant cambia con la ablación, pero no se mide como fidelidad)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo task-relevant",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado (Sec. 4.3 usa H en la Ec. del modelo de valor; B.4.2: igual que TIA)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado (B.4.2: política y optimización idénticas a TIA)",
+       "frecuencia": "una actualización de política por iteración de entrenamiento It, tras actualizar IAG y los modelos separados (Algorithm 1, B.3); valor de It no reportado en el texto leído"
+      },
+      "dudas": {
+       "D2": "Sec. 4.3 solo dice «imagining rollouts»; el punto de partida de los rollouts no se declara, se asume el de Dreamer/TIA (estados latentes del buffer real)",
+       "D6": "el paper no imprime H; la ecuación del modelo de valor (Sec. 4.3) suma hasta H pero no dice si hay valor de cierre (V_λ). cierre = ?",
+       "D7": "el paper no menciona filtrado; se codifica ninguna por ausencia",
+       "D3": "política y modelo de valor son aprendices (Sec. 4.3); se lista actuar una vez"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamer",
+    "descripcion": "Dreamer sobre las observaciones con distractores, un solo modelo de mundo, política en imaginación (Sec. 5.1, Tabla 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper (la calidad del modelo task-relevant cambia con la ablación, pero no se mide como fidelidad)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo task-relevant",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado (Sec. 4.3 usa H en la Ec. del modelo de valor; B.4.2: igual que TIA)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado (B.4.2: política y optimización idénticas a TIA)",
+       "frecuencia": "una actualización de política por iteración de entrenamiento It, tras actualizar IAG y los modelos separados (Algorithm 1, B.3); valor de It no reportado en el texto leído"
+      },
+      "dudas": {
+       "D2": "Dreamer (Hafner et al. 2020) como baseline; AD3 no detalla sus rollouts; se asume lo del baseline",
+       "D6": "el paper no imprime H; la ecuación del modelo de valor (Sec. 4.3) suma hasta H pero no dice si hay valor de cierre (V_λ). cierre = ?",
+       "D7": "el paper no menciona filtrado; se codifica ninguna por ausencia",
+       "D3": "política y modelo de valor son aprendices (Sec. 4.3); se lista actuar una vez"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "wang2024ad3_m1",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_vq",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cheetah Run + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "658 ± 104",
+    "valor_b": "276 ± 176",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Cheetah Run + NBV; filas AD3 y No Categorical Variables)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "pérdidas de libro y compromiso en VQ frente a categóricas",
+     "d categóricas de tamaño d frente a libro de 20 vectores",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«categorical (one-hot) coding is more flexible because the learning process of the codebook and the quantizing operation are inherently embedded», Apéndice E.4",
+    "nota": "Cambia la vigilia (cómo se codifica la acción implícita que alimenta el modelo task-irrelevant); la política sigue entrenándose en el modelo task-relevant. 4 de 4 columnas de Tabla 1; los demás renglones de ablación de IAG (ciclo, diferencia, un paso) no se registran."
+   },
+   {
+    "id": "wang2024ad3_m2",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_vq",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Walker Run + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "435 ± 85",
+    "valor_b": "245 ± 159",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Walker Run + AS; filas AD3 y No Categorical Variables)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "pérdidas de libro y compromiso en VQ frente a categóricas",
+     "d categóricas de tamaño d frente a libro de 20 vectores",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«categorical (one-hot) coding is more flexible because the learning process of the codebook and the quantizing operation are inherently embedded», Apéndice E.4",
+    "nota": "Cambia la vigilia (cómo se codifica la acción implícita que alimenta el modelo task-irrelevant); la política sigue entrenándose en el modelo task-relevant. 4 de 4 columnas de Tabla 1; los demás renglones de ablación de IAG (ciclo, diferencia, un paso) no se registran."
+   },
+   {
+    "id": "wang2024ad3_m3",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_vq",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Finger Spin + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "491 ± 189",
+    "valor_b": "381 ± 81",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Finger Spin + NBV; filas AD3 y No Categorical Variables)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "pérdidas de libro y compromiso en VQ frente a categóricas",
+     "d categóricas de tamaño d frente a libro de 20 vectores",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«categorical (one-hot) coding is more flexible because the learning process of the codebook and the quantizing operation are inherently embedded», Apéndice E.4",
+    "nota": "Cambia la vigilia (cómo se codifica la acción implícita que alimenta el modelo task-irrelevant); la política sigue entrenándose en el modelo task-relevant. 4 de 4 columnas de Tabla 1; los demás renglones de ablación de IAG (ciclo, diferencia, un paso) no se registran."
+   },
+   {
+    "id": "wang2024ad3_m4",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_vq",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Hopper Hop + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "99 ± 31",
+    "valor_b": "3 ± 4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Hopper Hop + AS; filas AD3 y No Categorical Variables)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "pérdidas de libro y compromiso en VQ frente a categóricas",
+     "d categóricas de tamaño d frente a libro de 20 vectores",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«categorical (one-hot) coding is more flexible because the learning process of the codebook and the quantizing operation are inherently embedded», Apéndice E.4",
+    "nota": "Cambia la vigilia (cómo se codifica la acción implícita que alimenta el modelo task-irrelevant); la política sigue entrenándose en el modelo task-relevant. 4 de 4 columnas de Tabla 1; los demás renglones de ablación de IAG (ciclo, diferencia, un paso) no se registran."
+   },
+   {
+    "id": "wang2024ad3_m5",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_sin_accion_agente",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cheetah Run + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "658 ± 104",
+    "valor_b": "559 ± 135",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Cheetah Run + NBV; filas AD3 y No Agent Action)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the significance of agent actions for bottlenecking the implicit actions of distractors in TAID», Sec. 5.4",
+    "nota": "Cambia la entrada de TAID (vigilia), no el sueño."
+   },
+   {
+    "id": "wang2024ad3_m6",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_sin_accion_agente",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Walker Run + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "435 ± 85",
+    "valor_b": "240 ± 122",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Walker Run + AS; filas AD3 y No Agent Action)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the significance of agent actions for bottlenecking the implicit actions of distractors in TAID», Sec. 5.4",
+    "nota": "Cambia la entrada de TAID (vigilia), no el sueño."
+   },
+   {
+    "id": "wang2024ad3_m7",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_sin_accion_agente",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Finger Spin + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "491 ± 189",
+    "valor_b": "418 ± 67",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Finger Spin + NBV; filas AD3 y No Agent Action)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the significance of agent actions for bottlenecking the implicit actions of distractors in TAID», Sec. 5.4",
+    "nota": "Cambia la entrada de TAID (vigilia), no el sueño."
+   },
+   {
+    "id": "wang2024ad3_m8",
+    "eje_b": "vigilia",
+    "a": "ad3",
+    "b": "ad3_sin_accion_agente",
+    "mecanismo": [
+     "sin_dimension: cambia la representación de la acción implícita en el modelo de mundo (vigilia); el sueño (D0–D8) no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Hopper Hop + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "99 ± 31",
+    "valor_b": "59 ± 45",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Sec. 5.4 (columna Hopper Hop + AS; filas AD3 y No Agent Action)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the significance of agent actions for bottlenecking the implicit actions of distractors in TAID», Sec. 5.4",
+    "nota": "Cambia la entrada de TAID (vigilia), no el sueño."
+   },
+   {
+    "id": "wang2024ad3_m9",
+    "eje_b": "sistema",
+    "a": "ad3",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: algoritmo distinto (modelo de mundo único frente a separados con IAG)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cheetah Run + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "658 ± 104",
+    "valor_b": "151 ± 78",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Apéndice D.1 (columna Cheetah Run NBV; filas AD3 (Ours) y Dreamer)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del modelo de mundo (separado con IAG frente a único)",
+     "IAG y pérdidas adicionales",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Dreamer encodes all the image information into the learned latent state», Sec. 5.2 (explica por qué Dreamer es un buen límite inferior en AS)",
+    "nota": "Tarea representativa; Tabla 2 tiene 8 columnas y no hay fila agregada; se registran 4 (una por entorno, alternando NBV/AS)."
+   },
+   {
+    "id": "wang2024ad3_m10",
+    "eje_b": "sistema",
+    "a": "ad3",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: algoritmo distinto (modelo de mundo único frente a separados con IAG)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Walker Run + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "435 ± 85",
+    "valor_b": "330 ± 51",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Apéndice D.1 (columna Walker Run AS; filas AD3 (Ours) y Dreamer)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del modelo de mundo (separado con IAG frente a único)",
+     "IAG y pérdidas adicionales",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Dreamer encodes all the image information into the learned latent state», Sec. 5.2 (explica por qué Dreamer es un buen límite inferior en AS)",
+    "nota": "Tarea representativa; Tabla 2 tiene 8 columnas y no hay fila agregada; se registran 4 (una por entorno, alternando NBV/AS)."
+   },
+   {
+    "id": "wang2024ad3_m11",
+    "eje_b": "sistema",
+    "a": "ad3",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: algoritmo distinto (modelo de mundo único frente a separados con IAG)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Finger Spin + NBV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "491 ± 189",
+    "valor_b": "191 ± 122",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Apéndice D.1 (columna Finger Spin NBV; filas AD3 (Ours) y Dreamer)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del modelo de mundo (separado con IAG frente a único)",
+     "IAG y pérdidas adicionales",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Dreamer encodes all the image information into the learned latent state», Sec. 5.2 (explica por qué Dreamer es un buen límite inferior en AS)",
+    "nota": "Tarea representativa; Tabla 2 tiene 8 columnas y no hay fila agregada; se registran 4 (una por entorno, alternando NBV/AS)."
+   },
+   {
+    "id": "wang2024ad3_m12",
+    "eje_b": "sistema",
+    "a": "ad3",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: algoritmo distinto (modelo de mundo único frente a separados con IAG)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Hopper Hop + AS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno final de test, media ± std sobre 10 trayectorias de test y 4 semillas (más es mejor)",
+    "valor_a": "99 ± 31",
+    "valor_b": "92 ± 54",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, Apéndice D.1 (columna Hopper Hop AS; filas AD3 (Ours) y Dreamer)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del modelo de mundo (separado con IAG frente a único)",
+     "IAG y pérdidas adicionales",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Dreamer encodes all the image information into the learned latent state», Sec. 5.2 (explica por qué Dreamer es un buen límite inferior en AS)",
+    "nota": "Tarea representativa; Tabla 2 tiene 8 columnas y no hay fila agregada; se registran 4 (una por entorno, alternando NBV/AS)."
+   }
+  ]
+ }
+}
