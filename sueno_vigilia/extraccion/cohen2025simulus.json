@@ -6,7 +6,7 @@
   "condiciones": [
     {
       "id": "cohen2025simulus_rac",
-      "descripcion": "Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b)",
+      "descripcion": "Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
       "locus": "objetivo",
       "bits": "001000",
       "dudas": {
@@ -14,15 +14,14 @@
         "2": "na: el valor/recompensa es salida final del predictor; no se entrega como entrada a otra red",
         "4": "reduccion: esperanza (Sec. 2.3, ecuacion de y-hat)",
         "5": "el valor propagado es la esperanza continua; la categorica solo es objetivo de entrenamiento",
-        "6": "sin comparacion exacta",
-        "fase": "el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos"
+        "6": "sin comparacion exacta"
       },
       "fase": "ambas",
       "rol_locus": "aprendiz"
     },
     {
       "id": "cohen2025simulus_mse",
-      "descripcion": "Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6)",
+      "descripcion": "Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6) [fase=ambas: el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos]",
       "locus": "objetivo",
       "bits": "000000",
       "dudas": {
@@ -31,8 +30,7 @@
         "3": "MSE inferido del rotulo 'MSE Regression' de la Figura 6; el texto del paper no detalla la perdida ni si se conservan los bins exponenciales/symlog en la ablacion",
         "4": "punto determinista",
         "5": "sin proyeccion",
-        "6": "sin comparacion exacta",
-        "fase": "el critico solo se entrena en imaginacion (sueño, Sec. 2.3); el predictor de recompensa se entrena con datos reales del buffer (vigilia, Sec. 2.2); el locus abarca ambos"
+        "6": "sin comparacion exacta"
       },
       "fase": "ambas",
       "rol_locus": "aprendiz"
