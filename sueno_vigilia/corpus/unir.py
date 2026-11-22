@@ -22,7 +22,18 @@ OBLIGATORIOS = {"bazhenov2026src": "entregado por el usuario", "behrouz2026llmsl
 # paper_id -> (incluido_final, nota del orquestador)
 DECISIONES: dict[str, tuple[str, str]] = {}
 # identificadores distintos para el mismo paper (mismo arXiv): alias -> paper_id canónico
-ALIAS = {"notjustone2026": "bazhenov2026src"}
+ALIAS = {"notjustone2026": "bazhenov2026src",
+         "amerini2024wscl": "sorrenti2023wscl", "sorrenti2024wsc": "sorrenti2023wscl",  # arXiv 2401.08623
+         "balogh2026neurons": "balogh2026wakesleep",  # 2603.25975
+         "ha2018world": "ha2018worldmodels",  # 1803.10122
+         "hafner2020dreamer": "hafner2020dreamerv1",  # 1912.01603
+         "hafner2023dreamerv3": "hafner2025dreamerv3",  # 2301.04104 (id del corpus general)
+         "kaiser2019simple": "kaiser2020simple",  # 1903.00374
+         "kubo2025ep": "kubo2025eqprop",  # 2508.14081
+         "micheli2022iris": "micheli2023iris",  # 2209.00588
+         "smith2023decompiling": "palmarini2024decompiler",  # 2306.07856, primer autor Palmarini
+         "tadros2022multsleep": "robinson2022sleep",  # 2209.05245, primer autor Robinson
+         }
 RANGO = {"sí": 4, "figura": 3, "sin_comparacion": 2, "dudoso": 1}
 
 
