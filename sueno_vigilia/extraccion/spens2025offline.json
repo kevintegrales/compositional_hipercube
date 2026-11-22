@@ -401,7 +401,7 @@
       },
       "D7": "ninguna",
       "D8": {
-       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobremuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
        "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
       },
       "dudas": {
@@ -476,7 +476,7 @@
       },
       "D7": "filtro",
       "D8": {
-       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobremuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
        "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
       },
       "dudas": {
@@ -516,7 +516,7 @@
       },
       "D7": "filtro",
       "D8": {
-       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobremuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
        "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
       },
       "dudas": {
@@ -1012,5 +1012,5 @@
    }
   ]
  },
- "notas_generales": "Nivel 'nucleo' por la fila del corpus, con duda: el paper llama «sleep» y «generative replay» a una fase con replay real (replay_real) y generado, y el laberinto es de tipo Dyna. Tabla A: sin comparación de bits (los contrastes son de calendario, selección y fuente del sueño), por eso comparaciones = []; se dejan dos condiciones para describir los generadores. No se registra la tarea relacional (Sec. 3.3, Figura 4): solo figura, sin comparación numérica de dimensiones. Sin figuras leídas a ojo. Las filas de Tabla 1 son ablacion_multiple y control_descrito 'no': el pie no define las líneas base. Ninguna fila es 'establecido': el paper no iguala cómputo entre selección por valor y selección aleatoria y declara que la valoración es costosa (Sec. 4). La rúbrica no tiene valor de D4 para etiqueta real: se usó 'etiqueta_real', aceptado por el validador; conviene decidirlo en la v2.1. Faltan en los comparados: Tabla 2 líneas Most/Least challenging; columna Mean acc. de la Tabla 1; Figuras 2c y 2f (barras sin cifras leídas). No se verificó versión arXiv."
+ "notas_generales": "Nivel 'nucleo' por la fila del corpus, con duda: el paper llama «sleep» y «generative replay» a una fase con replay real (replay_real) y generado, y el laberinto es de tipo Dyna. Tarea A: sin comparación de bits (los contrastes son de calendario, selección y fuente del sueño), por eso comparaciones = []; se dejan dos condiciones para describir los generadores. No se registra la tarea relacional (Sec. 3.3, Figura 4): solo figura, sin comparación numérica de dimensiones. Sin figuras leídas a ojo. Las filas de Tabla 1 son ablacion_multiple y control_descrito 'no': el pie no define las líneas base. Ninguna fila es 'establecido': el paper no iguala cómputo entre selección por valor y selección aleatoria y declara que la valoración es costosa (Sec. 4). La rúbrica no tiene valor de D4 para etiqueta real: se usó 'etiqueta_real', aceptado por el validador; conviene decidirlo en la v2.1. No registrado: Tabla 2 líneas Most/Least challenging; columna Mean acc. de la Tabla 1; Figuras 2c y 2f (barras sin cifras leídas). No se verificó versión arXiv."
 }

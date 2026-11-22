@@ -1,0 +1,1344 @@
+{
+ "paper_id": "lu2023synther",
+ "titulo": "Synthetic Experience Replay",
+ "enlace": "https://arxiv.org/abs/2303.06614",
+ "version_leida": "arXiv v4 (27 oct 2023), NeurIPS 2023",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "lu2023synther_difusion",
+   "descripcion": "SynthER: difusión EDM (denoiser MLP residual) sobre la transición completa (s,a,r,s',d); pérdida de denoising L2 (Ec. 2); muestreo SDE de Karras, 128 pasos; terminales redondeados a 0/1 con umbral 0.5 (Sec. 2.3, 3.1, App. A, B.2, B.3).",
+   "locus": "transiciones",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: transición continua normalizada, sin cuello de bits declarado",
+    "2": "na: el agente recibe floats, no códigos",
+    "3": "pérdida L2 de denoising = MSE (rúbrica: difusión → 0)",
+    "4": "difusión muestrea una distribución multimodal (rúbrica: 1); el paper la muestra con clusters en Fig. 3",
+    "5": "el componente terminal (binario) se redondea con umbral 0.5 (App. A) pero el resto de la transición es continuo; se codifica 0 por el locus mayoritario, con duda menor",
+    "6": "na: sin comparaciones exactas en el algoritmo"
+   }
+  },
+  {
+   "id": "lu2023synther_vae",
+   "descripcion": "TVAE (Xu et al. [76]) como generador de transiciones, hiperparámetros afinados con 30 pruebas (Sec. 3.1, App. B.1, Tabla 6).",
+   "locus": "transiciones",
+   "bits": "000?00",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: sin cuello de bits declarado (KL gaussiano estándar, no presentado como control de capacidad)",
+    "2": "na: floats",
+    "3": "VAE: reconstrucción y KL gaussiano = regresión (0)",
+    "4": "el paper no dice si la distribución muestreada es multimodal; la rúbrica no fija una regla para VAE (sí para GAN, por analogía): no decidible",
+    "5": "na: salida continua",
+    "6": "na"
+   }
+  },
+  {
+   "id": "lu2023synther_gan",
+   "descripcion": "CTGAN (Xu et al. [76]) como generador de transiciones, hiperparámetros afinados con 30 pruebas (Sec. 3.1, App. B.1, Tabla 7).",
+   "locus": "transiciones",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: sin cuello de bits declarado",
+    "2": "na: floats",
+    "3": "pérdida adversaria, no CE sobre un conjunto finito (rúbrica: 0)",
+    "4": "muestreo de ruido: rúbrica de GAN fija 1 por analogía con difusión; el paper no habla de multimodalidad. Analogía anotada",
+    "5": "na: salida continua",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "lu2023synther_c1",
+   "eje": "piezas",
+   "a": "lu2023synther_vae",
+   "b": "lu2023synther_difusion",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "halfcheetah medium-replay (D4RL), 5M muestras sintéticas, 8 semillas",
+   "dominio": "RL offline con datos sintéticos",
+   "metrica": "retorno de evaluación, TD3+BC (más es mejor)",
+   "valor_a": "27.1±2.1",
+   "valor_b": "45.9±0.9",
+   "resultado": "b mejor que a",
+   "magnitud": "+18.8",
+   "ubicacion": "Tabla 1, Sec. 3.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+    "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+    "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+    "un solo dataset (halfcheetah medium-replay)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Marginal / Correlation (fidelidad): difusión 0.989 / 0.998; VAE 0.942 / 0.979; GAN 0.959 / 0.981 (Tabla 1). Distancia entre bits: 0 o 1 según el bit 4 del VAE."
+  },
+  {
+   "id": "lu2023synther_c2",
+   "eje": "piezas",
+   "a": "lu2023synther_vae",
+   "b": "lu2023synther_difusion",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "halfcheetah medium-replay (D4RL), 5M muestras sintéticas, 8 semillas",
+   "dominio": "RL offline con datos sintéticos",
+   "metrica": "retorno de evaluación, IQL (más es mejor)",
+   "valor_a": "15.2±2.2",
+   "valor_b": "46.6±0.2",
+   "resultado": "b mejor que a",
+   "magnitud": "+31.4",
+   "ubicacion": "Tabla 1, Sec. 3.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+    "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+    "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+    "un solo dataset (halfcheetah medium-replay)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Marginal / Correlation (fidelidad): difusión 0.989 / 0.998; VAE 0.942 / 0.979; GAN 0.959 / 0.981 (Tabla 1). Distancia entre bits: 0 o 1 según el bit 4 del VAE."
+  },
+  {
+   "id": "lu2023synther_c3",
+   "eje": "piezas",
+   "a": "lu2023synther_gan",
+   "b": "lu2023synther_difusion",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "halfcheetah medium-replay (D4RL), 5M muestras sintéticas, 8 semillas",
+   "dominio": "RL offline con datos sintéticos",
+   "metrica": "retorno de evaluación, TD3+BC (más es mejor)",
+   "valor_a": "24.3±1.9",
+   "valor_b": "45.9±0.9",
+   "resultado": "b mejor que a",
+   "magnitud": "+21.6",
+   "ubicacion": "Tabla 1, Sec. 3.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+    "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+    "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+    "un solo dataset (halfcheetah medium-replay)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Marginal / Correlation (fidelidad): difusión 0.989 / 0.998; VAE 0.942 / 0.979; GAN 0.959 / 0.981 (Tabla 1). Distancia de bits 0 con GAN (solo confusores)."
+  },
+  {
+   "id": "lu2023synther_c4",
+   "eje": "piezas",
+   "a": "lu2023synther_gan",
+   "b": "lu2023synther_difusion",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "halfcheetah medium-replay (D4RL), 5M muestras sintéticas, 8 semillas",
+   "dominio": "RL offline con datos sintéticos",
+   "metrica": "retorno de evaluación, IQL (más es mejor)",
+   "valor_a": "15.9±2.4",
+   "valor_b": "46.6±0.2",
+   "resultado": "b mejor que a",
+   "magnitud": "+30.7",
+   "ubicacion": "Tabla 1, Sec. 3.1",
+   "solo_figura": false,
+   "confusores": [
+    "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+    "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+    "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+    "un solo dataset (halfcheetah medium-replay)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Marginal / Correlation (fidelidad): difusión 0.989 / 0.998; VAE 0.942 / 0.979; GAN 0.959 / 0.981 (Tabla 1). Distancia de bits 0 con GAN (solo confusores)."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "difusión EDM (denoiser MLP residual) entrenada con las transiciones reales; produce transiciones (s,a,r,s',d) nuevas desde ruido (Sec. 3, App. A-B)",
+   "sueño": "transición sintética (s,a,r,s',d) generada de una vez, sin despliegue temporal (Sec. 3, Sec. 5); en el online se mezcla con transiciones reales a razón r = 0.5 (Sec. 3.2)",
+   "aprendiz": [
+    "agente RL: política y funciones Q/valor (TD3+BC, IQL, EDAC, SAC, DrQ+BC, BC), D3 actuar (Sec. 4)",
+    "en el caso de píxeles solo las capas fc de actor y crítico sobre encoder congelado (App. F)"
+   ],
+   "vigilia": "entrenamiento de la difusión con datos reales (dataset offline o buffer Dreal); en el online, además, la recolección en el entorno (Algoritmo 1, líneas 4-5). El generador es aprendiz de la vigilia, no del sueño",
+   "ciclo": "Offline: entrenar la difusión (100K pasos), muestrear 5M transiciones y entrenar el agente solo con ellas (Sec. 3.1, 4.1). Online: Algoritmo 1: recolectar, actualizar la difusión con Dreal, generar a Dsynthetic y entrenar π con Dreal ∪ Dsynthetic a razón r; la difusión se re-entrena cada 10K pasos (App. D.2). No hay una fase de sueño separada en tiempo de la vigilia en el caso online."
+  },
+  "variantes": [
+   {
+    "id": "synther_offline",
+    "descripcion": "SynthER offline: difusión entrenada en el dataset, 5M transiciones sintéticas, agente entrenado solo con ellas (Sec. 3.1, 4.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.989, Correlation 0.998 (Tabla 1, halfcheetah medium-replay)",
+    "sueños": [
+     {
+      "nombre": "replay sintético offline",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M transiciones sintéticas por dataset (originales de 100K a 2M); el agente se entrena exclusivamente con sintéticas (Sec. 4.1); valor de r no reportado para offline",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "original_offline",
+    "descripcion": "Control: el mismo algoritmo offline (TD3+BC, IQL, EDAC) entrenado con el dataset original, sin generador (cifras base de CORL, App. D).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na (sin generador)",
+    "sueños": []
+   },
+   {
+    "id": "vae_offline",
+    "descripcion": "SynthER offline con TVAE como generador (Sec. 3.1, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.942, Correlation 0.979 (Tabla 1)",
+    "sueños": [
+     {
+      "nombre": "replay sintético offline (TVAE)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M muestras del modelo (Tabla 1)",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "gan_offline",
+    "descripcion": "SynthER offline con CTGAN como generador (Sec. 3.1, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.959, Correlation 0.981 (Tabla 1)",
+    "sueños": [
+     {
+      "nombre": "replay sintético offline (CTGAN)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M muestras del modelo (Tabla 1)",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "synther_5050",
+    "descripcion": "Entrenamiento offline con mezcla 50-50 real y sintético: tantas muestras sintéticas como reales (App. E.2, Tabla 12).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.989, Correlation 0.998 (Tabla 1; generador igual, halfcheetah medium-replay)",
+    "sueños": [
+     {
+      "nombre": "replay mezcla offline",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50-50: tantas sintéticas como datos reales (App. E.2)",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "libre solo para la parte generada; la real no tiene ancla (na)",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal",
+       "D1": "mezcla real_guardada (datos del dataset) y generada, 1:1 (App. E.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "original_largenet",
+    "descripcion": "TD3+BC con red mayor (3 capas, ancho 512, lote 1024; ≈6× parámetros) sobre datos originales (Sec. 4.1.2, Tabla 3).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "synther_largenet",
+    "descripcion": "TD3+BC con la misma red mayor, entrenado con datos de SynthER (Sec. 4.1.2, Tabla 3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.989, Correlation 0.998 (Tabla 1, halfcheetah medium-replay)",
+    "sueños": [
+     {
+      "nombre": "replay sintético offline, red mayor",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M transiciones sintéticas por dataset (originales de 100K a 2M); el agente se entrena exclusivamente con sintéticas (Sec. 4.1); valor de r no reportado para offline",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "original_latent",
+    "descripcion": "DrQ+BC y BC sobre V-D4RL con datos originales (Sec. 4.3, Tabla 4).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "synther_latent",
+    "descripcion": "SynthER en el espacio latente (207 dim. en cheetah) de un encoder CNN congelado; se reentrenan solo las capas totalmente conectadas con datos sintéticos (Sec. 4.3, App. F).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no reportada para latentes",
+    "sueños": [
+     {
+      "nombre": "replay sintético latente",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M transiciones latentes por dataset (Sec. 4.3)",
+       "frecuencia": "dos etapas: primero el algoritmo original con datos originales (encoder y trunks congelados) y luego solo las capas fc con sintéticos (App. F)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal",
+       "D3": "el aprendiz de este sueño son solo las capas fc de actor y crítico (App. F)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "latent_actor_only",
+    "descripcion": "Ablación de representación: rasgos latentes solo del actor para actor y crítico (App. F.1, Tabla 13).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no reportada",
+    "sueños": [
+     {
+      "nombre": "replay sintético latente (solo actor)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M latentes (Sec. 4.3)",
+       "frecuencia": "igual que synther_latent"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "latent_critic_only",
+    "descripcion": "Ablación de representación: rasgos latentes solo del crítico para actor y crítico (App. F.1, Tabla 13).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no reportada",
+    "sueños": [
+     {
+      "nombre": "replay sintético latente (solo crítico)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5M latentes (Sec. 4.3)",
+       "frecuencia": "igual que synther_latent"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rad_offline",
+    "descripcion": "Aumentación explícita: ruido gaussiano aditivo ε ~ N(0, 0.1) sobre s_t y s_{t+1} (RAD), sobre datasets reducidos (Sec. 4.1.1, App. D.1).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na (transformación fija, no sale de un modelo)",
+    "sueños": []
+   },
+   {
+    "id": "synther_offline_dosis_baja",
+    "descripcion": "SynthER offline con menos muestras sintéticas, en 10 niveles log-uniformes de 50K a 5M (App. C.1, Figura 9); valores individuales solo en la figura.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Marginal 0.989, Correlation 0.998 (Tabla 1, halfcheetah medium-replay)",
+    "sueños": [
+     {
+      "nombre": "replay sintético offline, dosis variable",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "de 50K a 5M muestras, 10 niveles log-uniformes (App. C.1)",
+       "frecuencia": "el generador se entrena (100K pasos) y se muestrea antes de entrenar el agente; no hay alternancia reportada (Sec. 3.1, 4.1, App. B.2)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sac_utd1",
+    "descripcion": "SAC con UTD = 1, sin datos sintéticos (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "redq",
+    "descripcion": "REDQ: SAC con ensamble de 10 Q y subconjunto aleatorio, UTD = 20, sin datos sintéticos (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "synther_online",
+    "descripcion": "SAC (SynthER): SAC con UTD = 20 más muestras sintéticas de una difusión re-entrenada en línea (Sec. 3.2, 4.2, Algoritmo 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no reportada para el caso online",
+    "sueños": [
+     {
+      "nombre": "replay sintético online",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1M muestras nuevas por cada 10K reales recolectadas; razón real:sintético r = 0.5 (Sec. 4.2, 3.2); UTD = 20",
+       "frecuencia": "la difusión se re-entrena cada 10K pasos online y genera 1M transiciones cada vez (App. D.2, Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "SynthER sintetiza transiciones «without the need to start from a real state» (Sec. 5): libre; no se condiciona a ningún dato real concreto",
+       "D4": "el agente (TD3+BC, IQL, EDAC, SAC, DrQ+BC) se entrena con las transiciones generadas, incluida la recompensa generada, con su pérdida habitual: señal de un valor/recompensa aprendidos. El paper no da el nombre de la señal; podría leerse también como autosupervisada",
+       "D6": "transición a transición (Sec. 5: «operates at the transition level»); sin despliegue temporal"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lu2023synther_m1",
+    "eje_b": "sueño",
+    "a": "vae_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "fidelidad: VAE (Marginal 0.942, Correlation 0.979) → difusión (Marginal 0.989, Correlation 0.998)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah medium-replay (D4RL), TD3+BC, 5M muestras sintéticas, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final, TD3+BC",
+    "valor_a": "27.1±2.1",
+    "valor_b": "45.9±0.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+     "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+     "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+     "un solo dataset (halfcheetah medium-replay)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.1 (p. 4): «we hypothesize a large part of the failure of prior methods [34, 51] is due to a weaker generative model»",
+    "nota": "Cambia la familia del generador (no solo su calidad), por eso ablacion_multiple. Misma tabla que las comparaciones A c1-c4."
+   },
+   {
+    "id": "lu2023synther_m2",
+    "eje_b": "sueño",
+    "a": "vae_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "fidelidad: VAE (Marginal 0.942, Correlation 0.979) → difusión (Marginal 0.989, Correlation 0.998)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah medium-replay (D4RL), IQL, 5M muestras sintéticas, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final, IQL",
+    "valor_a": "15.2±2.2",
+    "valor_b": "46.6±0.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+     "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+     "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+     "un solo dataset (halfcheetah medium-replay)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.1 (p. 4): «we hypothesize a large part of the failure of prior methods [34, 51] is due to a weaker generative model»",
+    "nota": "Cambia la familia del generador (no solo su calidad), por eso ablacion_multiple. Misma tabla que las comparaciones A c1-c4."
+   },
+   {
+    "id": "lu2023synther_m3",
+    "eje_b": "sueño",
+    "a": "gan_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "fidelidad: GAN (Marginal 0.959, Correlation 0.981) → difusión (Marginal 0.989, Correlation 0.998)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah medium-replay (D4RL), TD3+BC, 5M muestras sintéticas, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final, TD3+BC",
+    "valor_a": "24.3±1.9",
+    "valor_b": "45.9±0.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+     "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+     "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+     "un solo dataset (halfcheetah medium-replay)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.1 (p. 4): «we hypothesize a large part of the failure of prior methods [34, 51] is due to a weaker generative model»",
+    "nota": "Cambia la familia del generador (no solo su calidad), por eso ablacion_multiple. Misma tabla que las comparaciones A c1-c4."
+   },
+   {
+    "id": "lu2023synther_m4",
+    "eje_b": "sueño",
+    "a": "gan_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "fidelidad: GAN (Marginal 0.959, Correlation 0.981) → difusión (Marginal 0.989, Correlation 0.998)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah medium-replay (D4RL), IQL, 5M muestras sintéticas, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final, IQL",
+    "valor_a": "15.9±2.4",
+    "valor_b": "46.6±0.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (difusión frente a VAE/GAN)",
+     "hiperparámetros: TVAE y CTGAN afinados con 30 pruebas y valores por defecto (App. B.1); difusión con configuración propia",
+     "5M muestras de cada modelo, pero el paper no dice que iguale las actualizaciones del agente",
+     "un solo dataset (halfcheetah medium-replay)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.1 (p. 4): «we hypothesize a large part of the failure of prior methods [34, 51] is due to a weaker generative model»",
+    "nota": "Cambia la familia del generador (no solo su calidad), por eso ablacion_multiple. Misma tabla que las comparaciones A c1-c4."
+   },
+   {
+    "id": "lu2023synther_m5",
+    "eje_b": "sueño",
+    "a": "original_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL (halfcheetah, walker2d, hopper; 12 datasets, EDAC 9), TD3+BC, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción, TD3+BC",
+    "valor_a": "59.0±4.9",
+    "valor_b": "60.0±5.1",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: el agente recibe datos externos directamente y no hay generador (apagar el sueño quita la fuente que el agente consume)",
+     "cifras base de CORL, no entrenadas por los autores en el mismo montaje (App. D)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1 (p. 5): los datasets D4RL «are at least 1M in size and are already sufficiently large» y se reproduce el rendimiento original; la mejora en maze2d se atribuye a «less overfitting and increased stability»",
+    "nota": "Decisión de criterio: el control con datos reales se codifica D0 = no (no se presenta como sueño); alternativa D1: generada → real_guardada. Los promedios maze (TD3+BC 62.0±28.2 / 65.1±29.7; IQL 40.9±8.3 / 45.6±2.9; EDAC 82.6±12.6 / 102.9±17.1) no se registran. El paper dice que en maze2d las cifras originales difieren de las de «best» de CORL (Sec. 4.1)."
+   },
+   {
+    "id": "lu2023synther_m6",
+    "eje_b": "sueño",
+    "a": "original_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL (halfcheetah, walker2d, hopper; 12 datasets, EDAC 9), IQL, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción, IQL",
+    "valor_a": "62.1±3.5",
+    "valor_b": "63.7±3.5",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: el agente recibe datos externos directamente y no hay generador (apagar el sueño quita la fuente que el agente consume)",
+     "cifras base de CORL, no entrenadas por los autores en el mismo montaje (App. D)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1 (p. 5): los datasets D4RL «are at least 1M in size and are already sufficiently large» y se reproduce el rendimiento original; la mejora en maze2d se atribuye a «less overfitting and increased stability»",
+    "nota": "Decisión de criterio: el control con datos reales se codifica D0 = no (no se presenta como sueño); alternativa D1: generada → real_guardada. Los promedios maze (TD3+BC 62.0±28.2 / 65.1±29.7; IQL 40.9±8.3 / 45.6±2.9; EDAC 82.6±12.6 / 102.9±17.1) no se registran. El paper dice que en maze2d las cifras originales difieren de las de «best» de CORL (Sec. 4.1)."
+   },
+   {
+    "id": "lu2023synther_m7",
+    "eje_b": "sueño",
+    "a": "original_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL (halfcheetah, walker2d, hopper; 12 datasets, EDAC 9), EDAC, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción, EDAC",
+    "valor_a": "92.9±2.4",
+    "valor_b": "92.6±2.1",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: el agente recibe datos externos directamente y no hay generador (apagar el sueño quita la fuente que el agente consume)",
+     "cifras base de CORL, no entrenadas por los autores en el mismo montaje (App. D)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1 (p. 5): los datasets D4RL «are at least 1M in size and are already sufficiently large» y se reproduce el rendimiento original; la mejora en maze2d se atribuye a «less overfitting and increased stability»",
+    "nota": "Decisión de criterio: el control con datos reales se codifica D0 = no (no se presenta como sueño); alternativa D1: generada → real_guardada. Los promedios maze (TD3+BC 62.0±28.2 / 65.1±29.7; IQL 40.9±8.3 / 45.6±2.9; EDAC 82.6±12.6 / 102.9±17.1) no se registran. El paper dice que en maze2d las cifras originales difieren de las de «best» de CORL (Sec. 4.1)."
+   },
+   {
+    "id": "lu2023synther_m8",
+    "eje_b": "sueño",
+    "a": "original_largenet",
+    "b": "synther_largenet",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL, TD3+BC con red mayor, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción",
+    "valor_a": "59.5±5.5",
+    "valor_b": "65.9±3.7",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: datos reales frente a generador",
+     "red y lote iguales en ambos (3 capas, ancho 512, lote 1024)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1.2 (p. 7): «the bottleneck in the algorithm lies in the representation capability of the neural network and synthetic samples from SynthER enables effective training of the larger network»",
+    "nota": "Baseline de red pequeña con datos originales: 59.0±4.9 (Tabla 3); +11.7% reportado para Larger Network + SynthER sobre el baseline (Sec. 4.1.2)."
+   },
+   {
+    "id": "lu2023synther_m9",
+    "eje_b": "sueño",
+    "a": "original_latent",
+    "b": "synther_latent",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "V-D4RL walker-walk y cheetah-run (4 datasets cada uno), DrQ+BC, 6 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de 8 datasets, DrQ+BC",
+    "valor_a": "51.7±5.7",
+    "valor_b": "56.5±5.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, fila «Average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: datos reales frente a generador",
+     "SynthER reentrena solo las capas fc con sintéticos en una segunda etapa sobre encoder congelado (App. F); la etapa extra añade entrenamiento",
+     "actualizaciones_no_igualadas",
+     "por dataset los resultados son mixtos (p. ej. BC walker-walk mixed 16.5±4.3 → 12.3±3.6)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 8): los datasets V-D4RL «are smaller than the D4RL equivalents with a base size of 100K, we would expect synthetic data to be beneficial»",
+    "nota": "El paper reporta +9.5% de ganancia y la llama estadísticamente significativa (Sec. 4.3)."
+   },
+   {
+    "id": "lu2023synther_m10",
+    "eje_b": "sueño",
+    "a": "original_latent",
+    "b": "synther_latent",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "V-D4RL walker-walk y cheetah-run (4 datasets cada uno), BC, 6 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de 8 datasets, BC",
+    "valor_a": "49.8±4.2",
+    "valor_b": "53.2±4.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, fila «Average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: datos reales frente a generador",
+     "SynthER reentrena solo las capas fc con sintéticos en una segunda etapa sobre encoder congelado (App. F); la etapa extra añade entrenamiento",
+     "actualizaciones_no_igualadas",
+     "por dataset los resultados son mixtos (p. ej. BC walker-walk mixed 16.5±4.3 → 12.3±3.6)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 8): los datasets V-D4RL «are smaller than the D4RL equivalents with a base size of 100K, we would expect synthetic data to be beneficial»",
+    "nota": "El paper reporta +6.8% de ganancia y la llama estadísticamente significativa (Sec. 4.3)."
+   },
+   {
+    "id": "lu2023synther_m11",
+    "eje_b": "sueño",
+    "a": "synther_offline",
+    "b": "synther_5050",
+    "mecanismo": [
+     "D1: generada → mezcla"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL, TD3+BC, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción, TD3+BC",
+    "valor_a": "60.0±5.1",
+    "valor_b": "59.2±3.7",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 12, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 5M solo sintéticas frente a tantas sintéticas como reales (App. E.2)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. E.2 (p. 21): se confirma que sintético y real «are compatible with each other»; no se espera mejora porque los datasets D4RL ya son grandes",
+    "nota": "Original en la misma tabla: TD3+BC 59.0±4.9, IQL 62.1±3.5."
+   },
+   {
+    "id": "lu2023synther_m12",
+    "eje_b": "sueño",
+    "a": "synther_offline",
+    "b": "synther_5050",
+    "mecanismo": [
+     "D1: generada → mezcla"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "promedio de locomoción D4RL, IQL, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final, promedio de locomoción, IQL",
+    "valor_a": "63.7±3.5",
+    "valor_b": "62.7±5.1",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 12, fila «locomotion average»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 5M solo sintéticas frente a tantas sintéticas como reales (App. E.2)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. E.2 (p. 21): se confirma que sintético y real «are compatible with each other»; no se espera mejora porque los datasets D4RL ya son grandes",
+    "nota": "Original en la misma tabla: TD3+BC 59.0±4.9, IQL 62.1±3.5."
+   },
+   {
+    "id": "lu2023synther_m13",
+    "eje_b": "sueño",
+    "a": "original_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d (medium, medium-replay, medium-expert) submuestreados de ≈20K a ≈200K transiciones, TD3+BC e IQL, 8 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final frente a nivel de submuestreo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (paneles TD3+BC e IQL), Sec. 4.1.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la vigilia también cambia: el agente recibe datos externos directamente y no hay generador (apagar el sueño quita la fuente que el agente consume)",
+     "el dataset submuestreado se sube a 5M muestras sintéticas",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1.1 (p. 6): SynthER genera muestras «far more consistent with the true environment dynamics» y diversas, con lo que se obtiene generalización (Figura 5)",
+    "nota": "Texto: «for all datasets, SynthER leads to a significant gain in performance» (Sec. 4.1.1); «close to the original levels of performance on walker2d-medium-expert starting from only 3% of the original data»."
+   },
+   {
+    "id": "lu2023synther_m14",
+    "eje_b": "sistema",
+    "a": "rad_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d submuestreado, TD3+BC e IQL, 8 semillas (y Figura 1a: IQL, walker2d medium-replay al 15%, frente a ruido aditivo, multiplicativo y de dinámica)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado final frente a nivel de submuestreo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 y Figura 1a, Sec. 4.1.1",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "RAD es una transformación fija, no un sueño (rúbrica v2, sección 0): el contraste es sueño frente a aumentación explícita",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1.1 (p. 6-7): las muestras de SynthER están más lejos del dataset pero son más coherentes con la dinámica real que las aumentaciones (Figura 5)",
+    "nota": "Texto: SynthER «vastly improves on explicit data augmentation approaches» (Sec. 4.1.1)."
+   },
+   {
+    "id": "lu2023synther_m15",
+    "eje_b": "sueño",
+    "a": "sac_utd1",
+    "b": "synther_online",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "3 tareas DMC (cheetah-run, quadruped-walk, reacher-hard; 200K pasos) y 3 de Gym (walker2d, halfcheetah, hopper; 100K pasos), 6 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno de evaluación frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6 y Figura 1b, Sec. 4.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "UTD 20 frente a 1: SynthER permite subir el UTD y el baseline SAC lo mantiene en 1",
+     "actualizaciones_no_igualadas",
+     "presupuesto de entorno igual (200K / 100K pasos)",
+     "no hay SAC con UTD = 20 sin SynthER en este paper"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2 (p. 8): SynthER «allows an agent to use an increased update-to-data ratio (UTD=20 compared to 1 for regular SAC) without any algorithmic changes»; D'Oro et al. hallaron que UTD = 20 empeora a SAC por sobreestimación y sobreajuste",
+    "nota": "El paper describe como mejora fuerte de eficiencia de muestras (pie de la Figura 6)."
+   },
+   {
+    "id": "lu2023synther_m16",
+    "eje_b": "sistema",
+    "a": "redq",
+    "b": "synther_online",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "3 tareas DMC y 3 de Gym, 6 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno de evaluación frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 6, Sec. 4.2",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: REDQ usa ensamble de 10 Q con subconjunto aleatorio; SAC (SynthER) usa SAC sin ensamble más datos sintéticos",
+     "ambos con UTD = 20",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2 (p. 8): SynthER evita «large ensembles and random subsetting» y es más rápido en reloj de pared",
+    "nota": "Texto: SAC (SynthER) «matches or outperforms REDQ on the majority of the environments», con resultados especialmente fuertes en quadruped-walk y halfcheetah-v2. Tiempo: ≈21.1 h frente a ≈22.7 h de REDQ en V100 y ≈2 h de SAC UTD = 1 (App. D.2). Registrado como mixto porque el texto dice «majority»."
+   },
+   {
+    "id": "lu2023synther_m17",
+    "eje_b": "sueño",
+    "a": "synther_offline_dosis_baja",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D8: dosis 50K–<5M → 5M (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d medium-replay, TD3+BC e IQL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado frente a número de muestras sintéticas (escala log)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 9, App. C.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. C.1 (p. 19): «performance gains with synthetic data eventually saturate», alrededor de 5M muestras",
+    "nota": "D8 es serie, no arista. Los valores por nivel no están impresos; el paper solo dice que el rendimiento satura cerca de 5M."
+   },
+   {
+    "id": "lu2023synther_m18",
+    "eje_b": "sueño",
+    "a": "original_offline",
+    "b": "synther_offline",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d (mixed, medium, medium-expert), memoria del dataset frente a parámetros del denoiser",
+    "resultado_tipo": "otro",
+    "metrica": "# de FP32 del dataset original frente a # de parámetros de difusión (compresión)",
+    "valor_a": "42M FP32 (walker2d medium)",
+    "valor_b": "6.5M parámetros → 6.5×",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5, App. A.1",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [
+     "no es un experimento de aprendizaje: es un cálculo de memoria"
+    ],
+    "control_descrito": "na",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. A.1 (p. 18): SynthER amortiza el dataset «in the number of parameters in the denoising network», a costa de velocidad de muestreo",
+    "nota": "Otras filas: mixed 12.6M FP32 → 1.9×; medium-expert 84M FP32 → 12.9× (el .txt omite los parámetros de la fila mixed; las razones son consistentes con 6.5M)."
+   },
+   {
+    "id": "lu2023synther_m19",
+    "eje_b": "sueño",
+    "a": "synther_latent",
+    "b": "latent_actor_only",
+    "mecanismo": [
+     "sin_dimension: rasgos latentes generados (actor y crítico específicos → solo actor para ambos)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "V-D4RL cheetah-run expert, DrQ+BC, 4 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final",
+    "valor_a": "52.3±7.0",
+    "valor_b": "43.5±7.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 13, App. F.1",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la representación latente es también la entrada del aprendiz (πtrunk = Qtrunk cambia lo que ve el actor)",
+     "actualizaciones_no_igualadas",
+     "4 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. F.1 (p. 22): «separate specific supervised features are essential for downstream performance»",
+    "nota": "No cabe en D0–D8: es el espacio en el que se genera el sueño, no su calidad. Candidata a dimensión nueva."
+   },
+   {
+    "id": "lu2023synther_m20",
+    "eje_b": "sueño",
+    "a": "synther_latent",
+    "b": "latent_critic_only",
+    "mecanismo": [
+     "sin_dimension: rasgos latentes generados (actor y crítico específicos → solo crítico para ambos)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "V-D4RL cheetah-run expert, DrQ+BC, 4 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de evaluación final",
+    "valor_a": "52.3±7.0",
+    "valor_b": "16.0±2.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 13, App. F.1",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la representación latente es también la entrada del aprendiz (πtrunk = Qtrunk cambia lo que ve el actor)",
+     "actualizaciones_no_igualadas",
+     "4 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "App. F.1 (p. 22): «separate specific supervised features are essential for downstream performance»",
+    "nota": "No cabe en D0–D8: es el espacio en el que se genera el sueño, no su calidad. Candidata a dimensión nueva."
+   }
+  ]
+ },
+ "notas_generales": "Nivel replay_generado (el paper no usa «sueño»; sustituye o aumenta el buffer con muestras de un generativo, y en el online mezcla en el mismo lote). Cuestión de criterio: los controles con datos reales (original_*) se codifican D0 = no; la alternativa es D1: generada → real_guardada. No se registraron los promedios maze de Tabla 2, la Tabla 10 (profundidad y residual del denoiser), la Tabla 11 (AntMaze), ni el tiempo de cómputo de App. D.2 como filas (el último queda en la nota de m11). Las cifras de Tabla 1 y Tabla 2 están copiadas del .txt y el PDF."
+}
