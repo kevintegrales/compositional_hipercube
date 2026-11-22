@@ -1,0 +1,756 @@
+{
+ "paper_id": "kidambi2020morel",
+ "titulo": "MOReL: Model-Based Offline Reinforcement Learning",
+ "enlace": "https://arxiv.org/abs/2005.05951",
+ "version_leida": "desconocida (el texto incluye resultados de D4RL añadidos a la versión de NeurIPS 2020)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "kidambi2020morel_dinamica",
+   "descripcion": "Modelo de dinámica gaussiana N(f_φ(s,a),Σ), ensemble de 4 MLP, entrenado por máxima verosimilitud sobre el dataset offline; estados continuos que se despliegan en la P-MDP (Sec. 4.2, 'Dynamics model learning'; Apéndice C.2).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo, sin cuello de botella explícito",
+    "2": "vector continuo",
+    "3": "máxima verosimilitud gaussiana (Sec. 4.2), no CE",
+    "4": "gaussiana unimodal; el ensemble solo se usa para el detector USAD, no para ramificar",
+    "5": "el estado propagado es continuo; el estado absorbente HALT es una terminación del rollout, no una proyección a una retícula de estados válidos (se anota la duda)",
+    "6": "USAD compara con umbral sobre una discrepancia de L2 (Ec. 3), tolerancia y no igualdad exacta"
+   }
+  },
+  {
+   "id": "kidambi2020morel_vigilia_dataset",
+   "descripcion": "Modelo de dinámica ajustado al dataset offline fijo (vigilia): mismas piezas que el generador; el locus es el mismo estado continuo.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo",
+    "2": "vector continuo",
+    "3": "máxima verosimilitud gaussiana",
+    "4": "gaussiana unimodal",
+    "5": "sin proyección",
+    "6": "sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo de dinámica gaussiana aprendido (ensemble de 4) que despliega la P-MDP desde estados iniciales de ρ̂0 aprendida del dataset (Alg. 1; Sec. 4.2)",
+   "sueño": "trayectorias imaginadas de longitud ≤ H en la P-MDP, truncadas en HALT con recompensa -κ cuando el ensemble discrepa (Def. 2; Apéndice C.5)",
+   "aprendiz": [
+    "política MLP(32,32) entrenada con NPG sobre el modelo (Sec. 4.2; Tabla 5)"
+   ],
+   "vigilia": "ajuste del modelo de dinámica (y del USAD) sobre el dataset offline fijo; no hay interacción con el entorno durante el entrenamiento (Alg. 1, líneas 2-3)",
+   "ciclo": "una sola pasada: ajustar el modelo, construir la P-MDP, optimizar la política en ella. No hay alternancia vigilia-sueño."
+  },
+  "variantes": [
+   {
+    "id": "kidambi2020morel_morel",
+    "descripcion": "MOReL principal: P-MDP con USAD por umbral thresh = μ_d + β·σ_d (β ajustado en pasos de 5 entre 0 y β_max); si disc(s,a) > thresh el rollout se trunca y recibe recompensa negativa grande (r_min(D) - {30,50,100,200}) (Sec. 4.2; Apéndice C.5; Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "fidelidad medida de forma indirecta: la discrepancia del ensemble señala dónde el modelo es incierto; no se mide el error real del modelo",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Filtro por discrepancia del ensemble: el rollout se trunca en la primera transición con disc > umbral y recibe castigo (Apéndice C.5). Es truncamiento y no rechazo de la trayectoria completa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_umbral_t0p1",
+    "descripcion": "MOReL con umbral = 0.1 × discD (discD = máxima discrepancia del ensemble en el dataset), penalización 0.0 y terminación de episodio al visitar regiones desconocidas, Hopper-v2, 1000 iteraciones (Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Umbral 0.1 × discD; terminación de episodio con penalización 0.0 (Tabla 7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_umbral_t0p2",
+    "descripcion": "MOReL con umbral = 0.2 × discD (discD = máxima discrepancia del ensemble en el dataset), penalización 0.0 y terminación de episodio al visitar regiones desconocidas, Hopper-v2, 1000 iteraciones (Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Umbral 0.2 × discD; terminación de episodio con penalización 0.0 (Tabla 7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_umbral_t0p5",
+    "descripcion": "MOReL con umbral = 0.5 × discD (discD = máxima discrepancia del ensemble en el dataset), penalización 0.0 y terminación de episodio al visitar regiones desconocidas, Hopper-v2, 1000 iteraciones (Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Umbral 0.5 × discD; terminación de episodio con penalización 0.0 (Tabla 7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_umbral_t1p0",
+    "descripcion": "MOReL con umbral = 1.0 × discD (discD = máxima discrepancia del ensemble en el dataset), penalización 0.0 y terminación de episodio al visitar regiones desconocidas, Hopper-v2, 1000 iteraciones (Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Umbral 1.0 × discD; terminación de episodio con penalización 0.0 (Tabla 7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_umbral_t5p0",
+    "descripcion": "MOReL con umbral = 5.0 × discD (discD = máxima discrepancia del ensemble en el dataset), penalización 0.0 y terminación de episodio al visitar regiones desconocidas, Hopper-v2, 1000 iteraciones (Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Umbral 5.0 × discD; terminación de episodio con penalización 0.0 (Tabla 7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_naive",
+    "descripcion": "MBRL ingenuo: mismo modelo de dinámica y NPG, sin USAD ni P-MDP (sin truncamiento ni castigo) (Sec. 5, 'Importance of Pessimistic MDP'; Tabla 7 fila 'Naive-MBRL').",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_morel_random",
+    "descripcion": "MOReL con dataset Pure-random (política de registro aleatoria sin entrenar); 5 semillas (Tabla 3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Mismo filtro de MOReL (Apéndice C.5)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kidambi2020morel_morel_partial",
+    "descripcion": "MOReL con dataset Pure-partial (política de registro parcialmente entrenada); 5 semillas (Tabla 3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts imaginados en la P-MDP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "400 (Hopper-v2, Walker2d-v2) o 500 (Ant-v2, HalfCheetah-v2) (Tabla 4; Apéndice C.1)",
+       "cierre": "truncado"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "trayectorias por gradiente de NPG: Hopper 50, HalfCheetah 40, Ant 200, Walker 100; # actualizaciones: Hopper 500, HalfCheetah 2500, Ant 1000, Walker 1000 (Tabla 5); en Tabla 7 se entrena 1000 iteraciones",
+       "frecuencia": "una sola fase de planificación en el modelo tras ajustar el modelo; no hay alternancia con interacción con el entorno (Algoritmo 1)"
+      },
+      "dudas": {
+       "D2": "los estados iniciales salen de ρ̂0 aprendida del dataset (Sec. 3 y Alg. 1); se codifica anclado_real por ser distribución empírica de estados reales",
+       "D4": "la recompensa r es conocida y se usa en M̂ (Sec. 3: 'we assume the reward function r is known'); no hay crítico aprendido descrito en el texto. Se codifica recompensa_tarea; el paper no describe el baseline de NPG",
+       "D6": "cierre truncado: el texto no menciona un valor que cierre el horizonte; la P-MDP añade -κ al truncar en HALT",
+       "D7": "Mismo filtro de MOReL (Apéndice C.5)."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "kidambi2020morel_m1",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_naive",
+    "b": "kidambi2020morel_umbral_t1p0",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, 1000 iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política en el MDP verdadero (promedio de las últimas 100 iteraciones de 1000; sin ± ni número de semillas)",
+    "valor_a": "2809.66",
+    "valor_b": "3595.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, filas 'Naive-MBRL' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el filtro viene acoplado a terminación de episodio y penalización 0.0",
+     "sin varianza ni semillas reportadas",
+     "umbral ajustado en el dataset (discD)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Diferencia: +785.94 (3595.60 - 2809.66). En P-MDP el valor es 3543.23 (umbral 1.0) y 3656.08 (naive) (misma tabla). El paper no dice si Table 7 usa una semilla."
+   },
+   {
+    "id": "kidambi2020morel_m2",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_umbral_t0p1",
+    "b": "kidambi2020morel_umbral_t1p0",
+    "mecanismo": [
+     "sin_dimension: rigor del filtro de D7 (umbral 0.1 × discD → 1.0 × discD); D7 sigue siendo filtro en ambos lados"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, 1000 iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política en el MDP verdadero (promedio de las últimas 100 iteraciones de 1000; sin ± ni número de semillas)",
+    "valor_a": "2082.21",
+    "valor_b": "3595.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, filas '0.1 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "sin varianza ni semillas reportadas",
+     "el rigor del umbral cambia también cuánto del rollout sobrevive (dosis efectiva de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Barrido de rigor del filtro (serie); el óptimo es intermedio (1.0 × discD); 5.0 × discD ya cae por debajo. Candidata a serie y no a arista."
+   },
+   {
+    "id": "kidambi2020morel_m3",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_umbral_t0p2",
+    "b": "kidambi2020morel_umbral_t1p0",
+    "mecanismo": [
+     "sin_dimension: rigor del filtro de D7 (umbral 0.2 × discD → 1.0 × discD); D7 sigue siendo filtro en ambos lados"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, 1000 iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política en el MDP verdadero (promedio de las últimas 100 iteraciones de 1000; sin ± ni número de semillas)",
+    "valor_a": "3244.48",
+    "valor_b": "3595.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, filas '0.2 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "sin varianza ni semillas reportadas",
+     "el rigor del umbral cambia también cuánto del rollout sobrevive (dosis efectiva de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Barrido de rigor del filtro (serie); el óptimo es intermedio (1.0 × discD); 5.0 × discD ya cae por debajo. Candidata a serie y no a arista."
+   },
+   {
+    "id": "kidambi2020morel_m4",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_umbral_t0p5",
+    "b": "kidambi2020morel_umbral_t1p0",
+    "mecanismo": [
+     "sin_dimension: rigor del filtro de D7 (umbral 0.5 × discD → 1.0 × discD); D7 sigue siendo filtro en ambos lados"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, 1000 iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política en el MDP verdadero (promedio de las últimas 100 iteraciones de 1000; sin ± ni número de semillas)",
+    "valor_a": "3359.66",
+    "valor_b": "3595.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, filas '0.5 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "sin varianza ni semillas reportadas",
+     "el rigor del umbral cambia también cuánto del rollout sobrevive (dosis efectiva de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Barrido de rigor del filtro (serie); el óptimo es intermedio (1.0 × discD); 5.0 × discD ya cae por debajo. Candidata a serie y no a arista."
+   },
+   {
+    "id": "kidambi2020morel_m5",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_umbral_t5p0",
+    "b": "kidambi2020morel_umbral_t1p0",
+    "mecanismo": [
+     "sin_dimension: rigor del filtro de D7 (umbral 5.0 × discD → 1.0 × discD); D7 sigue siendo filtro en ambos lados"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, 1000 iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política en el MDP verdadero (promedio de las últimas 100 iteraciones de 1000; sin ± ni número de semillas)",
+    "valor_a": "3027.59",
+    "valor_b": "3595.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, filas '5.0 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "sin varianza ni semillas reportadas",
+     "el rigor del umbral cambia también cuánto del rollout sobrevive (dosis efectiva de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Barrido de rigor del filtro (serie); el óptimo es intermedio (1.0 × discD); 5.0 × discD ya cae por debajo. Candidata a serie y no a arista."
+   },
+   {
+    "id": "kidambi2020morel_m6",
+    "eje_b": "sueño",
+    "a": "kidambi2020morel_naive",
+    "b": "kidambi2020morel_morel",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, HalfCheetah-v2, Ant-v2, Walker2d-v2, dataset Pure-partial; curvas de retorno real frente a iteraciones de NPG",
+    "resultado_tipo": "otro",
+    "metrica": "estabilidad de la curva de aprendizaje del retorno en el entorno real (cualitativa)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 y texto 'Importance of Pessimistic MDP' (Sec. 5); Figura 6 (Apéndice C.6)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el naive no tiene castigo -κ ni terminación",
+     "β de MOReL ajustado con rollouts del entorno real (Apéndice C.2)",
+     "semillas: 5"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin pesimismo el modelo se sobreexplota fuera de los datos; con demasiado pesimismo la optimización en la P-MDP se vuelve difícil; un nivel intermedio es el mejor (Apéndice C.7, observación 1; Sec. 5 'Importance of Pessimistic MDP').",
+    "nota": "Texto: el MBRL ingenuo 'already works well, achieving results comparable to prior algorithms like BCQ and BEAR', pero con degradación tras unos cientos de pasos; MOReL es estable y casi monótono. No hay cifras."
+   },
+   {
+    "id": "kidambi2020morel_m7",
+    "eje_b": "vigilia",
+    "a": "kidambi2020morel_morel_random",
+    "b": "kidambi2020morel_morel_partial",
+    "mecanismo": [
+     "sin_dimension: calidad de los datos de vigilia (política de registro aleatoria → parcialmente entrenada); ninguna D del sueño cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-v2, dataset Pure",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política aprendida por MOReL (5 semillas)",
+    "valor_a": "2354 ± 443",
+    "valor_b": "3642 ± 54",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (fila Hopper-v2) y Sec. 5 'Quality of logging policy'",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cambia el dataset: cobertura y calidad de los datos, no el sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El valor de la política de registro es decisivo: la cobertura del soporte limita lo que puede lograr cualquier algoritmo offline (Sec. 5 'Quality of logging policy'; Proposición 4).",
+    "nota": "Contraste de la vigilia; se guarda aparte y no entra al mapa."
+   },
+   {
+    "id": "kidambi2020morel_m8",
+    "eje_b": "vigilia",
+    "a": "kidambi2020morel_morel_random",
+    "b": "kidambi2020morel_morel_partial",
+    "mecanismo": [
+     "sin_dimension: calidad de los datos de vigilia (política de registro aleatoria → parcialmente entrenada); ninguna D del sueño cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "HalfCheetah-v2, dataset Pure",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política aprendida por MOReL (5 semillas)",
+    "valor_a": "2698 ± 230",
+    "valor_b": "6028 ± 192",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (fila HalfCheetah-v2) y Sec. 5 'Quality of logging policy'",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cambia el dataset: cobertura y calidad de los datos, no el sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El valor de la política de registro es decisivo: la cobertura del soporte limita lo que puede lograr cualquier algoritmo offline (Sec. 5 'Quality of logging policy'; Proposición 4).",
+    "nota": "Contraste de la vigilia; se guarda aparte y no entra al mapa."
+   },
+   {
+    "id": "kidambi2020morel_m9",
+    "eje_b": "vigilia",
+    "a": "kidambi2020morel_morel_random",
+    "b": "kidambi2020morel_morel_partial",
+    "mecanismo": [
+     "sin_dimension: calidad de los datos de vigilia (política de registro aleatoria → parcialmente entrenada); ninguna D del sueño cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker2d-v2, dataset Pure",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política aprendida por MOReL (5 semillas)",
+    "valor_a": "1290 ± 325",
+    "valor_b": "3709 ± 159",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (fila Walker2d-v2) y Sec. 5 'Quality of logging policy'",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cambia el dataset: cobertura y calidad de los datos, no el sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El valor de la política de registro es decisivo: la cobertura del soporte limita lo que puede lograr cualquier algoritmo offline (Sec. 5 'Quality of logging policy'; Proposición 4).",
+    "nota": "Contraste de la vigilia; se guarda aparte y no entra al mapa."
+   },
+   {
+    "id": "kidambi2020morel_m10",
+    "eje_b": "vigilia",
+    "a": "kidambi2020morel_morel_random",
+    "b": "kidambi2020morel_morel_partial",
+    "mecanismo": [
+     "sin_dimension: calidad de los datos de vigilia (política de registro aleatoria → parcialmente entrenada); ninguna D del sueño cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Ant-v2, dataset Pure",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "valor de la política aprendida por MOReL (5 semillas)",
+    "valor_a": "1001 ± 3",
+    "valor_b": "3663 ± 247",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (fila Ant-v2) y Sec. 5 'Quality of logging policy'",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cambia el dataset: cobertura y calidad de los datos, no el sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El valor de la política de registro es decisivo: la cobertura del soporte limita lo que puede lograr cualquier algoritmo offline (Sec. 5 'Quality of logging policy'; Proposición 4).",
+    "nota": "Contraste de la vigilia; se guarda aparte y no entra al mapa."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera: no hay alternancia ni vigilia con interacción (RL offline); el aprendiz solo se entrena con rollouts imaginados, con estados iniciales del dataset, así que cumple la definición de sueño por imaginación, pero la vigilia es un dataset estático. Tarea A: no hay comparación de bits (todo es 000000 en el locus estado); el contraste de Tabla 7 cambia solo el rigor de un filtro (D7). No se registran las comparaciones entre sistemas (Tabla 1, Tabla 2, MOReL frente a BCQ, BEAR, MOPO, CQL). La figura 4 (valor en P-MDP frente a entorno) no es contraste de dimensiones. La Tabla 7 usa penalización 0.0 con terminación de episodio, distinta de la configuración principal (r_min(D) - κ, umbral μ+βσ)."
+}
