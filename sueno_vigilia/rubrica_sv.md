@@ -133,6 +133,7 @@ D0 y D5 son **del sistema**; D1–D4, D6 y D7 son **de cada sueño**; D8 se regi
 - `recompensa_tarea`: una evaluación externa o de la tarea decide qué sueños sirven (Behrouz et al., Ec. 5).
 - `maestro`: una copia anterior del modelo etiqueta el sueño (destilación).
 - `autosupervisada`: verosimilitud, reconstrucción o predicción del propio sueño, sin etiqueta externa.
+- `etiqueta_real`: el dato soñado es real guardado y trae su etiqueta original (v2.1).
 - `regla_local`: no hay pérdida; los pesos cambian con una regla local (hebbiana, STDP).
 - Si se combinan varias, se listan todas (`maestro; recompensa_tarea`).
 
@@ -292,6 +293,8 @@ Un paper puede aportar solo a la Tarea A (sin `cmo`), solo a la B (sin `comparac
   es la presencia de ese sueño, y lo marca con el nombre. No es `sin_dimension`.
 - **D3 `anticipar`** (nuevo valor): el sueño prepara al aprendiz para tareas o situaciones **futuras** que aún no
   vio (transferencia hacia adelante; dream2learn2026). Se distingue de `recordar` (pasado) e `incorporar` (lo reciente).
+- **D4 `etiqueta_real`** (nuevo valor): el sueño usa datos reales guardados con su etiqueta original (D1 =
+  `real_guardada`; WSCL entrena con CE sobre las etiquetas del conjunto auxiliar).
 - **Temperatura o ruido de lo soñado** (τ en World Models; perturbaciones del sueño). Es una manipulación de la
   calidad del sueño: va como `fidelidad: <valor a> → <valor b>` (serie), no como `sin_dimension`.
 - **D2 con ruido.** Si D1 = `ruido`, D2 = `estadistico` cuando el ruido se calibra con estadísticas de los

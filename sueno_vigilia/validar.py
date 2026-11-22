@@ -16,7 +16,7 @@ D1 = {"generada", "real_guardada", "ruido", "mezcla"}
 D2 = {"libre", "condicionado", "anclado_real", "estadistico", "mezcla"}
 D3 = {"percibir", "actuar", "recordar", "incorporar", "generar", "anticipar"}
 D4 = {"causa_conocida", "busqueda_verificada", "critico", "recompensa_tarea", "maestro",
-      "autosupervisada", "regla_local"}
+      "autosupervisada", "regla_local", "etiqueta_real"}
 D5 = {"no", "refactoriza", "comprime", "memoriza", "expande", "poda"}
 D5_OBJ = {"generador", "aprendiz", "na"}
 LONG = {"un_paso", "secuencia"}

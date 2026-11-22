@@ -18,7 +18,7 @@ DIMS = [
     ("D3", "Función del aprendiz", ["percibir", "actuar", "recordar", "incorporar", "generar", "anticipar"],
      "Para qué se entrena con el sueño: inferir causas, decidir, no olvidar, fijar lo nuevo, mejorar el generador o prepararse para lo que viene."),
     ("D4", "Señal", ["causa_conocida", "busqueda_verificada", "critico", "recompensa_tarea", "maestro",
-                     "autosupervisada", "regla_local"],
+                     "autosupervisada", "regla_local", "etiqueta_real"],
      "Contra qué se compara lo que produce el aprendiz sobre el sueño."),
     ("D5", "Reestructuración", ["no", "refactoriza", "comprime", "memoriza", "expande", "poda"],
      "Si el modelo cambia de estructura en el ciclo de sueño, no solo de pesos."),
