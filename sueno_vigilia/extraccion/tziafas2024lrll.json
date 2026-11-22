@@ -1,0 +1,434 @@
+{
+ "paper_id": "tziafas2024lrll",
+ "titulo": "Lifelong Robot Library Learning: Bootstrapping Composable and Generalizable Skills for Embodied Control with Language Models",
+ "enlace": "https://arxiv.org/abs/2406.18746",
+ "version_leida": "v2 (15 Jul 2024)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "tziafas2024lrll_lrll",
+   "descripcion": "LRLL completo: política como código Python sobre una biblioteca de habilidades que crece; el sueño agrupa experiencias por AST, un LLM define funciones nuevas y se reejecuta la vigilia con demos refactorizadas",
+   "locus": "programa",
+   "bits": "0?0011",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "0 con na: la biblioteca no tiene límite de información explícito; el vocabulario de habilidades crece sin cota.",
+    "2": "El LLM recibe el programa como texto (tokens con embedding propio) y la recuperación usa coseno sobre embeddings de la instrucción (Sec. III-B); el locus no es un código con geometría decidida. No se decide.",
+    "3": "na: ningún componente se entrena; el LLM es congelado y la salida es código generado, sin pérdida CE sobre clases.",
+    "4": "0: el LLM genera código (temperatura 0.1 solo en exploración, Sec. III-C) y se ejecuta un único programa; no se conserva un conjunto de alternativas. Caso dudoso.",
+    "5": "1: el locus es discreto por construcción (programas simbólicos sobre una gramática de primitivas y habilidades), según la Regla 'discreto por construcción'.",
+    "6": "1: la abstracción agrupa experiencias cuyo AST es idéntico salvo nombres de variables y constantes (Sec. III-A), las habilidades se reutilizan por nombre y el crítico verifica con código de éxito exacto sobre el estado del simulador (Sec. III-A, III-C)."
+   }
+  },
+  {
+   "id": "tziafas2024lrll_no_sleep",
+   "descripcion": "LRLL-no-sleep: sin fase de sueño; solo recupera ejemplos de la memoria sin abstraer, con biblioteca fija de primitivas",
+   "locus": "programa",
+   "bits": "0?0011",
+   "fase": "vigilia",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "Igual que en LRLL.",
+    "2": "Igual que en LRLL.",
+    "3": "na: nada se entrena.",
+    "4": "Igual que en LRLL.",
+    "5": "1: programas simbólicos sobre primitivas.",
+    "6": "1 por la verificación exacta del crítico en la vigilia; sin sueño no hay agrupación por AST ni habilidades nuevas reutilizables por nombre, así que el bit queda en 1 solo por la verificación. Caso dudoso."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria de experiencias reales guardadas (tuplas instrucción-política-éxito verificadas en el simulador, de demos humanas o propuestas por el LLM de exploración) en el buffer de repetición del ciclo (Sec. III-A, III-B). Las tareas de exploración son imaginadas por el LLM, pero se ejecutan y verifican en el simulador en la vigilia.",
+   "sueño": "Experiencias del buffer agrupadas por AST, cada grupo reescrito como llamadas a funciones nuevas definidas por el LLM; las demos refactorizadas se reejecutan en el simulador (replay) y las que fallan se agregan a la memoria (Sec. III-A).",
+   "aprendiz": [
+    "Biblioteca de habilidades L y memoria de experiencias M (no paramétricos; ningún peso cambia, el método evita la optimización por gradiente, Resumen y Sec. V)"
+   ],
+   "vigilia": "Un LLM de exploración propone tareas, un LLM actor-crítico genera política y código de éxito, se ejecutan y verifican en el simulador; las exitosas entran a M y al buffer (Sec. III-A).",
+   "ciclo": "Currículo de 4 ciclos; en cada ciclo: demos, vigilia, sueño (abstracción + replay de la vigilia con la memoria refactorizada) y evaluación al final (Sec. III-A, IV-B). La abstracción no entrena un aprendiz con datos soñados, así que por la rúbrica va en el ciclo y en D5; lo único que podría ser sueño es el replay de refactorización."
+  },
+  "variantes": [
+   {
+    "id": "lrll",
+    "descripcion": "LRLL completo",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay_refactorizado",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "M grupos de AST por ciclo; número de experiencias antes y después del sueño solo en Figura 4 (izquierda), sin cifras en el texto; reducción ×8 de RAM (Sec. IV-C)",
+       "frecuencia": "una vez por ciclo de currículo, 4 ciclos (Sec. III-A, IV-A)"
+      },
+      "dudas": {
+       "D0": "Caso de frontera: el paper lo llama sleep y se inspira en wake-sleep (Sec. I, III-A), pero no entrena pesos ni usa datos generados; el replay reejecuta datos reales guardados. Entra por el camino (b) de la rúbrica con encuadre explícito de sueño.",
+       "D3": "incorporar: fija la experiencia reciente de la vigilia como habilidades de largo plazo; el paper también habla de comprimir la memoria (Figura 4).",
+       "D4": "No hay etiqueta ni pérdida: el éxito de la reejecución, medido por el código de éxito, decide qué se agrega a M (Sec. III-A). Se codifica como recompensa_tarea; podría leerse como busqueda_verificada.",
+       "D7": "filtro: solo se agregan a M las experiencias refactorizadas que fallan al reejecutarse, porque las que siguen funcionando se sustituyen por la versión refactorizada; el filtro es la verificación por éxito (Sec. III-A)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "no_sleep",
+    "descripcion": "LRLL-no-sleep: sin fase de sueño; recupera ejemplos sin abstraer",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "no_wake",
+    "descripcion": "LRLL-no-wake: abstrae habilidades directo desde las demos humanas, sin la exploración de la vigilia",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay_refactorizado",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "solo las demos humanas (hasta 5 por ciclo, Sec. IV-B); sin exploración",
+       "frecuencia": "una vez por ciclo"
+      },
+      "dudas": {
+       "D5": "El paper dice que la abstracción desde demos de un solo ejemplo 'usually leads to a one-to-one mapping of instructions to functions, without adding any actual refactoring' (Sec. IV-C, Effect of Exploration): en la práctica se parece a memoriza. Se codifica el diseño (refactoriza) y se anota.",
+       "D7": "Igual que en LRLL."
+      }
+     }
+    ]
+   },
+   {
+    "id": "llm_static",
+    "descripcion": "LLM-static (CaP): prompt estático con las demos acumuladas, sin memoria recuperable ni biblioteca que crece",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "tziafas2024lrll_m1",
+    "eje_b": "sueño",
+    "a": "lrll",
+    "b": "no_sleep",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito en combinaciones no vistas de tareas (forward transfer, FT); promedio de 4 ciclos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Tasa de éxito promedio (%), split FT",
+    "valor_a": "88.1",
+    "valor_b": "80.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (fila Average, columnas LRLL FT y LRLL-no-sleep FT)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: cómputo del sueño (llamadas al LLM, replay) no igualado",
+     "la memoria sin refactorizar obliga a recuperar más ejemplos (Figura 4, derecha)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'LRLL with refactored memory requires much less retrieved experiences to maintain high performance in UI tasks' y el código recuperado es más corto (Sec. IV-C, Effect of Abstraction)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B). Por ciclo en la tabla: Spatial 100.0/100.0, Visual 80.0/80.0, Object Manip. 94.0/78.4, Rearrangement 70.2/64.0. Paper: LRLL-no-sleep ya mejora ~15% sobre LLM-static solo por recuperar experiencias (Sec. IV-C)."
+   },
+   {
+    "id": "tziafas2024lrll_m2",
+    "eje_b": "sueño",
+    "a": "lrll",
+    "b": "no_sleep",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito en tareas de ciclos previos (backward transfer, BT); promedio",
+    "resultado_tipo": "olvido",
+    "metrica": "Tasa de éxito promedio (%), split BT",
+    "valor_a": "93.5",
+    "valor_b": "89.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (fila Average, columnas BT)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: cómputo del sueño (llamadas al LLM, replay) no igualado",
+     "la memoria sin refactorizar obliga a recuperar más ejemplos (Figura 4, derecha)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'LRLL with refactored memory requires much less retrieved experiences to maintain high performance in UI tasks' y el código recuperado es más corto (Sec. IV-C, Effect of Abstraction)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B). El paper dice que ninguna línea base aumenta el rendimiento hacia atrás y que todas resisten el olvido (Sec. IV-C, Forward/Backward Transfer); la diferencia 93.5 vs 89.6 no se comenta."
+   },
+   {
+    "id": "tziafas2024lrll_m3",
+    "eje_b": "sueño",
+    "a": "lrll",
+    "b": "no_sleep",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Costo de almacenar embeddings de experiencias por ciclo",
+    "resultado_tipo": "computo",
+    "metrica": "RAM requerida para los embeddings de experiencias a igual éxito",
+    "valor_a": "reducción ×8 (con sueño)",
+    "valor_b": "sin reducción",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. IV-C, Effect of Abstraction (texto); Figura 4 izquierda sin cifras impresas",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: cómputo del sueño (llamadas al LLM, replay) no igualado",
+     "la memoria sin refactorizar obliga a recuperar más ejemplos (Figura 4, derecha)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'the amount of experiences required to maintain the same success within each cycle is drastically reduced' (Sec. IV-C, Effect of Abstraction)",
+    "nota": "El paper lo expresa como «×8 decrease in RAM»; no da cifra absoluta ni dispersión."
+   },
+   {
+    "id": "tziafas2024lrll_m4",
+    "eje_b": "sueño",
+    "a": "lrll",
+    "b": "no_sleep",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito en instrucciones no vistas (UI) según el número de experiencias recuperadas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Éxito promedio en UI vs. número de experiencias recuperadas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (derecha)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: cómputo del sueño (llamadas al LLM, replay) no igualado",
+     "la memoria sin refactorizar obliga a recuperar más ejemplos (Figura 4, derecha)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'LRLL with refactored memory requires much less retrieved experiences to maintain high performance in UI tasks' y el código recuperado es más corto (Sec. IV-C, Effect of Abstraction)",
+    "nota": "El texto dice que LRLL mantiene alto rendimiento con muchas menos experiencias recuperadas; no hay cifras impresas."
+   },
+   {
+    "id": "tziafas2024lrll_m5",
+    "eje_b": "vigilia",
+    "a": "lrll",
+    "b": "no_wake",
+    "mecanismo": [
+     "sin_dimension: se quita la exploración de la vigilia (el sueño abstrae solo desde las demos humanas)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito FT; promedio de 4 ciclos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Tasa de éxito promedio (%), split FT",
+    "valor_a": "88.1",
+    "valor_b": "51.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (fila Average, columnas LRLL FT y LRLL-no-wake FT)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia la vigilia (sin exploración) y, por tanto, el contenido del sueño (menos ejemplos que abstraer)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'The contribution of the exploration module is vital... due to the high difficulty of abstracting skills from one-shot demos' (Sec. IV-C, Effect of Exploration)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B). BT: 93.5 vs 50.5 (misma tabla)."
+   },
+   {
+    "id": "tziafas2024lrll_m6",
+    "eje_b": "vigilia",
+    "a": "lrll",
+    "b": "no_wake",
+    "mecanismo": [
+     "sin_dimension: se quita la exploración de la vigilia"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito BT; promedio",
+    "resultado_tipo": "olvido",
+    "metrica": "Tasa de éxito promedio (%), split BT",
+    "valor_a": "93.5",
+    "valor_b": "50.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (fila Average, columnas BT)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia la vigilia (sin exploración) y, por tanto, el contenido del sueño",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. IV-C, Effect of Exploration)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B)."
+   },
+   {
+    "id": "tziafas2024lrll_m7",
+    "eje_b": "sistema",
+    "a": "lrll",
+    "b": "llm_static",
+    "mecanismo": [
+     "sin_dimension: algoritmos distintos (memoria recuperable, exploración, sueño y biblioteca que crece frente a prompt estático)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito en instrucciones no vistas con atributos no vistos (UI), 4 ciclos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Tasa de éxito promedio (%), split UI",
+    "valor_a": "86.6",
+    "valor_b": "76.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla I (fila Average, columna UI de cada sistema)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "varios componentes cambian a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Such skill compositions are (partially) already explored during the wake phase of our LRLL, and abstracted to functions during the sleep phase' (Sec. IV-B)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B)."
+   },
+   {
+    "id": "tziafas2024lrll_m8",
+    "eje_b": "sistema",
+    "a": "no_sleep",
+    "b": "llm_static",
+    "mecanismo": [
+     "sin_dimension: recuperación de la memoria frente a prompt estático, sin sueño en ninguno"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4 ciclos de currículo, 41 plantillas de tarea (Sec. IV-A)",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "simbolica"
+    },
+    "tarea": "Éxito FT; promedio",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Tasa de éxito promedio (%), split FT",
+    "valor_a": "80.6",
+    "valor_b": "65.1",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (fila Average, FT); texto Sec. IV-C, Forward/Backward Transfer",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "exploración de la vigilia y recuperación de memoria cambian a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'retrieving explored experiences leads to better compositional abilities, with a ~15% delta from static' (Sec. IV-C)",
+    "nota": "3 semillas de profesor, promedios sin dispersión reportada (Sec. IV-B). No toca el sueño; sirve de contexto para m1."
+   }
+  ]
+ },
+ "notas_generales": "El corpus lo marcaba D0;D5. Mi lectura: es frontera. No hay entrenamiento de pesos ni datos generados en el sueño; la abstracción (agrupar por AST y que un LLM defina funciones) es D5 refactoriza y, por la rúbrica, no es sueño; lo único sueño-like es el replay de la vigilia con demos refactorizadas, que repite datos reales guardados y el paper presenta como fase de sueño. Tarea A sin comparaciones: la ablación no-sleep no cambia ningún bit sobre el locus programa (ambas 0?0011), así que sería distancia 0 y no es evidencia de bits. No existe extracción en el corpus general, así que las condiciones son nuestras. Todas las cifras son promedios de 3 semillas sin dispersión reportada, de un solo LLM (gpt-3.5-turbo) y un solo simulador."
+}

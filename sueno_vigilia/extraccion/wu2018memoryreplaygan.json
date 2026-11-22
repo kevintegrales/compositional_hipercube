@@ -1,0 +1,794 @@
+{
+ "paper_id": "wu2018memoryreplaygan",
+ "titulo": "Memory Replay GANs: learning to generate images from new categories without forgetting",
+ "enlace": "https://arxiv.org/abs/1809.02058",
+ "version_leida": "v3 (23 Sep 2019; NeurIPS 2018)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "wu2018memoryreplaygan_gan_cond",
+   "descripcion": "Generador GAN condicional (AC-GAN + WGAN-GP, condición c por batch norm condicional) usado en vigilia y en el replay; base de SFT, JT, EWC y MeRGAN-JTR/RA",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "0 por defecto: el paper no usa el espacio latente z ni los píxeles como control de capacidad (la capacidad de la red, 'relatively limited for SVHN', es tamaño del modelo, no capacidad del locus; Sec. 4.1)",
+    "2": "na: salida continua en píxeles; no se entrega como código",
+    "3": "0: pérdida adversaria WGAN-GP (Ec. 2, 5), no es CE sobre un conjunto finito; la CE de AC-GAN (Ec. 3, 6) es sobre la etiqueta de categoría, no sobre el locus",
+    "4": "1 por la analogía de la rúbrica SV (GAN implícito muestreado de ruido z~N(0,1), Sec. 2.1); con K=1 salida por z no se distingue de un generador determinista en la inferencia",
+    "5": "0: no se proyecta a un conjunto finito de estados válidos",
+    "6": "0: no hay comparaciones exactas en el algoritmo (la alineación usa L2 píxel a píxel, Ec. 13)"
+   }
+  },
+  {
+   "id": "wu2018memoryreplaygan_gan_incond",
+   "descripcion": "GAN incondicional seguido de un clasificador que predice la etiqueta (DGR de Shin et al., reimplementado)",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "0 por defecto, igual que la condicional",
+    "2": "na: salida continua en píxeles; no se entrega como código",
+    "3": "0: pérdida adversaria WGAN-GP (Ec. 2, 5), no es CE sobre un conjunto finito; la CE de AC-GAN (Ec. 3, 6) es sobre la etiqueta de categoría, no sobre el locus",
+    "4": "1 por la analogía de la rúbrica SV (GAN implícito muestreado de ruido z~N(0,1), Sec. 2.1); con K=1 salida por z no se distingue de un generador determinista en la inferencia",
+    "5": "0: no se proyecta a un conjunto finito de estados válidos",
+    "6": "0: no hay comparaciones exactas en el algoritmo (la alineación usa L2 píxel a píxel, Ec. 13)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El propio generador condicional: snapshot G_{t-1} tomado antes de la tarea t; muestrea (z~N(0,1), c) (Sec. 3, 3.1)",
+   "sueño": "Una imagen generada x̂=G_{t-1}(z,c) con su categoría c (JTR, un batch por batch real) o el par (G_t(z,c), G_{t-1}(z,c)) alineado píxel a píxel (RA)",
+   "aprendiz": [
+    "generador (también es fuente: se entrena con los replays de su versión anterior)",
+    "discriminador y clasificador auxiliar en JTR (entrenados con datos extendidos reales + replay; Ec. 11)"
+   ],
+   "vigilia": "Generador y discriminador con las imágenes reales de la tarea actual S_t (adversaria WGAN-GP)",
+   "ciclo": "Tareas secuenciales (una categoría cada una); el replay no es una fase offline separada: se intercala en cada batch de la tarea nueva. El paper lo compara con la consolidación hipocampal (Sec. 3) pero no usa 'sueño' ni 'dream'."
+  },
+  "variantes": [
+   {
+    "id": "sft",
+    "descripcion": "Sequential fine tuning: sin replay ni regularización (cota inferior)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ewc",
+    "descripcion": "GAN con EWC (Seff et al.): regularización de pesos, sin replay",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "mergan_jtr",
+    "descripcion": "MeRGAN-JTR: joint retraining con muestras de replay G_{t-1}(z,c) (extended dataset), AC-GAN",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "se mide FID y exactitud de lo generado (Tabla 2); no se manipula la calidad del generador de replay",
+    "sueños": [
+     {
+      "nombre": "replay_jtr",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Sec. 4.1: un batch de muestras de replay (todas las tareas previas) por cada batch de datos reales; Sec. 4.2 (LSUN): un batch de replay por categoría por cada batch de la categoría nueva",
+       "frecuencia": "cada batch de la tarea nueva"
+      },
+      "dudas": {
+       "D2": "condicionado a la categoría c y a z~N(0,1) muestreados; no parte de ningún ejemplo real",
+       "D4": "CE sobre la etiqueta c con la que se generó la muestra (causa conocida; Ec. 10) y el discriminador entrenado con replays como datos (crítico); el generador además es aprendiz y fuente (replay del snapshot t-1)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mergan_ra",
+    "descripcion": "MeRGAN-RA: replay alignment, L2 píxel a píxel entre G_t y el snapshot G_{t-1} con el mismo (z,c); el discriminador solo ve datos de la tarea actual, sin clasificador",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "se mide FID y exactitud de lo generado (Tabla 2); no se manipula la calidad del generador de replay",
+    "sueños": [
+     {
+      "nombre": "replay_ra",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Sec. 3.2: ambos generadores reproducen todas las tareas previas (c~U{1,t-1}); cantidad por batch no reportada (valor no reportado)",
+       "frecuencia": "cada batch de la tarea nueva"
+      },
+      "dudas": {
+       "D2": "condicionado a c~U{1,t-1} y z; sin ejemplo real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dgr",
+    "descripcion": "DGR (Shin et al. 2017) reimplementado: GAN incondicional + clasificador que predice la etiqueta del replay",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "se mide FID y exactitud de lo generado (Tabla 2); no se manipula la calidad del generador de replay",
+    "sueños": [
+     {
+      "nombre": "replay_dgr",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Sec. 4.1: un batch de muestras de replay (todas las tareas previas) por cada batch de datos reales; Sec. 4.2 (LSUN): un batch de replay por categoría por cada batch de la categoría nueva (se asume el mismo esquema de replay; el paper no lo detalla para DGR)",
+       "frecuencia": "?"
+      },
+      "dudas": {
+       "D4": "el paper solo dice 'implemented as an unconditional GAN followed by a classifier to predict the label' (Sec. 4.1); no se ve cómo se entrena el clasificador con los replays"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "wu2018memoryreplaygan_m1",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas secuenciales (un dígito por tarea)",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "10.06",
+    "valor_b": "97.00",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila MNIST, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "se añade un clasificador auxiliar (AC-GAN) que SFT no tiene (Sec. 2.2)",
+     "el discriminador entrena con datos extendidos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m2",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "10.10",
+    "valor_b": "66.50",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila SVHN, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "se añade un clasificador auxiliar (AC-GAN) que SFT no tiene (Sec. 2.2)",
+     "el discriminador entrena con datos extendidos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m3",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas (bedroom, kitchen, church, tower)",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "15.02",
+    "valor_b": "79.19",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila Acc.(%), tras la 4a tarea",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "se añade un clasificador auxiliar (AC-GAN) que SFT no tiene (Sec. 2.2)",
+     "el discriminador entrena con datos extendidos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m4",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FID (menos es mejor)",
+    "valor_a": "110.12",
+    "valor_b": "49.69",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila FID, tras la 4a tarea",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "se añade un clasificador auxiliar (AC-GAN) que SFT no tiene (Sec. 2.2)",
+     "el discriminador entrena con datos extendidos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m5",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "10.06",
+    "valor_b": "97.01",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila MNIST, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no hay clasificador en RA ni en SFT; cambian el objetivo del generador (L_RA) y el uso del discriminador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m6",
+    "eje_b": "sueño",
+    "a": "sft",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "15.02",
+    "valor_b": "81.03",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila Acc.(%), tras la 4a tarea",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no hay clasificador en RA ni en SFT; cambian el objetivo del generador (L_RA) y el uso del discriminador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m7",
+    "eje_b": "sueño",
+    "a": "mergan_jtr",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D4: causa_conocida; critico → maestro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "97.00",
+    "valor_b": "97.01",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, fila MNIST, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "RA quita el clasificador y entrena el discriminador solo con datos reales de la tarea actual",
+     "la señal de replay pasa de CE+adversaria a L2 píxel a píxel"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m8",
+    "eje_b": "sueño",
+    "a": "mergan_jtr",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D4: causa_conocida; critico → maestro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "66.50",
+    "valor_b": "66.78",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, fila SVHN, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "RA quita el clasificador",
+     "λ_RA = 1e-2 en SVHN frente a 1e-3 en el resto (Sec. 4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m9",
+    "eje_b": "sueño",
+    "a": "mergan_jtr",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D4: causa_conocida; critico → maestro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "79.19",
+    "valor_b": "81.03",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila Acc.(%), tras la 4a tarea",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "RA quita el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m10",
+    "eje_b": "sueño",
+    "a": "mergan_jtr",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D4: causa_conocida; critico → maestro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Exactitud inversa (%), clasificador entrenado con imágenes generadas y evaluado con reales, más alto es mejor",
+    "valor_a": "70.00",
+    "valor_b": "83.62",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila Rev acc.(%)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "RA quita el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m11",
+    "eje_b": "sueño",
+    "a": "mergan_jtr",
+    "b": "mergan_ra",
+    "mecanismo": [
+     "D4: causa_conocida; critico → maestro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FID (menos es mejor)",
+    "valor_a": "49.69",
+    "valor_b": "37.73",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila FID",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "RA quita el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 3.2: la alineación sincroniza el generador actual con el snapshot para (z,c) iguales y aplica L2 píxel a píxel; Sec. 4.2: «replay alignment mechanism that enforces remembering the instance».",
+    "nota": "El texto de Sec. 4.2 dice que RA 'seems to be more stable and slightly more effective' que JTR."
+   },
+   {
+    "id": "wu2018memoryreplaygan_m12",
+    "eje_b": "sistema",
+    "a": "dgr",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D2: libre → condicionado",
+     "D4: ? → causa_conocida; critico"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "85.40",
+    "valor_b": "97.00",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila MNIST, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "GAN incondicional + clasificador frente a AC-GAN condicional",
+     "D4 de DGR no decidible"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria. Sec. 3.1: la condicional evita errores del clasificador y el muestreo sesgado hacia categorías recientes.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m13",
+    "eje_b": "sistema",
+    "a": "dgr",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D2: libre → condicionado",
+     "D4: ? → causa_conocida; critico"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "47.28",
+    "valor_b": "66.50",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila SVHN, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "GAN incondicional + clasificador frente a AC-GAN condicional"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m14",
+    "eje_b": "sistema",
+    "a": "dgr",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D2: libre → condicionado",
+     "D4: ? → causa_conocida; critico"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "15.40",
+    "valor_b": "79.19",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila Acc.(%)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "GAN incondicional + clasificador frente a AC-GAN condicional"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m15",
+    "eje_b": "sistema",
+    "a": "dgr",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D2: libre → condicionado",
+     "D4: ? → causa_conocida; critico"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FID (menos es mejor)",
+    "valor_a": "93.70",
+    "valor_b": "49.69",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila FID",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "GAN incondicional + clasificador frente a AC-GAN condicional"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m16",
+    "eje_b": "sistema",
+    "a": "ewc",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Exactitud media de clasificación (%), clasificador entrenado con datos reales, más alto es mejor",
+    "valor_a": "77.03",
+    "valor_b": "97.00",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila MNIST, columna 10 tasks",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "EWC regulariza pesos (λ_EWC = 1e9) frente a replay",
+     "JTR añade clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: EWC rinde menos que DGR porque 'it does not leverage replays'.",
+    "nota": ""
+   },
+   {
+    "id": "wu2018memoryreplaygan_m17",
+    "eje_b": "sistema",
+    "a": "ewc",
+    "b": "mergan_jtr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "LSUN, 4 tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FID (menos es mejor)",
+    "valor_a": "178.05",
+    "valor_b": "49.69",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, fila FID",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "EWC regulariza pesos frente a replay",
+     "JTR añade clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3: «We propose that the generator has an active role by replaying memories of previous tasks (via generative sampling), and using them during the training of current task to prevent forgetting»; analogía con el hipocampo en la consolidación de memoria.",
+    "nota": ""
+   }
+  ]
+ },
+ "notas_generales": "Comparaciones de la Tarea A: ninguna, porque todas las variantes comparten generador sobre píxeles con los mismos bits (000100); replay frente a no replay no cambia piezas del locus. Nivel replay_generado, en el borde del criterio SV: la fase de replay no es offline separada sino intercalada en cada batch (Sec. 4.1), y el paper solo da analogía con la consolidación (Sec. 3, ref. [5] Gais et al.). Ninguna fila es ablación limpia: el paper no iguala actualizaciones ni cómputo, y JTR añade clasificador. Duda principal: D4 de DGR no decidible. La fila del corpus citaba 'alineación de replay' en la Tabla 1; la tabla incluye además JT como cota superior (no codificado como variante; solo se usa SFT, EWC, DGR, JTR, RA). Tabla 3 (apéndice, exactitud directa e inversa para ResNet-18) no registrada."
+}
