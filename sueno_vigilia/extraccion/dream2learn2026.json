@@ -59,7 +59,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -109,7 +109,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -159,7 +159,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -198,7 +198,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -237,7 +237,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -276,7 +276,7 @@
       "D1": "generada",
       "D2": "anclado_real",
       "D3": [
-       "?"
+       "anticipar"
       ],
       "D4": [
        "causa_conocida"
@@ -1209,5 +1209,5 @@
    }
   ]
  },
- "notas_generales": "Sin comparaciones de bits (el paper no varía las 6 piezas); las condiciones describen el vértice del clasificador. Dudas de fondo: (1) D3 queda en ? porque el sueño es prospectivo (forward transfer), sin valor claro entre recordar e incorporar; (2) el sueño usa un LDM preentrenado externo congelado, lo que confunde cualquier D0 no → sí con conocimiento externo; (3) la fase de sueño no es separada de la vigilia en el entrenamiento; (4) en Tabla 5 «No dreams» de ER-ACE con buffer 2000 dice 33.36 y en el resto 33.26; (5) el texto de Sec. 4.4 cita «Tab. 6» para la ablación del oráculo, que es la Tabla 4. Filas CMO: Tabla 1 resumida en 4 pares representativos de 18; Tablas 5 y 6 parciales por el tope de ~20 filas."
+ "notas_generales": "Sin comparaciones de bits (el paper no varía las 6 piezas); las condiciones describen el vértice del clasificador. Dudas de fondo: (1) D3 queda en ? porque el sueño es prospectivo (forward transfer), sin valor claro entre recordar e incorporar; (2) el sueño usa un LDM preentrenado externo congelado, lo que confunde cualquier D0 no → sí con conocimiento externo; (3) la fase de sueño no es separada de la vigilia en el entrenamiento; (4) en Tabla 5 «No dreams» de ER-ACE con buffer 2000 dice 33.36 y en el resto 33.26; (5) el texto de Sec. 4.4 cita «Tab. 6» para la ablación del oráculo, que es la Tabla 4. Filas CMO: Tabla 1 resumida en 4 pares representativos de 18; Tablas 5 y 6 parciales por el tope de ~20 filas. || orquestador (Fase 3): D3 «?» → «anticipar» (valor v2.1) en las variantes con sueño prospectivo."
 }

@@ -22,14 +22,14 @@
    "id": "kubo2025eqprop_src_sueno",
    "descripcion": "Durante SRC la red se convierte en SNN: umbral de voltaje, espigas 0/1, entrada de trenes de Poisson según la intensidad media de cada elemento; STDP local. Mismo locus que la condición de vigilia pero binario en el sueño: dos condiciones por fase, sin contraste entre sí.",
    "locus": "estado (activaciones ocultas)",
-   "bits": "?00110",
+   "bits": "?00010",
    "fase": "sueño",
    "rol_locus": "generador",
    "dudas": {
     "1": "? K = 2 por paso (espiga 0/1) pero en el tiempo; el paper no lo presenta como control de capacidad",
     "2": "K=2: se codifica según la entrega (espiga escalar 0/1, no one-hot); con K=2 no se distingue",
     "3": "na: sin pérdida, regla local STDP",
-    "4": "entrada muestreada de Poisson, pero la dinámica es determinista y no hay predictor categórico; se copia el 1 de bazhenov2026src, dudoso",
+    "4": "orquestador: bit 4 = 0 por umbral determinista, coherente con bazhenov2026src y tadros2022src",
     "5": "el umbral reemplaza el voltaje por 0/1 y eso se propaga (Algorithm 1). bazhenov2026src codificó 0 en este bit con la misma duda; esta extracción sigue la rúbrica literal (1)",
     "6": "sin comparación exacta de estados"
    }
@@ -761,5 +761,5 @@
    }
   ]
  },
- "notas_generales": "Tarea A: sin comparaciones de bits (no hay contraste que cambie piezas sobre el mismo locus; la condición de sueño y la de vigilia son de fases distintas). Tarea B: ablaciones D0 por dataset (Tabla 2) con confusores (SRC afinado con GA y más actualizaciones). Solo MRNN-EP; el BPTT con SRC aparece como eje sistema. El rehearsal 2% se presenta como 'awake rehearsal' y se trata como control de la vigilia, no como sueño. Tabla 3 (FF-BP, valores de Tadros et al. 2022) no se registra por venir de otro paper. Valores de MRNN-BPTT para CIFAR10 tomados de Tabla 2 (41.13 ± 2.93%) por coherencia con la tabla impresa; el texto cita 20.52% para secuencial BPTT."
+ "notas_generales": "Tarea A: sin comparaciones de bits (no hay contraste que cambie piezas sobre el mismo locus; la condición de sueño y la de vigilia son de fases distintas). Tarea B: ablaciones D0 por dataset (Tabla 2) con confusores (SRC afinado con GA y más actualizaciones). Solo MRNN-EP; el BPTT con SRC aparece como eje sistema. El rehearsal 2% se presenta como 'awake rehearsal' y se trata como control de la vigilia, no como sueño. Tabla 3 (FF-BP, valores de Tadros et al. 2022) no se registra por venir de otro paper. Valores de MRNN-BPTT para CIFAR10 tomados de Tabla 2 (41.13 ± 2.93%) por coherencia con la tabla impresa; el texto cita 20.52% para secuencial BPTT. || orquestador (Fase 3): bit 4 de la condición SNN armonizado a 0 (espigas por umbral determinista)."
 }

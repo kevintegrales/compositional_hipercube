@@ -102,7 +102,7 @@
        "recordar"
       ],
       "D4": [
-       "?"
+       "etiqueta_real"
       ],
       "D6": {
        "longitud": "un_paso",
@@ -138,7 +138,7 @@
        "recordar"
       ],
       "D4": [
-       "?"
+       "etiqueta_real"
       ],
       "D6": {
        "longitud": "un_paso",
@@ -600,5 +600,5 @@
    }
   ]
  },
- "notas_generales": "Nivel replay_real: el paper presenta la fase como 'sleep phase' inspirada en el ciclo vigilia-sueño y en la teoría de sistemas de aprendizaje complementarios (Sec. I; Sec. III), pero repite rasgos reales guardados con ruido gaussiano. No hay comparaciones entre vértices de bits: lo que se manipula es el sueño (D0) y la calidad del sueño (ruido), no la discretización; por eso comparaciones = []. Las tres condiciones solo describen el diseño (el vértice que ocupa el sueño). Salvedades: Tabla IV no da el tamaño del buffer ni repeticiones; hay inconsistencias de memoria entre Tabla III y Tabla IV y de dataset entre el texto y la Figura 4 (CIFAR10 frente a CIFAR10-DVS). El 'baseline' punteado de la Figura 3 (36.00 y 47.50) es el ER de la Tabla I, no un sueño sin ruido, por eso no se registra aparte. Tabla III (memoria en CIFAR10-DVS, buffer 1024: 512 MB, 128 MB, 16 MB; exactitud 55.47%, 56.41%, 56.16%) no se registra como fila CMO porque mezcla formato de almacenamiento, sueño y ruido y solo trata memoria."
+ "notas_generales": "Nivel replay_real: el paper presenta la fase como 'sleep phase' inspirada en el ciclo vigilia-sueño y en la teoría de sistemas de aprendizaje complementarios (Sec. I; Sec. III), pero repite rasgos reales guardados con ruido gaussiano. No hay comparaciones entre vértices de bits: lo que se manipula es el sueño (D0) y la calidad del sueño (ruido), no la discretización; por eso comparaciones = []. Las tres condiciones solo describen el diseño (el vértice que ocupa el sueño). Salvedades: Tabla IV no da el tamaño del buffer ni repeticiones; hay inconsistencias de memoria entre Tabla III y Tabla IV y de dataset entre el texto y la Figura 4 (CIFAR10 frente a CIFAR10-DVS). El 'baseline' punteado de la Figura 3 (36.00 y 47.50) es el ER de la Tabla I, no un sueño sin ruido, por eso no se registra aparte. Tabla III (memoria en CIFAR10-DVS, buffer 1024: 512 MB, 128 MB, 16 MB; exactitud 55.47%, 56.41%, 56.16%) no se registra como fila CMO porque mezcla formato de almacenamiento, sueño y ruido y solo trata memoria. || orquestador (Fase 3): D4 «?» → «etiqueta_real» (valor v2.1) en los sueños con datos reales guardados."
 }

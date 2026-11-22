@@ -36,8 +36,11 @@ PATRON = re.compile(r"^\s*(D\d(?:\.\w+)?|fidelidad)(?:\[([^\]]*)\])?\s*:\s*(.*?)
 
 
 def parsear(m):
-    """'D1: generada → real_guardada' -> (dim, sueño, x, y); None si no se reconoce."""
-    r = PATRON.match(str(m))
+    """'D1: generada → real_guardada' -> (dim, sueño, x, y); None si no se reconoce.
+    Acepta variantes de escritura de los extractores: 'D8 (serie): …', 'D6.H (serie): …', 'D8.dosis: …'."""
+    m = re.sub(r"^\s*(D\d(?:\.\w+)?)\s*\(serie\)\s*:", r"\1:", str(m), flags=re.I)
+    m = re.sub(r"^\s*D6\.h\b", "D6.H", m)
+    r = PATRON.match(m)
     if not r:
         return None
     dim, sueno, x, y = r.groups()
