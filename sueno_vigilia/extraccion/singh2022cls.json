@@ -1,0 +1,619 @@
+{
+ "paper_id": "singh2022cls",
+ "titulo": "A model of autonomous interactions between hippocampus and neocortex driving sleep-dependent memory consolidation",
+ "enlace": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9636926 (PNAS 119:e2123432119, doi 10.1073/pnas.2123432119)",
+ "version_leida": "texto de PMC9636926 (PNAS, 1 nov 2022, aceptado 11 ago 2022); el material suplementario (SI Apéndice, Fig. S1-S4) no está en el texto leído",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "singh2022cls_sueno_atractor",
+   "descripcion": "Patrón de actividad de atractor en C-HORSE y la capa oculta neocortical durante el sueño autónomo (NREM, REM): ruido inicial, dinámica de atractor a atractor por depresión sináptica, aprendizaje CHL",
+   "locus": "atractor_actividad",
+   "bits": "??0010",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "el hipocampo es más disperso que la corteza (Sec. 'Simulation 1') pero el texto principal no dice que la dispersión sea un límite explícito de información; no se puede decidir",
+    "2": "el texto principal no describe si los rasgos se codifican como unidades localistas o distribuidas (los detalles están en el SI); no se puede decidir",
+    "3": "na: aprendizaje local CHL, sin CE sobre clases",
+    "4": "na: no hay predictor categórico; la red salta de atractor a atractor por adaptación sináptica",
+    "5": "la actividad converge a un atractor estable (fase plus) y ese valor es lo que se propaga: regla de la rúbrica 'convergencia a un atractor' (Bit 5)",
+    "6": "sin comparaciones de igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red: tras una única inyección de ruido a todas las unidades y silenciar la entrada externa, C-HORSE (hipocampo) y la corteza reproducen atractores que corresponden a memorias aprendidas en vigilia (Sec. 'Model Simulations').",
+   "sueño": "Un atractor reinstalado: la fase plus (actividad estable, meta) y la fase minus (actividad desestabilizada por las oscilaciones inhibitorias, a evitar) (Fig. 1B).",
+   "aprendiz": [
+    "proyecciones entre las capas de entrada/salida y la capa oculta neocortical: las únicas que se actualizan en el sueño (Methods, 'Sleep Stages and Simulation Protocols')",
+    "el hipocampo (C-HORSE) no aprende durante el sueño; su aprendizaje se pausa para aislar el efecto sobre la corteza"
+   ],
+   "vigilia": "Entrenamiento por inferencia de rasgos: el modelo recibe un ejemplar con un rasgo faltante, lo adivina y se aprieta la respuesta correcta con CHL; hipocampo con tasa de aprendizaje alta y corteza con tasa baja (Sec. 'Simulation 1').",
+   "ciclo": "Sim. 1: criterio de vigilia, una época NREM de 30,000 ciclos y prueba. Sim. 2: Env 1 solo en corteza hasta 30 épocas tras error cero, Env 2 con el modelo completo, y luego 5 alternancias NREM/REM de 10,000 ciclos o solo NREM o solo REM (Methods)."
+  },
+  "variantes": [
+   {
+    "id": "sim1_nrem",
+    "descripcion": "Simulación 1, modelo completo: una época de sueño NREM (hipocampo y corteza acoplados) con aprendizaje CHL, tras aprender categorías de satélites en vigilia",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "una época NREM de 30,000 ciclos (Sim. 1, Methods 'Sleep Stages and Simulation Protocols')",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una época NREM de 30,000 ciclos (Sim. 1, Methods 'Sleep Stages and Simulation Protocols'); tasa de aprendizaje cortical aumentada en NREM; hipocampo sin aprendizaje durante el sueño",
+       "frecuencia": "una época tras alcanzar el criterio de aprendizaje en vigilia"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "incorporar: construye representaciones neocorticales de información nueva (Sim. 1)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim1_presleep",
+    "descripcion": "Simulación 1 antes del sueño: rendimiento tras el criterio de vigilia, sin sueño aún (prueba 'presleep', Fig. 3A-B)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sim1_nrem_hebbian",
+    "descripcion": "Simulación 1 con aprendizaje hebbiano simple durante el sueño en lugar de CHL (SI Apéndice, Fig. S1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM_hebbiano",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "una época NREM de 30,000 ciclos (Sim. 1, Methods 'Sleep Stages and Simulation Protocols')",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una época NREM de 30,000 ciclos (Sim. 1, Methods 'Sleep Stages and Simulation Protocols'); tasa de aprendizaje cortical aumentada en NREM; hipocampo sin aprendizaje durante el sueño",
+       "frecuencia": "una época tras alcanzar el criterio de aprendizaje en vigilia"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "regla hebbiana simple, sin contraste plus/minus (SI Apéndice, Fig. S1; el detalle del SI no se leyó). regla_local.",
+       "D3": "incorporar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim2_alternating",
+    "descripcion": "Simulación 2, sueño alternado: 5 pares NREM/REM de 10,000 ciclos tras entrenar Env 1 (solo corteza) y luego Env 2 (modelo completo)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "alternado con REM, 5 veces (10 bloques totales); también 15 pares (30 bloques) en un ensayo adicional (Methods)"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "incorporar: la NREM tiende a reproducir los atractores de Env 2 (Fig. 4B)."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "alternado con NREM, 5 veces"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "libre: en REM el hipocampo está desconectado (se rompe la conexión de la corteza entorrinal al hipocampo, Methods); la actividad parte del ruido y cae en atractores corticales remotos.",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "recordar: sin influencia hipocampal, la corteza reproduce los atractores remotos de Env 1 para evitar que Env 2 los sobrescriba (Fig. 4B, Sec. 'Simulation 2')."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim2_nrem_only",
+    "descripcion": "Simulación 2, solo NREM: 5 épocas consecutivas de NREM, sin REM (Fig. 4C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "5 épocas seguidas"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "incorporar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim2_rem_only",
+    "descripcion": "Simulación 2, solo REM: 5 épocas consecutivas de REM, sin NREM (Fig. 4C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "5 épocas seguidas"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "recordar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim2_blocked",
+    "descripcion": "Simulación 2, orden en bloques: 5 épocas NREM seguidas de 5 épocas REM (SI Apéndice, Fig. S2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "5 épocas NREM y después 5 REM"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "incorporar"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "5 épocas REM tras las NREM"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "recordar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sim2_no_oscillations",
+    "descripcion": "Simulación 2 con oscilaciones inhibitorias apagadas durante todo el sueño, o solo en NREM o solo en REM dentro del esquema alternado (SI Apéndice, Fig. S3 y S4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "alternado con REM"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "incorporar"
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "épocas de 10,000 ciclos (Sim. 2)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas de 10,000 ciclos (Sim. 2); alternado: 5 NREM y 5 REM (10 bloques); NREM solo: 5 épocas seguidas",
+       "frecuencia": "alternado con NREM"
+      },
+      "dudas": {
+       "D1": "la actividad la produce la propia red a partir de una única inyección de ruido; cae en atractores que corresponden a memorias aprendidas en vigilia y salta de uno a otro por depresión sináptica a corto plazo (Sec. 'Model Simulations'). No hay dato guardado que se reintroduzca desde fuera: lo codifico generada. Podría leerse como real_guardada porque los atractores son las memorias aprendidas.",
+       "D2": "el ruido siembra la actividad y el atractor al que cae depende de lo aprendido, no de un ejemplo concreto: libre. Duda: tampoco es 'estadistico' (no se calibra con estadísticas de los datos).",
+       "D4": "Contrastive Hebbian Learning entre el estado estable (fase plus, la meta) y el estado perturbado por oscilaciones (fase minus) (Fig. 1; Sec. 'Sleep Learning'). Es local y sin pérdida explícita, de ahí regla_local, aunque el paper la presenta como 'self-supervised error-driven learning'.",
+       "D3": "recordar"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "singh2022cls_m1",
+    "eje_b": "sueño",
+    "a": "sim1_nrem",
+    "b": "sim1_presleep",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Aprendizaje de categorías de satélites (15 ejemplares, 3 categorías), rasgos compartidos frente a únicos y 'cross-cutting'",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio de rendimiento en la prueba de rasgos retenidos, de antes a después del sueño (promedio de 100 inicializaciones)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3B (Sec. 'Simulation 1'); texto de la Sec. 'Simulation 1'",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "comparación pre/post sin un control de tiempo sin sueño simulado",
+     "actualizaciones_no_igualadas",
+     "100 inicializaciones; el paper no da intervalos aquí"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'During NREM, the hippocampus helps the neocortex reinstate strong versions of attractors... and this autonomous error-driven learning allows useful weight updates from these states' (Discussion)",
+    "nota": "Texto: el rendimiento en rasgos compartidos mejora significativamente (P < 0.001) y el de rasgos únicos se preserva (Sec. 'Simulation 1'); los rasgos 'cross-cutting' con igual frecuencia no se benefician (Fig. 3B). Los valores solo están en el gráfico."
+   },
+   {
+    "id": "singh2022cls_m2",
+    "eje_b": "sueño",
+    "a": "sim1_nrem",
+    "b": "sim1_nrem_hebbian",
+    "mecanismo": [
+     "sin_dimension: regla de aprendizaje durante el sueño (CHL con contraste plus/minus → hebbiana simple)"
+    ],
+    "contexto": {
+     "dominio": "",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Aprendizaje de categorías de satélites, una época NREM",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento en rasgos únicos y compartidos tras el sueño",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "SI Apéndice, Fig. S1 (citada en Sec. 'Simulation 1'); no se leyó el SI",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el detalle del control está en el SI, no leído",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'These results depended on using an error-driven learning algorithm; simple Hebbian learning during sleep resulted in substantial forgetting of unique information and less robust increases in shared feature memory' (Sec. 'Simulation 1')",
+    "nota": "Solo el texto principal; la figura S1 está en el material suplementario, no leído."
+   },
+   {
+    "id": "singh2022cls_m3",
+    "eje_b": "sueño",
+    "a": "sim2_alternating",
+    "b": "sim2_nrem_only",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Env 1 / Env 2 (AB-AC, 10 ítems cada uno), rendimiento en ítems de Env 1 y Env 2 a lo largo del sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento medio en Env 1 y Env 2 por época de sueño",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4C (Sec. 'Simulation 2')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "la duración total del sueño difiere: 10 bloques frente a 5 (5 NREM en ambos)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'REM acts to protect the old information from this new potential interference' / 'the alternating schedule allows REM to intermittently reinstate clean Env 1 items and repair any NREM-induced damage' (Sec. 'Simulation 2' y 'Discussion')",
+    "nota": "Texto: el alternado mejora Env 2 sin caída catastrófica de Env 1; el solo-NREM mejora más Env 2 pero deteriora mucho más Env 1 (Sec. 'Simulation 2'). Con más bloques (15 pares alternados frente a 15 NREM seguidos) el alternado sigue dando 'a continued substantial benefit' a Env 1 aunque ambos caen (Methods, 'Sleep Stages and Simulation Protocols'; sin figura citada)."
+   },
+   {
+    "id": "singh2022cls_m4",
+    "eje_b": "sueño",
+    "a": "sim2_alternating",
+    "b": "sim2_rem_only",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Env 1 / Env 2, rendimiento a lo largo del sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento medio en Env 1 y Env 2 por época",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4C (Sec. 'Simulation 2')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "la duración total del sueño difiere: 10 bloques frente a 5 (5 REM en ambos)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'consecutive epochs of REM sleep resulted in no improvement in Env 2 performance, as well as no Env 1 damage' (Sec. 'Simulation 2')",
+    "nota": "Mixto: REM solo no mejora Env 2 pero tampoco daña Env 1; el alternado mejora Env 2."
+   },
+   {
+    "id": "singh2022cls_m5",
+    "eje_b": "sueño",
+    "a": "sim2_alternating",
+    "b": "sim2_blocked",
+    "mecanismo": [
+     "D8: orden de las fases (NREM y REM alternados 5 veces → 5 NREM seguidas de 5 REM)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Env 1 / Env 2, rendimiento en Env 1 tras el sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento en Env 1",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "SI Apéndice, Fig. S2 (citada en Sec. 'Simulation 2'); no se leyó el SI",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "misma cantidad de NREM y de REM, solo cambia el orden",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'the alternating schedule is necessary for Env 1 protection—the alternating schedule allows REM to intermittently reinstate clean Env 1 items and repair any NREM-induced damage before the damage accumulates beyond repair' (Sec. 'Simulation 2')",
+    "nota": "Serie de D8, no arista. Solo texto principal; la figura está en el SI."
+   },
+   {
+    "id": "singh2022cls_m6",
+    "eje_b": "sueño",
+    "a": "sim2_alternating",
+    "b": "sim2_no_oscillations",
+    "mecanismo": [
+     "sin_dimension: oscilaciones inhibitorias durante el sueño (presentes → apagadas)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Env 1 / Env 2, rendimiento en el esquema alternado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento en Env 2 (NREM) y en Env 1 (REM)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "SI Apéndice, Fig. S3 y S4 (citadas en Sec. 'Simulation 2'); no se leyó el SI",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "no se sabe si el resto de parámetros se mantiene igual: el detalle está en el SI",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'oscillations play an important role in our framework': sin ellas la NREM facilita peor el aprendizaje cortical de Env 2 y la REM protege peor Env 1 (Sec. 'Simulation 2')",
+    "nota": "Variante apagada en todo el sueño (S3) o selectivamente en NREM o en REM (S4)."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera (como decía el corpus): es un modelo de neurociencia computacional, sin objetivo de aprendizaje automático ni conjuntos de referencia, y el sueño parte de ruido y cae en atractores de memorias aprendidas. D1 = generada y D2 = libre son juicios míos (ver dudas de cada sueño); también podría leerse como real_guardada. Dos sueños (NREM y REM) con D3 distinto: incorporar y recordar. Las seis filas CMO son 'solo figura' o con cifras solo en el SI: el texto principal no imprime valores de rendimiento (Fig. 3B, Fig. 4C). Las únicas cifras del texto principal no son contrastes de dimensiones del sueño: 39.4% de transiciones dentro de categoría frente a 28.5% por azar (P < 0.001, binomial, N = 2,400, K = 945; Sec. 'Simulation 1') y P < 0.001 para la mejora en rasgos compartidos. El SI Apéndice (Fig. S1-S4) no estaba en el texto, así que las filas m2, m5 y m6 se apoyan solo en lo que el texto principal dice de esas figuras (por eso control_descrito = no en m2 y m6). No hay comparaciones de bits (comparaciones: []). El campo dominio queda vacío en la Simulación 1 porque ningún valor de la lista encaja (aprendizaje de categorías con memoria hipocampal y cortical)."
+}
