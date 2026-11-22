@@ -1,0 +1,462 @@
+{
+ "paper_id": "capone2022dream",
+ "titulo": "Towards biologically plausible Dreaming and Planning in recurrent spiking networks",
+ "enlace": "https://arxiv.org/abs/2205.10044",
+ "version_leida": "v3 (8 Jun 2023)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "capone2022dream_modelo",
+   "descripcion": "Red modelo (módulo M, 500 neuronas LIF): predice el siguiente estado ξ y la recompensa como lecturas lineales de la actividad filtrada de espigas, entrenada en línea con MSE (Ec. 4-5); en el sueño reemplaza al entorno (Ec. 10).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "no hay límite de información declarado (la lectura es continua, 500 neuronas sin control de capacidad)",
+    "2": "na: el estado ξ se entrega a la red agente como proyección aleatoria de un vector continuo (Sec. 2.1)",
+    "3": "MSE (Ec. 4)",
+    "4": "predicción puntual determinista como lectura lineal; las espigas internas son estocásticas solo en el sentido de la dinámica",
+    "5": "las espigas binarias (Θ(v - v_th)) son interiores a la red; el locus entregado (la lectura lineal filtrada) es continuo. Se codifica 0, con duda",
+    "6": "locus continuo, sin identidad exacta"
+   }
+  },
+  {
+   "id": "capone2022dream_politica",
+   "descripcion": "Red agente (módulo A, 500 neuronas LIF): lectura softmax sobre acciones (Ec. 6); la acción elegida entra a la red modelo como one-hot; se entrena con gradiente de política local (Ec. 7-8).",
+   "locus": "accion",
+   "bits": "01?100",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "conjunto de acciones fijado por el entorno, no es un control de capacidad deliberado; número de acciones no dado en el texto",
+    "3": "la pérdida es −R log π (Ec. 7), una CE ponderada por el retorno sobre la acción muestreada, no CE sobre etiquetas; el capítulo no lo cubre, por eso ?",
+    "4": "se muestrea la acción de la categórica π (Sec. 2.3); el paper no dice explícitamente «muestrea», se infiere del gradiente de política",
+    "6": "na: acciones discretas sin identidad exacta relevante"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "la red modelo (módulo M), un modelo del mundo aprendido en línea; sin memoria de datos reales (el paper declara que no almacena experiencias) (Sec. 1, 2.2, 3.2)",
+   "sueño": "una trayectoria imaginada de T = 50 pasos: el agente actúa, la red modelo devuelve el siguiente estado y la recompensa predichos (Ec. 10), desde condiciones iniciales extraídas al azar (Sec. 3.2)",
+   "aprendiz": [
+    "red agente (pesos recurrentes w^A y lectura R^π, por gradiente de política local, Ec. 8)"
+   ],
+   "vigilia": "el agente juega en el entorno y actualiza la política (Ec. 8); a la vez la red modelo aprende a predecir ξ y r con la regla Ec. 5 (Sec. 3.1)",
+   "ciclo": "se alterna una partida real (T = 100) y un sueño (T = 50) (Sec. 3.2); el modelo solo se actualiza en vigilia"
+  },
+  "variantes": [
+   {
+    "id": "capone2022dream_awake_only",
+    "descripcion": "Solo vigilia: la política se actualiza con la regla de gradiente de política (Ec. 8) en partidas reales; es el método de Bellec et al. (e-prop, ref. [15]) según Sec. 3.2. El paper no dice si la red modelo se entrena también en este control.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "capone2022dream_dreaming",
+    "descripcion": "Principal: vigilia (política Ec. 8 y modelo Ec. 5 se aprenden en línea) y sueño (el agente juega T = 50 pasos dentro de la red modelo, desconectado del entorno, y actualiza la política con la misma Ec. 8; el modelo no se actualiza en el sueño) (Sec. 3.2, Ec. 10).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo imperfecto, aprendido en línea sin almacenar experiencias («Dreams ... are indeed imperfect reproductions», Sec. 1)",
+    "sueños": [
+     {
+      "nombre": "dreaming",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T = 50 pasos por sueño (vigilia: T = 100)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 sueño (T = 50) por partida real (T = 100)",
+       "frecuencia": "se alterna una partida en el entorno y un sueño (Sec. 3.2)"
+      },
+      "dudas": {
+       "D2": "las condiciones iniciales de ξ y r se «extraen al azar» (Sec. 3.2); no se dice de qué distribución, por eso libre y no anclado_real",
+       "D4": "la recompensa y el siguiente estado los predice la red modelo; la política se entrena con el retorno calculado sobre la recompensa predicha (Ec. 7-8, 10). No hay valor aprendido (cierre truncado)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "capone2022dream_planning",
+    "descripcion": "Planning: la red modelo se usa en línea durante la vigilia, simulando n_fut pasos cada Δt_pred = 2 n_fut pasos reales, para aumentar los datos del gradiente de política; no es una fase separada (Sec. 3.3, Fig. 3A-B). Con n_fut = 1 en Fig. 3C. No es sueño según la rúbrica (no es fase offline).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "mismo modelo, mismas simulaciones cortas partiendo de estados reales",
+    "sueños": []
+   },
+   {
+    "id": "capone2022dream_dream_only",
+    "descripcion": "Sueño con la política plástica solo durante el sueño: la regla Ec. 8 está activa solo al soñar (vigilia: solo aprende el modelo) (Sec. 3.2, Fig. 2D).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo actualizado en línea",
+    "sueños": [
+     {
+      "nombre": "dreaming",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T = 50 pasos por sueño (vigilia: T = 100)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 sueño (T = 50) por partida real (T = 100)",
+       "frecuencia": "se alterna una partida en el entorno y un sueño (Sec. 3.2)"
+      },
+      "dudas": {
+       "D2": "las condiciones iniciales de ξ y r se «extraen al azar» (Sec. 3.2); no se dice de qué distribución, por eso libre y no anclado_real",
+       "D4": "la recompensa y el siguiente estado los predice la red modelo; la política se entrena con el retorno calculado sobre la recompensa predicha (Ec. 7-8, 10). No hay valor aprendido (cierre truncado)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "capone2022dream_dream_only_frozen",
+    "descripcion": "Como dream_only, pero la actualización del modelo se interrumpe tras 40 (x5000) interacciones con el entorno (Fig. 2E).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo congelado tras 40 (x5000) interacciones: no ve los estados que visita la política mejorada (Sec. 3.2)",
+    "sueños": [
+     {
+      "nombre": "dreaming",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T = 50 pasos por sueño (vigilia: T = 100)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 sueño (T = 50) por partida real (T = 100)",
+       "frecuencia": "se alterna una partida en el entorno y un sueño (Sec. 3.2)"
+      },
+      "dudas": {
+       "D2": "las condiciones iniciales de ξ y r se «extraen al azar» (Sec. 3.2); no se dice de qué distribución, por eso libre y no anclado_real",
+       "D4": "la recompensa y el siguiente estado los predice la red modelo; la política se entrena con el retorno calculado sobre la recompensa predicha (Ec. 7-8, 10). No hay valor aprendido (cierre truncado)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "capone2022dream_m1",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dreaming",
+    "b": "capone2022dream_awake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "estado"
+    },
+    "tarea": "Atari Pong desde variables RAM (posiciones de pelota y palas), T = 100",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa total media (10 realizaciones) frente al número de interacciones con el entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2C, Sec. 3.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si el modelo se entrena también en el control"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "Sin cifras en el texto ni impresas; el texto dice «sensible improvement of the learning speed». El control equivale al método de la ref. [15] (Sec. 3.2)."
+   },
+   {
+    "id": "capone2022dream_m2",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dreaming",
+    "b": "capone2022dream_planning",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "estado"
+    },
+    "tarea": "Atari Pong desde RAM; recompensa media de las últimas 250 partidas y 10 realizaciones, en función de n_fut",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa final media (últimas 250 partidas, 10 realizaciones)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 3D, Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "control_mismo_generador",
+    "confusores": [
+     "uso_en_linea (planning ocurre durante la vigilia)",
+     "longitud: n_fut pasos frente a T = 50",
+     "actualizaciones_no_igualadas",
+     "cantidad de datos simulados «comparable» por diseño (Δt_pred = 2 n_fut), no igualada en cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "El texto: «performances obtained with dreaming and planning are comparable» (Sec. 3.3); la Conclusión lo repite «for the same amount of simulated generated data»."
+   },
+   {
+    "id": "capone2022dream_m3",
+    "eje_b": "sueño",
+    "a": "capone2022dream_planning",
+    "b": "capone2022dream_awake_only",
+    "mecanismo": [
+     "sin_dimension: imaginación en línea durante la vigilia (entrena la política con pasos simulados, n_fut = 1, sin fase offline)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "estado"
+    },
+    "tarea": "Atari Pong desde RAM, n_fut = 1",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa total media (10 realizaciones) frente al número de interacciones con el entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3C, Sec. 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "modelo entrenado solo en planning (no se dice en el control)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "El texto reporta Fig. 3C como con y sin planning; la dirección a favor de planning se lee del texto de Sec. 3.3 y de que se compara «comparable» con dreaming; sin cifras. Candidata a dimensión nueva (uso en línea frente a offline)."
+   },
+   {
+    "id": "capone2022dream_m4",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dream_only",
+    "b": "capone2022dream_dream_only_frozen",
+    "mecanismo": [
+     "fidelidad: modelo actualizado en línea → modelo congelado tras 40 (x5000) interacciones"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "estado"
+    },
+    "tarea": "Atari Pong desde RAM, política plástica solo durante el sueño",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa total media (promedio, error estándar y percentil 80 sobre 10 realizaciones) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2D-E, Sec. 3.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Tras mejorar, la política accede a estados nuevos que el modelo congelado no predice (p. ej. recompensas positivas); «This is probably due to the fact...» (Sec. 3.2).",
+    "nota": "Texto: «when we stop the update of the model, the policy doesn't improve anymore (see Fig.2E)». Sin cifras; la explicación (el modelo no predice recompensas positivas en estados nuevos) la introduce el paper con «probably» (Sec. 3.2)."
+   },
+   {
+    "id": "capone2022dream_m5",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dreaming",
+    "b": "capone2022dream_awake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing desde píxeles, con autoencoder 3+3 capas (33600, 128, 64, 36, ...) entrenado con 10000 fotogramas de política aleatoria; latente D = 36",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa media de 10 realizaciones frente a número de sueños",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4A, Sec. 3.4.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "El pie de Fig. 4A dice «number of planning steps» y el eje «number of dreams»: inconsistencia del paper. Curvas «our method» y «e-prop» sin cifras."
+   },
+   {
+    "id": "capone2022dream_m6",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dreaming",
+    "b": "capone2022dream_awake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing desde píxeles con proyección aleatoria a D = 4 variables",
+    "resultado_tipo": "eficiencia",
+    "metrica": "(no reportada: sin figura ni cifras)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sec. 3.4.2 (texto, sin figura)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "Texto: «dreaming and planning does not improve agent performances in the random latent space». Solo texto, sin figura; valor «solo figura» se usa por exigencia del formato."
+   },
+   {
+    "id": "capone2022dream_m7",
+    "eje_b": "sueño",
+    "a": "capone2022dream_dreaming",
+    "b": "capone2022dream_awake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Pong desde píxeles con proyección aleatoria de 33600 píxeles a D = 4",
+    "resultado_tipo": "eficiencia",
+    "metrica": "(no reportada: sin figura ni cifras)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 3.4.1 (texto, sin figura)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "Texto: «We observed results comparable to what shown in Fig.2c»; la dirección se infiere de esa frase. Solo texto, sin figura propia."
+   },
+   {
+    "id": "capone2022dream_m8",
+    "eje_b": "vigilia",
+    "a": "capone2022dream_dream_only",
+    "b": "",
+    "mecanismo": [
+     "sin_dimension: la política solo se actualiza en el sueño (cambio de la vigilia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "estado"
+    },
+    "tarea": "Atari Pong desde RAM, política plástica solo en el sueño",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa total media frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 2D, Sec. 3.2",
+    "solo_figura": true,
+    "tipo": "afirmacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los sueños simulados por la red modelo dan datos valiosos al agente para mejorar su política y reducen las interacciones con el entorno real (Sec. 4, Conclusión; Resumen).",
+    "nota": "El paper afirma que «successfully learn to win the game», sin comparación; no entra al mapa."
+   }
+  ]
+ },
+ "notas_generales": "Ninguna comparación de bits: el paper no varía representación discreta del locus (por eso comparaciones: []). Todas las cifras están solo en figuras sin números impresos (Figs. 2-4); los filas CMO son por tanto solo figura o solo texto. El sueño comparte dinámica espiga con la vigilia; la regla es local pero hay pérdida de gradiente de política, por eso D4 = critico y no regla_local. Planning (Sec. 3.3) entrena la política con pasos imaginados en línea; no se codifica como sueño por no ser fase offline (rúbrica sección 0). Duda principal: si el control awake_only también entrena la red modelo, y la distribución de las condiciones iniciales del sueño."
+}
