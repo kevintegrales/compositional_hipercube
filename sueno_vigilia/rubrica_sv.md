@@ -289,6 +289,8 @@ Un paper puede aportar solo a la Tarea A (sin `cmo`), solo a la B (sin `comparac
 - **Apagar uno de varios sueños** (Behrouz et al.: quitar solo Dreaming con la consolidación encendida). Se
   codifica como `D0[<nombre del sueño>]: sí → no` en `mecanismo`. El cruce lo trata como arista de D0, porque
   es la presencia de ese sueño, y lo marca con el nombre. No es `sin_dimension`.
+- **Temperatura o ruido de lo soñado** (τ en World Models; perturbaciones del sueño). Es una manipulación de la
+  calidad del sueño: va como `fidelidad: <valor a> → <valor b>` (serie), no como `sin_dimension`.
 - **D2 con ruido.** Si D1 = `ruido`, D2 = `estadistico` cuando el ruido se calibra con estadísticas de los
   datos (SRC), y `libre` cuando es ruido puro (control «Noise» de Shin et al.).
 
