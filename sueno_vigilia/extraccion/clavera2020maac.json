@@ -1,0 +1,637 @@
+{
+ "paper_id": "clavera2020maac",
+ "titulo": "Model-Augmented Actor-Critic: Backpropagating through Paths",
+ "enlace": "https://arxiv.org/abs/2005.08068",
+ "version_leida": "arXiv v1 (16 mayo 2020), ICLR 2020",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "clavera2020maac_dinamica",
+   "descripcion": "Ensamble bootstrap de modelos de dinámica gaussianos (media y covarianza diagonal) entrenados por máxima verosimilitud; la política gaussiana se optimiza por derivada pathwise a través de H pasos del modelo (§4.1, §4.3)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: estado continuo sin cuello de botella",
+    "2": "na: vector continuo",
+    "3": "máxima verosimilitud gaussiana = regresión (bit 0)",
+    "4": "gaussiana unimodal muestreada → 0",
+    "5": "sin proyección a conjunto finito",
+    "6": "sin comparación exacta de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Dmodel (transiciones de k pasos desplegando la política en el modelo desde estados muestreados de Denv) unido a Denv (real guardado), §4.3",
+   "aprendiz": [
+    "política πθ (por derivada pathwise a través de H pasos del modelo + Q terminal)",
+    "dos funciones Q (error de Bellman con objetivos STEVE)",
+    "modelo de dinámica: solo con datos reales (vigilia), no con el sueño"
+   ],
+   "vigilia": "Recoger trayectorias reales con la política y entrenar el ensamble de modelos con Denv (Algorithm 1, líneas 3-6)",
+   "ciclo": "Repetir: datos reales, G1 pasos del modelo, generar Dmodel, G2 pasos de política y Q sobre D (Algorithm 1)"
+  },
+  "variantes": [
+   {
+    "id": "clavera2020maac_maac",
+    "descripcion": "MAAC completo: política y Q entrenados sobre D = Dmodel ∪ Denv; política por derivada pathwise a través de H pasos del modelo + Q terminal; objetivos del Q por STEVE",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_H0",
+    "descripcion": "MAAC con H = 0: sin usar el modelo para entrenar la política (actualización model-free)",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "0",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {
+       "D1": "con H = 0 no se dice si el Q sigue entrenándose con Dmodel ni si los ŝ0 siguen saliendo de Dmodel",
+       "D2": "idem: el origen de ŝ0 no se aclara"
+      }
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_sinSTEVE",
+    "descripcion": "MAAC sin objetivos STEVE para el Q (la política sigue entrenándose con el modelo a H pasos)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_1muestra",
+    "descripcion": "MAAC con una sola muestra para la derivada pathwise (estimador de una muestra)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 muestra por ŝ0 para el estimador pathwise (frente a varias en MAAC); otras dosis no reportadas",
+       "frecuencia": "como MAAC"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_datos_reales",
+    "descripcion": "MAAC sin usar el modelo para generar datos: política y Q entrenados solo con datos reales del entorno (real_data)",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {
+       "D1": "el paper dice «not use the dynamics to generate data», pero no aclara si la política sigue desplegando H pasos del modelo en su objetivo (sería sueño con ŝ0 reales)",
+       "D2": "ŝ0 serían reales en esta variante; el despliegue imaginado de la política puede persistir"
+      }
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_sinEntropia",
+    "descripcion": "MAAC sin el término de entropía en el objetivo de la política (no_entropy)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_mpc",
+    "descripcion": "MAAC entrenado igual, más planificación MPC con CEM en test usando la política como distribución inicial",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación MAAC",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H (hiperparámetro; valor no reportado en el texto)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "varias trayectorias por estado inicial ŝ0 muestreado de D; número no reportado; proporción real:imaginado en D: valor no reportado",
+       "frecuencia": "G2 actualizaciones de política y Q por iteración, tras G1 actualizaciones del modelo y nuevas trayectorias reales (Algorithm 1); valores de G1, G2 no reportados"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "clavera2020maac_SAC",
+    "descripcion": "SAC model-free, línea base (Figura 2)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "clavera2020maac_m1",
+    "eje_b": "sueño",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_H0",
+    "mecanismo": [
+     "D0: sí → ? (H = 0; no se dice si el Q sigue con datos imaginados)",
+     "D6.H (serie): H → 0"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo (tareas de la Figura 4; el texto nombra ant)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4; §5.3, párrafo tras la Figura 3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "H=0 vuelve la actualización model-free: cambian también el estimador del gradiente y el uso del modelo en el objetivo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Using the model is the component that affects the most the performance, highlighting the importance of our derived estimator» (Figura 4, pie; §5.3).",
+    "nota": "Texto: «setting H to be 0 inflicts a severe drop in the algorithm performance». Número de tareas y semillas en la figura no leído de la figura."
+   },
+   {
+    "id": "clavera2020maac_m2",
+    "eje_b": "sueño",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_sinSTEVE",
+    "mecanismo": [
+     "sin_dimension: los objetivos del Q dejan de usar la expansión con el modelo (STEVE); la política sigue usando el modelo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo (Figura 4)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4; §5.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«using the STEVE targets results in slightly more stable training, but it does not have a significant effect» (§5.3).",
+    "nota": "Certeza sugerido: solo figura sin cifras ni intervalos; el texto dice sin efecto significativo."
+   },
+   {
+    "id": "clavera2020maac_m3",
+    "eje_b": "sueño",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_1muestra",
+    "mecanismo": [
+     "D8.dosis (serie): varias muestras por ŝ0 → 1 muestra"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo (Figura 4; el texto contrasta tareas simples y ant)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4; §5.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "estimador del gradiente con más varianza"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«single sample estimates can be used in simple environments, [but] they are not accurate enough in higher dimensional environments such as ant» (§5.3).",
+    "nota": "mixto: equivalente en entornos simples, peor en ant según el texto. D8 es serie, no genera arista."
+   },
+   {
+    "id": "clavera2020maac_m4",
+    "eje_b": "sueño",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_datos_reales",
+    "mecanismo": [
+     "D1: mezcla → ? (solo datos reales en D; la política puede seguir desplegando el modelo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo (Figura 5)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 y pie; Apéndice A.4",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«using dynamic models to augment data set [is] very important» (pie de la Figura 5).",
+    "nota": "El paper no aclara qué queda del uso del modelo en esta variante; por eso D0 y D1 son ?. Dudoso en el cruce (regla 4)."
+   },
+   {
+    "id": "clavera2020maac_m5",
+    "eje_b": "sueño",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_sinEntropia",
+    "mecanismo": [
+     "sin_dimension: se quita el bono de entropía del objetivo del aprendiz del sueño (política)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo (Figura 5)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 y pie; Apéndice A.4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Considering entropy ... [is] very important» (pie de la Figura 5); la entropía máxima sigue a Haarnoja et al. 2018b (§4.3).",
+    "nota": "Sin dimensión D equivalente; candidata a dimensión nueva (objetivo del aprendiz)."
+   },
+   {
+    "id": "clavera2020maac_m6",
+    "eje_b": "sistema",
+    "a": "clavera2020maac_maac",
+    "b": "clavera2020maac_SAC",
+    "mecanismo": [
+     "D0: sí → no (entre sistemas)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo, cuatro entornos (Figura 2)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno frente a rollouts (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2; §5.1",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos (objetivo de política, uso del modelo, estimador del gradiente)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«MAAC scales to higher dimensional tasks while maintaining its sample efficiency and asymptotic performance» (§5.1).",
+    "nota": "Se omiten MBPO, STEVE y SVG(1): el paper no los describe lo bastante para codificarlos."
+   },
+   {
+    "id": "clavera2020maac_m7",
+    "eje_b": "sistema",
+    "a": "clavera2020maac_mpc",
+    "b": "clavera2020maac_maac",
+    "mecanismo": [
+     "sin_dimension: planificación MPC (CEM) al actuar en test; el entrenamiento es el mismo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo AntEnv",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de la política convergida en test, con (a) y sin (b) planificación",
+    "valor_a": "3.97e3 ± 1.48e3",
+    "valor_b": "3.06e3 ± 1.45e3",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1; §5.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "uso en línea del modelo al actuar (no es sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«benefits in online planning in complex domains; ... more timid in easier domains, showing that the learned policy has already interiorized the optimal behaviour» (§5.4).",
+    "nota": "Planificar al actuar no es sueño (rúbrica SV §0). Unidades y número de semillas no especificados en la tabla; ± copiado tal cual."
+   },
+   {
+    "id": "clavera2020maac_m8",
+    "eje_b": "sistema",
+    "a": "clavera2020maac_mpc",
+    "b": "clavera2020maac_maac",
+    "mecanismo": [
+     "sin_dimension: planificación MPC (CEM) al actuar en test; el entrenamiento es el mismo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo HalfCheetahEnv",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de la política convergida en test, con (a) y sin (b) planificación",
+    "valor_a": "1.09e4 ± 94.5",
+    "valor_b": "1.07e4 ± 253",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1; §5.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "uso en línea del modelo al actuar (no es sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«benefits in online planning in complex domains; ... more timid in easier domains, showing that the learned policy has already interiorized the optimal behaviour» (§5.4).",
+    "nota": "Planificar al actuar no es sueño (rúbrica SV §0). Unidades y número de semillas no especificados en la tabla; ± copiado tal cual."
+   },
+   {
+    "id": "clavera2020maac_m9",
+    "eje_b": "sistema",
+    "a": "clavera2020maac_mpc",
+    "b": "clavera2020maac_maac",
+    "mecanismo": [
+     "sin_dimension: planificación MPC (CEM) al actuar en test; el entrenamiento es el mismo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo HopperEnv",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de la política convergida en test, con (a) y sin (b) planificación",
+    "valor_a": "2.8e3 ± 11",
+    "valor_b": "2.77e3 ± 3.31",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1; §5.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "uso en línea del modelo al actuar (no es sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«benefits in online planning in complex domains; ... more timid in easier domains, showing that the learned policy has already interiorized the optimal behaviour» (§5.4).",
+    "nota": "Planificar al actuar no es sueño (rúbrica SV §0). Unidades y número de semillas no especificados en la tabla; ± copiado tal cual."
+   },
+   {
+    "id": "clavera2020maac_m10",
+    "eje_b": "sistema",
+    "a": "clavera2020maac_mpc",
+    "b": "clavera2020maac_maac",
+    "mecanismo": [
+     "sin_dimension: planificación MPC (CEM) al actuar en test; el entrenamiento es el mismo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MuJoCo Walker2dEnv",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno de la política convergida en test, con (a) y sin (b) planificación",
+    "valor_a": "1.76e3 ± 78",
+    "valor_b": "1.61e3 ± 404",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1; §5.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "uso en línea del modelo al actuar (no es sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«benefits in online planning in complex domains; ... more timid in easier domains, showing that the learned policy has already interiorized the optimal behaviour» (§5.4).",
+    "nota": "Planificar al actuar no es sueño (rúbrica SV §0). Unidades y número de semillas no especificados en la tabla; ± copiado tal cual."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparación de bits (todas las condiciones son 000000 con locus estado): comparaciones vacías. Los tres ejes de ablación de la Figura 4 y los de la Figura 5 son solo figura; no se leyó ningún valor a ojo. Tabla 1 aporta cifras (planificación en test, no sueño). Figura 3 (error de gradiente frente a H en un integrador doble) y la variante '5x batch size' de la Figura 5 no se registran como filas: la primera es serie de H sin contraste de retorno, y el texto no dice el resultado de la segunda. H, G1, G2, proporciones real:imaginado y número de semillas no están en el texto leído. La política imagina trayectorias dentro de su propio objetivo (anclada en estados reales), así que 'datos_reales' puede conservar parte del sueño."
+}
