@@ -1,0 +1,918 @@
+{
+ "paper_id": "chen2025dreamgym",
+ "titulo": "Scaling Agent Learning via Experience Synthesis (DreamGym)",
+ "enlace": "https://arxiv.org/abs/2511.03773",
+ "version_leida": "v2 (arXiv:2511.03773v2, 10 Nov 2025)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "chen2025dreamgym_dreamgym",
+   "descripcion": "DreamGym completo: estados abstractos en texto generados paso a paso por un modelo de experiencia con razonamiento (CoT), condicionado a historial, tarea y top-k del buffer de réplica",
+   "locus": "estado_textual",
+   "bits": "011?10",
+   "dudas": {
+    "1": "texto generado por un LLM; el paper no reporta vocabulario ni impone límite de información explícito; 0 por defecto",
+    "2": "el estado entra al agente LLM como tokens de texto con tabla de embeddings propia (regla índice+embedding → 1); el paper no describe la entrada token a token, es la lectura estándar",
+    "3": "el modelo de experiencia se entrena por SFT con log-verosimilitud del razonamiento y del siguiente estado, Ec. 5 (§4.1.2): CE sobre el vocabulario de tokens",
+    "4": "el paper no dice si el siguiente estado se muestrea (temperatura, decodificación) o es voraz al generar rollouts (§4.1.1)",
+    "5": "el estado propagado es una cadena de tokens (discreta por construcción); no hay proyección explícita. Lectura amplia de la rúbrica",
+    "6": "la recuperación top-k del buffer usa similitud coseno (Ec. §4.1.1), no igualdad exacta; la recompensa (r=1 al final si hay éxito) la predice el modelo de experiencia, no se verifica por igualdad. Locus textual no discretizado a propósito: el paper no hace una comparación de bits"
+   },
+   "fase": "sueño",
+   "rol_locus": "sueño"
+  },
+  {
+   "id": "chen2025dreamgym_sin_razonamiento",
+   "descripcion": "DreamGym sin razonamiento del modelo de experiencia (w/o Reasoning): predice el siguiente estado sin cadena de pensamiento previa",
+   "locus": "estado_textual",
+   "bits": "011?10",
+   "dudas": {
+    "1": "texto generado por un LLM; el paper no reporta vocabulario ni impone límite de información explícito; 0 por defecto",
+    "4": "el paper no dice si el siguiente estado se muestrea (temperatura, decodificación) o es voraz al generar rollouts (§4.1.1)",
+    "3": "misma pérdida de SFT sobre el siguiente estado; sin el término del razonamiento (Ec. 5). No cambia el bit",
+    "6": "la recuperación top-k del buffer usa similitud coseno (Ec. §4.1.1), no igualdad exacta; la recompensa (r=1 al final si hay éxito) la predice el modelo de experiencia, no se verifica por igualdad. Locus textual no discretizado a propósito: el paper no hace una comparación de bits"
+   },
+   "fase": "sueño",
+   "rol_locus": "sueño"
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo de experiencia basado en razonamiento (LLM, p. ej. Llama-3.1-8B, ajustado por SFT con trayectorias offline anotadas con razonamiento) que genera estados abstractos en texto y recompensas; condicionado a historial, tarea y top-k trayectorias del buffer de réplica (§4.1)",
+   "sueño": "trayectoria multi-turno sintética: acción del agente, razonamiento y siguiente estado en texto, recompensa de resultado; sobre tareas semilla o tareas nuevas generadas por currículo (§4.1–4.3)",
+   "aprendiz": [
+    "política del agente LLM (Llama-3.2-3B, Llama-3.1-8B o Qwen-2.5-7B) entrenada con GRPO o PPO (§3.2, §4.3)",
+    "crítico V del agente, solo con PPO (§3.2)"
+   ],
+   "vigilia": "el modelo de experiencia se entrena por SFT con trayectorias reales offline (§4.1.2; Apéndice A); el agente no toca el entorno real en DreamGym puro; en DreamGym-S2R hace después RL real con 5K transiciones (Tabla 1)",
+   "ciclo": "el agente produce rollouts con el modelo de experiencia, se actualiza con RL, y tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía de recompensa y el buffer recibe las trayectorias nuevas, hasta convergencia o presupuesto (§4.3, Figura 2). No hay fase de vigilia alternada en DreamGym puro"
+  },
+  "variantes": [
+   {
+    "id": "chen2025dreamgym_dreamgym",
+    "descripcion": "DreamGym completo (modelo de experiencia con razonamiento, buffer de réplica y generación de tareas por currículo), RL solo con experiencia sintética, GRPO o PPO",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida con juez GPT-4o en 4 criterios (consistencia, diversidad, informatividad, alucinación; 100 trayectorias, escala {0,1,2}) (Figura 4, §6.3); no se mide el error frente al entorno real (εR, εP del Teorema 1 no se estiman, Apéndice B.1)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_sin_replay",
+    "descripcion": "DreamGym sin buffer de réplica (w/o Exp. Replay): se quita la recuperación top-k como contexto del modelo de experiencia",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida con juez GPT-4o en 4 criterios (consistencia, diversidad, informatividad, alucinación; 100 trayectorias, escala {0,1,2}) (Figura 4, §6.3); no se mide el error frente al entorno real (εR, εP del Teorema 1 no se estiman, Apéndice B.1); no medida para esta variante",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_sin_razonamiento",
+    "descripcion": "DreamGym sin razonamiento del modelo de experiencia (w/o Exp. Reasoning / w/o Reasoning)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "manipulada y medida con juez GPT-4o (Figura 4): sin razonamiento baja la informatividad y sube la alucinación (§6.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_sin_historial",
+    "descripcion": "DreamGym sin acceso al historial de trayectoria (w/o History); solo aparece en la evaluación del modelo de experiencia (Figura 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "manipulada y medida con juez GPT-4o (Figura 4): sin historial baja la consistencia (§6.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_sin_tareas",
+    "descripcion": "DreamGym sin generación de tareas por currículo (w/o Task Generation)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida con juez GPT-4o en 4 criterios (consistencia, diversidad, informatividad, alucinación; 100 trayectorias, escala {0,1,2}) (Figura 4, §6.3); no se mide el error frente al entorno real (εR, εP del Teorema 1 no se estiman, Apéndice B.1)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_exp_3b",
+    "descripcion": "DreamGym con el modelo de experiencia sobre Llama-3.2-3B (en vez de Llama-3.1-8B)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "manipulada indirectamente: backbone menor; éxito del agente en la Figura 5 (sin cifras impresas)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en DreamGym; número de rollouts sintéticos, n por tarea, k del top-k y λ (proporción máxima de tareas sintéticas por iteración) no reportados con valor",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_s2r",
+    "descripcion": "DreamGym-S2R: sueño sintético y luego RL en el entorno real con 5K transiciones",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida con juez GPT-4o en 4 criterios (consistencia, diversidad, informatividad, alucinación; 100 trayectorias, escala {0,1,2}) (Figura 4, §6.3); no se mide el error frente al entorno real (εR, εP del Teorema 1 no se estiman, Apéndice B.1)",
+    "sueños": [
+     {
+      "nombre": "rollouts multi-turno sintéticos del modelo de experiencia",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado; el episodio corre hasta que el modelo de experiencia emite Done (Figura 2); las trayectorias reales tienen ~10 pasos (pie de la Tabla 1)",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "0 transiciones reales en la fase de sueño; luego 5K transiciones reales de RL (Tabla 1)",
+       "frecuencia": "tras cada iteración el modelo de experiencia añade variaciones de tareas de alta entropía (§4.3)"
+      },
+      "dudas": {
+       "D2": "el sueño parte de una tarea (semilla real o generada) y de un estado inicial generado; además recupera top-k trayectorias del buffer como contexto, lo que lo acerca a anclado_real a nivel de paso. Se codifica condicionado",
+       "D3": "aprendiz: política del agente LLM (GRPO o PPO; con PPO también el crítico V). El modelo de experiencia se entrena fuera de línea con SFT (§4.1.2) y el paper dice que «co-evoluciona» solo vía el buffer (§1); no se describe actualización de sus pesos en el ciclo",
+       "D4": "la recompensa y el estado siguiente los predice el modelo de experiencia (recompensa de resultado, r=1 solo al éxito final, §4.1.1); es un modelo aprendido que evalúa el sueño",
+       "D6": "GRPO no usa valor (truncado); PPO usa GAE con V (valor_aprendido) (§3.2); el paper reporta ambos y la Tabla 2 no dice cuál usa → ?",
+       "D7": "se filtran las tareas, no los rollouts: se eligen semillas por varianza de recompensa del grupo (Ec. 7) y se descartan tareas mal formadas (§4.2). Que eso cuente como filtro del sueño es criterio nuestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chen2025dreamgym_rl_real",
+    "descripcion": "RL tradicional (GRPO o PPO) en el entorno real con 80K transiciones reales; sin modelo de experiencia",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "chen2025dreamgym_m1",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno donde se aprende)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop, GRPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "63.9",
+    "valor_b": "65.0",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1 (fila GRPO, WebShop, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§1, p. 2: «agent training does not require perfectly realistic environments, but rather interaction data that is sufficiently diverse, informative, and causally grounded to acquire knowledge for the target task»",
+    "nota": "Tabla 1 tiene 18 pares DreamGym-Tradicional (3 entornos × 3 backbones × GRPO/PPO); se registran 4 representativos (1 por entorno-algoritmo elegido). Una sola cifra por celda, sin intervalos ni semillas. El paper resume WebShop y ALFWorld como «on par» (§5.2). Diferencia -1.1 puntos; el paper dice «on par» (§5.2)."
+   },
+   {
+    "id": "chen2025dreamgym_m2",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno donde se aprende)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ALFWorld, GRPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "66.3",
+    "valor_b": "70.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (fila GRPO, ALFWorld, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§1, p. 2: «agent training does not require perfectly realistic environments, but rather interaction data that is sufficiently diverse, informative, and causally grounded to acquire knowledge for the target task»",
+    "nota": "Tabla 1 tiene 18 pares DreamGym-Tradicional (3 entornos × 3 backbones × GRPO/PPO); se registran 4 representativos (1 por entorno-algoritmo elegido). Una sola cifra por celda, sin intervalos ni semillas. El paper resume WebShop y ALFWorld como «on par» (§5.2). El paper dice «on par» (§5.2) aunque aquí la diferencia es -4.6 puntos."
+   },
+   {
+    "id": "chen2025dreamgym_m3",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno donde se aprende)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite, GRPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "9.1",
+    "valor_b": "6.1",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (fila GRPO, WebArena, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos",
+     "el RL real en WebArena usa solo 4 servidores AWS en paralelo y trayectorias con fallos retenidas (Apéndice A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§1, p. 2: «agent training does not require perfectly realistic environments, but rather interaction data that is sufficiently diverse, informative, and causally grounded to acquire knowledge for the target task»; §5.2: «zero-shot RL baselines suffer from limited exploration diversity and sparse reward signals in the original environments»",
+    "nota": "Tabla 1 tiene 18 pares DreamGym-Tradicional (3 entornos × 3 backbones × GRPO/PPO); se registran 4 representativos (1 por entorno-algoritmo elegido). Una sola cifra por celda, sin intervalos ni semillas. El paper resume WebShop y ALFWorld como «on par» (§5.2). DreamGym queda por encima del tradicional en las 6 celdas de WebArena de la Tabla 1 (GRPO y PPO × 3 backbones). Entorno no apto para RL (non-RL-ready)."
+   },
+   {
+    "id": "chen2025dreamgym_m4",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno donde se aprende)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite, PPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "10.9",
+    "valor_b": "4.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (fila PPO, WebArena, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos",
+     "el RL real en WebArena usa solo 4 servidores AWS en paralelo (Apéndice A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§1, p. 2: «agent training does not require perfectly realistic environments, but rather interaction data that is sufficiently diverse, informative, and causally grounded to acquire knowledge for the target task»",
+    "nota": "Tabla 1 tiene 18 pares DreamGym-Tradicional (3 entornos × 3 backbones × GRPO/PPO); se registran 4 representativos (1 por entorno-algoritmo elegido). Una sola cifra por celda, sin intervalos ni semillas. El paper resume WebShop y ALFWorld como «on par» (§5.2)."
+   },
+   {
+    "id": "chen2025dreamgym_m5",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno donde se aprende)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite, entrenamiento con distintos backbones",
+    "resultado_tipo": "computo",
+    "metrica": "esfuerzo de entrenamiento (tiempo de muestreo de rollouts y horas de GPU)",
+    "valor_a": "aprox. un tercio o incluso un quinto del esfuerzo de las líneas base de RL en el entorno real (texto, §5.2)",
+    "valor_b": "línea base de RL en el entorno real (sin cifra impresa en el texto)",
+    "direccion": "a mejor que b",
+    "ubicacion": "§5.2 «Sample efficiency and training cost», p. 8; Figura 3 izquierda (éxito frente a tiempo total de entrenamiento)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§5.2: «The efficiency gain arises from both the dense feedback offered by curriculum-based rollout synthesis and the lightweight abstract state transitions produced by unified experience models»",
+    "nota": "La cifra es una frase del texto («roughly one-third or even one-fifth»); la Figura 3 izquierda grafica éxito frente a tiempo sin valores impresos, no se leen a ojo."
+   },
+   {
+    "id": "chen2025dreamgym_m6",
+    "eje_b": "vigilia",
+    "a": "chen2025dreamgym_s2r",
+    "b": "chen2025dreamgym_dreamgym",
+    "mecanismo": [
+     "vigilia: se añade una fase de RL en el entorno real tras el sueño (5K transiciones reales); el sueño no cambia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop, GRPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "75.0",
+    "valor_b": "63.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (filas DreamGym-S2R y DreamGym, GRPO, WebShop, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "suma 5K transiciones reales y sus actualizaciones de gradiente (actualizaciones_no_igualadas)",
+     "pasos de RL real adicionales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§5.2: «synthetic training can serve as an efficient warm-start strategy that establishes a strong foundation for more sample-efficient RL in the real environment»",
+    "nota": "El S2R inicia desde la política entrenada en sueño. Una sola cifra por celda."
+   },
+   {
+    "id": "chen2025dreamgym_m7",
+    "eje_b": "sistema",
+    "a": "chen2025dreamgym_s2r",
+    "b": "chen2025dreamgym_rl_real",
+    "mecanismo": [
+     "D0: sí → no (el control no sueña; además cambia el entorno y la cantidad de datos reales: 5K frente a 80K)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop, GRPO, Llama-3.1-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "75.0 con 5K transiciones reales",
+    "valor_b": "65.0 con 80K transiciones reales",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (filas DreamGym-S2R y Traditional, GRPO, WebShop, L3.1-8B), §5.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "0 transiciones reales frente a 80K reales",
+     "el agente aprende de datos de un entorno distinto (sintético) frente al real; cómputo y pasos de entrenamiento no igualados",
+     "evaluación en el entorno real en ambos",
+     "5K frente a 80K transiciones reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§5.2: «DreamGym-S2R consistently outperforms both GRPO and PPO baselines trained from scratch in the real environments»",
+    "nota": "El paper afirma «less than 10% of the external data» en la introducción (p. 2)."
+   },
+   {
+    "id": "chen2025dreamgym_m8",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_replay",
+    "mecanismo": [
+     "sin_dimension: recuperación de top-k trayectorias del buffer de réplica como contexto del modelo de experiencia (apunta a fidelidad del sueño, no medida aquí)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "63.9",
+    "valor_b": "59.2",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§4.1.1 (p. 5): «Leveraging knowledge this way reduces hallucinations and improves factuality for knowledge-intensive state predictions»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. No dice si «w/o Exp. Replay» quita solo la recuperación o también el enriquecimiento del buffer con trayectorias nuevas. Diferencia -4.7 puntos."
+   },
+   {
+    "id": "chen2025dreamgym_m9",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_replay",
+    "mecanismo": [
+     "sin_dimension: recuperación de top-k trayectorias del buffer de réplica como contexto del modelo de experiencia (apunta a fidelidad del sueño, no medida aquí)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "13.3",
+    "valor_b": "9.7",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§4.1.1 (p. 5): «Leveraging knowledge this way reduces hallucinations and improves factuality for knowledge-intensive state predictions»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. No dice si «w/o Exp. Replay» quita solo la recuperación o también el enriquecimiento del buffer con trayectorias nuevas. Diferencia -3.6 puntos."
+   },
+   {
+    "id": "chen2025dreamgym_m10",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_razonamiento",
+    "mecanismo": [
+     "sin_dimension: el modelo de experiencia genera el siguiente estado sin cadena de razonamiento previa (apunta a fidelidad del sueño; medida con juez en la Figura 4)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "63.9",
+    "valor_b": "55.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.3 (p. 9): «without reasoning capabilities, the generated experiences tend to become shallow and less factually grounded»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. Diferencia -8.1 puntos; es la caída mayor de la Tabla 2 en WebShop."
+   },
+   {
+    "id": "chen2025dreamgym_m11",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_razonamiento",
+    "mecanismo": [
+     "sin_dimension: el modelo de experiencia genera el siguiente estado sin cadena de razonamiento previa (apunta a fidelidad del sueño; medida con juez en la Figura 4)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "13.3",
+    "valor_b": "7.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.3 (p. 9): «without reasoning capabilities, the generated experiences tend to become shallow and less factually grounded»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. Diferencia -6.0 puntos."
+   },
+   {
+    "id": "chen2025dreamgym_m12",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_tareas",
+    "mecanismo": [
+     "D7: filtro → ninguna (selección de semillas por entropía de recompensa y descarte de tareas mal formadas; duda)",
+     "sin_dimension: generación de variaciones de tareas nuevas (el conjunto de tareas de entrenamiento deja de crecer)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "63.9",
+    "valor_b": "57.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9); texto «6.6% … drop» en §6.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados",
+     "quitar el currículo cambia a la vez generación de tareas y selección por entropía"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.2 (p. 9): «without adaptive task generation, the replay buffer may saturate with low-entropy, repetitive trajectories, which limits the diversity of experiences and stalls exploration»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. El texto dice «6.6% and 6.0% drop», que coincide con diferencias absolutas en puntos (63.9-57.3 y 13.3-7.3); la Figura 3 derecha muestra que sin currículo el agente «plateau more quickly» en WebShop (solo figura)."
+   },
+   {
+    "id": "chen2025dreamgym_m13",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_tareas",
+    "mecanismo": [
+     "D7: filtro → ninguna (selección de semillas por entropía de recompensa y descarte de tareas mal formadas; duda)",
+     "sin_dimension: generación de variaciones de tareas nuevas (el conjunto de tareas de entrenamiento deja de crecer)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena-Lite",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (%)",
+    "valor_a": "13.3",
+    "valor_b": "7.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, §6.2 (p. 9); texto «6.0% … drop» en §6.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "backbone, algoritmo y pasos de entrenamiento de la base no declarados",
+     "quitar el currículo cambia a la vez generación de tareas y selección por entropía"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.2 (p. 9): «without adaptive task generation, the replay buffer may saturate with low-entropy, repetitive trajectories, which limits the diversity of experiences and stalls exploration»",
+    "nota": "La Tabla 2 («Average success rates (%)») no dice qué backbone ni qué algoritmo usa; 63.9 coincide con la celda GRPO L3.1-8B de WebShop y 13.3 con la celda GRPO L3.2-3B de WebArena en la Tabla 1, pero no con un promedio de ellas, así que la base es ambigua. Diferencia -6.0 puntos."
+   },
+   {
+    "id": "chen2025dreamgym_m14",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_razonamiento",
+    "mecanismo": [
+     "sin_dimension: el modelo de experiencia genera el siguiente estado sin cadena de razonamiento previa (apunta a fidelidad del sueño; medida con juez en la Figura 4)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "100 trayectorias muestreadas; juez GPT-4o",
+    "resultado_tipo": "otro",
+    "metrica": "puntaje del juez GPT-4o en {0,1,2}: informatividad y alucinación (2 = sin alucinación)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4, §6.3 (p. 9)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "evaluación con un único juez LLM (GPT-4o); los números no están impresos en la figura"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.3 (p. 9): «without reasoning capabilities, the generated experiences tend to become shallow and less factually grounded»",
+    "nota": "El texto dice que sin razonamiento caen la informatividad y sube la alucinación. Dirección tomada del texto, no de la figura. Mide la calidad del sueño (fidelidad), no el rendimiento del agente."
+   },
+   {
+    "id": "chen2025dreamgym_m15",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_sin_historial",
+    "mecanismo": [
+     "sin_dimension: el modelo de experiencia no recibe el historial de interacción como contexto (apunta a fidelidad del sueño; medida con juez en la Figura 4)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "100 trayectorias muestreadas; juez GPT-4o",
+    "resultado_tipo": "otro",
+    "metrica": "puntaje del juez GPT-4o en {0,1,2}: consistencia",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4, §6.3 (p. 9)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "evaluación con un único juez LLM (GPT-4o); los números no están impresos en la figura"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.3 (p. 9): «without awareness of prior turns, the model often drifts off-topic and breaks causal coherence in multi-step interactions»",
+    "nota": "Mide la calidad del sueño, no el rendimiento del agente. No hay fila de Tabla 2 para esta variante."
+   },
+   {
+    "id": "chen2025dreamgym_m16",
+    "eje_b": "sueño",
+    "a": "chen2025dreamgym_dreamgym",
+    "b": "chen2025dreamgym_exp_3b",
+    "mecanismo": [
+     "fidelidad: modelo de experiencia Llama-3.1-8B → Llama-3.2-3B (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "WebShop; éxito del agente según el backbone del modelo de experiencia",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito (%)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(a), §6.4 (p. 10)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "tamaño del backbone del modelo de experiencia; número de muestras offline variable en el eje x"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§6.4 (p. 10): «smaller backbones remain viable. Although Llama-3.2-3B underperforms the 8B model, it improves steadily as more data becomes available»",
+    "nota": "El texto da cifras aproximadas por separado («exceeds 50% … with only 10k samples» para 8B; «about 55% … with 20k samples» para 3B), pero a distintos tamaños de datos; no forman un contraste. Con un 3B en WebArena no hay dirección explícita en el texto. La Figura 5 también varía los datos offline del modelo de experiencia (2k a 40k pasos), que es una serie de fidelidad."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: el paper no compara piezas de bits (no discretiza ni cambia la pérdida, el redondeo o los modos de un locus); comparaciones = []. Las dos condiciones describen el locus (estado en texto del modelo de experiencia) y sus bits son los de un LLM autorregresivo con CE sobre tokens; el bit 4 queda en ? porque el paper no dice cómo se decodifica. Nivel frontera: hay rollouts imaginados que entrenan una política (como imaginacion), pero en DreamGym puro el agente no tiene fase de vigilia con datos externos; solo el modelo de experiencia aprende de datos reales offline, y la vigilia del agente aparece solo en S2R. Tabla 2 no declara backbone ni algoritmo de su base (ver notas de las filas). El paper no usa el vocabulario sueño/vigilia. Quedan sin registrar: Figura 3 (curvas de entrenamiento y transferencia entre dominios, sin cifras impresas) y los demás pares de la Tabla 1."
+}

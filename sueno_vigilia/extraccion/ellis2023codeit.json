@@ -1,0 +1,886 @@
+{
+ "paper_id": "ellis2023codeit",
+ "titulo": "CodeIt: Self-Improving Language Models with Prioritized Hindsight Replay (Butt, Manczak, Wiggers, Rainone, Zhang, Defferrard, Cohen; el identificador ellis2023codeit del corpus no corresponde al primer autor)",
+ "enlace": "https://arxiv.org/abs/2402.04858",
+ "version_leida": "arXiv:2402.04858v2 [cs.AI], 1 Jul 2024",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "ellis2023codeit_codeit",
+   "descripcion": "CodeIt: política CodeT5+ (220M) que escribe programas en el DSL de Hodel; los programas se ejecutan, se reetiquetan con sus salidas realizadas y se aprende con NLL sobre un buffer con replay priorizado.",
+   "locus": "programa",
+   "bits": "001111",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas como texto de tokens del tokenizador de CodeT5+; el DSL es discreto pero no hay límite de información deliberado por unidad. Se codifica 0.",
+    "2": "na: el programa es la salida de la política y no entra a otra red como código. Duda: en el decodificador autorregresivo los tokens previos entran por embeddings (sería 1 por la regla del índice + embedding); se sigue la codificación de DreamCoder (na).",
+    "3": "Objetivo NLL, L = -log Q(ρ|I,O) (Ec. 1, Sec. 2.2): CE sobre el vocabulario de tokens.",
+    "4": "Muestreo con temperatura τ = 0.95 y hasta n_ρ = 24 programas por tarea (Sec. 3.1); se conservan todos los válidos en el buffer. La evaluación final usa los 3 mejores programas (pass@3).",
+    "5": "Locus discreto por construcción: se muestrean tokens y el programa se ejecuta tal cual.",
+    "6": "El algoritmo compara exactamente las salidas ρ(I) con O: la prioridad es el % de salidas de demostración iguales y el conjunto ρ* de soluciones se define por igualdad exacta de cuadrículas (Sec. 2.2; Algoritmo 1, Apéndice A.1). Es verificación exacta dentro del algoritmo, no del evaluador."
+   }
+  },
+  {
+   "id": "ellis2023codeit_mutacion",
+   "descripcion": "Línea base de mutación d1: programas de entrenamiento mutados por un procedimiento fijo (Apéndice A.2) y evaluados en el conjunto de búsqueda; sin política ni entrenamiento.",
+   "locus": "programa",
+   "bits": "000011",
+   "fase": "vigilia",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "Igual que en CodeIt.",
+    "2": "na: sin red.",
+    "3": "na: no hay predictor entrenado.",
+    "4": "na: la mutación aleatoria no es una distribución predicha; produce muchos candidatos, pero el criterio de la rúbrica (predictor que entrega alternativas) no aplica. Se codifica 0.",
+    "5": "Programas discretos del DSL.",
+    "6": "Cada programa mutado se evalúa por igualdad exacta contra las salidas de ARC (Sec. 3.2, 'we exhaustively evaluate each found program on all inputs in the search set, and check the outputs against ARC output grids'). Es parte del procedimiento de la línea base."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Mezcla: programas muestreados por la política sobre tareas del conjunto de búsqueda y reetiquetados con sus salidas realizadas (buffer), más tareas de entrenamiento de ARC con programas de Hodel y programas mutados (Sec. 2.1-2.2; Apéndice A.2)",
+   "sueño": "Tripleta (programa, entradas de demostración, salidas realizadas o reales) muestreada del buffer con prioridad, más ejemplos del conjunto de entrenamiento y del aumentado (Sec. 2.2)",
+   "aprendiz": [
+    "Política Q_θ (CodeT5+ de 220M parámetros), una sola copia que se actualiza en cada etapa de aprendizaje (Sec. 2.2)"
+   ],
+   "vigilia": "Etapa de muestreo: la política escribe n_ρ = 24 programas por tarea de búsqueda condicionada en las demostraciones reales; se ejecutan y se guardan reetiquetados. No hay actualización de pesos con datos externos nuevos: el único dato externo son las demostraciones de las tareas (Sec. 2.2)",
+   "ciclo": "Meta-iteración = etapa de muestreo y reetiquetado seguida de 1 época de aprendizaje; 100 meta-iteraciones, tras preentrenar la política con el conjunto de entrenamiento y el aumentado (Sec. 2.2, Fig. 1, Tabla 3)."
+  },
+  "variantes": [
+   {
+    "id": "codeit",
+    "descripcion": "CodeIt completo: muestreo con la política + reetiquetado retrospectivo + aprendizaje con replay priorizado (prioridad = % de salidas de demostración iguales a las del programa), política CodeT5+ preentrenada, conjunto aumentado por mutación, hasta 10 demostraciones",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a1_sin_exit",
+    "descripcion": "A1 No ExIt: el buffer se llena con programas de la línea base de mutación d1 (sin muestrear de la política), cada uno con una tarea aleatoria del conjunto de búsqueda y reetiquetado; 100,000 experiencias por meta-iteración",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "Los programas mutados no se condicionan en la tarea: se asignan a una tarea al azar y se reetiquetan. Se codifica libre (sin ancla en una tarea concreta); el ancla real sería el programa de entrenamiento mutado, lo cual es dudoso.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a2_sin_reetiquetado",
+    "descripcion": "A2 No relabeling: solo se agregan al buffer programas que resuelven todas las demostraciones; se entrena con todo el buffer sin muestreo priorizado",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Filtro por verificación exacta sobre todas las demostraciones (Sec. 3.3, A2). Además, A2 quita el muestreo priorizado (confusor)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a3_sin_prioridad",
+    "descripcion": "A3 No priority: los experimentos del buffer se muestrean uniformemente en la etapa de aprendizaje",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a4_sin_preentrenamiento",
+    "descripcion": "A4 No pretraining: los pesos de la política se reinicializan al azar al inicio de CodeIt",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a5_una_demo",
+    "descripcion": "A5 One demo: la política ve como máximo una demostración por tarea (≤1 en lugar de ≤10)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Por meta-iteración: r_t = 10,000 experiencias del conjunto de entrenamiento y del aumentado por mutación (19,200 programas mutados) y r_p = 90,000 del buffer (Tabla 3, Apéndice B.3); n_ρ = 24 programas por tarea por meta-iteración, τ = 0.95 (Sec. 3.1)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "a6_sin_mutacion",
+    "descripcion": "A6 No mutation: se omite el aumento del conjunto de entrenamiento por mutación",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "aprendizaje_con_replay_priorizado",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "incorporar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Composición del lote sin el conjunto aumentado: valor no reportado (si r_t sigue siendo 10,000 no se dice)",
+       "frecuencia": "Cada meta-iteración (muestreo + 1 época de aprendizaje, n_ε = 1, Tabla 3); 100 meta-iteraciones (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "Mezcla de tres componentes en el lote: (i) buffer con programas muestreados por la política y reetiquetados con sus salidas realizadas (generada); (ii) 400 tareas de entrenamiento ARC con programas de Hodel (real_guardada); (iii) 19,200 programas mutados con un procedimiento fijo (Apéndice A.2). El (iii) no sale de un modelo aprendido sino de una mutación fija sobre programas reales: es aumento de datos, y su clasificación (generada o real_guardada) es dudosa. No se decide; proporción 10k:90k en D8.",
+       "D2": "La política muestrea el programa condicionada en las demostraciones (I, O*) de una tarea real del conjunto de búsqueda (Sec. 2.1, 'Sampling and hindsight relabeling'); luego la tarea se reetiqueta con la salida realizada. Se codifica anclado_real; los componentes (ii) y (iii) no tienen ancla de sueño.",
+       "D3": "La política se entrena para escribir programas ante tareas (actuar). 'incorporar' porque el aprendizaje fija las experiencias recién halladas en la política (Sec. 1: 'to incorporate experience'); el paper presenta la priorización contra el olvido (recordar) pero no como el propósito del sueño. Dudoso.",
+       "D4": "El programa del buffer reetiquetado es la causa exacta de la salida realizada (como el z de Helmholtz): causa_conocida. La verificación exacta contra las demostraciones solo fija la prioridad (% de salidas iguales, Sec. 2.2) y decide qué programas se guardan como soluciones. El objetivo es NLL, Ec. 1.",
+       "D7": "Solo se descartan programas sintácticamente incorrectos o que exceden 0.25 s por línea (Sec. 3.1); no hay filtro por recompensa ('CodeIt learns from all program samples', Sec. 1). La priorización es una distribución de muestreo, no un filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mutacion_d1",
+    "descripcion": "Línea base de mutación d1: muta solo los programas del conjunto de entrenamiento inicial y los evalúa en el conjunto de búsqueda; no hay política ni entrenamiento",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "mutacion_dinf",
+    "descripcion": "Línea base de mutación d∞: igual, pero también puede mutar programas ya mutados",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ellis2023codeit_m1",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a3_sin_prioridad",
+    "mecanismo": [
+     "sin_dimension: muestreo del replay priorizado (prioridad = % de demostraciones resueltas) → uniforme"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "58/400",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'A3 leads to a small reduction in cumulative performance, but a large reduction in policy performance, indicating that the policy indeed forgets important experiences' (Sec. 3.3, A3)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura). El paper no dice explícitamente que iguale cómputo, pero r_t, r_p y 1 época son los de CodeIt."
+   },
+   {
+    "id": "ellis2023codeit_m2",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a3_sin_prioridad",
+    "mecanismo": [
+     "sin_dimension: muestreo del replay priorizado → uniforme"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "olvido",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "38/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'the policy indeed forgets important experiences. Prioritized sampling results in better retention of knowledge' (Sec. 3.3, A3); 'we used prioritized sampling to avoid catastrophic forgetting' (Sec. 5)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura). La lectura como olvido es del paper; no se mide olvido con una métrica propia."
+   },
+   {
+    "id": "ellis2023codeit_m3",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a2_sin_reetiquetado",
+    "mecanismo": [
+     "D7: ninguna → filtro",
+     "D4: causa_conocida; busqueda_verificada → busqueda_verificada",
+     "sin_dimension: muestreo priorizado → uniforme"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "42/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "quita además el muestreo priorizado (se entrena 'without prioritized sampling')",
+     "cambia el tamaño y la composición del buffer (solo programas correctos)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Sampling and hindsight relabeling (CodeIt) performs better than sampling and filtering (A2)'; 'data generated by sampling and filtering alone is not sufficient' (Sec. 3.3, A2); el reetiquetado 'forms an implicit curriculum' (Sec. 5)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura). A2 se estanca tras ~30 meta-iteraciones (texto, Sec. 3.3)."
+   },
+   {
+    "id": "ellis2023codeit_m4",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a2_sin_reetiquetado",
+    "mecanismo": [
+     "D7: ninguna → filtro",
+     "D4: causa_conocida; busqueda_verificada → busqueda_verificada",
+     "sin_dimension: muestreo priorizado → uniforme"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "24/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "quita además el muestreo priorizado (se entrena 'without prioritized sampling')",
+     "cambia el tamaño y la composición del buffer (solo programas correctos)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. 3.3, A2; Sec. 5)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura)."
+   },
+   {
+    "id": "ellis2023codeit_m5",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a1_sin_exit",
+    "mecanismo": [
+     "sin_dimension: buffer lleno por la política (retroalimentación de la política) → por mutaciones fijas d1"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "45/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la política no muestrea: el buffer sale de la línea base de mutación d1",
+     "cada programa se asigna a una tarea aleatoria",
+     "100,000 experiencias por meta-iteración (r_p + r_t) en lugar de 10,000 + 90,000"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'cumulative performance is substantially lower than CodeIt. This highlights the importance of policy feedback' (Sec. 3.3, A1)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura). En A1 el número de muestras de política es 0 (Tabla 2)."
+   },
+   {
+    "id": "ellis2023codeit_m6",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a1_sin_exit",
+    "mecanismo": [
+     "sin_dimension: buffer lleno por la política → por mutaciones fijas d1"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "13/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la política no muestrea: el buffer sale de la línea base de mutación d1",
+     "cada programa se asigna a una tarea aleatoria",
+     "100,000 experiencias por meta-iteración (r_p + r_t) en lugar de 10,000 + 90,000"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. 3.3, A1)",
+    "nota": "Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura)."
+   },
+   {
+    "id": "ellis2023codeit_m7",
+    "eje_b": "sueño",
+    "a": "mutacion_d1",
+    "b": "a1_sin_exit",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución (A1) frente a pass@3 (línea base)",
+    "valor_a": "42/400",
+    "valor_b": "45/400",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (p. 5) y Tabla 2 (p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la línea base no entrena ninguna política; A1 entrena con replay del buffer de mutaciones reetiquetadas",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'A1 outperforms the mutation baseline, which means supervised learning from mutation experiences alone does lead to some inter-task generalization' (Sec. 3.3, A1)",
+    "nota": "Diferencia de 3 tareas, sin intervalo. El 42/400 de la línea base es pass@3 (Tabla 1) y el 45/400 es rendimiento acumulado (Tabla 2): la comparabilidad de métricas no está dicha."
+   },
+   {
+    "id": "ellis2023codeit_m8",
+    "eje_b": "sistema",
+    "a": "codeit",
+    "b": "mutacion_d1",
+    "mecanismo": [
+     "D0: sí → no",
+     "sin_dimension: la línea base no tiene política ni buffer"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Tareas resueltas en ARC eval, pass@3",
+    "valor_a": "59/400",
+    "valor_b": "42/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (p. 5); Figura 4",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: sin política, sin entrenamiento, sin reetiquetado",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'CodeIt quickly outperforms the mutation baseline, indicating that it indeed finds higher-quality samples to train on' (Sec. 3.2)",
+    "nota": "Mismo número de programas muestreados por meta-iteración (n_m = n_ρ · n_tareas, Sec. 3.2). La Figura 4 muestra media y desviación de tres ejecuciones, solo figura."
+   },
+   {
+    "id": "ellis2023codeit_m9",
+    "eje_b": "sistema",
+    "a": "codeit",
+    "b": "mutacion_dinf",
+    "mecanismo": [
+     "D0: sí → no",
+     "sin_dimension: la línea base no tiene política ni buffer"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Tareas resueltas en ARC eval, pass@3",
+    "valor_a": "59/400",
+    "valor_b": "38/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (p. 5); Figura 4",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: sin política, sin entrenamiento, sin reetiquetado",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. 3.2)",
+    "nota": "Ver la fila de la línea base d1."
+   },
+   {
+    "id": "ellis2023codeit_m10",
+    "eje_b": "vigilia",
+    "a": "codeit",
+    "b": "a4_sin_preentrenamiento",
+    "mecanismo": [
+     "sin_dimension: inicialización del aprendiz (CodeT5+ preentrenado → pesos aleatorios)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "35/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'our pre-trained policy contains beneficial prior knowledge' ... 'inter-task generalization begins later' (Sec. 3.3, A4)",
+    "nota": "eje_b = vigilia por exclusión: no cambia ninguna dimensión del sueño, pero tampoco es la vigilia en sentido estricto; cambia el aprendiz de ambas fases. Queda fuera del mapa. Tabla 2 da una sola cifra por celda, sin ± ni semillas (la Fig. 6-7 muestra tres semillas, solo figura)."
+   },
+   {
+    "id": "ellis2023codeit_m11",
+    "eje_b": "vigilia",
+    "a": "codeit",
+    "b": "a4_sin_preentrenamiento",
+    "mecanismo": [
+     "sin_dimension: inicialización del aprendiz → pesos aleatorios"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "9/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'Policy performance shows that performance improvement is much slower' (Sec. 3.3, A4)",
+    "nota": "Ver la fila anterior sobre eje_b."
+   },
+   {
+    "id": "ellis2023codeit_m12",
+    "eje_b": "vigilia",
+    "a": "codeit",
+    "b": "a5_una_demo",
+    "mecanismo": [
+     "sin_dimension: número de demostraciones vistas por la política (≤10 → ≤1)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "51/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'This indicates CodeIt forms abstractions over multiple demonstration examples' (Sec. 3.3, A5)",
+    "nota": "eje_b = vigilia: cambia la entrada de la política (representación de la tarea), no el sueño. Las demostraciones reducidas se usan en muestreo y aprendizaje."
+   },
+   {
+    "id": "ellis2023codeit_m13",
+    "eje_b": "vigilia",
+    "a": "codeit",
+    "b": "a5_una_demo",
+    "mecanismo": [
+     "sin_dimension: número de demostraciones vistas por la política (≤10 → ≤1)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "34/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. 3.3, A5)",
+    "nota": "Ver la fila anterior."
+   },
+   {
+    "id": "ellis2023codeit_m14",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a6_sin_mutacion",
+    "mecanismo": [
+     "sin_dimension: conjunto de entrenamiento aumentado por mutación (19,200 programas) eliminado; posible cambio de D8 (composición del lote)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento acumulado: tareas resueltas (de 400) cuando cualquier programa del buffer o del conjunto aumentado cuenta como solución",
+    "valor_a": "59/400",
+    "valor_b": "20/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "no se dice si el tamaño del lote r_t se mantiene tras quitar el conjunto aumentado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'mutation-based augmentation is not strictly required but still useful' (Sec. 3.3, A6, conjetura del paper); las mutaciones sirven como aumento de datos y para aprender la sintaxis del DSL (Sec. 2.2, Initialization)",
+    "nota": "El paper dice que A6 'does not stagnate' pero la cifra baja mucho (20 frente a 59); su texto lo lee como entrenamiento más lento."
+   },
+   {
+    "id": "ellis2023codeit_m15",
+    "eje_b": "sueño",
+    "a": "codeit",
+    "b": "a6_sin_mutacion",
+    "mecanismo": [
+     "sin_dimension: conjunto aumentado por mutación eliminado; posible cambio de D8"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "ARC evaluation set (400 tareas), 100 meta-iteraciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Rendimiento de la política: tareas resueltas (de 400) solo con programas de la política en la meta-iteración actual",
+    "valor_a": "49/400",
+    "valor_b": "17/400",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "no se dice si el tamaño del lote r_t se mantiene tras quitar el conjunto aumentado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la fila anterior (Sec. 3.3, A6; Sec. 2.2)",
+    "nota": "Ver la fila anterior."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera: el paper nunca habla de sueño, wake-sleep ni consolidación (solo cita DreamCoder como trabajo relacionado, Sec. 4.1). Encaja en la rúbrica porque la etapa de aprendizaje entrena la política con programas producidos internamente (muestras de la propia política reetiquetadas) y con replay de datos guardados, separada de la etapa de muestreo; pero la etapa de muestreo sobre las tareas de búsqueda hace de vigilia sin actualizar pesos, y no hay datos externos nuevos entre meta-iteraciones (las tareas son un conjunto fijo de 400). Tarea A: no hay comparación de bits: todas las ablaciones (A1-A6) y las líneas base dejan el vértice en 001111 (distancia de Hamming 0), así que comparaciones: []. Las condiciones solo sirven para ubicar el vértice. Tarea B: A3 es la única ablación limpia de una pieza (muestreo priorizado frente a uniforme); A2 mezcla reetiquetado y priorización; A1 cambia la fuente del buffer y el tamaño del lote. Las ablaciones A4 y A5 se registran como eje_b = vigilia por exclusión (no tocan el sueño). Los 'sin_dimension' (muestreo priorizado, inicialización, mutación, demostraciones) son candidatos a dimensiones nuevas: política de muestreo del replay y prior del aprendiz. Table 2 no trae ± ni semillas; la Fig. 6-7 trae tres semillas solo en figura. Figuras 6-7 sin cifras impresas: no se leyó nada a ojo."
+}
