@@ -1,0 +1,769 @@
+                                                             WAKE -S LEEP C ONSOLIDATED L EARNING
+
+                                                                                              A P REPRINT
+
+
+                                                     Amelia Sorrenti                      Giovanni Bellitto                 Federica Proietto Salanitri
+                                                    PeRCeiVe Lab                          PeRCeiVe Lab                           PeRCeiVe Lab
+                                               University of Catania, Italy          University of Catania, Italy           University of Catania, Italy
+arXiv:2401.08623v1 [cs.NE] 6 Dec 2023
+
+
+
+
+                                                      Matteo Pennisi                       Simone Palazzo                      Concetto Spampinato
+                                                     PeRCeiVe Lab                          PeRCeiVe Lab                           PeRCeiVe Lab
+                                                University of Catania, Italy          University of Catania, Italy           University of Catania, Italy
+
+
+
+
+                                                                                             A BSTRACT
+                                                 We propose Wake-Sleep Consolidated Learning (WSCL), a learning strategy leveraging Com-
+                                                 plementary Learning System theory and the wake-sleep phases of the human brain to improve the
+                                                 performance of deep neural networks for visual classification tasks in continual learning settings. Our
+                                                 method learns continually via the synchronization between distinct wake and sleep phases. During the
+                                                 wake phase, the model is exposed to sensory input and adapts its representations, ensuring stability
+                                                 through a dynamic parameter freezing mechanism and storing episodic memories in a short-term
+                                                 temporary memory (similarly to what happens in the hippocampus). During the sleep phase, the
+                                                 training process is split into NREM and REM stages. In the NREM stage, the model’s synaptic
+                                                 weights are consolidated using replayed samples from the short-term and long-term memory and
+                                                 the synaptic plasticity mechanism is activated, strengthening important connections and weakening
+                                                 unimportant ones. In the REM stage, the model is exposed to previously-unseen realistic visual
+                                                 sensory experience, and the dreaming process is activated, which enables the model to explore the
+                                                 potential feature space, thus preparing synapses to future knowledge.
+                                                 We evaluate the effectiveness of our approach on three benchmark datasets: CIFAR-10, Tiny-
+                                                 ImageNet and FG-ImageNet. In all cases, our method outperforms the baselines and prior work,
+                                                 yielding a significant performance gain on continual visual classification tasks. Furthermore, we
+                                                 demonstrate the usefulness of all processing stages and the importance of dreaming to enable positive
+                                                 forward transfer.
+
+                                        Keywords Continual Learning · Complementary Learning Systems · Off-line brain states
+
+                                        1   Introduction
+                                        Humans have a remarkable ability to continuously learn and retain past experiences while quickly adapting to new
+                                        tasks and problems. On the contrary, machine learning has shown limitations when dealing with non-stationary data
+                                        streams. This can be attributed to the inherent structure and optimization approaches of artificial neural networks, which
+                                        differ significantly from how humans learn and build neural connectivity over a lifetime. The Complementary Learning
+                                        Systems (CLS) theory Kumaran et al. (2016); McClelland et al. (1995) suggests that effective human learning occurs
+                                        through the interplay of two learning processes originating from the hippocampus and neocortex brain regions. These
+                                        regions interact to learn representations from experience (neocortex) while consolidating and sustaining long-term
+                                        memory (hippocampus). This theory has inspired continual learning methods Pham et al. (2021); Wang et al. (2022)
+                                        which translate CLS concepts into computational frameworks. DualNet Pham et al. (2021) employs two learning
+                                        networks: a slow learner that emulates the memory consolidation process in the hippocampus and a fast learner that
+                                        adapts current representations to new observations. DualPrompt Wang et al. (2022) addresses the challenge of adapting
+                                        transformer models to new tasks while minimizing the loss of previous knowledge, using learnable prompts that are
+                                        responsible for adapting to new data quickly, while preventing catastrophic forgetting. The specialization of prompt
+                                        sets to their respective tasks is similar to how the hippocampus and neocortex specialize in complementary learning
+                                           Wake-Sleep Consolidated Learning                                    A P REPRINT
+
+
+
+processes. DualNet and DualPrompt suggest that grounding artificial neural networks to cognitive neuroscience may
+result in improved performance, as they both achieve state-of-the-art performance on multiple benchmarks. Though
+promising, these approaches are rather rigid as the structures of the two learning parts (network architecture in DualNet;
+prompt format and positioning in DualPrompt) are defined a priori, while neural networks in primates perform fast
+adaptation by flexibly re-configuring synapses while learning from new experience. Moreover, prior work does not
+consider the role of offline brain states such as sleep. Current theories suggest that sleep and dreaming play a crucial role
+in consolidating memories and facilitating learning, by increasing generalization of knowledge Ji and Wilson (2007);
+Walker and Stickgold (2004); Singh et al. (2022). During sleep, neurons are spontaneously active without external
+input and generate complex patterns of synchronized activity across brain regions Steriade et al. (1993); Krishnan et al.
+(2016). This strong neural activity is believed to be due to the brain replaying and consolidating memories, while
+reorganizing synaptic connections.
+In this work we propose Wake-Sleep Consolidated Learning (WSCL), extending the CLS theory by including wake-
+sleep states, in order to improve artificial neural networks’ continual learning capabilities. This integration is achieved
+by introducing a sleep phase at training time that mimics the offline brain states during which synaptic connection,
+memory consolidation and dreaming occur.
+In WSCL, a deep neural network (DNN) is used to emulate the functions of the neocortex, while a two-layered buffer for
+short-term and long-term memory mimics the role of the hippocampus. Training is organized in two main phases: 1) a
+wake phase, where fast adaption of the DNN to new sensory experience is carried out and episodic memories are stored
+in the short-term memory; 2) a sleep phase, consisting of two alternating stages: a) Non-Rapid Eye Movement (NREM),
+where the network replays episodic memories collected during the wake step, consolidates past experiences in the
+long-term memory, and optimizes its neural connections to support synaptic plasticity; b) Rapid Eye Movement (REM),
+where dreaming simulates new experience, preparing the brain for future events. The hypothesis is that dreaming serves
+as an “anticipatory” mechanism, helping the brain to identify relationships between different types of information and
+making it easier to learn and remember new information.
+Our computational formulation of the week-sleep process is tested on several benchmarks, including CIFAR-10,
+Tiny-ImageNet and FG-ImageNet. In all cases, our method outperforms the baselines and prior work, yielding a
+significant gain in classification tasks. Remarkably, WSCL approach is the first continual learning method yielding
+positive forward transfer, demonstrating its ability to prepare synapses to future knowledge. We also show that all three
+steps are necessary: the wake stage is essential to ensure efficiency and to favor network plasticity by the NREM stage,
+while the REM stage helps to increase feature transferability and reduce the forgetting of acquired knowledge.
+
+
+2   Related Work
+
+Continual Learning (CL) De Lange et al. (2021); Parisi et al. (2019) is a branch of machine learning whose objective is
+to bridge the gap in incremental learning between humans and neural networks. McCloskey and Cohen McCloskey and
+Cohen (1989) highlight that the latter undergo catastrophic forgetting of previously acquired knowledge in the presence
+of input distribution shifts. To mitigate this problem, several solutions have been proposed, introducing either adequate
+regularization terms Kirkpatrick et al. (2017); Zenke et al. (2017), specific architectural organization Schwarz et al.
+(2018); Mallya and Lazebnik (2018) or the rehearsal of a small number of previously encountered data points Robins
+(1995); Rebuffi et al. (2017); Buzzega et al. (2020).
+While current solutions help reducing forgetting, real-world application proves difficult, as typical CL evaluations are
+carried out on unrealistic benchmarks Aljundi et al. (2019a); van de Ven et al. (2022). Most approaches tackling this
+challenging scenario combine a replay strategy Robins (1995); Ratcliff (1990); Chaudhry et al. (2019a) to regularization
+on logits sampled throughout the optimization trajectory Buzzega et al. (2020). Some works focus on memory
+management: GSS Aljundi et al. (2019b) introduces a specific optimization of the basic rehearsal formula meant to
+store maximally informative samples; HAL Chaudhry et al. (2021) individuates synthetic replay data points that are
+maximally affected by forgetting. Other works propose tailored classification schemes: CoPE De Lange and Tuytelaars
+(2021) uses class prototypes to ensure a gradual evolution of the shared latent space; ER-ACE Caccia et al. (2022) makes
+the cross-entropy loss asymmetric to minimize imbalance between current and past tasks. Recent works introduce
+a surrogate optimization objective: CR Mai et al. (2021) employs a supervised contrastive learning objective and
+OCM Guo et al. (2022) leverages mutual information: both aim at learning features that are less subject to forgetting.
+Our approach differs from these classes of methods, in that we take inspiration from cognitive neuroscience theory
+of learning (Complementary Learning Systems and wake-sleep) and exploits brain off-line states such as sleeping
+and dreaming. We demonstrate that alternating standard training with a revisited strategy that combines on-line and
+off-line stages makes the model more resilient to task shifts. Recently, a few neuroscience-informed CL methods have
+been proposed. Elastic Weight Consolidation (EWC) Kirkpatrick et al. (2017) and Synaptic Intelligence Zenke et al.
+
+
+                                                             2
+                                          Wake-Sleep Consolidated Learning                                   A P REPRINT
+
+
+
+(2017) employ regularization to preserve important weights learned during previous tasks while allowing the network to
+adapt to new tasks, emulating fast adaption happening in the neocortex. FearNet Kemker and Kanan (2017) adopts
+an auxiliary network (in line with CLS theory) to detect catastrophic forgetting and trigger knowledge-preserving
+regularization. Co2L Cha et al. (2021) learns stable representations through contrastive learning and self-supervised
+distillation.
+Two approaches similarly inspired by CLS theory are DualNet Pham et al. (2021) and DualPrompt Wang et al. (2022).
+DualNet employs two networks that loosely emulate slow and fast learning in humans. DualPrompt Wang et al. (2022)
+also takes a cognitive approach, using learnable prompts to be paired to a pretrained transformer backbone. While
+both approaches yield good results, they ignore off-line states, that appear fundamental in human learning. Though not
+applied to continual learning yet, the wake-sleep algorithm has been shown to have the potential for learning improved
+and robust semantic representations Hinton et al. (1995); Bornschein and Bengio (2014). Another related approach is
+Sleep Replay Consolidation Tadros et al. (2022) that employs sleep-based training using local unsupervised Hebbian
+plasticity rules for mitigating catastrophic forgetting of ANN.
+WSCL further unfolds the sleep phase by detailing the NREM and REM stages, integrating the dreaming process into
+the learning loop. This integration, which appears to contribute significantly to human learning, has a positive impact on
+the training of neural networks (as shown in the results). The computational formulation of the wake-NREM-REM of
+WSCL is inspired by Deperrois et al. (2022), where the role of adversarial dreaming for learning visual representations
+is preliminary investigated. However, simple strengthening of existing connections through unsupervised learning as
+proposed in Tadros et al. (2022); Deperrois et al. (2022) does not seem sufficient to build robust representations during
+sleep Singh et al. (2022): our work thus explores more sophisticated restructuring of neural connections in the neocortex
+guided by the hippocampus.
+
+
+3   Method
+
+
+
+
+Figure 1: Wake-Sleep Consolidated Learning: in the wake stage, the model (which emulates the neocortex) fast
+adapts to the new sensory experience, storing episodic memories (as in the hippocampus) in the short-term memory to
+be replayed during sleep. The sleep phase foresees two alternating processes: 1) the NREM stage, where the DNN
+model consolidates its synapses based on the replayed (recent and past) samples and the long-term memory is updated;
+2) the REM stage, where the DNN is trained with dreamed samples to prepare the model for future sensory inputs.
+
+An overview of the WSCL approach is presented in Fig. 1, showing how the training stage on a new task is divided into
+two phases: a wake phase and a sleep phase.
+During the wake phase, the model is exposed to the new task, with the objective of performing fast adaptation of
+existing knowledge to the task characteristics. In this stage, the model quickly updates its parameters in order to find a
+balance between previously-acquired knowledge and new information, storing the latter in a short-term memory for
+later reuse during the sleep stage. In implementation terms, this balance is achieved by dynamically and adaptively
+freezing layer representations, identifying plasticity requirements for learning the new task while enforcing stability.
+
+
+                                                            3
+                                                   Wake-Sleep Consolidated Learning                           A P REPRINT
+
+
+
+Thus, during the wake stage, WSCL focuses primarily on learning general and transferable representation by combining
+both current and past experience.
+In the sleep phase, the model consolidates newly acquired knowledge by revisiting the hippocampus short-term memory
+containing the task data, merging it into existing knowledge by updating synaptic connections, moving it into a
+long-term memory for future reference, and exploring the representational space through task-agnostic “dreaming”.
+These stages are mapped into our training procedure by means of supervised training on task data, buffering task
+information in a (small) long-term memory, and employing an auxiliary dataset (uncorrelated to task data) as a surrogate
+for the generative process associated to dreaming. Following the established literature, we pose continual learning as a
+supervised classification problem on a non-i.i.d. stream of data, with the assumption that task boundaries, marking
+changes in the data distributions, are known at training time. More formally, let D = {D1 , . . . , DT } be a sequence
+of data streams, where each pair (x, y) ∼ Di denotes a data point x ∈ X with the corresponding class label y ∈ Y;
+the sample distributions (in terms of both the data point distribution and the class label distribution) of different Di
+and Dj may vary — for instance, class labels from Di might be different from those from Dj . Given a classifier
+f : X → Y, parameterized by θ, the objective of continual learning is to train f on D, organized as a sequence
+of T tasks {τ1 , . . . , τT }, under the constraint that, at a generic task τi , the model receives inputs sampled from the
+corresponding data distribution only, i.e., (x, y) ∼ Di . The classification model may also keep a limited memory buffer
+M (assumed to be our long-term memory in the hippocampus) of past samples, to reduce forgetting of features from
+previous tasks. The model update step between tasks can be summarized as:
+                                                                       i   D
+                                                    ⟨f, θi−1 , Mi−1 ⟩ −→ ⟨f, θi , Mi ⟩                                 (1)
+where θi and Mi represent the set of model parameters and the memory buffer at the end of task τi .
+The training objective is to optimize a classification loss over the sequence of tasks (without losing accuracy on past
+tasks) by the model instance at the end of training:
+
+                                                         T
+                                                         X                h                i
+                                               arg min          E(x,y) ∼Di L f (x; θT ) , y                            (2)
+                                                  θT     i =1
+
+where L is a generic classification loss (e.g., cross-entropy), which a continual learning model attempts to optimize
+while accounting for model plasticity (the capability to learn current task data) and stability (the capability to retain
+knowledge of previous tasks) McCloskey and Cohen (1989).
+
+3.1        Wake phase
+
+According to the established cognitive foundation, we define the waking stage in the proposed learning paradigm as the
+combination of two simultaneous processes, short-term memorization and fast model adaptation.
+Short-term memorization has the objective of storing part of the current task experience, for later reuse — in
+particular, for processing and consolidation during the sleep stage. In a continual learning setting, we model short-term
+memorization into Ms as a sampling of task data Di :
+                                                                                  N
+                                                       Ms = {(xj , yj ) ∼ Di }j=1
+                                                                               s
+                                                                                  ,                                    (3)
+                                                                                   1
+where Ns is the amount of samples collected from the Di distribution . Note that Ms is reset during each wake phase
+and is distinguished from the long-term memory Mi , which includes a smaller permanent number of samples Nl from
+past tasks (in practice, the buffer of rehearsal-based methods).
+Fast model adaptation. In accordance to CLS theory Kumaran et al. (2016); McClelland et al. (1995), we propose a
+method for fast model adaptation that employs parameter freezing during the wake stage to maximize stability and
+plasticity. Specifically, we propose to train the model for a limited number of iterations under varying parameter freezing
+settings, providing an opportunity to the model to rapidly learn new information in the wake stage while retaining the
+previous knowledge; in-depth consolidation of task information will be carried out separately in the sleep stage. Unlike
+approaches such as DualNet, where the structure of the slow and fast networks are predefined, in WSCL the part of the
+network that reuses past knowledge and the part accounting for plasticity are identified on-line during the wake phase.
+Formally, we want to model the joint probability between task data Di , previous experience Mi−1 , model parameters
+θi and a binary freezing mask mi , with the same dimensions as θi and such that mi,j = 1 indicates that parameter θi,j
+should be frozen:
+                             P (x, y, θi , mi ) = P (y | x, f (x, θi , mi )) P (θi , mi )P (x),                    (4)
+      1
+          For brevity, we drop task index i from short-term memory Ms , as it is re-created at each task.
+
+
+                                                                       4
+                                            Wake-Sleep Consolidated Learning                                      A P REPRINT
+
+
+
+where x and y represent samples and labels from Di ∪ Mi−1 . The first term of the decomposition of Eq. 4 is the
+likelihood of correct labels given the input and the model prediction, while the joint distribution P (θi , mi ) describes
+the relation between model parameters θi and the freezing strategy defined by mi . Assuming the independence between
+θi and mi , this distribution can be expressed as:
+                                              P (θi , mi ) = P (θi | mi )P (mi ),                                           (5)
+where                                                  Y                          1−mi,j
+                                      P (θi | mi ) =       N θi,j ; θi−1,j , σi2 )        .                                 (6)
+                                                       j
+In this formulation, we model the distribution of each parameter θi,j as a Gaussian distribution depending on the
+corresponding mask value mi,j , which removes a term from the overall probability when mi,j = 1. Note that the
+mean of each parameter is set to θi−1,j , i.e., its value at the end of the previous task (or to 0 for the first task, based on
+common initialization strategies).
+In order to model P (mi ) in a practically feasible way, we employ some simplifying assumption based on the layered
+structure of deep
+               learning models.
+                                      Given f = l1 ◦ l2 ◦ . . . ◦ lL , where each lk represents a network layer with parameters
+θ|k and θ = θ|1 , . . . , θ|L , let us similarly define 0|k and 1|k as two tensors with the same size as θ|k , with all values
+set to 0 and 1, respectively. Then, we impose that possible values for mi must be parameterized by a value l as follows:
+                                                                                       
+                                        mi (l) = 1|1 , . . . , 1|l , 0|l+1 , . . . , 0|L ∨ mi−1                              (7)
+with l ∈ {1, . . . , L}. In practice, parameters frozen at previous tasks must remain so at the current task, and a layer’s
+parameters can only be frozen altogether if all previous layers are also frozen.
+Given these constraints, our goal is to find the optimal binary mask mi that maximizes the likelihood of the labels
+y given the inputs x from current task Di and from long-term memory Mi−1 .This is expressed as the following
+optimization problem:
+                              arg max P (y | x, f (x, θi , mi )) P (θi | mi )P (mi )P (x)                       (8)
+                                   mi ,θi
+where the optimization is over parameters θi and all feasible binary masks mi . Fast adaptation is thus carried out by
+maximizing this likelihood through the optimization of a loss function L:
+
+                                      Lfma =E(x,y)∼Di [L (y, f (x, θi , mi ))]
+                                                                                                                            (9)
+                                              + αE(x,y)∼Mi−1 [L (y, f (x, θi , mi ))] ,
+
+where mi varies as described above, and α is a weighing factor between data sources. It is important to notice that,
+while optimizing for mi necessarily requires updating θi as well (since freezing, per se, does not alter inference
+performance), the objective is to prepare the model by identifying the optimal set of parameters that should be kept from
+previous tasks in a way that ensures both knowledge retainment and room for plasticity. For this reason, optimization
+is carried out for a single epoch over Di . Note that the choice of L is arbitrary: the proposed formulation allows for
+plugging in any existing continual learning method, enhancing it with the proposed training strategy.
+
+3.2   Sleep phase
+
+During sleep, the brain cycles multiple times through two phases, known as rapid eye movement (REM) and non-rapid
+eye movement (NREM) sleep. In the NREM phase, the hippocampus replays and consolidates the information acquired
+at waking time by facilitating its transfer to the neocortex, where long-term memory storage occurs Ji and Wilson
+(2007); Fosse et al. (2003). REM sleep is thought to play a role in creativity and problem-solving Llewellyn (2015);
+Schwartz (2003), allowing the brain to form new connections and generate novel ideas. In our WSCL approach, we
+analogously distinguish between two alternating training modalities, conceptually mapped to the NREM and REM
+phases. During the former, we access examples from the current task (stored in the short-term memory) and from
+previous tasks (retrieved from long-term memory) to train the model — partially frozen during the wake stage — and
+stabilizing present knowledge. In the REM stage, we emulate the dreaming process by providing the model with
+examples from an external data source, with classes unrelated to any continual learning task. This approach allows the
+model to learn task-agnostic features which can be interpreted as a prior knowledge supporting task-specific learning
+and forward transfer.
+NREM stage. The main objective of this stage is to transfer information from the short-term memory Ms , built in
+the precedent wake phase, to the model, strengthening the synaptic connections associated to the current task and thus
+enforcing plasticity, while retaining previously acquired knowledge thanks to long-term memory Mi−1 . In this setting,
+we apply parameter freezing mask mi (defined in the wake phase), which is however not updated in the process.
+
+
+                                                                5
+                                             Wake-Sleep Consolidated Learning                               A P REPRINT
+
+
+
+Formally, in this stage we model the same distribution as in Eq. 4, but optimize for θi alone, while leaving mi constant.
+The objective thus becomes:
+                                     arg max P (y | x, f (x, θi , mi )) P (θi | mi )P (x),                          (10)
+                                        θi
+
+where the prior on parameters P (θi | mi ) is essentially the same as in Eq. 6, with the difference that the mean of
+the distribution is the value of θi as computed at the end of the wake stage, rather than θi−1 . Optimizing the above
+objective amounts to minimizing a variant of the loss in Eq. 9:
+
+
+                                     LNREM =E(x,y)∼Ms [L (y, f (x, θi , mi ))]
+                                                                                                                    (11)
+                                               + αE(x,y)∼Mi−1 [L (y, f (x, θi , mi ))] ,
+
+where Ms is employed instead of the whole dataset Di .
+In this stage, we also gradually update long-term memory Mi , using reservoir sampling Lopez-Paz and Ranzato (2017)
+to inject task experience from short-term memory Ms into Mi , so that it becomes available to future tasks.
+REM stage. We approximate the sleeping mechanism performed by the human brain in the REM stage by providing
+the model with an additional source of previously unseen knowledge (a “dreaming” dataset with no semantic overlap
+with CL classes), that can help the model to generalize better to new and unseen data, as suggested by cognitive
+literature Deperrois et al. (2022). Please note that the dreaming dataset can be replaced with a generative model, either
+BigGAN Brock et al. (2019) or a diffusion model Rombach et al. (2022), without losing generalization. Indeed, we did
+not note any significant performance change when replacing the dreaming dataset with a GAN trained on it, as also
+observed in Bellitto et al. (2022).
+Let Ddream be the dreaming dataset from which we can sample data points (x, y) ∼ Ddream , with x ∈ X and class label
+y ∈ Ydream . We assume that Ydream ∩ Y = ∅ (the latter being the set of continual learning classes), to prevent any
+overlap between auxiliary and continual learning classes. Given this premise, the proposed optimization objective
+becomes:
+                                     arg max P (y | x, f (x, θi , mi )) P (θi | mi )P (x),                          (12)
+                                        θi
+
+where (x, y) ∼ Ddream , while the other terms are the same as in Eq. 10. This objective is then mapped to a training loss
+function defined as:
+                                        LREM = E(x,y)∼Ddream [L (y, f (x, θi , mi ))] .                             (13)
+During REM stage, training with two distinct class label sets, Y from the continual learning problem and Ydream from
+the dreaming dataset has been addressed following the procedure reported in Bellitto et al. (2022).
+
+
+4         Experimental Evaluation
+
+4.1        Benchmarks
+
+We test WSCL on several continual learning benchmarks obtained by taking image classification datasets and splitting
+their classes equally into a series of disjoint tasks. Moreover, since REM stage requires additional dreaming samples,
+for each benchmark we also identify its dreamed-counterpart:
+• Split CIFAR-10 Zenke et al. (2017), a widely-used image classification dataset obtained by splitting CIFAR-10
+  images into 5 binary classification tasks. Its counterpart used for the REM stage consists of a subset of 50 CIFAR-100
+  classes, selected after removing those with semantic relations to CIFAR-10.
+• Split FG-ImageNet2 is a fine-grained image classification benchmark with 100 classes of animals, used to test
+  CL methods on a more challenging task. The dreaming counterpart consists of additional 100 classes taken from
+  ImageNet, after removing all synsets derived from “organism”.
+• Tiny-ImageNet Stanford (2015) is a subset of ImageNet consisting of 200 classes with 500 images each, resized to
+  64×64. We employ the first 100 classes as the main training dataset Tiny-ImageNet1/2 (organized as 5 tasks of 20
+  classes) and the remaining 100 classes as the dreaming dataset.
+
+      2
+          Split FG-ImageNet is derived from https://www.kaggle.com/datasets/ambityga/imagenet100
+
+
+                                                              6
+                                                 Wake-Sleep Consolidated Learning                                                    A P REPRINT
+
+
+
+4.2       Training procedure
+
+Our approach employs a ResNet-18 backbone for feature extraction and classification. ResNet-18 includes, at a high
+level, four layers with two blocks each, for a total of eight blocks3 With reference to the definition of model f in
+Sect. 3.1, we map each layer li to each ResNet-18 block.
+In the wake stage of task i, we train multiple instances of the model, starting from parameters θi , with all possible
+configurations of mi : if the deepest frozen layer is lj , the number of possible values for mi is L − j + 1, with L being
+the total number of layers. Training is carried out for a single epoch with mini-batch SGD and a learning rate of 0.03.
+Batch size is set to 32 for CIFAR-10 and Tiny-ImageNet1/2 , and to 8 for FG-ImageNet. The α hyperparameter in Eq. 9
+is set to 1, and the Ns dimension of the short-term buffer to 5,000. It is important to mention that, in our implementation,
+the optimization of Eq. 9 (fast model adaptation loss Lfma ) and Eq. 11 (NREM loss LNREM ) on long-term memory Mi
+is carried out on disjoint portions of the whole set of stored samples. In particular, 10% of Mi is used when optimizing
+Lfma , while the remaining 90% is used for LNREM . This separation mitigates the risk of overfitting of LNREM on data
+that will be used, in the wake phase, to determine to which extent model layers should be frozen: indeed, in case of
+overfitting, the wake phase would encourage model freezing, as it would more easily minimize the corresponding loss
+term.
+In the sleep stage, we train the model using LNREM and the LREM losses at alternately batches. We perform 10 epochs
+of training, with the same optimizer settings and hyperparameters as above.
+All the reported results are computed in the class-incremental setting.
+
+4.3       Results
+
+Table 1: Class-incremental final average accuracy (FAA) and forward transfer (FWT) of rehearsal-based methods,
+with and without WSCL, for different buffer sizes.
+
+ Method                                              CIFAR-10                       Tiny-ImageNet1/2                     FG-ImageNet
+ Joint                                                85.15                              50.81                               43.39
+ Fine-tune                                            19.47                              13.84                                3.88
+ Buffer size                                   200                500           200               500                  200             1000
+                                        FAA      FWT       FAA      FWT      FAA     FWT      FAA      FWT      FAA      FWT      FAA    FWT
+ ER Caccia et al. (2022)               48.76     −7.36    59.75    −12.20   16.25    −1.00   21.07     −1.32    4.23     −1.05    5.05   −1.02
+  ,→WSCL                               51.86      1.68    63.71      6.03   18.81    12.41   23.63     12.60    6.01      3.82   15.26    3.17
+ DER++ Buzzega et al. (2020)           57.35    −12.29    69.06     −6.23   16.62    −0.84   23.40     −1.06    5.95     −0.08    8.59   −1.05
+  ,→WSCL                               63.97      1.06    72.33      2.83   23.70    12.16   31.81     12.24    6.48      1.78   11.70    2.31
+ ER-ACE Chaudhry et al. (2019a)        59.98     −8.58    67.17     −8.97   27.81    −0.73   32.10     −0.94    9.42     −1.04   11.58   −1.17
+  ,→WSCL                               71.15      0.48    74.18     −1.87   35.68     8.60   41.25      9.06   12.51      1.83   20.51    1.19
+ DualNet Pham et al. (2021)            31.31     −5.89    43.20     −7.41   16.45    −0.78   18.98     −0.96    9.78     −1.03   16.54   −1.96
+ CoPE De Lange and Tuytelaars (2021)   21.20     −3.63    23.64     −4.23   16.50    −0.87   20.50     −1.05    6.23     −0.98   12.57   −1.23
+
+
+We first evaluate how WSCL contributes to classification accuracy of state-of-the-art models. To accomplish this,
+we select recent rehearsal-based methods, namely, DER++ Buzzega et al. (2020), ER-ACE Caccia et al. (2022) and
+ER Chaudhry et al. (2019a), and compare their performance when the WSCL training strategy is employed, by plugging
+them in as the L loss term in Eq. 9, 11, 13. We address rehearsal-based methods only, as WSCL requires a memory
+buffer to model long-term memory. We report final average accuracy (FAA) after training on the last task in the
+class-incremental setting4 . We further provide a lower bound, consisting of training without any countermeasure to
+forgetting (Fine-tune), and an upper bound given by training all tasks jointly (Joint).
+Results in Table 1 show that, on all three benchmarks, WSCL leads to a significant performance gain that varies
+from about 2 percent points on FG-ImageNet to 12 percent points on CIFAR-10, substantiating our claims on the
+importance of leveraging human learning strategies for building better computational methods. Table 1 also reports the
+comparison with: a) DualNet Pham et al. (2021), which leverages CLS theory and the same backbone, i.e., ResNet-
+18; b) CoPE De Lange and Tuytelaars (2021) that integrates contrastive learning — another technique inspired by
+cognitive neuroscience Deperrois et al. (2022) — for better feature transferability to later tasks5 . We do not include
+DualPrompt Wang et al. (2022) as it uses a large pre-trained ViT Dosovitskiy et al. (2021) as a backbone, leading to an
+unfair comparison with the simpler ResNet-18. All methods combined with our WSCL strategy improve over DualNet
+      3
+        https://pytorch.org/vision/master/_modules/torchvision/models/resnet.html
+      4
+        Task-incremental results are available in the supplementary material.
+      5
+        Results for DualNet and CoPE are computed using their original implementations and hyperparameters.
+
+
+                                                                        7
+                                                   Wake-Sleep Consolidated Learning                            A P REPRINT
+
+
+
+                                                      Table 2: Forgetting Class-IL
+
+              Method                       CIFAR-10                    Tiny-ImageNet1/2          FG-ImageNet
+                                                                  Class-incremental learning
+              Buffer size              200              500             200             500    200       1000
+              ER                      56.66           43.21           62.63           58.16    74.04     73.45
+               ,→WSCL                 50.23           36.04           56.71           50.63    76.79     63.93
+              DER++                   31.23           22.63           62.15           50.81    67.10     63.63
+               ,→WSCL                 35.53           23.52           51.30           43.91    59.84     52.39
+              ER-ACE                  16.55           15.21           34.41           28.15    32.61     36.44
+               ,→WSCL                 11.78           10.69           28.23           23.29    27.24     33.53
+
+
+(up to about 40 percent points) and CoPE, demonstrating how mimicking human learning more strictly improves
+performance even in a purely discriminative supervised learning regime.
+We also measure forward transfer (FWT), a desirable property in CL that indicates how much a model leverages previous
+knowledge to learn a new task Lopez-Paz and Ranzato (2017). Forward transfer is estimated as the average difference
+between the accuracy of a task when learning it in a CL setting and when learning it from random initialization (details
+in Lopez-Paz and Ranzato (2017)). Table 1 shows how WSCL tends to enhance FWT, turning it from negative to
+positive values. This is highly remarkable as the majority of existing CL methods show a negative forward transfer.
+Furthermore, it is equally important to measure forgetting (the lower, the better) to assess how well an approach
+tackles no-iid data. Cross-checking results in Table 2 with those available in Table 1 highlights how WSCL effectively
+reduces forgetting, while enhancing forward transfer skills and accuracy performance in a way sensibly higher than the
+baselines.
+We further expand the comparison by grounding WSCL to other prominent continual learning methods6 . For this
+evaluation, we employ of model that yields highest results, i.e., ER-ACE combined to WSCL (as shown in Table 1).
+As shown in Table 3, ER-ACE w/ WSCL (indicated as "ours") significantly outperforms all existing methods in both
+class-incremental and task-incremental settings. Notably, when excluding the buffer for training ER-ACE w/ WSCL
+(which means using the model without NREM stage, indicated in Table 3 as Wake+REM), it achieves a substantial
+performance improvement, from approximately 12% (on Tiny-ImageNet1/2 ) to about 23% on CIFAR-10, over existing
+buffer-free methods, namely, LwF Li and Hoiem (2017), SI Zenke et al. (2017), and oEWC Schwarz et al. (2018).
+
+4.4        Model Analysis
+
+
+
+
+Figure 2: Impact of dreaming quality, in terms of noise (left) and image resolution (right). Results refer to ER-ACE
+and DER++ with WSCL (solid lines) and without it (dotted line).
+
+      6
+          Results obtained using the original code released along with the relative papers.
+
+
+                                                                       8
+                                             Wake-Sleep Consolidated Learning                                                  A P REPRINT
+
+
+
+                          Table 3: Comparison with SOTA methods, for different buffer sizes.
+
+       Method                                       CIFAR-10                   Tiny-ImageNet1/2              FG-ImageNet
+       Joint                                     85.15 ± 1.99                    50.81 ± 1.65                 43.39 ± 1.76
+       Fine-tune                                 19.47 ± 0.10                    13.84 ± 0.55                 3.88 ± 0.33
+                                                         Buffer-free methods
+       LwF Li and Hoiem (2017)                   19.33 ± 0.16                    13.87 ± 1.11                    3.83 ± 0.11
+       SI Zenke et al. (2017)                    19.27 ± 0.23                    13.12 ± 1.63                    3.75 ± 0.35
+       oEWC Schwarz et al. (2018)                18.96 ± 0.24                    13.87 ± 0.53                    3.48 ± 0.18
+       Ours (Wake+REM)                           41.58 ± 3.94                    25.68 ± 0.44                    6.27 ± 0.89
+                                                         Buffer-based methods
+       Buffer size                            200              500           200            500            200             1000
+       ER Caccia et al. (2022)            48.76 ± 0.57   59.75 ± 2.51    16.25 ± 0.85   21.07 ± 1.43    4.23 ± 0.15     5.05 ± 0.51
+       DER++ Buzzega et al. (2020)        57.35 ± 5.47   69.06 ± 1.24    16.62 ± 1.76   23.40 ± 1.66    5.95 ± 0.49     8.59 ± 1.11
+       ER-ACE Chaudhry et al. (2019a)     59.98 ± 2.65   67.17 ± 1.54    27.81 ± 1.24   32.10 ± 2.21    9.42 ± 0.78    11.58 ± 3.59
+       A-GEM Chaudhry et al. (2019b)      19.45 ± 0.25   20.21 ± 0.38    13.75 ± 0.37   13.56 ± 0.39    4.00 ± 0.20     4.15 ± 0.06
+       BiC Wu et al. (2019)               55.03 ± 1.93   66.24 ± 1.65    16.26 ± 0.87   12.88 ± 5.50    8.10 ± 2.75     7.03 ± 4.71
+       FDR Benjamin et al. (2019)         38.72 ± 8.93   31.91 ± 5.08    17.67 ± 1.04   23.17 ± 1.69    4.44 ± 0.77     3.91 ± 0.22
+       GEM Lopez-Paz and Ranzato (2017)   21.93 ± 2.04   20.80 ± 0.23    14.57 ± 0.57   15.20 ± 1.28    4.36 ± 0.11     4.29 ± 0.28
+       GDumb Prabhu et al. (2020)         33.81 ± 1.52   46.01 ± 3.26     5.74 ± 0.45    9.85 ± 0.50    4.54 ± 0.23     9.79 ± 1.18
+       GSS Aljundi et al. (2019b)         41.36 ± 6.46   48.83 ± 4.41    15.92 ± 0.88   18.15 ± 0.61    4.05 ± 0.42     4.46 ± 1.20
+       iCaRL Rebuffi et al. (2017)        64.52 ± 1.18   60.94 ± 1.34    20.40 ± 0.36   22.68 ± 0.30   10.40 ± 0.20    11.17 ± 0.79
+       LUCIR Hou et al. (2019)            53.48 ± 7.62   63.01 ± 3.40    22.65 ± 1.18   32.15 ± 0.88    6.08 ± 0.32    13.19 ± 0.32
+       RPC Pernici et al. (2021)          49.37 ± 1.47   55.19 ± 2.73    16.58 ± 0.52   20.95 ± 0.59    4.13 ± 0.16     5.83 ± 0.30
+       Ours                               71.15 ± 2.15   74.18 ± 1.28    35.68 ± 1.18   41.25 ± 1.75   12.51 ± 0.86    20.51 ± 0.56
+
+
+
+
+Figure 3: Impact of dreaming dataset dimension. Results refer to ER-ACE and DER++ with WSCL (solid lines) and
+without it (dotted line).
+
+
+Model analysis is mainly carried out using ER-ACE (the best-performing method from Table 1) as baseline, on the
+Tiny-ImageNet1/2 dataset. We first ablate the processing phases of WSCL: results in Table 4 show how the NREM/REM
+sleep states equally contribute to the final model performance. Interestingly, the REM phase is responsible for positive
+forward transfer, which is consistent with cognitive neuroscience evidence that REM prepares brain synapses to future
+experience Llewellyn (2015); Schwartz (2003).
+We then evaluate the impact of the quality of dreaming, by adding Gaussian noise (at different percentages) and reducing
+the spatial resolution of dreaming samples. Fig. 2 indicates that WSCL still outperforms the baseline when dreaming
+images are affected by noise up to 30% or scaled down by 6×, suggesting that the role of REM stage in consolidating
+knowledge is mostly independent from the visual details of the dreamed samples, which merely serve to learn additional
+reusable features.
+
+
+                                                                     9
+                                           Wake-Sleep Consolidated Learning                                    A P REPRINT
+
+
+
+         Table 4: Ablation on the WSCL processing stages: results refer to ER-ACE on Tiny-ImageNet1/2 .
+                                   Method                    FAA FWT
+                                        Only Wake                    4.70    -0.93
+                                        Wake + REM                  25.68    11.89
+                                        Wake + NREM                 27.61    -0.67
+                                        Wake + REM + NREM           35.68     8.60
+
+
+We further investigate the impact of the size of the dreaming dataset on the results. Figure 3 illustrates how the dreaming
+stage allows for enhanced performance even when the additional dreaming dataset is reduced by approximately 70%.
+We finally assess the efficiency aspects of WSCL. Indeed, the human brain is capable of performing complex tasks with
+remarkable speed and accuracy, at a relatively low energy cost: cerebral parallel processing architecture, plasticity, and
+ability to adapt to changing environments are all factors that contribute to its efficiency Hassabis et al. (2017); Tavanaei
+et al. (2019). In WSCL, efficiency is encouraged in the wake stage, by letting the model selectively freeze different
+portions of the network: this is analogous and consistent to cognitive neuroscience evidence that a synchronization
+of neural activity across different brain regions and changes in the balance between excitation and inhibition enable
+efficient processing Tononi and Cirelli (2014); Marshall and Born (2007).
+Fig. 4 shows the most frequent (over 10 different runs) set of frozen backbone layers at each task, when training
+ER-ACE with WSCL on Tiny-ImageNet1/2 , as well as the total number of performed parameter updates using the
+training procedure presented in Sect. 4.2. It is important to note that, however, the freezing strategy employed during
+the wake stage of WSCL depends on the specific continual learning method and the target dataset. Figure 5 illustrates
+the predominant freezing scheme of ER-ACE when evaluated on the FG-ImageNet dataset, as well as the resulting
+efficiency. Unlike Tiny-ImageNet1/2 , where ER-ACE typically freezes almost all layers after the completion of the first
+task, on FG-ImageNet, ER-ACE gradually freezes the layers of its backbone network until Task τ5 . Despite this more
+gradual freezing strategy, the efficiency gain achieved is approximately 17.14%, indicating fewer updates compared to
+the baseline model trained without the wake-sleep strategy in WSCL. Thus, WSCL’s training procedure reduces the
+overall number of updates for the entire training of the ResNet-18 model, by a quantity that tends to increase with the
+number of training epochs (from 2% to about 17% less updates), thus confirming the suitability of the wake stage in
+supporting efficient training.
+
+
+
+
+Figure 4: WSCL model efficiency. Left: the most frequent automatically learned freezing scheme (values within
+bars are number of parameters) during the wake phase for ER-ACE on Tiny-ImageNet1/2 . Right: number of parameter
+updates for the whole training of ER-ACE with and without WSCL on Tiny-ImageNet1/2 (from 10 epochs to 100 training
+epochs).
+
+
+5   Conclusion
+The integration of Complementary Learning Systems (CLS) theory and sleep mechanisms in artificial neural networks
+holds great potential for enhancing continual learning capabilities. Inspired by the interaction between the hippocampus
+and neocortex in humans, Wake-Sleep Consolidated Learning (WSCL) introduces a sleep phase that mimics off-line
+brain states during which memory consolidation and synaptic reorganization occur. By leveraging the wake phase for
+fast adaptation and episodic memory formation, and the sleep phase for memory consolidation and dreaming, WSCL
+shows superior performance compared to prior work on various benchmarks. Importantly, WSCL achieves positive
+forward transfer, exhibiting the ability to prepare synapses for future knowledge. These findings highlight the importance
+
+
+                                                            10
+                                         Wake-Sleep Consolidated Learning                                  A P REPRINT
+
+
+
+
+Figure 5: WSCL model efficiency. Left: the most frequent automatically learned freezing scheme (values within bars
+are number of parameters) during the wake phase for ER-ACE on FG-ImageNet. Right: number of parameter updates
+for the whole training of ER-ACE with and without WSCL on FG-ImageNet (from 10 epochs to 100 training epochs).
+The numbers above the green bars represent the improvement in percent points with respect to the baseline alone.
+
+
+of all three stages — wake, NREM and REM — in supporting network plasticity and reducing forgetting for improved
+learning and memory. Future research will address the advancement of memory and dreaming modeling techniques,
+which currently rely on conventional rehearsal methods to facilitate memory retention and on the employment of external
+datasets for generating dream-like experiences. With regard to memory modeling, it is essential to delve into more
+nuanced and dynamic approaches that accurately capture the intricacies of memory formation, storage, and retrieval,
+by also devising mechanisms to account for memory decay and interference. Likewise, for dream modeling, there is
+an opportunity to push beyond the current reliance on external datasets and explore more sophisticated techniques.
+This could entail developing generative models capable of simulating dream-like experiences based on the network’s
+existing knowledge and latent representations. By accomplishing this, the model’s ability to generate diverse, creative,
+and contextually relevant dream scenarios can be elevated to a new level of realism.
+It is important to acknowledge that, while the pursuit of more realistic memory and dreaming modeling techniques is
+desirable, their integration into the WSCL framework is possible thanks to its modular architecture, which provides a
+solid foundation that can accommodate the inclusion of advanced components dedicated to specific aspects of memory
+management or sample generation.
+
+6   Acknowledgements
+This research was supported by the PNRR MUR project PE0000013-FAIR. Matteo Pennisi and Amelia Sorrenti are
+PhD students enrolled in the National PhD in Artificial Intelligence, XXXVII cycle, course on Health and life sciences,
+organized by Università Campus Bio-Medico di Roma.
+
+References
+Dharshan Kumaran, Demis Hassabis, and James L. McClelland. What Learning Systems do Intelligent Agents Need?
+  Complementary Learning Systems Theory Updated. Trends Cogn Sci, 20(7):512–534, Jul 2016. 1, 4
+James L McClelland, Bruce L McNaughton, and Randall C. O’Reilly. Why there are complementary learning systems
+  in the hippocampus and neocortex: insights from the successes and failures of connectionist models of learning and
+  memory. Psychol Rev, 102(3):419–457, Jul 1995. 1, 4
+
+
+                                                          11
+                                        Wake-Sleep Consolidated Learning                                A P REPRINT
+
+
+
+Quang Pham, Chenghao Liu, and Steven Hoi. Dualnet: Continual learning, fast and slow. Advances in Neural
+ Information Processing Systems, 2021. 1, 3, 7
+Zifeng Wang, Zizhao Zhang, Sayna Ebrahimi, Ruoxi Sun, Han Zhang, Chen-Yu Lee, Xiaoqi Ren, Guolong Su,
+  Vincent Perot, Jennifer Dy, et al. Dualprompt: Complementary prompting for rehearsal-free continual learning. In
+  Proceedings of the European Conference on Computer Vision, pages 631–648. Springer, 2022. 1, 3, 7
+Daoyun Ji and Matthew A. Wilson. Coordinated memory replay in the visual cortex and hippocampus during sleep.
+  Nat Neurosci, 10(1):100–107, Jan 2007. 2, 5
+Matthew P. Walker and Robert Stickgold. Sleep-dependent learning and memory consolidation. Neuron, 44(1):121–133,
+ Sep 2004. 2
+Dhairyya Singh, Kenneth A. Norman, and Anna C. Schapiro. A model of autonomous interactions between hippocampus
+  and neocortex driving sleep-dependent memory consolidation. Proceedings of the National Academy of Sciences of
+  the United States of America, 119(44), November 2022. ISSN 0027-8424. 2, 3
+Mircea Steriade, David A. McCormick, and Terrence J. Sejnowski. Thalamocortical oscillations in the sleeping and
+ aroused brain. Science, 262(5134):679–685, Oct 1993. 2
+Giri P. Krishnan, Sylvain Chauvette, Isaac Shamie, Sara Soltani, Igor Timofeev, Sydney S. Cash, Eric Halgren, and
+  Maxim Bazhenov. Cellular and neurochemical basis of sleep stages in the thalamocortical network. Elife, 5, Nov
+  2016. 2
+Matthias De Lange, Rahaf Aljundi, Marc Masana, Sarah Parisot, Xu Jia, Ales Leonardis, Greg Slabaugh, and Tinne
+ Tuytelaars. A continual learning survey: Defying forgetting in classification tasks. IEEE Transactions on Pattern
+ Analysis and Machine Intelligence, 2021. 2
+German I Parisi, Ronald Kemker, Jose L Part, Christopher Kanan, and Stefan Wermter. Continual lifelong learning with
+  neural networks: A review. Neural Networks, 2019. 2
+Michael McCloskey and Neal J Cohen. Catastrophic interference in connectionist networks: The sequential learning
+ problem. Psychology of learning and motivation, 1989. 2, 4
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, Andrei A Rusu, Kieran
+  Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, et al. Overcoming catastrophic forgetting in
+  neural networks. Proceedings of the National Academy of Sciences, 2017. 2
+Friedemann Zenke, Ben Poole, and Surya Ganguli. Continual learning through synaptic intelligence. In International
+  Conference on Machine Learning, 2017. 2, 6, 8, 9
+Jonathan Schwarz, Wojciech Czarnecki, Jelena Luketina, Agnieszka Grabska-Barwinska, Yee Whye Teh, Razvan
+  Pascanu, and Raia Hadsell. Progress & compress: A scalable framework for continual learning. In International
+  Conference on Machine Learning, 2018. 2, 8, 9
+Arun Mallya and Svetlana Lazebnik. Packnet: Adding multiple tasks to a single network by iterative pruning. In
+  Proceedings of the IEEE conference on Computer Vision and Pattern Recognition, 2018. 2
+Anthony Robins. Catastrophic forgetting, rehearsal and pseudorehearsal. Connection Science, 1995. 2
+Sylvestre-Alvise Rebuffi, Alexander Kolesnikov, Georg Sperl, and Christoph H Lampert. iCaRL: Incremental classifier
+  and representation learning. In Proceedings of the IEEE conference on Computer Vision and Pattern Recognition,
+  2017. 2, 9
+Pietro Buzzega, Matteo Boschini, Angelo Porrello, Davide Abati, and Simone Calderara. Dark Experience for General
+  Continual Learning: a Strong, Simple Baseline. In Advances in Neural Information Processing Systems, 2020. 2, 7, 9
+Rahaf Aljundi, Klaas Kelchtermans, and Tinne Tuytelaars. Task-free continual learning. In Proceedings of the
+  IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 11254–11263, 2019a. 2
+Gido M van de Ven, Tinne Tuytelaars, and Andreas S Tolias. Three types of incremental learning. Nature Machine
+  Intelligence, 2022. 2
+Roger Ratcliff. Connectionist models of recognition memory: constraints imposed by learning and forgetting functions.
+  Psychological Review, 1990. 2
+Arslan Chaudhry, Marcus Rohrbach, Mohamed Elhoseiny, Thalaiyasingam Ajanthan, Puneet K Dokania, Philip HS
+  Torr, and Marc’Aurelio Ranzato. On tiny episodic memories in continual learning. In International Conference on
+  Machine Learning Workshop, 2019a. 2, 7, 9
+Rahaf Aljundi, Min Lin, Baptiste Goujaud, and Yoshua Bengio. Gradient Based Sample Selection for Online Continual
+  Learning. In Advances in Neural Information Processing Systems, 2019b. 2, 9
+
+
+                                                        12
+                                        Wake-Sleep Consolidated Learning                                 A P REPRINT
+
+
+
+Arslan Chaudhry, Albert Gordo, Puneet Dokania, Philip Torr, and David Lopez-Paz. Using hindsight to anchor past
+  knowledge in continual learning. In Proceedings of the AAAI Conference on Artificial Intelligence, 2021. 2
+Matthias De Lange and Tinne Tuytelaars. Continual prototype evolution: Learning online from non-stationary data
+ streams. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), pages 8250–8259,
+ October 2021. 2, 7
+Lucas Caccia, Rahaf Aljundi, Nader Asadi, Tinne Tuytelaars, Joelle Pineau, and Eugene Belilovsky. New Insights on
+  Reducing Abrupt Representation Change in Online Continual Learning. In International Conference on Learning
+  Representations Workshop, 2022. 2, 7, 9
+Zheda Mai, Ruiwen Li, Hyunwoo Kim, and Scott Sanner. Supervised contrastive replay: Revisiting the nearest class
+  mean classifier in online class-incremental continual learning. In IEEE International Conference on Computer Vision
+  and Pattern Recognition Workshops, 2021. 2
+Yiduo Guo, Bing Liu, and Dongyan Zhao. Online continual learning through mutual information maximization. In
+  International Conference on Machine Learning, 2022. 2
+Ronald Kemker and Christopher Kanan. Fearnet: Brain-inspired model for incremental learning. arXiv preprint
+  arXiv:1711.10563, 2017. 3
+Hyuntak Cha, Jaeho Lee, and Jinwoo Shin. Co2l: Contrastive continual learning. In IEEE International Conference on
+  Computer Vision, 2021. 3
+Geoffrey E. Hinton, Peter Dayan, Brendan J. Frey, and Radford M. Neal. The "wake-sleep" algorithm for unsupervised
+  neural networks. Science, 268(5214):1158–1161, May 1995. 3
+Jörg Bornschein and Yoshua Bengio. Reweighted wake-sleep. arXiv preprint arXiv:1406.2751, 2014. 3
+Timothy. Tadros, Giri P. Krishnan, Ramayaa. Ramyaa, and Maxim Bazhenov. Sleep-like unsupervised replay reduces
+  catastrophic forgetting in artificial neural networks. Nat Commun, 13(1):7742, Dec 2022. 3
+Nicolas Deperrois, Mihai. A. Petrovici, Walter Senn, and Jakob Jordan. Learning cortical representations through
+  perturbed and adversarial dreaming. Elife, 11, Apr 2022. 3, 6, 7
+Magdalena J. Fosse, Roar Fosse, J. Allan Hobson, and Robert J. Stickgold. Dreaming and episodic memory: a functional
+ dissociation? J Cogn Neurosci, 15(1):1–9, Jan 2003. 5
+Sue Llewellyn. Dream to Predict? REM Dreaming as Prospective Coding. Front Psychol, 6:1961, 2015. 5, 9
+Sophie Schwartz. Are life episodes replayed during dreaming? Trends Cogn Sci, 7(8):325–327, Aug 2003. 5, 9
+David Lopez-Paz and Marc’Aurelio Ranzato. Gradient episodic memory for continual learning. In Advances in Neural
+  Information Processing Systems, 2017. 6, 8, 9
+Andrew Brock, Jeff Donahue, and Karen Simonyan. Large scale GAN training for high fidelity natural image synthesis.
+  In International Conference on Learning Representations, 2019. URL https://openreview.net/forum?id=
+  B1xsqj09Fm. 6
+Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Björn Ommer. High-resolution image
+  synthesis with latent diffusion models. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR), pages 10684–10695, June 2022. 6
+Giovanni Bellitto, Matteo Pennisi, Simone Palazzo, Lorenzo Bonicelli, Matteo Boschini, and Simone Calderara. Effects
+  of auxiliary knowledge on continual learning. In 2022 26th International Conference on Pattern Recognition (ICPR),
+  pages 1357–1363. IEEE, 2022. 6
+Stanford. Tiny ImageNet Challenge (CS231n), 2015. https://www.kaggle.com/c/tiny-imagenet. 6
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,
+  Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image
+  is worth 16x16 words: Transformers for image recognition at scale. In 9th International Conference on Learning
+  Representations, ICLR 2021, Virtual Event, Austria, May 3-7, 2021. OpenReview.net, 2021. 7
+Zhizhong Li and Derek Hoiem. Learning without forgetting. IEEE Transactions on Pattern Analysis and Machine
+  Intelligence, 2017. 8, 9
+Arslan Chaudhry, Marc’Aurelio Ranzato, Marcus Rohrbach, and Mohamed Elhoseiny. Efficient Lifelong Learning with
+  A-GEM. In International Conference on Learning Representations Workshop, 2019b. 9
+Yue Wu, Yinpeng Chen, Lijuan Wang, Yuancheng Ye, Zicheng Liu, Yandong Guo, and Yun Fu. Large scale incremental
+  learning. In Proceedings of the IEEE conference on Computer Vision and Pattern Recognition, 2019. 9
+
+
+                                                         13
+                                        Wake-Sleep Consolidated Learning                                 A P REPRINT
+
+
+
+Ari S Benjamin, David Rolnick, and Konrad Kording. Measuring and regularizing networks in function space. In
+  International Conference on Learning Representations Workshop, 2019. 9
+Ameya Prabhu, Philip HS Torr, and Puneet K Dokania. GDumb: A simple approach that questions our progress in
+  continual learning. In Proceedings of the European Conference on Computer Vision, 2020. 9
+Saihui Hou, Xinyu Pan, Chen Change Loy, Zilei Wang, and Dahua Lin. Learning a unified classifier incrementally via
+  rebalancing. In Proceedings of the IEEE conference on Computer Vision and Pattern Recognition, 2019. 9
+Federico Pernici, Matteo Bruni, Claudio Baecchi, Francesco Turchini, and Alberto Del Bimbo. Class-incremental
+  learning with pre-allocated fixed classifiers. In International Conference on Pattern Recognition, 2021. 9
+Demis Hassabis, Dharshan Kumaran, Christopher Summerfield, and Matthew Botvinick. Neuroscience-inspired
+  artificial intelligence. Neuron, 95(2):245–258, 2017. 10
+Amirhossein Tavanaei, Masoud Ghodrati, Saeed Reza Kheradpisheh, and Timothee Masquelier. Deep learning in
+  spiking neural networks. Neural Networks, 111:47–63, 2019. 10
+Giulio Tononi and Chiara Cirelli. Sleep and the price of plasticity: from synaptic and cellular homeostasis to memory
+  consolidation and integration. Neuron, 81(1):12–34, 2014. 10
+Lisa Marshall and Jan Born. The contribution of sleep to hippocampus-dependent memory consolidation. Trends in
+  cognitive sciences, 11(10):442–450, 2007. 10
+
+
+
+
+                                                         14
+

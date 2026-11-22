@@ -1,0 +1,1025 @@
+                                         JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                                 1
+
+
+
+
+                                                Knowledge Cores in Large Formal Contexts
+                                                                                                Tom Hanika, Johannes Hirth
+
+                                              Abstract—Knowledge computation tasks are often infeasible for large data sets. This is in particular true when deriving knowledge bases
+                                              in formal concept analysis (FCA). Hence, it is essential to come up with techniques to cope with this problem. Many successful methods
+                                              are based on random processes to reduce the size of the investigated data set. This, however, makes them hardly interpretable with
+                                              respect to the discovered knowledge. Other approaches restrict themselves to highly supported subsets and omit rare and interesting
+                                              patterns. An essentially different approach is used in network science, called k-cores. These are able to reflect rare patterns if they are well
+                                              connected in the data set. In this work, we study k-cores in the realm of FCA by exploiting the natural correspondence to bi-partite graphs.
+                                              This structurally motivated approach leads to a comprehensible extraction of knowledge cores from large formal contexts data sets.
+
+                                              Index Terms—k-Cores, Bi-Partite Graphs, Formal Concept Analysis, Lattices, Implications, Knowledge Base
+arXiv:2002.11776v1 [cs.AI] 26 Feb 2020
+
+
+
+
+                                                                                                                    F
+
+                                         1    I NTRODUCTION
+                                             Large (binary) relational data sets are a demanding data set reduction, i.e., k -Cores by Seidman [22], to the realm
+                                         challenge for contemporary knowledge discovery methods of formal concept analysis. The inviolable constraint for our
+                                         using formal concept analysis [10]. This is due to the fact that investigation is to maintain interpretability as well as explain-
+                                         many considered problems in this realm are computationally ability of knowledge with respect to the original data set.
+                                         intractable, e.g., enumerating formal concepts, i.e., closed sets, To this end we study theoretically as well as experimentally
+                                         or computing the canonical base [6], [18] of the implicational the impact of the core reduction process on the conceptual
+                                         theory. A cause is the potentially exponential large output knowledge. Using this we demonstrate a principle method
+                                         size of knowledge discovery processes. For example, large to discover interesting cores of knowledge in large data sets. In
+                                         knowledge bases may be incomprehensible to human readers. detail, we give a formal overview of to be defined pq -cores
+                                         Different methods were developed to adapt to the growth and their reduction effects on conceptual structures and
+                                         of data sets. Sophisticated algorithms employ filtering for implicational theories. Furthermore, we provide valuations
+                                         data reduction. For example, formal concepts can be filtered for choosing interesting cores in large relational data sets.
+                                         by their support in the data set. This is done in Apriori                              We complement our findings by introducing knowledge
+                                         like techniques [24], [28]. More recent methods consider transformation algorithms. For a given data set and an initial
+                                         the minimum description length [9]. However, all these pq -core they are able to provide a computationally efficient
+                                         approaches are unable to cope with large relational data sets navigation process in the emerging knowledge structure of
+                                         for two reasons: first, they cannot discover rare combinations all pq -cores . Finally, we argue that our methods are able to
+                                         of attributes that are (comparatively) highly supported in the cope with arbitrary subsets of binary relational data.
+                                         data set; secondly, computations require an infeasible amount                          The rest of our work is structured as follows. In Section 2
+                                         of steps. Moreover, random approaches do not succeed either we first recollect common notations from formal concept
+                                         in these cases, since low supported combinations are unlikely analysis and introduce cores in formal contexts thereafter
+                                         to be sampled. Other techniques, such as feature combination in Section 2.1. The related formal concept lattice and canonical
+                                         or object clustering [3], [4] lack in meaningfulness.                              base are investigated in Section 3 and Section 4. This is
+                                             In general, there are two approaches to overcome the followed by an extensive experimental study in Section 5 and
+                                         requirements of large data sets with respect to knowl- Section 6 which is concluded by a presentation of efficient
+                                         edge discovery. One line of research is to introduce novel algorithms for pq -cores in Section 7. After a discussion of
+                                         knowledge features apart from closed sets and their related related work in Section 8 we conclude with Section 9.
+                                         notions. This may lead to results which are not accessible
+                                         to well studied knowledge procedures, e.g., from formal
+                                         concept analysis. The other well investigated practice is 2 F ORMAL C ONCEPT A NALYSIS
+                                         to develop data reduction procedures that reduce the data Formal concept analysis (FCA) deals with binary relational
+                                         sets significantly. For example, latent semantic analysis or data sets [10], [27]. These are represented in formal context
+                                         unsupervised clustering of attributes [3], [4] is often applied. (G, M, I) where the finite sets G and M are called objects and
+                                         This, however, does often lead to unexplainable features.                          attributes, respectively. The binary relation I between these
+                                             Here we step in by translating a graph theoretic notion for sets is called incidence, where (g, m) ∈ I is interpreted as
+                                                                                                                            “object g has attribute m”. Two derivation operators emerge
+                                                                                                                            on the power sets of G and M : ·0 : P(G) → P(M ) where
+                                         • T. Hanika & J. Hirth were with the Knowledge & Data Engineering Group,
+                                             Dep. of Electrical Engineering and Computer Science, University of Kassel.     A 7→ A0 := {m ∈ M | ∀g ∈ A : (g, m) ∈ I} and ·0 :
+                                             E-mail: tom.hanika@cs.uni-kassel.de, hirth@cs.uni-kassel.de.                   P(M ) → P(G) dually. Composing the two operators leads
+                                             Authors are given in alphabetical order. No priority in authorship is implied. to two closure operators (i.e., idempotent, monotone, and
+                                         Manuscript received xx, xxxx; revised xx, xxxx.                                    extensive maps) on P(G) and P(M ). We investigate in this
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                            2
+                                                                        1   2    3   4   5   6   7   8   9         1   2   3    4   5   6   7
+                                                                    1                ×   ×   ×           ×     2   ×   ×   ×            ×
+work induced sub-contexts, i.e., S = (H, N, J) with H ⊆             2   ×   ×   ×            ×                 3   ×   ×       ×        ×
+G, N ⊆ M , and J = I ∩ (H × N ), denoted by S ≤ K.                  3   ×   ×        ×       ×       ×         4   ×   ×   ×   ×        ×
+                                                                    4   ×   ×   ×    ×       ×                 6               ×    ×   ×   ×
+When multiple formal contexts are in play we often use the          5   ×       ×            ×                 7           ×   ×    ×   ×   ×
+incidence relation for indicating a derivation, e.g., {g}I for a    6                ×   ×   ×   ×             8           ×        ×   ×   ×
+                                                                    7           ×    ×   ×   ×   ×
+derivation of g ∈ G in K and {g}J for a derivation of g ∈ H         8           ×        ×   ×   ×
+in S. A formal concept is a pair (A, B) ∈ P(G) × P(M ) with        Attributes: 1. Can move around, 2. has limbs, 3. lives in water, 4. lives on
+A0 = B and A = B 0 . We call A the extent and B the intent         land, 5. needs chlorophyll, 6. needs water, 7. one seed leafs, 8. suckles its
+                                                                   offspring, 9. two seed leafs; Objects: 1. Bean, 2. Bream, 3. Dog, 4. Frog,
+of (A, B) and denote with Ext(K) and Int(K) the sets of all
+                                                                   5. Leech, 6. Maize, 7. Reed, 8. Spike-weed
+extents and intents respectively. The set of all formal concepts
+of K is denoted by B(K). This set can be ordered by ≤ where        Figure 1. Living Creatures and Water context (l) and it’s 4, 3-core (r)
+(A, B) ≤ (C, D) :⇔ A ⊆ C for (A, B), (C, D) ∈ B(K). The
+ordered set of all formal concepts is denoted by B(K). The
+fundamental theorem of FCA states that B(K) is a (complete)        3    C ONCEPT L ATTICES OF pq -C ORES
+lattice. Furthermore, we investigate implications in this work,
+                                                                   In this section we investigate the relation of the concept
+i.e., A → B , where A, B ⊆ M . We say A → B is valid
+                                                                   lattice for a pq -core to the concept lattice of the originating
+iff B 0 ⊆ A0 . The set of all valid implications is denoted by
+                                                                   formal context. We investigate in particular the influence
+Th(K). Usually, one does work with a base of the theory, e.g.,
+                                                                   of the parameters p and q . The computation of the pq -core
+Duquenne–Guigues-Base [13] (canonical base), denoted by CK .
+                                                                   for some p, q can be understood as a sequential removal
+It can be computed using pseudo-intents, i.e., P ⊆ M with
+                                                                   of objects and attributes in arbitrary order. Based on this
+P 6= P 00 and Q00 ( P holds for every pseudo-intent Q ( P .
+                                                                   observation we analyze the impact of object and attribute
+The recursive nature of this definition is by design. Despite
+                                                                   removal on concept lattices. To this end, we first take a
+beeing the minimal base of of the implications from Th(K),
+                                                                   look at a proposition about structural   embeddings. For some
+the set of all pseudo-intents can still be exponential in the                                         W
+                                                                   X ⊆ B(K) we       use the notation   X  for the supremum of X
+size of the context [18].                                                         V
+                                                                   in B(K) and X for the infimum of X in B(K), cf. [10].
+
+2.1   Cores in Formal Contexts                                      Propostion 3.1 ([10, Proposition 31 on page 98]).
+Our theory on pq -cores is based on bipartite cores by Ahmed,        Let K = (G, M, I), T = (U, M, L), and S = (G, N, J), be
+Batagelj, Fu, et al. [1, Section 3.1]. We translated their approach formal   contexts with T ≤ K and S ≤ K. Then the mapping
+to the realm of formal concept analysis, exploiting the natural     B ( T  ) →   B(KW) where (A, B) is mapped to the formal concept
+                                                                       I
+correspondence between bipartite graphs and formal contexts.        (B   , B)  is a  -preserving order-embedding of B(T) in B(K).
+This results in the following definition.                           Dually,
+                                                                    V         the  map B(S) → B(K) with (A, B) 7→ (A, AI ) is a
+                                                                      -preserving order embedding of B(S) in B(K).
+Definition 2.1. Let K = (G, M, I), S = (H, N, J) be formal
+contexts with S ≤ K. We call S a pq -core of K for p, q ∈ N, iff        For K we observe that Proposition 3.1 is not applicable
+                                                                    since a pq -core has potentially a modified set of objects
+i) S is pq -dense, i.e.,
+                                                                    and attributes with respect to K. Nonetheless, we can still
+                    ∀g ∈ H, ∀m ∈ N : |{g}J | ≥ p ∧ |{m}J | ≥ q
+                                                                    exploit Proposition 3.1 in the following way. First, there
+i) S is maximal, i.e.,
+                                                                    exists an order-embedding of B(H, M, I ∩ H × M ) into
+                           @O ≤ K : O pq -dense ∧ S 6= O ∧ S ≤ O
+                                                                    B(K). Secondly, there is an order-embedding from B(S)
+    We denote this by S ≤p,q K. In particular we call contexts into B(H, M, I ∩ H × M ). Hence, it is easy to see that the
+S with S ≤0,q K an attribute-core and S ≤p,0 K an object-core. composition of the two maps results in an order-embedding
+                                                                    from B(S) into B(K). However, suprema and infima are
+Propostion 2.2 (Uniqueness). Let K be a formal context and
+                                                                    not necessarily preserved. Nonetheless, the existence of the
+p, q ∈ N. Then there exists only one S ≤ K with S ≤p,q K.
+                                                                    order-embedding does in particular imply that a significant
+Proof. Let S = (H, N, J) and T = (U, V, L) be two different amount of structural (conceptual) information is preserved
+formal contexts with S ≤ K and T ≤ K. Furthermore, for by the pq -core with respect to the lattice B(K) and p, q ∈ N.
+some p, q ∈ N we have that S≤p,q K and T ≤p,q K. Construct              In the following we want to investigate more thoroughly
+the context D = (H ∪ U, N ∪ V, J ∪ L). Then it follows that how concepts change when objects/attributes are deleted or
+                                                                    added. We start with recalling a fact from [10, p. 99] which
+ ∀g ∈ H ∪ U, ∀m ∈ N ∪ V : |{g}J∪L | ≥ p ∧ |{m}J∪L | ≥ q
+                                                                    is related to [10, Proposition 30 on p. 98]. It describes how
+Hence, D is pq -dense and a S, T are proper sub-contexts of D. attribute closures alter when attributes are removed.
+This contradicts the maximality of S and T.
+                                                                    Propostion 3.2 (Deleting Attributes). Let K = (G, M, I) and
+    Based on this result we refer to S ≤pq K as the pq -core. We S = (G, N, J) be formal contexts with S ≤ K. Then,
+depict the formal context of an example pq -core in Figure 1.         i) ∀D ∈ Int(K) : (D ∩ N ) ∈ Int(S)
+On the left is the formal context of the prominent “Living           ii) ∀D ∈ Int(S)∃B ∈ Int(K) : DJ = (B ∩ N )I .
+beings and Water” example from [10] and on the right is the
+4, 3-core of it. We observe that the objects “Bean” and “Leech” Proof. i) We refer the reader to [10, p. 99] ii) We know that
+as well as the attributes “suckles its offspring” and “two seed DJ ∈ Ext(S) and via [10, Proposition 30] it follows that
+leafs” are removed. Even though |{Bean}0 | ≥ 4 it is removed DJ ∈ Ext(K) . Therefore, we know that DJI ∈ Int(K). With
+by a cascading effect triggered by the removal of the attribute S ≤ K we can infer that D = DJJ ⊆ DJI and DJI ∩ N = D.
+“two seed leaves”.                                                  Hence, with DJI there exists a B as required in ii).
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                    3
+
+Corollary 3.3 (Adding Attributes). Let K = (G, M, I) and          Proof. ⊆: Since S is p, 0-core of K we have that ∀B ⊆ M :
+S = (G, N, J) be formal contexts where S ≤ K is true. Then,       |B| ≥ p ⇒ B II = B JJ . Hence, ∀X ∈ F : X II = X JJ ∈
+  i) ∀D ∈ Int(S)∃B ∈ Int(K) : B ∩ N = D.                          Int(S). Since Int(S) isTclosed under intersection [10] we find
+ ii) ∀D ∈ Int(S) \ Int(K)∃B ∈ Int(K) \ Int(S) : B ∩ N = D         that for allTX ⊆ F : X ∈ Int(S). ⊇: Assume ∃B ∈ Int(S)
+                                                                  with B 6= X for all X ⊆ F . By definition of F we know
+Proof. i) Use construction of B from Proposition 3.2, part ii).   that |B| < p. Without loss of generality
+                                                                                                 T          B is meet-irreducible,
+ii) Assume there is no B in Int(K) \ Int(S) with B ∩ N = D.       i.e., there is not Y ⊆ Int(K) : Y = B . In the case where B
+From i) we can then draw that B ∈ Int(S) ∩ Int(K). With           is not meet-irreducible there is a representation of B by Y ⊆
+B = B∩N = D this yields the contradiction D ∈ Int(K).             Int(K), in which every element is a proper super set of B . In
+                                                                  this set we either find a meet irreducible set or we go to the
+   Based on the insights so far we may draw a lemma               next representation until we have sets of cardinality p. Thus,
+that will drive our to be proposed pq -core-algorithm. It will    there exists an object g of the formal context S = (H, N, J)
+employ an identity: For K = (G, M, I) and S = (G, N, J) is        with g J = B . This contradicts |{g}J | ≥ p.
+Int(K) = (Int(S) ∪ Int(K) \ Int(S)) \ (Int(S) \ Int(K)).
+                                                                      This proof employs the notion of meet irreducible intents.
+Lemma 3.4. Let K = (G, M, I) and S = (G, N, J) be formal          Computing those is computationally challenging, in particu-
+contexts with S ≤ K. Given Int(S) we can compute Int(K) in        lar for larger concept lattices. We presume that one does often
+output polynomial time in size of Int(K)\Int(S)∪Int(S)\Int(K).    consider multiple pq -cores for investigation. In this case one
+                                                                  may resort to the following idea: given a set of pq -cores, find
+Proof. We use the well-known next_closure algorithm               a common super core, i.e., some T of their original context,
+from [11]. We choose some order ≤M on M such that                 such that all considered cores are ≤ T. Compute the cover
+∀m ∈ M \ N ∀n ∈ N : m ≤M n. We start the algorithm                relation of the conceptual order in B(T). Using this relation
+with N , which is the largest closure in Int(S). The set          one can infer the meet irreducible elements of B(T), which
+Int(K) \ Int(S) can be computed output polynomial by              are also the possible meet irreducible elements in the concept
+next_closure, since for every element X of the output             lattices for all sub-core contexts (or induced sub-contexts).
+we have X ∩ (M \ N ) 6= ∅. From Corollary 3.3 we know that            Based on the above we can now draw some conclusions
+for every Y ∈ Int(S) \ Int(K) there is a Z ∈ Int(K) \ Int(S)      about computing the pq -core concept lattice for some formal
+with Y ∩ N = Z . We construct the set Int(S) \ Int(K) by          context K and p, q ∈ N. But first we may note the following.
+{X ∩ N | X ∈ Int(K) \ Int(S) ∧ (X ∩ N )II 6= (X ∩ N )}.
+From Corollary 3.3 we find that this construction yields at       Remark 3.7. For S = (H, N, J) and K = (G, M, I) with
+least all closures in Int(S) \ Int(K) and from Proposition 3.2    S ≤p,q K it holds that S ≤p,0 (G, N, I ∩ G × N ).
+we know that the construction is limited to elements of               Taking all the results above together we find a useful
+Int(S), again limited by the predicate in the construction        correspondence between the concept lattices of a context, its
+to only those from Int(S) \ Int(K). Altogether, we have           induced sub-contexts and, in particular, its cores. Starting
+output polynomial cost for Int(K)\Int(S) and one additional       with a pq -core S ≤p,q K we are able to indicate stable concepts
+polynomial time check for every element of this set.              (with respect to K or a more general core) in the concept
+                                                                  lattice of the pq -core. Notably, using Lemma 3.4 we are able
+    Another identity that is useful in the experimental section   to compute efficiently the difference of the concept lattices of
+is (Int(K) ∪ (Int(S) \ Int(K)) \ (Int(K) \ Int(S)) = Int(S).      S ≤p,q T ≤p̂,q̂ K with p ≤ p̂ and q ≤ q̂ .
+Using this the proof from Lemma 3.4 can also be used to show          In the last part of this section we may further generalize
+that computing Int(S) given Int(K) is possible in output          the findings above. For some formal context K consider an
+polynomial time in the size of Int(K)\Int(S)∪Int(S)\Int(K).       arbitrary set of induced sub-contexts K. We may compare
+Since we want to explain the relation of pq -cores lattices to    their concept lattices efficiently using Lemma 3.4, following
+the concept lattice of the original lattice we may state how      their super/sub-context relation, as depicted Figure 2.
+we derive also the extents.
+Corollary 3.5. Let K = (G, M, I) and S = (G, N, J) be formal                                              K
+contexts with S ≤ K. Given B(S) we can compute B(K) in output
+polynomial time in size of Int(K) \ Int(S) ∪ Int(S) \ Int(K).
+    The only task one has to do for this is to additionally                                                      T = (U, V, L)
+compute X I for X ∈ Int(K) \ Int(S), since all the extents                   S = (H, N, J)     T = (U, V, L)
+                                                                                                                    ≤
+
+
+
+
+from intents ind Int(S) ∩ Int(K) remain unchanged. We also
+see that all results in this section about attribute operations                                                    (U, N, _)
+                                                                                      ≥
+
+
+
+                                                                                               ≤
+
+
+
+
+                                                                                                                    ≤p,0
+
+
+
+
+can be translated to object operations through duality.
+                                                                                  (H ∩ U, N ∩ V, I ∩ J)
+    After the theoretical consideration on the impact of                                                         S = (H, N, J)
+adding/removing attributes to formal contexts we now want
+to look into the dependence of pq -cores to removing objects.
+Propostion 3.6 (Object Cores). For two formal contexts K and                                         (∅, ∅, ∅)
+S with S ≤p,0 K and F := {B ∈ Int(K) | |B| ≥ p} the equality
+                   \                                              Figure 2. Principle approach for analyzing multiple pq -cores from a formal
+               {       X | X ⊆ F} = Int(S) holds.                 context K (left) and their order/lattice relation (right).
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                                            4
+
+    Given a formal K, the set K := {S ≤ K} consti-                              a1      a2      a3     a4      a5      b1      b2    b3      b4     b5     c1
+tutes a complete lattice. One can see this using the map                a1      ×       ×       ×      ×       ×                                           ×
+P(G) × P(M ) → K, (H, N ) 7→ (H, N, I ∩ (H × N )), which                 a2     ×       ×       ×
+                                                                         b1                                                ×   ×     ×
+is an order isomorphism from the lattice P(G) × P(M ) to K.             b2                                                 ×   ×             ×
+Hence, for two arbitrary induced sub-context S = (H, N, J)              b3                                                 ×   ×                    ×
+andW T = (U, V, L) V  of K = (G, M, I) on may compute                   c1                              ×       ×
+B( {S, T}) and B( {S, T}) in order to infer B(T) effi-                                                                (1,1),(2,1)
+ciently using B(S), or vice versa. The set of all pq -cores                                                    ({a1, a2, b1, b2, b3, c1},
+is contained in K, however, it does not constitute a lattice. To                                                {a1 . . . a5, b1, b2, c1})
+see this a counter example is presented in Figure 3.
+                                                                                                     (3,1)                                 (1,2),(2,2)
+                                                                                           ({a1, a2, b1, b2, b3},                   ({a1, a2, b1, b2, b3, c1},
+3.1   A Small Case Study                                                                 {a1 . . . a5, b1 . . . b5, c1})             {a1 . . . a5, b1 . . . b5})
+We apply our notion for pq -cores on a particularly small
+                                                                            (4,1),(5,1)            (3,2)                                      (2,3)
+example, the Forum Romanum (FR) context ([10, Figure 1.16]),
+                                                                              ({a1},             ({a1, a2},                               ({b1, b2, b3},
+in order to study the applicability to real world data sets.              {a1 . . . a5, c1})    {a1, a2, a3})                               {b1, b2})
+The data set consists of monuments on the Forum Romanum
+(objects) and their star ratings by different travel guides                                                         (3,3),(4,2),(5,1)
+(attributes). In Figure 4 we depicted the concept lattice for                                                            (∅, ∅)
+FR and indicated by the red dashed lines the 2, 4-core of FR.
+    At least all concept between the red lines remain after the       Figure 3. An example context (upper) and the order relation of all pq -cores
+core reduction. In detail, the parameter p = 2 results in re-         (lower). Each node in the order diagram represents a pq -core with its p, q
+                                                                      values written above the node.
+moving all objects that have a derivation of size two or less, as
+indicated by the upper horizontal dashed line. We understand
+(acc. to Proposition 3.6) that in this process
+                                        W      all join-irreducible   Propostion 4.1 (Core Implications). Let K, S be formal contexts,
+concepts (A, B), i.e., @F ⊆ B(F R) : F=(A, B), above the              with S ≤p,q K where K = (G, M, I) and S = (H, N, J). For all
+p = 2 threshold are removed. For example, the concepts                A → B ∈ Th(S) is
+above the horizontal red dashed line having the short
+                                                                        i) |H|/|G| · supS (A → B) ≤ supK (A → B)
+hand notation labels B*, GB*, and P*, are join-irreducible
+                                                                       ii) supK (A → B) ≤ |H|/|G| · supS (A → B) + |G\H|/|G|
+and therefore removed. Their attributes are then contained                                         J
+                                                                      iii) conf K (A → B) ≥ |(A∪B) |/|AJ |+|G\H|
+by those lower concepts that are in cover relation to the
+removed concepts. In contrast, the concept with short hand            iv) |A| ≥ p =⇒ conf K (A → B) = 1
+label M* is join-reducible and is therefor closed after the            v) |A ∪ B| ≥ p =⇒ supK (A → B) = |H|/|G| · supS (A → B).
+removal of objects. The removal of attributes results in dually
+observations, i.e., meet-irreducible concepts are removed.       Proof. i) Since J ⊆ I we can infer that |AJ | ≤ |AI |, we can
+                                                                 infer |H|/|G| · supS (A) ≤ supK (A). ii) With the same argument
+                                                                 as in i) we can infer |AI | ≤ |AJ | + |G \ H|, from which
+4 I MPLICATIONS OF pq -C ORES                                    one can deduce the statement. iii) Using i) and ii), which
+In this section we study the relation of implicational theories would be the best case / worst case for supports, since all
+of pq -cores with respect to the original context. We start additional objects are counter examples for A → B , we find
+with investigating the impact of object set manipulations. We conf K (A → B) = |(A∪B)I/|AI | is equal to H/G · supS (A → B)
+consider in the following two formal contexts K = (G, M, I) divided by H/G · supS (A) + |G\H|/|G|. This can be simplified
+and S = (H, M, J) with S ≤ K. By removing objects we to conf K (A → B) = |(A∪B)J |/|AJ |+|G\H|. iv) For |A| ≥ p we
+possibly remove unique counter examples g ∈ G to some have AI = AJ by definition of pq -cores and also (A ∪ B)J =
+invalid implication A → B , i.e., B 0 6⊆ A0 but B 0 \ {g} ⊆ A0 . (A ∪ B)I . Together with the definition of confidence we
+Hence, new valid implications can emerge in S. On the obtain the statement. v) From |A ∪ B| ≥ p we find that
+other hand, valid implications in K cannot be disproved by |(A ∪ B)I | = |(A ∪ B)J |, which results in a equality in i).
+removing objects. Thus, Th(K) ⊆ Th(S). Cores with p ∈ N
+and q = 0 are of particular interest to us due to Remark 3.7.        Note that i), ii), and iii) are also valid for sub-contexts. We
+For those, i.e., S ≤p,0 K, we find that all valid implications now study minimal representations of implicational theories,
+A → B in Th(S) \ Th(K) have |A| < p, since in this core i.e., the canonical base of Th(K) for some formal context K.
+we only remove objects g ∈ G with |{g}0 | < p, which are             The next logical step would be to partially derive the
+only able to refute implications with premise |A| < p. For the canonical base for some formal context K using a pq -core.
+special case of S ≤0,q K we can deduce that Th(S) ⊆ Th(K). However, this endeavor is so far not understood. In the
+    There are two essential notions when discussing im- simple case of formal contexts on disjoints attribute sets, i.e.,
+plications in data sets, confidence and support. The sup- computing the canonical base of (G, N1 ∪N              ˙ 2 , J2 ∪J
+                                                                                                                          ˙ 2 ) using
+port of an implication A → B ∈ Th(K) is defined the bases of (G, N1 , J1 ), (G, N2 , I2 ), we refer the reader
+                                   0
+by supK (A → B) := |(A∪B) |/|G| and the confidence by to [26]. Nonetheless, we may yield some results for the
+                              0
+conf K (A → B) :=       |(A∪B)  |/|A0 |. We may note that only canonical direct bases [5], [10] (CDB), i.e., a complete, sound
+implications with confidence one are considered valid in and iteration free basis. Such a basis for a formal context
+FCA and therefore included in Th(K). Nonetheless there is a K = (G, M, I) is constituted        S by set of proper premises, i.e., sets
+strong correspondence to the realm of association rules.         A ⊆ M where AII \ (A ∪ B (A B II ) 6= ∅ does hold, cf. [12].
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                             5
+
+                                                                                                               Table 1
+                                                                                    Numerical description of data sets. We included the number of
+                                                                                    non-empty pq -cores as well as the number of formal concepts.
+ B*        GB*       M*                 P*
+
+ BM        TR       HV, BJ              Cu
+                                             p=2                                    Name            |G|   |M |    |B(K)    # pq -cores   density
+                                                                                    Water             8      9        19          20        0.47
+                     M**                                                            Romanum          14      7        19          34        0.45
+                     TVe                                                            Spices           56     37       421         136        0.23
+                                                                                    Knives          159    108      1061        1072        0.11
+                                                                                    Mushroom       8124    119    238710       80136        0.22
+                                                                                    Wiki44k       45021    101     21923     ≈ 98000        0.05
+           PC
+                                        TS
+
+                             PTG
+                                             q=4
+                                                                                connected components increases the greater k is. Parameters
+          GB**                                                                  that are considered interesting are those around the steepest
+                                                                                rate of increase in the number of components. Also often
+                                                                                considered are changes of some valuation function, such as
+                                     ASS=Arch of Septimus Severus,              the size of the largest connected component or some network
+                                     AT=Arch of Titus, BJ=Basilica Julia,       statistical property. We will adapt the former idea and analyze
+ AT                                  BM=Basilica of Maxentius, Cu=Curia,
+                                     HV=House of the Vestals, PC=Phocas
+                                                                                the component structures.
+                  ASS        TVa     Column, PTG=Portico of Twelve Gods,
+                  M***               TAF=Temple of Antonius and Fausta,         Data Sets
+                                     TCP=Temple of Castor and Pollux,
+                  TAF
+                                     TR=Temple of Romulus, TS=Temple            We conduct our investigation on five various sized data sets
+                                     of Saturn, TVa=Temple of Vesta,            from different domains. Living beings in Water is the well
+                  TCP                TVe=Temple of Vespasian
+                                                                                known FCA data set [10, Figure1.1]. It consists of living
+Figure 4. The 2, 4-core of the concept lattice is indicated by the red lines.   beings as objects and their properties as attributes. Forum
+All objects present in the short hand notation above the p = 2 barrier are      Romanum as already used in Section 3.1, is also taken from
+removed as well as all attributes below p = 4 line are removed.
+                                                                                [10]. It is made of places of interest as objects and their ratings
+                                                                                in different tour guides as attributes. Spices is created by
+Propostion 4.2 (Induced Contexts CDB). Let K = (G, M, I),                       the authors. The objects are dishes and the attributes are
+S = (G, N, J) be two formal contexts with S ≤ K and let                         spices to be used for these dishes. The incidence relation is
+Lp (S), Lp (K) be their canonical direct bases, then                            extracted from a spices planer [19]. Mushroom is an often
+                                                                                used classification data set provided by UCI [8]. The objects
+                             Lp (S) ⊆ Lp (K).                                   are mushrooms and the non-binary attributes are common
+                                                                                mushroom properties. Those were scaled using a nominal
+Proof. Let A ⊆ N Sbe a proper premise of S. Hence, we know
+                                                                                scale. The Pocket Knives data set was self-created by the
+that AJJ \ (A ∪ B⊂A B JJ ) 6= ∅. Following, there is an
+                                                                                authors through crawling the Victorinox AG website1 in
+n ∈ N with n ∈  / A and n ∈ / B JJ for all B ( A. With the                      April 2019. The context contains all pocket knives as objects
+following Lemma 4.3, we find that forall B ⊂ A we have
+                                                                                and their features as attributes. Wiki44k was created in an
+B II = B JJ ∪ (B II \ N ). Therefore, we find that
+                                                Sn∈  / B II .                   experimental study [16] on finding implications in Wikidata.
+From this we can conclude that n ∈ A \ (A ∪ B⊂A B II )
+                                       II
+                                                                                It is a scaled context drawn from the most dense part of
+which is therefore not empty.
+                                                                                the Wikidata knowledge graph. All presented data sets are
+Lemma 4.3. Let K = (G, M, I), S = (G, N, J) be two formal                       available in the FCA software conexp-clj [14] through
+contexts with S ≤ K and B ⊆ N , then B II = B JJ ∪ (B II \ N ).                 GitHub.2 We collected their numerical properties in Table 1.
+
+Proof. ⊆: The only interesting case is n ∈ B II with n ∈  / B.                  Interesting pq -cores
+Assume n ∈  / B JJ ∪ B II \ N which yields n ∈ N \ B JJ .                       For all data sets we applied different combinations of
+This demands the existence of g ∈ G : (g, n) ∈ I ∧ (g, n) ∈
+                                                          / J.                  parameters p and q and evaluated to what extent this leads
+Since S ≤ K on the same object set G this results in a                          to interesting pq -cores using the steepest increase method.
+contradiction. ⊇: Since J = I ∩ (G × N ) we know that                           For this we regarded all non-empty pq -cores as bipartite
+B J = B I which results in B JJ = B IJ ⊆ B II .                                 graph and counted the resulting connected components.
+                                                                                We observed that no data set has a pq -core with more
+5     E XPERIMENTAL S TUDY                                                      than one connected component. This is surprising since
+                                                                                constructing a formal context falling apart into multiple
+We collected different theoretical properties of pq -cores.                     connected components for some p and q is easy. This might
+In this section we want to study experimentally their                           indicate that real-world data sets do not exhibiting this
+applicability on real-world data sets. The most pressing                        property. However, we acknowledge that the number of
+question is to identify particularly interesting cores of a                     considered data sets is comparatively low. Nonetheless, this
+given formal context. A commonly used technique to assess                       observation might be attributed to the following fact: in
+the interestingness of k-cores in networks is to investigate
+the number of connected components depending on the core                          1. https://www.victorinox.com
+parameter k . A well-known observation is that the number of                      2. https://github.com/tomhanika/conexp-clj
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                             6
+
+all data sets there is a small number of objects with high                                                                 needs water
+support, i.e., many attributes, covering in union all attributes
+and having at least pairwise one attribute in common.                                                                 l. land        l. water
+                                                                                                              chlorophyll,                can move,
+These objects are contained in all pq -cores. Hence, we need                                                  one seed                    limbs
+to adapt the idea of components to the realm of formal
+contexts differently. For this we consider the context size                                                        Maize             Bream
+                                                                                                                      Spike-weedDog
+distribution among all pq -cores. In these distribution we may
+                                                                                                                      Reed        Frog
+characterize sub-contexts that are removed while computing
+a pq -core as structural components. This is in contrast to
+the classical component analysis for graph k -cores. Using
+                                                                        Figure 5. Figure on the left shows the concept lattice sizes for all pq -cores
+those we define interesting pq -cores as those where a further          of living beings and water data set, the abscissa indicates p and the
+increase of p or q would result in a high increase in the size          ordinate q . On the right we present the 4, 3-core.
+of the removed structural component. In our experiments
+we find that there are many such critical p and q for the
+investigated data sets. To narrow this set we propose the               lattice diagram of 4, 3 in Figure 5. This lattice contains thirteen
+following pragmatic selection criteria due to computational             formal concepts in contrast to the nineteen in the original
+limitations: 1) The size of a selected core should be in the            concept lattice. The 4, 3-core captures a significant portion
+range of computational feasibility (with respect to the to be           of knowledge from the original domain, however, only six
+employed analysis procedures). 2) The parameters p and q of             out of eight objects and seven out of nine attributes are in
+a selected core should differ in magnitudes, i.e., either p  q         the picture. We can still infer two different groups of beings,
+or p  q . The interpretation of either criterion depends on            plants and animals. Nonetheless, the original lattice is much
+the particular data analysis application. For example, if one           more refined. For example, the original concept lattice is more
+is more interested in keeping a larger attribute domain then            distinct in the subsets of beings that need chlorophyll or those
+one should choose an interesting core with low q and high p.            who can move around. We consider the pq -core to be a more
+Analogously one might want to keep more objects.                        coarse representation of the entailed domain knowledge.
+     This being said we want to propose a different approach
+                                                                        Experiment: Spices
+for characterizing interesting pq -cores. In contrast to solely
+considering a pq -core S ≤p,q K of some context K one might             In this experiment we analyze a spice recommendation data
+look into the concept lattice that is created by this pq -core, i.e.,   set. This context is derived from a spice planer published
+B(S). With this approach the size of the resulting concept              in [19]. It contains 56 meals and 37 spices. Meals in the data
+lattice could be a criterion to select a pq -core. The motivation       set cover nine categories which are not part of the formal
+for this is that we rather select a pq -cores depending on the          context. There are fifteen vegetables, nine meat, three poultry,
+entailed conceptual knowledge than purely on contextual                 five fish, five potato, four rice dishes, as well as three sauces,
+size. This approach is computational costly since we need               eight baked goods and four diverse dishes. The incidence
+to compute a large number of concept lattices. However,                 relation is which meal requires which spices. The resulting
+relying on Lemma 3.4, Proposition 3.6 and Remark 3.7 we                 concept lattice of the original context contains 531 formal
+may ease this cost significantly. Analogously we propose                concepts. The results of applying pq -cores to this data set
+selection criteria: 1) The diagram of a selected core lattice           with different parameters is depicted in Figure 6. There is a
+should be human readable, (e.g., the number of concepts                 great number of candidate cores to be considered, i.e., cores
+should be in a human feasible range) 2) The parameters p                with a steep decrease in the number of formal concepts while
+and q of a selected core lattice should differ in magnitudes,           increasing parameters p or q . However, many of those are still
+i.e., either p  q or p  q . Again, the concrete employment            very large with respect to the number of formal concepts, e.g.,
+of either criterion depends on the particular data analysis             5, 7-core or the 9, 4-core. Following our pragmatic criterion
+application. For example, we find a lattice with more than              for human readability those are not interesting. In contrast is
+thirty concepts too large for human comprehension, even if              the 5, 11-core (cf. light red color in figure). In this core lattice
+drawn with sophisticated drawing algorithms. Hence, we                  the parameters p and q are approximately equally sized.
+will consider this number for the rest of this work as bound.
+On a final note in this section, we consider the special cases of
+object- and attribute cores not to be interesting. They remove
+attributes or objects simply by their object/attribute support
+and do not represent an interesting sub-structure.
+
+Experiment: Water
+We analyze the living beings and water context Figure 1 and
+present our core analysis in Figure 5. For this we computed
+the size of all core concept lattices. A first observation is that
+interesting cores, with respect to our just introduced notion
+of interestingness, are the 4, 3-, 3, 4- and 2, 4-core. We suspect
+that they include important knowledge. Increasing the core
+parameters more would lead to an (almost) empty concept                 Figure 6. Concept lattice sizes for all pq -cores of spices data set, the
+lattice. From this list of interesting pq -cores we present the         abscissa indicates p and the ordinate q .
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                                                           7
+
+Hence, it only covers a dense object and attribute selection.
+In particular there are twelve dishes using six spices.
+    As another selection we present two different cores                                                                   Garlic
+exhibiting a large attribute coverage and large object coverage                                        Cayenne Pepper               Pepper White
+
+respectively. A real-world motivation for this is: one wants
+to cook lots of different dishes with possibly fewer spices;
+                                                                                        Thyme                                                               Curry
+one is focused on a diverse usage of spices with possibly
+                                                                                                           Goulash                 Tomato, Spinach
+fewer meals. We exemplify this with the 2, 18-core and the                                                                Beans
+14, 1-core, as depicted in Figure 7. The 2, 18-core includes 28
+concepts with 33 out of the 56 dishes. The 14, 1-core has 32                                                                                                        Carrot
+                                                                                                         Omelet
+concepts with 29 out of the 37 spices. While having less than                                                                                Curry Rice
+10% of the size of the original concept lattice, both concept                       Pasta, Pizza
+                                                                                                                                                             Risotto, Chicken
+lattices cover a vast amount of human recognizable knowl-                                                                                                 Vegetable Dauphinoise
+                                                                                                                                                  Cauliflower Baked Fish
+edge. A thorough investigation with respect to implications                           Potato Casserole
+
+is done in later in this work.
+                                                                                   Mushrooms, Pottage, Roast Potato                         Dip with Herbs
+                                                                                         Stew, Stove, Potato                              Hash, Asian Rijsttafel
+
+6   T HE P ROBLEM OF L ARGE C ONTEXTS                                                         Dark Sauce
+                                                                                                                  Beef, Lamb
+                                                                                                                            Pork Meat, Veal
+                                                                                                                           Duck, Grilled Fish
+Large formal contexts constitute a infeasible problem for                                                              Steamed Fish, Bright Sauce
+classical formal concept analysis. This is in particular true
+when computing implicational theories of them. Applying                                                                  Fried Fish
+                                                                                                                  Garlic, Cayenne pepper
+FCA notions only to pq -cores may be a possible resort.
+However, this results in a large number of pq -cores to
+be considered, which constitutes a problem in its own,                                                                Pepper white
+                                                                                                                  Paprika, Paprika sweet
+see Table 1. Since our ultimate goal in this work is to present                                            Oregano                      Caraway
+a novel method for coping with large formal contexts, we
+demonstrate and evaluate an approach for reducing the
+search space for p and q in this section. For S ≤p,q K we know                          Thyme                                                          Pepper Black
+
+from Proposition 3.1 that |B(S)| decreases monotonously in
+p and q . Let p̂ ∈ N be the maximal number such that for
+all S ≤p,q K with p ≥ q and |B(S)| ≤ 30 we have that                              Bay Leaves, Nutmeg
+                                                                                                   Allspice                                 Tarragon
+S ≤p,q T ≤p̂,1 K. Furthermore, let q̂ ∈ N be the maximal
+number such that for all S ≤p,q K with p < q and |B(S)| ≤ 30
+we have that S ≤p,q T ≤1,q̂ K. This implies that cores with
+                                                                        Vegetable(Grouped)                                                Basil, Cilantro
+human readable sized concept lattices are sub-contexts of                                                                                                   Curry
+
+particular object- and attribute cores. Our computational
+approach now is based on finding those particular cores.                                                              Juniper Berries
+
+Equipped with these contexts we do only need to consider                           Saffron, Marjoram
+                                                                                                            Savory
+                                                                                                                                                     Various(Grouped)
+
+pq -cores S ≤p,q K that are sub-contexts of T ≤p̂,1 K or                                Pottage                                                       Dip with Herbs
+
+T ≤1,q̂ K. Since a direct computation of p̂ and q̂ is infeasible                                                      Meat(grouped)
+
+we suggest an estimation. A naïve solution for this would                                                        Cinnamon, Mugwort Sauce(Grouped)
+                                                                                                             Stew      Ginger        Dark Sauce
+be to examine the derivation size distribution of all objects                                                          Lamb meat
+
+or attributes. For the data sets investigated in this work this
+approach was unsuccessful. More fruitful is a binary search
+among the parameters. We set for this the bound for the
+concept lattice size to 60 as threshold (which is twice as
+                                                                   Figure 7. The concept lattice diagrams of the 2, 18-core (top) and the
+large as what we consider as readable). Therefore, even if the     14, 1-core (bottom) of the spice data set.
+p̂, 1-core is not human readable, we may encounter p̂, q -core
+with q > 1 that is readable. A general observation for large
+formal contexts in the following experiments is that cores         p = 1 and q = 4937. With 38 formal concepts the concept of
+with readable concept lattice tend to having extreme values        this sub-context has less than two times 30 concepts, which
+for parameters p, q , i.e., either p  q or q  p.                 we considered human readable. Using this core we reduce
+                                                                   the search space to 12832 different p, q , which are all bound
+Binary Search For Cores In Mushroom                                by 38 in the number of formal concepts. We may note that
+Due to its size (in context as well as in concept lattice terms)   searching for some p̂ is impractical for this data set. This
+the Mushroom data set is an ideal candidate for the just           is due to the fact that it was created by scaling twenty-
+proposed binary search. Computing the sizes of all core            three non-binary attributes into 119 nominal-scaled attributes.
+concept lattices is infeasible. We search as an initial core for   Hence, there are only two sub-contexts of the mushroom
+our search paradigm q̂ with p = 1. We start with q̂ = |G|,         context which are in core relation for q = 1. More accurately,
+which results almost surely in an empty context for real-world     these are the mushroom context and the empty context. We
+data sets. The binary search in [1, |G|] gives a pq -core with     depicted a heat-map of the core concept lattices in Figure 8 for
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                 8
+
+                                                                        Binary Search for Cores in Wiki44k
+
+                                                                        To provide another example, we perform the same search
+                                                                        in the Wiki44k data set. The corresponding concept lattice
+                                                                        contains 21,923 formal concepts and we were able to compute
+                                                                        that there are approximately 98,000 non-empty pq -core
+                                                                        contexts. Hence, computing all interesting (Section 5) cores
+                                                                        is computationally costly. Therefore, we resort again to the
+                                                                        binary search approach. As the largest attribute core with a
+                                                                        readable concept lattice we identified 1, 5202-core, having 54
+                                                                        formal concepts. We display a heat-map for the concept lattice
+                                                                        size distribution of all sub-cores starting from this bound
+                                                                        in Figure 9. As for the object core we discovered that the 15, 1-
+                               veil-type:partial                        core has 139 concepts. However, the 16, 1-core is empty, thus
+                                                                        we are constrained to employ the 15, 2-core. Starting from
+                                                                        this we can report that the 15, 3-core and the 15, 4-core have
+                           gill-spacing:close                           twenty-five concepts and beyond that the cores are empty.
+                      ring-number:        stalk surface                 Hence, those two are interesting candidates. Despite having
+                           one        above ring:smooth
+                                                                        more concepts than we considered readable we looked more
+                                          gill-size:broad
+                                                                        thorough into the 15, 2-core. Using background knowledge
+        gill-attachment:free                                            about the Wikidata properties we are able to present a well-
+          veil-color:white
+                                                                        drawn diagram of its lattice, as depicted in Figure 9. We
+                                                                        realized that in this core we do only cover eighteen out
+                                                                        of 101 attributes. This is, for example, in contrast to our
+                                                                        observations for the Spice data set, where more than 50%
+                                                                        were covered using a similar sized pq -core. Nonetheless,
+                                                                        the 15, 2-core provides a rough overview about the most
+                                                                        important properties in the Wiki44k data set, in terms of
+                                                                        usage for items, and how they are connected.
+         896                                                                Coming back to the object core investigation, we start
+                 224                                                    with the 1, 5202-core. From there we find two candidates
+                                34                                      for interesting pq -cores , namely the 1, 8290-core on 41735
+                        384
+                                                                        objects, seven attributes with 34 concepts and the 4, 7115-
+                                             144                        core on 20748 objects, eight attributes with 38 concepts.
+                                                        192
+                                                                        Although the latter covers more attributes we decided to
+                       1440                                             look into the former. The reason for this is the increased
+                              1360           296                        readability (due to a lower number of concepts) and the
+                                     384                                higher object coverage. Cores with a higher object coverage
+                                                                        entail implications with a higher confidence in the original
+                                                                        concept lattice, see Proposition 4.1. For the visualizations
+                                     2576                               of Figure 9 we decided to indicate the objects using their
+                                                                        Wikidata item numbers instead of their labels. This core
+Figure 8. Heat-map for the core concept lattice sizes (above) and the   describes a majority of the WikiData entities contained in the
+concept lattice of the 5, 5176-core of the mushroom context (below).    dataset. The Wiki44k data set employs properties used for
+                                                                        countries or people for the majority of statements. Using our
+                                                                        proposed core analysis we are able to provide an human
+                                                                        readable diagram representing how these properties are
+q ∈ [4937, 8123] and p ∈ [1, 5]. We are interested in cores with        related. This, in turn, enables us to identify logical errors. For
+as much readable conceptual information as possible, which              example, we found that there entities which are countries
+are cores with 4937 < p < 5100, that are also interesting.              with an occupation and a gender, see the concept in Figure 9
+Out of those we find the 5, 5176-core is interesting. This core         indicated in red. The Wikidata description of these properties,
+contains seven distinct attributes and 7930 mushrooms. In the           however, states that the country property should not be used
+depiction of the corresponding concept Figure 8 we refrained            on human. By a closer look into the data set we found that
+from annotating all objects and indicated the number of                 one of these entities is "Alfred A. Knopf", which is both a
+mushrooms instead (using short-hand notation from FCA).                 person (Q61108) and the name of an American book publisher
+Hence, to get the total number of objects associated to some            (Q1431868). Hence, someone added claim to Wikidata on a
+concept one has to add to the object count all numbers from             wrong item. Besides the study of property usage we can
+concepts in the order ideal of that concept. When comparing             also employ our analysis method for the identification of
+the core lattice with the original lattice we notice that the           missing information, i.e., missing statements in Wikidata.
+object number for all concepts with at least five attributes is         We see in Figure 9 that all properties that are depicted on
+similar, which is expected from our theoretical considerations.         the right part of the diagram describe human features, e.g.,
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                                                                9
+
+                                                                                                     occupation (P106), country of citizenship (P27), and gender
+                                                                                                     (P21). Honoring the constraint that occupation is only to be
+                                                                                                     used for instances of (P31) human (Q5), we find 66 items
+                                                                                                     having P106 but missing the property P27. For example, one
+                                                                                                     is "James Blunt" (Q130799), an English singer-songwriter.
+                                                                                                         The approach described above can be conducted for
+                                                                                                     arbitrary combinations of Wikidata properties. Hence, pq -
+                                                                                                     cores enable the user to validate or contradict reasonable
+                                                                                                     constraints in incomprehensible sized data sets, at least to
+                                                                                                     some confidence. Furthermore, the pq -core approach enables
+                                                                                                     an automated procedure for checking implicational bases,
+                                                                                                     cf. Proposition 4.1. In particular, one could employ methods
+                                                                                                     from [16] to investigate implicational bases in Wikidata
+                                                                                                     through pre-computing feasible sized pq -core contexts.
+
+         place of birth (P19), instance of (P31), child (P40), father (P22), award received (P166)
+      religion (P140), place of death (P20), sex or gender (P21), followed by (P156), family (P53)
+                                             spouse (P26)
+                                                                                                     6.1   Comparison with the TITANIC approach
+                                                       mother (P25)
+                                  follows (P155)                 country of citizenship (P27)
+                occupation (P106)
+                                                                                                                   TITANIC [25] is an a Apriori based approach that computes
+                                                                                                                   all formal concepts having a minimum support in the data set.
+                                      place of burial (P119)                                                       Like Apriori, TITANIC computes these concepts in a bottom-
+                                                                                                                   up fashion, with respect to the attributes. This results in an
+                    position held (P39)
+                                                                                             cause of death (P509)
+                                                                                                                   ordered set of concepts which constitutes a join-semilattice.
+                                                                                                                   An example of such a result, here based on the Mushroom
+                                                         Q58023, Q130734, Q152756, Q183085
+                                                                                                                   data set, is depicted in Figure 10. In the following we compare
+                           Q151321, Q151075
+                                                                                                                   concept lattices arising from pq -cores to the join-semilattices
+                                                                                         Q32347                    computed through TITANIC. We reuse for our analysis
+    Q150494
+      Q152480, Q150665                                   Q76736                                                    the pre-identified interesting 5, 5176-core S of Mushroom
+                                                                                                                   (see Figure 10, above) and indicated support-values (in S) for
+                                                                               Q37134
+                                                                                                    Q17142         all object concepts, i.e., for all concepts that fulfill (g JJ , g J )
+                                                                                                                   for g ∈ H . These numbers are to be read as follows: the
+                                                                                                                   true support value for some concept c is the sum of all
+                                                                                                                   support values of concepts in the order ideal ↓c from c.
+                                                                                                                   How support values of S relate to support values in K was
+                                                                                                                   discussed in Proposition 4.1. We observe that S comprises
+                                                                                                                   seven attributes compared to the TITANIC semilattice which
+                                                                                                                   has twelve. Both conceptual structures are built-on thirty-two
+                                                                                                                   formal concept. In particular, twenty-one intents of S are
+                                                      instance of (P31)                                            present in the TITANIC semilattice. Hence, the pq -core data
+                                                             11645 occupation (P106)                               reduction approach exhibits a different notion for selecting
+                                 country (P17)
+                                                                            country of citizenship (P27)
+                                        241                                                                        important subsets of data. Nonetheless, a more thorough
+                  located in (P131)                                                        sex or gender (P21) investigation of the differences in applicability to real-world
+   Disambiguation P132 3                                                                                           problems is deemed future work.
+                                                                     66                   2                             For the rest of this section we investigate the implications
+                                                  2593
+                              52                                               26
+                     2
+                                                                                                    1              one   can draw from the TITANIC semilattice T and compare
+                                                                                        1386
+                               1
+                                          73                                                                       them   to the ones valid in the pq -core S. We know from Propo-
+                    19                                                       207
+                                       2659                                                            2           sition 4.1 that all implications A → B with premise length
+                            1511                                  1
+                                                                                      1327 1636                    at least five are also valid in the mushroom context. In the
+                             12284
+                                                                             3                                     pq -core we have 70 such implications. However, there are
+                                                                                         6758                      no non-trivial implications with premise length greater or
+                                     1                                                                             equal five entailed in T. We consider this a major advantage
+                                                                                    1
+                                                                                                                   of the novel pq -core approach in contrast to TITANIC. As for
+                                                                                                                   valid implications in S with premise length less than five we
+                                                                                                                   know from Proposition 4.1 that those are implications with
+                                                                                                                   high confidence in the Mushroom context. The support value
+                                                                                                                   in the mushroom context of such an (valid) implication can
+                                                                                                                   also be computed according to Proposition 4.1. For example,
+Figure 9. The heatmapt of all core concept lattice sizes of the 1, 5202- since |H| = 7930 and |G| = 8123 we know that the valid
+core (above) of the wiki44k data set, the concept lattice of its 15, 2-core implication A → B with s := sup (A → B) has in the
+                                                                                                                                                             S
+(middle) and the 1, 8290-core (bottom).
+                                                                                                                   Mushroom data set at least 7930/8123 · s support. Due to S
+                                                                                                                   being a 5, 5176-core we know that support of A → B is s in
+                                                                                                                   the Mushroom context if |A ∪ B| ≥ 5. From our analysis we
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                                                                                                                                    10
+
+                                                                                    veil-type:partial
+                                                                                                                                                                                             1   2   3   4     5   6             1   2   3   4   5
+                                                                                                                                                                                         1   ×   ×   ×                       1   ×   ×   ×
+                                                                            gill-spacing:close                                                                                           2       ×   ×   ×             ...   2       ×   ×   ×       ...
+                                                                      ring-number:          stalk surface                                                                                3           ×   ×     ×             3           ×   ×   ×
+                                                                           one           above ring:smooth                                                                               4               ×     ×   ×
+                                                                                             gill-size:broad                                                                             5                     ×   ×
+                                            gill-attachment:free
+                                              veil-color:white
+
+                                                                                                                                                                                   Figure 11. Example for an worst case instance data set for Algorithm 1.
+                                                                                                                                                                                   Computing the 3, 2-core (right) results in a cascading sequence of
+                                                                                                                                                                                   removing either one object or attribute (left, middle) in each step.
+
+
+                                                                                                                                                                                   graphs. Given some graph G = (V, E) with E ⊆ V2 it
+                                                                                                                                                                                                                                             
+                                          0.113
+                                                          0.028                                                                                                                    uses bucket queues to repeatedly find and remove vertices
+                                                                                 0.004                                                                                             of small degree. The bucket queue Q is generated with
+                                                                   0.048
+
+                                                                                                            0.018                                                                  Q[k] := {v ∈ V | deg G (v) = k}. After that, the algorithm
+                                                                                                                                  0.024
+                                                                                                                                                                                   removes iteratively all vertices in buckets with index smaller
+                                                                  0.182
+                                                                                                                                                                                   than k and reassigns the remaining vertices to buckets of
+                                                                              0.172                         0.037
+                                                                                               0.048                                                                               corresponding degree. Our adaption to pq -cores employs this
+                                                                                                                                                                                   algorithm. However, due to the bipartite nature of our data
+                                                                                                                                                                                   we provision two bucket queues, for objects and attributes,
+                                                                                               0.325
+                                                                      veil type: partial
+                                                                                                                                                                                   respectively. The computational cost for initializing these
+                                                                                                          gill attachment: free
+                                       ring number: one
+
+                                                                           100 %
+                                                                                                                                                                                   bucket queues for a context (G, M, I) is O(|G| · |M |). The
+          gill size: broad
+                                                                                                     veil color: white                                                             worst case cost for one removal iteration on both queues
+              69.87 %                                       92.30 %       97.43 %          97.62 %                                                 gill spacing: close             is bound by O(|G|p + |M |q). In this particular case the
+                                                                                                                                                        81.08 %
+                                                                                                                                                                                   algorithm has to update the remaining derivation size of
+62.17 %                      67.59 %                        90.02 %                        97.34 %
+                                                                                                                                                                                   at most p attributes for each removed object and q objects
+                                                                                                                                             76.81 %                     78.80 %
+                                                                                                                                                                                   for each removed attribute respectively. Hence, the total
+                             67.30 %                                      89.92 %                            stalk color above ring: white                                         computation complexity for our algorithm, as presented in
+                                                                                                                                  56.37 %                                78.52 %
+                                                                                                                                                                                   Algorithm 1, is O(|G| · |M |). A worst case context is one of
+              59.89 % stalk color below ring: white
+                                                                                                                                                                                   interordinal scale as seen in Figure 11.
+                                  55.13 %                                                                                                               74.52 %
+
+                                                                                                                                                                                   Navigating Between pq -core Lattices
+                                                                                 stalk shape: tapering
+                                  stalk surface above ring: smooth                                                       stalk surface below ring: smooth
+                                                                                                                                                                                   In Section 5 we characterized the interestingness of cores.
+                                               63.17 %                               57.79 %                                                 60.31 %                               This required knowledge about the corresponding concept
+                                                                                                                                                                                   lattice sizes of pq -cores. However, every computation of such
+                                  57.94 %                                                                                55.09 %                                                   an concept lattice is (possibly) costly and the number of these
+                                                                                                                                                                                   computations is large. For example, we have seen that the
+                                                                                                     no bruises
+                                                                  60.88 %                                                                         58.03 %
+                                                                                                                                                                                   Wiki44k data set has 97,773 non-empty pq -cores. To overcome
+                                                                                                      59.89 %
+                                                                                                                                                                                   this issue (to some extent), we developed an algorithm based
+                                               55.66 %
+                                                                                                                                                                                   on the theory presented in Figure 2 (right).
+                                                                                           55.70 % 57.32 %               57.51 %
+
+                                                                                                                                                                                   Problem 7.1 (Core Lattice). Given K and the set of all its
+                                                                                                                   57.22 %                                                         concepts B(K) compute for S ≤p,q K the set of concepts B(S).
+                                                                                                                                                                                       For solving this problem we present Algorithm 2, which
+Figure 10. The concept lattice of the 5, 5176-core of the mushroom                                                                                                                 is based on Propositions 3.2 and 3.6. This algorithm employs
+(above) and the TITANIC output with minimum support value of 55% of                                                                                                                a so for not recollected notion in FCA, duality. We say the
+the same context (below).                                                                                                                                                          dual of a formal context S = (H, N, J) is Sd := (N, H, J −1 ).
+                                                                                                                                                                                   Furthermore, by abuse of notation, we denote by B(S)d the
+conclude: while the pq -core of the Mushroom context does
+not have as much attributes as the TITANIC semilattice, it
+                                                                                                                                                                                    Algorithm 1: Compute p, q -core
+may contain more information in terms of implications.
+                                                                                                                                                                                      Input : A context K = (G, M, I) and p, k ∈ N
+                                                                                                                                                                                      Output : S, with S ⊆pk K
+                                                                                                                                                                                      // initialize core context
+7          A LGORITHMS                                                                                                                                                              1 init output (H, N, J) as (G, M, I)
+                                                                                                                                                                                      // initialize bucket lists
+For a novel data reduction approach it is essential to have                                                                                                                                                          J
+                                                                                                                                                                                    2 init A, with A[i] = {g ∈ U | |g | = i}
+                                                                                                                                                                                                                       J
+efficient algorithms available. In this section we present two                                                                                                                      3 init B , with B[i] = {m ∈ V | |m | = i}
+                                                                                                                                                                                    4 while ∃g ∈ A[i < p]     or ∃m ∈ B[i < k] do
+computational problems concerned with pq -cores and their                                                                                                                           5       U = U \ {g ∈ A[i < p]}
+algorithmic solution. We start with the fundamental problem                                                                                                                         6       V = V \ {m ∈ B[i < k]}
+                                                                                                                                                                                    7       J =J ∩U ×V
+of computing the pq -core S for a given formal context K.                                                                                                                           8       update A and B
+Our solution to this problem is an adaption of an algorithm                                                                                                                           return : S = (H, N, J)
+by Matula and Beck 1983 [20] for computing k -cores of
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                                  11
+
+ Algorithm 2: Transform Core Concepts                                     Algorithm 3: Transform Concepts
+   Input : T = (U, V, L) and S = (H, N, J)                                Input : K = (G, M, I)
+            with S ≤p,q T and B(T)                                                 S = (H, N, J), induced sub-context of K
+   Output : B(S)                                                                   T = (U, V, L), induced sub-context of K
+ 1 O := (U, N, L∩U ×N )                                                            B(S)
+ 2 B̂ = remove_attributes(T, O, B(T))                                     Output : B(T)
+                                      d
+ 4 B(S) = remove_attributes(O , S , B̂ )
+                                          d    d d                        // Adjust the set of attributes
+ 5 def remove_attributes(T, S, B):                                      1 Oa1 = (H, N ∩ V, _), Oa2 = (H, V, _)
+
+       // Map M : Int(T) 7→ Ext(T)                                      2 Ba1 =remove_attribute(S, Oa1 , B(S))
+
+ 6     Initialize empty map M        // M returns ∅ for unused keys     3 Ba2 =insert_attributes(Oa1 , Oa2 , B(Oa1 )
+
+ 7     for c ∈ B do                                                       // Adjust the set of objects
+ 8           M[int(c) ∩ N ]7→ M[int(c)] ∪ ext(c)                        4 Ob1 = (H ∩ U, V, _)
+                                                                            d                               d   d     d
+                                                                        5 Bb =remove_attributes(Oa2 , Ob1 , Ba )
+ 9     extract B from M                                                     d
+                                                                             1
+                                                                                                            d   d   d
+                                                                                                                        2
+                                                                        6 Bb =insert_attributes(Ob1 , T , Bb1 )
+       return : B                                                            2
+                                                                        7 B(T) = Bb
+                                                                                        2
+                                                                        8 def insert_attributes(S, T, B):
+                                                                               // init order ≤ on attributes V such that
+                                                                               // ∀m ∈ V \N, ∀n ∈ N : m ≤ n
+set of concepts of the dual context. The algorithm solves Prob-         9      B̂ = next_closure on T in lectic(≤) starting with N
+                                                                       10      for (E, I) ∈ B̂ do
+lem 7.1 in following manner. First, all attributes not in S            11           if I∩N not closed in T then
+are removed by the method remove_attributes. This is                   12                 remove the concept ((I ∩ N )T , I∩N ) form B
+realized by intersecting all intents with the set N (Line 8, left).
+                                                                              return : B ∪ B̂
+We construct the new extent as follows: we compute all
+extents associated to the same intent, i.e., intersection with N
+yields int(c) ∩ N and form the union of them (Line 8, right).
+We justify this using the following lemma.                                With Algorithm 3 we present an approach for Problem 7.3,
+                                                                      which is based on Proposition 3.2 and corollary 3.3. The
+Lemma 7.2. Let T = (U, V, L) and S =S(U, N, J) with S ≤ K.            algorithm starts by adapting the intents of S to the attribute
+Then we find that ∀D ∈ Int(S) : DJ = B∈Int(K),B∩N =D B I .            set of T in two steps. First, attributes not included in T
+                                                                      are removed. For this we apply the remove_attributes
+Proof. We omit the simple case of D ∈ Int(T) and have                 method of Algorithm 2. Second, to insert missing intents
+therefore D ∈/ Int(T). ⊇: Since D ⊆ B it follows that B L ⊆           the algorithm employs the insert_attributes method
+D . We also know that DL = DJ because of D ⊆ N and
+  L
+                                                                      which enumerates the set of missing intents from B(T)\ B(S).
+the fact that S is a induced sub-context of K on the same             Since any intent of this set contains at least one element of
+object set. Thus, B L ⊆ DJ . ⊆: For each D ∈ Int(S), DJ ∈             V \ N the algorithms starts with computing next_closure
+Ext(T), according to [10, Proposition 30]. Therefore, we know         of N (see Line 9) in an pre-chosen order ≤ on V such that
+that DJL ∈ Int(S). With S ≤ K we know that D ⊆ DJL                    ∀m ∈ V \N, ∀n ∈ N : m ≤ n. Finally in this step, concepts in
+and following DJL ∩ N = DLL = D. Therefore, for each                  B(S) \ B(T) need to be removed (cf. Corollary 3.3, ii). Thus,
+D ∈ Int(S) there exists aSB ∈ Int(T) with B ∩ N = D and               we can perform the removal (see Line 12) using a simple
+B L = DJ . Hence, DJ ⊆ B∈Int(T),B∩N =D B L .                          check (see Line 11). The result B(H, V, _) is then stored as
+                                                                      indicated (see Line 3). The necessary adjustment of the set of
+Secondly, we remove all objects that are not contained                objects is performed in a similar fashion due to duality.
+in S from the extents of B and apply the same                             The overall run-time complexity can be estimated by
+remove_attributes method to the duals (see Line 4).                   O(|B(S)| + |B(T) \ B(S)| · |T|). This is apparent since the
+    The overall run-time complexity of this algorithm is linear       first step is the same as in Algorithm 2 and the second step
+in the number of concepts, since the computation of duals is          employs one scan of T. This result enables a fast solution
+linear and the overall iteration consumes the set of concepts.        of Problem 7.3, in particular in the case of pq -cores .
+This is an improvement compared to the output polynomial
+time complexity of the common computation of B(S).
+    In case we only require to compute the set of all con-
+                                                                      8     R ELATED W ORK
+cept intents of a pq -core, we can apply Proposition 3.6 in           As FCA is interested in representing knowledge through
+combination with the cover relation of the concept lattice.           formal concepts and knowledge bases, it is computationally
+This relation of (B(K), ≤) is given by ≺⊆≤ such that for              demanding. Hence, it is crucial to develop methods that
+all c, d ∈ B(K) we have c ≺ d iff c < d and there is no               can compute meaningful reductions of data sets or enable a
+e ∈ B(K) with c < e < d. Using both Proposition 3.6 and               computational feasible navigation in them. A popular and
+≺ we can remove all attributes through intersecting with              simple technique to achieve this is random sampling from
+N (cf. Algorithm 2). Afterwards it is sufficient to remove            contexts [21]. This approach, however, does not allow for a
+meet-irreducible intents with cardinality < p. These can be           meaningful control of the result. Moreover, the computed
+identified easily using the cover relation, i.e., the elements        concept lattices do mostly elude from interpretation or even
+with exactly one upper neighbor.                                      explanation. Also, another disadvantage of random sampling
+    In Figure 2 we illustrate a generalization of Algorithm 2         of objects and attributes, compared to the proposed pq -core
+to arbitrary sub-contexts as stated by the following problem:         method, is that rare attribute combinations are unlikely to be
+                                                                      drawn. Yet, these may represent essential counter-examples
+Problem 7.3 (Lattices of Sub-contexts). Let S = (H, N, J)             for learning a sound propositional Horn logic of the domain.
+be a formal context and B(S) its concepts. Compute the set of             Other approaches compress formal contexts with popular
+concepts B(T) of T = (U, V, L), with L ∩ H × N = J ∩ U × V .          machine learning procedures such as latent semantic analysis
+REFERENCES                                                                                                                       12
+
+or unsupervised clustering algorithms on the object set/            estimations for the validity of implicational knowledge in a
+attribute set [3], [4]. However, we find the resulting concept      concept lattice based on core concept lattice computations.
+lattices do lack on meaningfulness. Since all mentioned             We notably showed that some transformations can be done
+approaches introduces new attributes, e.g., as linear com-          in time linear in the size of the original concept lattice. An
+bination of the original attributes, they often loose their         exceptionally interesting result is the now achieved ability
+human explainability. Contrary there are also procedures            to navigate efficiently between arbitrary core lattices of a
+to automatically/manually select attributes and objects of          data set without recalculating partially shared concepts. The
+relevance to the user [2], [15]. However, these approaches          more these contexts have in common, with respect to their
+may require a fair amount of domain knowledge, which is             closure systems, the faster a transformation will perform.
+not always available. Furthermore, such processes are very          All algorithms presented in this work are implemented and
+often time consuming for large data sets, e.g., with hundreds       provided via the FCA software conexp-clj[14], a free and
+of attributes, when done manually. A major shortfall of these       open-source research tool written in Clojure.
+techniques is that they do not provide proper estimations for           For future work we identify different meaningful lines
+their impact on the concept lattice of the original data set.       of research. First of all a large experimental study on real-
+    Another course of action to cope with large formal              world data sets is required. In such a study domain experts
+contexts are techniques such as TITANIC [24]. They address          from different fields should evaluate the meaningfulness of
+the computational and knowledge size issue by omitting              core knowledge to their research investigations. Second, we
+rare attribute combinations, i.e., less supported ones. We          envision a combination of pq -cores with other data reduction
+consider this a problem as discussed in the first paragraph.        approaches. For example, one could couple the TITANIC
+Nonetheless, an advantage of TITANIC is that the resulting          approach with pq -cores. In such a setup one could compute
+iceberg ’lattice’ is sized comprehensively and does not             an initial interesting core with our method and employ in
+introduce any error with respect to the original concept lattice.   a second step TITANIC to compute an highly supported
+Nonetheless, when dealing with implicational knowledge of           fraction. In a third research thread we propose a more
+the investigated domain we can draw less knowledge from             thorough investigation of the set of all pq -cores. Although we
+iceberg concept lattices, as observed in Section 6.                 could show that this set does not constitute a lattice structure
+    A well-established method for data set reduction origi-         one may draw meaningful knowledge from investigating the
+nates from the research field of network analysis, called cores     shown order relation with tools from directed graph analysis.
+[7], [17]. The original idea for this goes back to Seidman [22].    Finally, we anticipate an application of pq -cores in temporal
+In there, a network is reduced to a densely connected part.         knowledge settings. Due to the shown efficient adaptability
+A variation for bipartite networks are pq -cores [1]. Cores         to small changes in objects or attributes pq -cores are an ideal
+are also applied in the realm of pattern structures [23]. Our       candidate to maintain the dynamic knowledge of a domain.
+presented work on pq -cores is based on the research results
+mentioned in this paragraph and extends them to knowledge
+                                                                    ACKNOWLEDGMENTS
+cores in formal contexts. Notions, like the impact of pq -cores
+on concept lattices and the canonical bases are so far not          This work was funded by the German Federal Ministry of
+investigated, to the best of our knowledge.                         Education and Research (BMBF) in its program “CIDA -
+                                                                    Computational Intelligence & Data Analytics” under grant
+                                                                    number 01IS17057.
+9   C ONCLUSION
+In this work we presented an approach to define and                 R EFERENCES
+investigate the knowledge core of a formal context. For this
+we employed a notion from two-mode networks, called pq -             [1]   A. Ahmed, V. Batagelj, X. Fu, S.-H. Hong, D. Merrick,
+cores. We transferred the idea from graph theory to formal                 and A. Mrvar, “Visualisation and analysis of the
+concept analysis and introduced the notion of pq -core formal              internet movie database.,” in APVIS, S.-H. Hong and
+contexts in a formal manner. Based on that, we identified                  K.-L. Ma, Eds., IEEE Computer Society, 2007, pp. 17–24.
+essential differences of pq -core lattices and their originating     [2]   S. Andrews and C. Orphanides, “Analysis of large
+concept lattice. In particular we investigated conceptual                  data sets using formal concept lattices.,” in CLA, M.
+differences for general sub-contexts and demonstrated their                Kryszkiewicz and S. A. Obiedkov, Eds., vol. 672, CEUR-
+application to cores. Secondly, we demonstrated different                  WS.org, 2010, pp. 104–115.
+approaches to data analysis using pq -cores. Crucial here was        [3]   C. Aswanikumar and S. Srinivas, “Concept lattice
+the characterization of interestingness among core lattices.               reduction using fuzzy k-means clustering.,” Expert Syst.
+    As for practical demonstration we analyzed different data              Appl., vol. 37, no. 3, pp. 2696–2704, May 3, 2010.
+sets. We could show that our method is able to compute two           [4]   V. Codocedo, C. Taramasco, and H. Astudillo, “Cheat-
+meaningful core lattices for the spices data set that are also             ing to achieve formal concept analysis over a large
+human comprehensible in size. For the wiki44k data set, we                 formal context.,” in CLA, A. Napoli and V. Vychodil,
+were able to pinpoint wrongly used properties as well as                   Eds., vol. 959, CEUR-WS.org, 2011, pp. 349–362.
+missing information using a core lattice diagram.                    [5]   P. Degens, H. Hermes, and O Opitz, Eds., Implikationen
+                                                                           und abhängigkeiten zwischen merkmalen, ser. Studien
+    Furthermore, we found theoretical results enabling us
+                                                                           zur Klassifikation. Frankfurt am Main: Indeks, 1986,
+to depict different algorithms for computing and trans-
+                                                                           pp. 171–185.
+forming core structures from formal context data sets. As
+for knowledge bases we were able to provide different
+JOURNAL OF XXXX, VOL. XX, NO. X, X 2020                                                                                          13
+
+ [6]   F. Distel and B. Sertkaya, “On the complexity of enu-        [23]   H. Soldano, G. Santini, D. Bouthinon, S. Bary, and E.
+       merating pseudo-intents.,” Discrete Applied Mathematics,            Lazega, “Bi-pattern mining of two mode and directed
+       vol. 159, no. 6, pp. 450–466, 2011.                                 networks,” in WWW Companion, P. Champin, F. L.
+ [7]   S. Doerfel and R. Jäschke, “An analysis of tag-                     Gandon, M. Lalmas, and P. G. Ipeirotis, Eds., ACM,
+       recommender evaluation procedures,” in RecSys ’13,                  2018, pp. 1287–1294.
+       Q. Yang, I. King, Q. Li, P. Pu, and G. Karypis, Eds.,        [24]   G. Stumme, “Efficient data mining based on formal
+       ACM, 2013, pp. 343–346.                                             concept analysis,” in DEXA, ser. LNCS, vol. 2453,
+ [8]   D. Dua and C. Graff, UCI machine learning repository,               Springer, 2002, pp. 534–546.
+       2017.                                                        [25]   G. Stumme, R. Taouil, Y. Bastide, N. Pasquier, and
+ [9]   J. Fischer and J. Vreeken, “Sets of robust rules, and how           L. Lakhal, “Computing iceberg concept lattices with
+       to find them,” in ECML/PKDD, 2019.                                  titanic,” Data & Knowledge Engineering, vol. 42, no. 2,
+[10]   B. Ganter and R. Wille, Formal concept analysis: Math-              pp. 189–222, Aug. 2002.
+       ematical foundations. Springer-Verlag, Berlin, 1999,         [26]   P. Valtchev and V. Duquenne, “On the merge of factor
+       pp. x+284.                                                          canonical bases,” in ICFCA, R. Medina and S. A.
+[11]   B. Ganter, “Two basic algorithms in concept analysis,”              Obiedkov, Eds., ser. LNCS, vol. 4933, Springer, 2008,
+       English, in Formal Concept Analysis, ser. LNCS, L.                  pp. 182–198.
+       Kwuida and B. Sertkaya, Eds., vol. 5986, Springer Berlin     [27]   R. Wille, “Ordered sets: Proc. of the nato adv. study
+       Heidelberg, 2010, pp. 312–340.                                      institute held at banff, canada, august 28 to september
+[12]   B. Ganter and R. Wille, “Implikationen und ab-                      12, 1981,” in, I. Rival, Ed. Dordrecht: Springer, 1982,
+       hängigkeiten zwischen merkmalen,” in Die Klassi-                    ch. Restructuring Lattice Theory: An Approach Based
+       fikation und ihr Umfeld, P. O. Degens, H.-J. Hermes,                on Hierarchies of Concepts, pp. 445–470.
+       and O. Opitz, Eds., Frankfurt: Indeks–Verlag, 1986,          [28]   M. J. Zaki and C. Hsiao, “Efficient algorithms for
+       pp. 171–185.                                                        mining closed itemsets and their lattice structure,” IEEE
+[13]   J. L. Guigues and V. Duquenne, “Familles minimales                  Transactions on Knowledge and Data Engineering, vol. 17,
+       d’implications informatives résultant d’un tableau                  no. 4, pp. 462–478, 2005.
+       de données binaires,” fre, Mathématiques et Sciences
+       Humaines, vol. 95, pp. 5–18, 1986.
+[14]   T. Hanika and J. Hirth, “Conexp-clj - a research tool
+       for fca.,” in ICFCA (Supplements), D. Cristea, F. L. Ber,
+       R. Missaoui, L. Kwuida, and B. Sertkaya, Eds., vol. 2378,
+       CEUR-WS.org, 2019, pp. 70–75.
+[15]   T. Hanika, M. Koyda, and G. Stumme, “Relevant
+       attributes in formal contexts,” in ICCS, D. Endres,
+       M. Alam, and D. Sotropa, Eds., ser. LNCS, vol. 11530,
+       Springer, 2019, pp. 102–116.
+[16]   T. Hanika, M. Marx, and G. Stumme, “Discovering
+       implicational knowledge in wikidata,” in Formal Con-
+       cept Analysis - 15th International Conference, ICFCA 2019,
+       Proceedings, D. Cristea, F. L. Ber, and B. Sertkaya, Eds.,
+       ser. LNCS, vol. 11511, Springer, 2019, pp. 315–323.
+[17]   J. Healy, J. C. M. Janssen, E. E. Milios, and W. Aiello,
+       “Characterization of graphs using degree cores.,” in
+       WAW, W. Aiello, A. Z. Broder, J. C. M. Janssen, and
+       E. E. Milios, Eds., ser. LNCS, vol. 4936, Springer, 2006,
+       pp. 137–148.
+[18]   S. Kuznetsov, “On the intractability of computing the
+       Duquenne-Guigues base,” Journal of Universal Computer
+       Science, vol. 10, no. 8, pp. 927–933, 2004.
+[19]   M. Mahn, Gewürze : Das standardwerk, G. Müller-Wallraf,
+       Ed. München: Christian, 2014, p. 319.
+[20]   D. W. Matula and L. L. Beck, “Smallest-last ordering
+       and clustering and graph coloring algorithms,” J. ACM,
+       vol. 30, no. 3, pp. 417–427, 1983.
+[21]   C. Roth, S. A. Obiedkov, and D. G. Kourie, “On succinct
+       representation of knowledge community taxonomies
+       with formal concept analysis.,” Int. J. Found. Comput.
+       Sci., vol. 19, no. 2, pp. 383–404, 2008.
+[22]   S. B. Seidman, “Network structure and minimum
+       degree,” Social Networks, vol. 5, no. 3, pp. 269–287,
+       1983.
+
