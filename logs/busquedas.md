@@ -118,3 +118,4 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 | 2026-11-22 | SV-0 | arxiv.org/pdf/1705.08690 (curl a papers/shin2017dgr.pdf) | PDF descargado (v3); sin suplemento | sí |
 | 2026-11-22 | SV-0 | papers/shin2017dgr.txt (pdftotext -layout) | texto completo extraído; Sec. 3-5, Fig. 1-7, Tabla 1 | sí |
 | 2026-11-22 | SV-0 | grep ablat/ratio/iteration/supplement en el texto | sin apéndice; r sin valor; hiperparámetros remitidos al suplemento | no |
+| 2026-11-22 | SV-0 | Prueba de red (35 hosts académicos) | Accesibles: arxiv.org, proceedings.neurips.cc, proceedings.mlr.press, openreview.net (redirige), github; api.semanticscholar.org con 429. Bloqueados: export.arxiv.org, api.openreview.net, api.openalex.org, api.crossref.org, papers.nips.cc, jmlr, aaai, ijcai, aclanthology, nature, elifesciences, biorxiv, pmc, europepmc, dblp, cs editoriales con muro de pago, entre otros | no |
