@@ -1,0 +1,628 @@
+{
+ "paper_id": "robine2023twm",
+ "titulo": "Transformer-based World Models Are Happy With 100k Interactions",
+ "enlace": "https://arxiv.org/abs/2303.07109",
+ "version_leida": "v1 (13 Mar 2023; ICLR 2023)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "robine2023twm_twm",
+   "descripcion": "Latente de estado de TWM: z_t = 32 variables categóricas con 32 categorías (encoder tipo DreamerV2); el predictor de z_{t+1} entrega categóricas independientes que se muestrean, y el valor muestreado se propaga al transformer y a la política en imaginación (Sec. 2.1, 2.2). Es la única configuración del locus; el paper no compara bits.",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "32 categorías = 5 bits por variable (Sec. 2.1)",
+    "2": "los latentes entran al transformer por «modality-specific linear embeddings» (Sec. 2.1), equivalente a embedding sobre indicadores; no se dice 'one-hot' textualmente",
+    "3": "el predictor del latente se entrena con entropía cruzada H(p_φ(z_{t+1}|o_{t+1}), p_ψ(ẑ_{t+1}|h_t)) (Ec. 4)",
+    "4": "«The next state is determined by sampling from p_ψ(ẑ_{t+1} | h_t)» (Sec. 2.1)",
+    "5": "se muestrea un código y ese valor se propaga",
+    "6": "na: sin comparaciones exactas en el algoritmo"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo del mundo TWM (VAE de observaciones con latentes categóricos más Transformer-XL autorregresivo) que despliega estados, recompensas y descuentos desde estados iniciales reales del conjunto D (Sec. 2.1, 2.3)",
+   "sueño": "trayectorias imaginadas de H=15 pasos (latentes, acciones, recompensas, descuentos) (Sec. 2.3; Algoritmo 1)",
+   "aprendiz": [
+    "actor y crítico (A2C con GAE y descuentos predichos), entrenados solo con trayectorias imaginadas (Sec. 2.2)"
+   ],
+   "vigilia": "se recolecta experiencia con la política actual y se entrena el modelo del mundo (encoder, decoder, transformer, predictores) con D por SGD (Sec. 2.3)",
+   "ciclo": "se repite: (i) recolectar experiencia real, (ii) mejorar el modelo del mundo, (iii) mejorar la política con experiencia generada por el modelo; preentrenamiento del modelo con datos precolectados al inicio (Sec. 2.3; Apéndice A.3)"
+  },
+  "variantes": [
+   {
+    "id": "twm",
+    "descripcion": "TWM completo: modelo del mundo Transformer-XL con latentes categóricos 32x32, actor-crítico entrenado en imaginación, l=16, política sobre z, umbral de entropía Γ=0.1, muestreo balanceado τ=20, recompensas como entrada (Sec. 2; Table 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_menos_interacciones",
+    "descripcion": "TWM entrenado con 10K, 25K o 50K interacciones reales y el mismo presupuesto de entrenamiento que el de 100K (Apéndice A.1, Increasing the Sample Efficiency; Figura 18)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "más pasos de entrenamiento del modelo y de la política por interacción real; riesgo de sobreajuste del modelo del mundo (Apéndice A.1, punto 4)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_sin_recompensas",
+    "descripcion": "TWM sin realimentar las recompensas predichas al transformer (Sec. 3.3, No Rewards; Figura 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_muestreo_uniforme",
+    "descripcion": "TWM con muestreo uniforme del conjunto D (τ=∞) para entrenar el modelo del mundo y elegir estados iniciales (Sec. 3.3; Figura 7)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "la pérdida de dinámica final es menor con muestreo balanceado (Sec. 3.3; Figura 19)",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_l4",
+    "descripcion": "TWM con historia l=4 en lugar de 16 (Apéndice A.1, History Length; Figura 16)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_politica_zh",
+    "descripcion": "TWM con la política condicionada a [z,h] en lugar de z (Apéndice A.1, Choice of Policy Input; Figura 17)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "twm_sin_umbral_entropia",
+    "descripcion": "TWM con penalización de entropía usual (Γ=1.0, η=0.001) en lugar de la umbralizada (Apéndice A.1, Thresholded Entropy Loss; Figura 15)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "simple",
+    "descripcion": "SimPLe (Kaiser et al. 2020): modelo del mundo de predicción de video, política PPO a nivel píxel, entrenada en imaginación (Sec. 3, Table 1, columna Imagination)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "menor; no medida aquí",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo del mundo TWM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Table 4, Imagination horizon H)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 trayectorias imaginadas de H=15 pasos tras cada actualización del modelo del mundo (N=100 secuencias de l=16) (Sec. 2.3; Table 4)",
+       "frecuencia": "una fase de política tras cada actualización del modelo del mundo; pasos por interacción real: valor no reportado (Sec. 2.3; Algoritmo 1)"
+      },
+      "dudas": {
+       "D8": "Table 4 da M=400, H=15, N=100, l=16; no da cuántos pasos de política por interacción real (Algoritmo 1 sin frecuencias): valor no reportado en lo leído",
+       "D2": "los estados iniciales son M de las N×l observaciones del lote de entrenamiento del modelo, codificadas con el encoder (Sec. 2.3)",
+       "D6": "cierre = valor_aprendido porque el crítico v_ξ entra en GAE (Sec. 2.2); el paper no dice explícitamente que cierre el horizonte H"
+      }
+     }
+    ]
+   },
+   {
+    "id": "spr",
+    "descripcion": "SPR (Schwarzer et al. 2021): Rainbow con pérdida de consistencia, sin modelo generativo ni sueño (Sec. 3; Table 1, columna Model-free)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "robine2023twm_m1",
+    "eje_b": "sueño",
+    "a": "twm",
+    "b": "twm_menos_interacciones",
+    "mecanismo": [
+     "D8: más pasos de política y modelo por interacción real (mismo presupuesto con menos datos reales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, subconjunto aleatorio de juegos (entrenado con 10K, 25K y 50K interacciones)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje (human normalized score) durante el entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 18, Apéndice A.1 (Increasing the Sample Efficiency)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño de datos reales (cambia 100K → 10K/25K/50K)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the policy benefits from more training on imagined trajectories, but can even lead to worse performance in other cases, which could possibly be caused by overfitting of the world model» (Apéndice A.1, punto 4)",
+    "nota": "El pie de la Figura 18 dice que solo UpNDown mejora de forma significativa (50K interacciones frente a 100K); en otros juegos empeora o queda igual según el texto. La dosis de sueño queda confundida con el tamaño de los datos reales. Sin cifras."
+   },
+   {
+    "id": "robine2023twm_m2",
+    "eje_b": "sueño",
+    "a": "twm",
+    "b": "twm_sin_recompensas",
+    "mecanismo": [
+     "sin_dimension: el modelo del mundo recibe o no sus propias recompensas predichas como entrada (autorregresión sobre recompensas)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 8 juegos (BankHeist, Boxing, Breakout, CrazyClimber, Gopher, MsPacman, Pong, Qbert)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje (human normalized score)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8, Sec. 3.3 (No Rewards)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the model sees which rewards it has produced previously, it can react to its own predictions» (Sec. 2.1)",
+    "nota": "La Figura 8 muestra que en algunos juegos el puntaje queda igual («Some games do not benefit from the rewards»). Cambia el generador, así que podría leerse como fidelidad, pero el paper no mide la fidelidad."
+   },
+   {
+    "id": "robine2023twm_m3",
+    "eje_b": "vigilia",
+    "a": "twm",
+    "b": "twm_muestreo_uniforme",
+    "mecanismo": [
+     "sin_dimension: distribución con la que se muestrea el conjunto real D para entrenar el modelo del mundo (y elegir estados iniciales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 3 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje (human normalized score)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7, Sec. 3.3 (Uniform Sampling)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the world model overfits on early training data and performs bad in later stages» (Sec. 3.3)",
+    "nota": "Se registra como vigilia porque el cambio principal es qué datos reales entrena el modelo; pero también cambia la distribución de los estados iniciales del sueño (Sec. 2.3). La Figura 19 muestra una pérdida de dinámica menor con muestreo balanceado, sin cifras."
+   },
+   {
+    "id": "robine2023twm_m4",
+    "eje_b": "sueño",
+    "a": "twm",
+    "b": "twm_l4",
+    "mecanismo": [
+     "sin_dimension: historia l del modelo del mundo (16 → 4)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, subconjunto de juegos (Assault, Krull y otros)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje (human normalized score)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 16, Apéndice A.1 (History Length)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«more time steps into the past are important» (Apéndice A.1, punto 2)",
+    "nota": "Cambia el generador del sueño (contexto), no una dimensión D0–D8."
+   },
+   {
+    "id": "robine2023twm_m5",
+    "eje_b": "sueño",
+    "a": "twm",
+    "b": "twm_politica_zh",
+    "mecanismo": [
+     "sin_dimension: entrada del aprendiz (z frente a [z,h])"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, subconjunto de juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje (human normalized score)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 17, Apéndice A.1 (Choice of Policy Input)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«the policy network has a hard time keeping up with the changes of the space of h during training» (Apéndice A.1, punto 3; hipótesis del paper)",
+    "nota": "El texto dice «can result in lower final scores»: en algunos juegos el efecto es pequeño."
+   },
+   {
+    "id": "robine2023twm_m6",
+    "eje_b": "sueño",
+    "a": "twm",
+    "b": "twm_sin_umbral_entropia",
+    "mecanismo": [
+     "sin_dimension: regularizador de entropía del aprendiz (umbralizado Γ=0.1 frente a usual Γ=1.0)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Breakout, Frostbite, MsPacman, Pong",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje y entropía normalizada",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 15, Apéndice A.1 (Thresholded Entropy Loss)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "η cambia de 0.01 a 0.001 junto con Γ",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Without a threshold, the entropy is more likely to either collapse or diverge» (Apéndice A.1, punto 1)",
+    "nota": "La Figura 15 dice que el puntaje mejora en Breakout y Pong."
+   },
+   {
+    "id": "robine2023twm_m7",
+    "eje_b": "sistema",
+    "a": "twm",
+    "b": "simple",
+    "mecanismo": [
+     "sin_dimension: sistema distinto con sueño de imaginación (generador Transformer-XL con latentes categóricos frente a modelo de video; A2C frente a PPO)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "media humano-normalizada (Normalized Mean)",
+    "valor_a": "0.956",
+    "valor_b": "0.332",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del modelo del mundo",
+     "algoritmo de política (A2C frente a PPO)",
+     "hiperparámetros",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«TWM shows a significant improvement over previous approaches in all four aggregate metrics» (Sec. 3.1)",
+    "nota": "Normalized Median: TWM 0.505 frente a SimPLe 0.134 (Table 1). TWM se evalúa con 5 corridas por juego (Sec. 3.1, Figura 3)."
+   },
+   {
+    "id": "robine2023twm_m8",
+    "eje_b": "sistema",
+    "a": "twm",
+    "b": "spr",
+    "mecanismo": [
+     "D0: sí → no (SPR es model-free sin generador)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "media humano-normalizada (Normalized Mean)",
+    "valor_a": "0.956",
+    "valor_b": "0.616",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table 1, Sec. 3.1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (Rainbow con consistencia, sin modelo del mundo)",
+     "hiperparámetros y arquitectura",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«TWM shows a significant improvement over previous approaches in all four aggregate metrics» (Sec. 3.1)",
+    "nota": "Normalized Median: TWM 0.505 frente a SPR 0.396 (Table 1). SPR es el mejor model-free de la tabla; DrQ(ε) 0.465, DER 0.350, CURL 0.261 en la media."
+   }
+  ]
+ },
+ "notas_generales": "Paper sin comparaciones de bits (comparaciones: []). Las ablaciones son casi todas solo figura (Figuras 7, 8, 15–18); las únicas cifras de comparación son las de la Table 1 (entre sistemas) y la Table 2 (TWM a 5K–100K interacciones, no es contraste de dimensión). Figura 18 confunde dosis de sueño con tamaño de datos reales. La rúbrica da D4 = critico y D6.cierre = valor_aprendido por el crítico del actor-crítico; el paper no discute el cierre del horizonte."
+}
