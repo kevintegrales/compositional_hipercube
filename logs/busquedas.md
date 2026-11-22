@@ -104,3 +104,17 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 | 2026-11-22 | SV-0 | Prueba de red: arxiv.org (200), export.arxiv.org y api.semanticscholar.org (429) | arXiv accesible para PDFs; APIs con límite de tasa | no |
 | 2026-11-22 | SV-0 | PDF entregado por el usuario: Bazhenov et al., arXiv:2606.08447 | Sleep-inspired replay (SRC) tras varias tareas; entra a calibración y corpus (grupo 4) | sí |
 | 2026-11-22 | SV-0 | PDF entregado por el usuario: Behrouz et al., arXiv:2606.03979 | «Language Models Need Sleep»: consolidación + dreaming en LLMs; entra a calibración y corpus | sí |
+| 2026-11-22 | SV-0 | papers/bazhenov2026src.txt (ya existía, sin descarga) | lectura completa del paper, 4 páginas | sí |
+| 2026-11-22 | SV-0 | grep de ablat/replay/Figure/ratio sobre el texto | no hay ablaciones distintas de SRC sí/no ni de N tareas | sí |
+| 2026-11-22 | SV-0 | papers/behrouz2026llmsleep.pdf y .txt (ya existían, no se bajó) | leído con grep (ablat, without, dream, Table, Figure) y secciones 3.2-3.4, 4.1-4.2, App. B | sí |
+| 2026-11-22 | SV-0 | sueno_vigilia/rubrica_sv.md y rubrica/rubrica.md | leídos completos | sí |
+| 2026-11-22 | SV-0 | https://arxiv.org/pdf/1406.2751 (curl a papers/bornschein2015rws.pdf) | PDF v4 descargado | sí |
+| 2026-11-22 | SV-0 | pdftotext -layout papers/bornschein2015rws.pdf | texto extraído, 783 líneas; grep de ablat/sleep/Table/Figure | sí |
+| 2026-11-22 | SV-0 | https://arxiv.org/pdf/2006.08381 (curl a papers/ellis2021dreamcoder.pdf) | PDF v1 descargado, 4.8 MB; título difiere del del encargo | sí |
+| 2026-11-22 | SV-0 | pdftotext -layout papers/ellis2021dreamcoder.pdf | 999 líneas; solo texto principal, sin suplemento S1-S13 | sí |
+| 2026-11-22 | SV-0 | grep local (ablat, without, dream, sleep, fantas, replay, Table, Figure, horizon, ratio, mix) | ubicadas Fig. 6A-B, p. 7-8 (dreaming, 50/50), p. 9 (3.7% a 79.6%), p. 13 | sí |
+| 2026-11-22 | SV-0 | https://arxiv.org/pdf/1912.01603 | descargado a papers/hafner2020dreamerv1.pdf (v3), convertido con pdftotext | sí |
+| 2026-11-22 | SV-0 | grep local del texto (ablat, horizon, PlaNet, Table, Figure, Appendix) | ubicados Fig. 4, 7, 8, 10, 11, Sec. 6, Apéndices A, D, G | sí |
+| 2026-11-22 | SV-0 | arxiv.org/pdf/1705.08690 (curl a papers/shin2017dgr.pdf) | PDF descargado (v3); sin suplemento | sí |
+| 2026-11-22 | SV-0 | papers/shin2017dgr.txt (pdftotext -layout) | texto completo extraído; Sec. 3-5, Fig. 1-7, Tabla 1 | sí |
+| 2026-11-22 | SV-0 | grep ablat/ratio/iteration/supplement en el texto | sin apéndice; r sin valor; hiperparámetros remitidos al suplemento | no |

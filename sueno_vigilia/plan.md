@@ -6,8 +6,8 @@ commit por fase, puntos de control.
 
 ## Decisiones ya tomadas (punto de control previo)
 
-1. El sueño es **solo replay generado**: el modelo produce los datos. Repetir datos reales guardados no es sueño.
-   El foco está en algoritmos como Dreamer y DreamCoder.
+1. El sueño incluye el replay generado y, si el paper lo presenta como sueño-vigilia, también el replay de datos
+   reales; la dimensión D1 (fuente) los distingue. El foco está en algoritmos como Dreamer y DreamCoder.
 2. La Tarea B usa una **metodología nueva, sin locus** (ver más abajo).
 3. «Cuándo conviene» cubre por igual **aprendizaje por refuerzo** y **aprendizaje composicional**.
 4. Alcance: 40–80 candidatos y 25–40 papers incluidos.

@@ -1,9 +1,8 @@
 # Rúbrica · Sueño-Vigilia (Tarea A + Tarea B)
 
-Estado: **borrador v1 (Fase 0)**, antes de la calibración. Plan general en `sueno_vigilia/plan.md`.
+Estado: **v2 (Fase 0)**, corregida tras calibrar con 6 papers (`sueno_vigilia/calibracion/`). El registro de
+cambios frente a la v1 está al final. Plan general en `sueno_vigilia/plan.md`.
 Objetivo: que dos codificadores distintos asignen los mismos roles y los mismos valores a la misma condición.
-Las codificaciones de ejemplo son **preliminares**: salen de lo que se sabe de cada algoritmo, no de una
-lectura con ubicación, y se confirman en la calibración y en la Fase 2.
 
 ---
 
@@ -11,41 +10,59 @@ lectura con ubicación, y se confirman en la calibración y en la Fase 2.
 
 Un algoritmo es **SV** si cumple las dos condiciones:
 1. **Vigilia:** una fase que aprende con datos externos (observaciones, tareas, interacción con el entorno).
-2. **Sueño:** una fase que entrena al menos un componente con **datos generados por el propio modelo**: muestras
-   de su generativo, rollouts imaginados o programas fantaseados. El sueño no pide datos externos nuevos.
+2. **Sueño:** una fase offline, separada de la vigilia, que entrena al menos un componente con datos que
+   **no llegan del exterior en ese momento**. Hay dos caminos:
+   - (a) datos **producidos internamente**: muestras del generativo, rollouts imaginados, programas fantaseados,
+     actividad que la propia red genera a partir de ruido; o
+   - (b) datos **reales guardados** que se repiten, siempre que el paper **presente explícitamente esa fase
+     como sueño, consolidación tipo sueño, dreaming o wake-sleep**.
 
-**No es sueño:**
-- repetir datos reales guardados (experience replay de DQN, rehearsal con un buffer de ejemplos reales);
-- planificar en el momento de actuar sin entrenar nada con lo imaginado (MPC puro, búsqueda solo en inferencia);
-- aumentar datos con transformaciones fijas (recortes, ruido) que no salen de un modelo aprendido.
+La dimensión D1 (fuente) distingue los dos caminos. El camino (b) sin ese encuadre no entra: el experience
+replay de DQN o el rehearsal genérico de aprendizaje continuo solo aparecen como **controles** dentro de un
+paper SV (p. ej. el replay exacto frente al generativo en Shin et al. 2017).
 
-**Casos frontera y decisión.**
-- *Reorganización offline sin generar datos* (el sueño de abstracción de DreamCoder refactoriza los programas
-  encontrados en la vigilia). **Decisión:** no basta por sí sola para que el algoritmo sea SV, pero si el
-  algoritmo ya es SV, se codifica en la dimensión D4 de su ciclo. Se anota en `dudas`.
-- *Objetivos de búsqueda calculados con el modelo en estados reales* (MuZero entrena su política con los
-  resultados de MCTS sobre el modelo aprendido). Lo imaginado sí entrena al aprendiz, así que **cuenta como
-  SV**, con nivel `frontera`, D1 = `anclado_real` y D5 = profundidad de la búsqueda.
-- *Mezcla de datos reales y soñados en el mismo lote* (MBPO, replay generativo con datos nuevos). Cuenta como
-  SV; la proporción se registra en D6.
+**Qué no es sueño, aunque el paper lo use:**
+- planificar en el momento de actuar sin entrenar nada con lo imaginado (MPC puro). Si comparte el generador
+  con una variante que sí sueña, sirve de control de D0 (ver B4);
+- aumentar datos con transformaciones fijas que no salen de un modelo (recortes, ruido sobre la entrada).
+
+**Vigilia frente a sueño, caso a caso.** Una actualización es de **vigilia** si su entrada es un dato externo
+presente y lo único interno es una inferencia directa sobre ese dato (un latente muestreado de q(h|x) con x
+real: la fase wake de RWS). Es de **sueño** si la entrada del aprendiz contiene al menos un elemento que se
+generó o se recuperó de memoria sin que llegara un dato externo nuevo (Dreamer parte de un estado real, pero
+despliega estados y recompensas imaginados).
 
 **Niveles** (campo `nivel`; se registra, no se fusiona):
-`nucleo` (el paper lo llama wake-sleep, sueño o fantasía) · `imaginacion` (política o valor entrenados con
-rollouts imaginados) · `replay_generado` (aprendizaje continuo con muestras de un generativo) · `frontera`.
+- `nucleo`: el paper lo llama wake-sleep, sueño o fantasía y sueña con datos generados;
+- `imaginacion`: entrena política o valor con rollouts imaginados;
+- `replay_generado`: aprendizaje continuo con muestras de un generativo;
+- `replay_real`: el paper lo llama sueño o consolidación tipo sueño, pero repite datos reales guardados;
+- `frontera`: cumple a medias. Ejemplos: el sueño parte solo de ruido (SRC); la búsqueda sobre el modelo
+  entrena la política en estados reales (MuZero). Se dice por qué.
 
 ---
 
 ## Tarea A · Seis bits
 
 Se usa **`rubrica/rubrica.md` sin cambios**: los 6 bits, la Regla 0 del locus, la Regla 0b de los ejes y las
-reglas del cruce. Solo se agrega un campo por condición:
+reglas del cruce. Se agregan dos campos por condición:
 
-- `fase`: `vigilia` si el locus se produce y se usa solo con datos reales; `sueño` si se usa al generar o
-  consumir lo soñado; `ambas` si es el mismo locus en las dos fases (lo típico: el estado latente de Dreamer).
+- `fase`: `vigilia`, `sueño` o `ambas`, según en qué fase se usa el locus codificado. Si el mismo locus es
+  continuo en una fase y discreto en la otra (SRC: activaciones continuas en vigilia, espigas binarias en el
+  sueño), se registran **dos condiciones**, una por fase, que no forman contraste entre sí.
+- `rol_locus` (opcional): `generador`, `sueño` o `aprendiz`, para comparar locus entre papers.
 
-Y uno opcional:
-- `rol_locus`: a qué rol de la Tarea B pertenece el locus (`generador`, `sueño`, `aprendiz`). Sirve para
-  comparar locus entre papers sin cambiar la rúbrica de bits.
+**Aclaraciones para casos que aparecieron en la calibración** (aplican la rúbrica general, no la cambian):
+- *Latentes Bernoulli* (máquinas de Helmholtz, SBN): K = 2 por unidad. Bit 2 se codifica según la forma de
+  entrega y se anota que con K = 2 no se distingue. Bit 3 = 1 si la predicción del latente se entrena con
+  log-verosimilitud Bernoulli (es CE sobre 2 clases). Bit 4 = 1 si se muestrea, aunque sea una sola muestra
+  (como DreamerV2). Bit 1 = 1 solo si el paper usa el número de unidades como control de capacidad; si no, `?`.
+- *Generativo implícito sobre píxeles* (GAN de replay): locus `tokens_imagen` o `representacion`. Bit 3 = 0
+  (la pérdida adversaria no es CE sobre un conjunto finito). Bit 4 = 1 si se muestrea de ruido (distribución
+  multimodal, por analogía con la regla de difusión). Se anota la analogía en `dudas`.
+- *Bit 6 que depende del dominio* (DreamCoder: verificación exacta en listas y texto, verosimilitud continua
+  en otros): si el paper reporta por dominio, una condición por grupo de dominios; si solo reporta el
+  agregado, bit 6 = `?` con la explicación.
 
 ---
 
@@ -59,137 +76,170 @@ SV por definición, así que nadie tiene que elegir qué mirar: solo identificar
 
 | Rol | Definición operativa |
 |---|---|
-| **Generador** | El componente que produce los sueños: lo que se muestrea o se despliega en el sueño. |
-| **Sueño** | El dato que produce el generador y que consume el aprendiz: una muestra, una trayectoria, un programa con su salida. |
-| **Aprendiz** | Cada componente cuyos parámetros se actualizan con pérdidas calculadas sobre sueños. Si hay varios, se listan todos. |
-| **Vigilia** | Lo que se actualiza con datos externos (normalmente el generador; a veces también el aprendiz). |
-| **Ciclo** | Cómo se alternan vigilia y sueño: el orden y cuántas veces se repite. |
+| **Fuente** | De dónde salen los datos del sueño: un generador aprendido, una memoria de datos reales, o ambos. |
+| **Sueño** | El dato que consume el aprendiz en la fase de sueño: una muestra, una trayectoria, un programa con su salida, un ejemplo repetido. |
+| **Aprendiz** | Cada componente cuyos parámetros cambian con el sueño (por gradiente o por una regla local). Si hay varios, se listan todos. |
+| **Vigilia** | Lo que se actualiza con datos externos. |
+| **Ciclo** | Cómo se alternan vigilia y sueño: orden, frecuencia y fases offline que no son sueño (p. ej. la abstracción de DreamCoder). |
 
 Reglas:
-- **Varios sueños.** Si el algoritmo tiene más de una fase de sueño con aprendices distintos (DreamCoder:
-  sueño de abstracción y sueño de fantasías), cada una se codifica como un **sueño** propio (`sueños: [...]`),
-  con sus dimensiones.
-- **Rol vacío.** Si un rol no se puede identificar en el texto: `?` con la razón en `dudas`. Si el algoritmo
-  no tiene sueño (la condición de control de una ablación D0), los roles del sueño son `na`.
-- **Mismo componente en dos roles.** Se permite (el generador también puede ser aprendiz en el replay
-  generativo); se anota.
+- **Varios sueños.** Si hay más de una fase de sueño con aprendices distintos, cada una es un **sueño** propio
+  (`sueños: [...]`) con sus dimensiones. Una fase offline que **no entrena ningún aprendiz con datos** (la
+  abstracción de DreamCoder reescribe la biblioteca a partir de los programas de la vigilia) **no es un
+  sueño**: va en el ciclo y en D5.
+- **Rol vacío:** `?` con la razón en `dudas`. Si la condición no tiene sueño (control de D0), los roles del
+  sueño son `na`.
+- Un componente puede tener dos roles (el generador también es aprendiz en el replay generativo); se anota.
 
-### B2 · Dimensiones de cada sueño
+### B2 · Dimensiones
 
-Se codifican **por sueño**. Valores permitidos: los listados, `?` (el paper no permite decidir; la duda va en
-`dudas`) o `na` (no aplica).
+Valores permitidos: los listados, `?` (el paper no permite decidir; la duda va en `dudas`) o `na` (no aplica).
+D0 y D5 son **del sistema**; D1–D4, D6 y D7 son **de cada sueño**; D8 se registra como serie.
 
-**D0 · Hay sueño.** `no` / `sí`. Una condición con `D0 = no` es el control de una ablación «sin sueño» (mismo
-algoritmo con la fase de sueño apagada). Si el control es otro algoritmo, se codifica igual, pero el contraste
-es una comparación entre sistemas (ver B4).
+**D0 · Hay sueño** (sistema). `no` / `sí`.
 
-**D1 · Ancla del sueño.** ¿De dónde parte cada sueño?
-- `libre`: del prior del generador, sin partir de ningún dato real (Helmholtz, fantasías de DreamCoder).
-- `condicionado`: de una etiqueta, tarea o clase, pero no de un ejemplo real concreto (replay generativo condicionado a la clase).
-- `anclado_real`: de un estado o ejemplo real, inferido de la vigilia (Dreamer imagina desde estados posteriores de datos reales; MBPO).
-- `mezcla`: combina dos de los anteriores en el mismo sueño (se dice cuáles).
+**D1 · Fuente del sueño.** De dónde sale lo que se sueña.
+- `generada`: muestras de un modelo aprendido (generativo, modelo del mundo, biblioteca de programas).
+- `real_guardada`: datos reales almacenados que se repiten.
+- `ruido`: actividad que parte de ruido no aprendido, a lo sumo calibrado con estadísticas agregadas de los
+  datos (SRC: trenes de Poisson con los promedios de píxeles; el control «Noise» de Shin et al.).
+- `mezcla`: más de una de las anteriores en el mismo sueño. Se dice cuáles y en qué proporción (D8). Ejemplo:
+  DreamCoder mezcla fantasías (generadas) con replays de programas hallados en la vigilia (sus soluciones se
+  guardan junto con la tarea real, así que cuentan como `real_guardada`).
 
-**D2 · Función del aprendiz.** ¿Para qué se entrena con el sueño? Puede tener varios valores, uno por aprendiz.
-- `percibir`: inferencia o reconocimiento amortizado; aprende a mapear datos a causas (red de reconocimiento).
+**D2 · Ancla.** Desde dónde parte cada sueño generado. Es `na` si D1 = `real_guardada`.
+- `libre`: del prior, sin partir de ningún dato real (Helmholtz, fantasías de DreamCoder).
+- `condicionado`: de una etiqueta, tarea o clase, sin un ejemplo real concreto.
+- `anclado_real`: de un estado, ejemplo o documento real concreto (Dreamer, MBPO; Dreaming de Behrouz et al.
+  parte de un documento C).
+- `estadistico`: de una estadística agregada de los datos reales, sin ejemplos (SRC).
+- `mezcla`: se dice cuáles.
+
+**D3 · Función del aprendiz.** Para qué se entrena con el sueño. Un valor por aprendiz.
+- `percibir`: inferencia o reconocimiento amortizado (de datos a causas).
 - `actuar`: política, valor o modelo de recompensa usados para decidir.
-- `recordar`: los sueños reemplazan datos antiguos para evitar el olvido (aprendizaje continuo).
-- `generar`: el generador se entrena con sus propios sueños (autodestilación, consolidación del generativo).
-- Caso dudoso: en el replay generativo el mismo sueño entrena al clasificador (`recordar`) y al generador
-  nuevo (`generar`). Se listan los dos.
+- `recordar`: el sueño sustituye o refuerza datos antiguos para evitar el olvido.
+- `incorporar`: el sueño sirve para fijar conocimiento **nuevo** de la vigilia reciente en memoria de largo plazo.
+- `generar`: el generador se entrena con sus propios sueños (autodestilación).
 
-**D3 · Fuente de la etiqueta.** ¿Contra qué se compara lo que el aprendiz produce sobre el sueño?
-- `causa_conocida`: el sueño trae su respuesta exacta porque se conoce lo que lo generó (el z muestreado en
-  Helmholtz; el programa fantaseado en DreamCoder).
-- `critico`: un modelo aprendido evalúa el sueño (recompensa y valor predichos en Dreamer); puede equivocarse.
-- `maestro`: una copia anterior del modelo etiqueta el sueño (destilación en el replay generativo).
-- `sin_etiqueta`: el objetivo no usa etiqueta (máxima verosimilitud o reconstrucción sobre el sueño).
+**D4 · Señal del sueño.** Contra qué se compara lo que el aprendiz produce sobre el sueño.
+- `causa_conocida`: el sueño trae su respuesta exacta porque se conoce lo que lo generó (Helmholtz: el z muestreado).
+- `busqueda_verificada`: la respuesta la encuentra una búsqueda sobre el sueño y un verificador la acepta
+  (DreamCoder entrena con la solución hallada, no con el programa muestreado: «our dream phase works
+  differently from a conventional wake-sleep dream phase», p. 8 de la v1).
+- `critico`: un modelo aprendido evalúa el sueño (recompensa o valor predichos). Que haya o no un **valor
+  aprendido** que cierre el horizonte se registra en D6.
+- `recompensa_tarea`: una evaluación externa o de la tarea decide qué sueños sirven (Behrouz et al., Ec. 5).
+- `maestro`: una copia anterior del modelo etiqueta el sueño (destilación).
+- `autosupervisada`: verosimilitud, reconstrucción o predicción del propio sueño, sin etiqueta externa.
+- `regla_local`: no hay pérdida; los pesos cambian con una regla local (hebbiana, STDP).
+- Si se combinan varias, se listan todas (`maestro; recompensa_tarea`).
 
-**D4 · Reestructuración del generador.** ¿El generador cambia de **estructura** en el ciclo de sueño?
-- `no`: solo cambian sus parámetros (o no cambia).
-- `sí`: se agregan, fusionan o comprimen piezas reutilizables (nuevas primitivas de una biblioteca,
-  consolidación que reorganiza la memoria). Se describe el mecanismo.
-- Entrenar los pesos con gradiente **no** cuenta como reestructuración.
+**D5 · Reestructuración** (sistema). ¿Cambia la **estructura** del modelo en el ciclo de sueño, no solo sus pesos?
+- `no`: solo cambian parámetros con gradiente o con una regla local, incluida la depresión sináptica generalizada.
+- `refactoriza`: crea piezas reutilizables nuevas a partir de lo aprendido (abstracciones de una biblioteca).
+- `comprime`: reduce la descripción sin crear piezas reutilizables nuevas (compresión sintáctica).
+- `memoriza`: guarda soluciones enteras como piezas nuevas (baseline Memorize de DreamCoder).
+- `expande`: agrega capacidad (expertos, capas, una red más grande que hereda la memoria).
+- `poda`: elimina o reinicia piezas.
+- Se registra también `objeto`: `generador` o `aprendiz`. En Behrouz et al. el que crece es el aprendiz.
 
-**D5 · Longitud del sueño.**
-- `un_paso`: cada sueño es una muestra sin despliegue temporal (también un programa o una muestra jerárquica).
-- `secuencia`: el sueño se despliega en el tiempo; se anota el horizonte H tal cual lo reporta el paper
-  (p. ej. `secuencia (H=15)`). Para búsquedas, H = profundidad.
+**D6 · Longitud y cierre.**
+- `longitud`: `un_paso` (una muestra sin despliegue temporal; también un texto o un programa generado de una
+  vez) o `secuencia` (despliegue en el tiempo de un entorno o modelo dinámico).
+- `H`: el horizonte o profundidad, copiado tal cual. Los cambios de H **no** son aristas: van como serie (B5).
+- `cierre`: `truncado` (se suma solo lo imaginado), `valor_aprendido` (un valor estima lo que viene después
+  de H; Dreamer con V_λ) o `na`. Dreamer con valor frente a sin valor es un contraste de D6.cierre.
 
-**D6 · Dosis.** Cuánto se sueña respecto de lo que se vive, **copiado tal cual** con unidades (p. ej.
-«5 rollouts por estado real», «proporción real:soñado 1:4 en el lote», «n fantasías por ciclo»). No se
-convierte a un número común si el paper no lo hace. Una comparación que solo cambia la dosis es un contraste
-de D6.
+**D7 · Curación.** ¿Se filtran los sueños antes de entrenar?
+- `ninguna`: todo lo soñado se usa.
+- `filtro`: solo pasan los sueños que cumplen una señal (rechazo por recompensa, selección por gradiente,
+  verificación). Se describe el filtro.
+
+**D8 · Dosis y frecuencia** (serie, no arista). Se copia tal cual con unidades:
+- `dosis`: cuánto se sueña (rollouts por estado, proporción real:soñado en el lote, pasos de sueño);
+- `frecuencia`: cada cuánto se duerme (tras cada tarea, tras N tareas, cada k pasos).
+Si la dosis está definida pero sin valor (un símbolo r sin número), se escribe la definición y «valor no reportado».
+
+**Mediador (no dimensión): `fidelidad`.** Si el paper mide o manipula la calidad de lo soñado (generador
+perfecto frente a imperfecto, FID, error del modelo), se registra en un campo aparte de cada variante. Permite
+leer los contrastes de D1 (generada frente a real_guardada) como contrastes de fidelidad.
 
 ### B3 · Contexto y resultado
 
-**Contexto** (rasgos del problema). Se codifican por experimento, **solo si el paper lo declara o el montaje
-lo hace evidente**; si no, `?`.
+**Contexto** (rasgos del problema), codificado por fila. Solo si el paper lo declara o el montaje lo hace
+evidente; si no, `?`. Si la fila agrega tareas con rasgos distintos, `mixto`.
 
 | Rasgo | Valores | Criterio operativo |
 |---|---|---|
-| `dominio` | `rl` / `composicional` / `percepcion` / `continuo` | composicional = la tarea pide combinar piezas reutilizables (programas, gramáticas, conceptos) |
-| `presupuesto` | `restringido` / `amplio` | restringido si el paper fija un presupuesto de datos o interacciones pequeño (Atari 100k, pocas tareas o ejemplos) y lo presenta como tal |
+| `dominio` | `rl` / `composicional` / `percepcion` / `continuo` / `lenguaje` / `mixto` | composicional = la tarea pide combinar piezas reutilizables (programas, gramáticas, conceptos) |
+| `presupuesto` | `restringido` / `amplio` | restringido si el paper fija un presupuesto de datos o interacciones pequeño y lo presenta como tal |
 | `no_estacionario` | `sí` / `no` | la distribución de tareas o datos cambia durante el entrenamiento |
-| `estocastico` | `sí` / `no` | el entorno o el proceso generador tiene azar relevante según el paper |
-| `horizonte` | `corto` / `largo` | largo si el paper lo destaca como dificultad (recompensas dispersas o diferidas, programas profundos) |
-| `observacion` | `estado` / `imagen` / `simbolica` | qué recibe el modelo |
+| `n_tareas` | número | en aprendizaje continuo, cuántas tareas se aprenden en secuencia |
+| `estocastico` | `sí` / `no` | el entorno o proceso tiene azar relevante **según el paper** |
+| `horizonte` | `corto` / `largo` | largo si el paper lo destaca como dificultad |
+| `observacion` | `estado` / `imagen` / `simbolica` / `texto` | qué recibe el modelo |
 
-**Resultado** (qué mide la comparación): `eficiencia` (rendimiento a presupuesto fijo), `rendimiento_final`,
-`olvido`, `generalizacion` (fuera de distribución o tareas nuevas), `computo` (tiempo o costo), `otro`.
+**Resultado:** `eficiencia` (rendimiento a presupuesto fijo; si los presupuestos difieren, se anotan los dos),
+`rendimiento_final`, `olvido`, `generalizacion`, `computo`, `otro`.
 
 ### B4 · Unidad de evidencia: la fila CMO
 
-Cada comparación numérica del paper que toca alguna dimensión se registra como una fila
-**contexto–mecanismo–resultado**:
+Cada comparación numérica relevante se registra como una fila **contexto–mecanismo–resultado**:
 
-- `mecanismo`: qué dimensiones cambian entre `a` y `b` y de qué valor a qué valor (p. ej. `D1: libre → anclado_real`).
-- `contexto`: los rasgos B3 del experimento.
-- `resultado`: tipo B3, métrica, `valor_a` y `valor_b` copiados tal cual, dirección (`a mejor que b`,
-  `b mejor que a`, `a ≈ b`, `mixto`) y ubicación exacta (tabla, figura o sección). Las figuras sin cifras
-  siguen la regla de la Fase 2 general: `solo figura`, sin leer valores a ojo.
+- `eje_b`: `sueño` (cambia alguna dimensión D0–D8 o la fidelidad), `vigilia` (solo cambia la vigilia: su
+  objetivo, el número de muestras K de inferencia, la actualización wake de q) o `sistema` (algoritmos distintos).
+  Los ejes `vigilia` y `sistema` se guardan y se reportan aparte; solo `sueño` entra al mapa.
+- `mecanismo`: dimensiones que cambian, de qué valor a cuál (`D1: generada → real_guardada`). Si ninguna D
+  cambia pero el paper lo presenta como un cambio del sueño, se describe en texto y se marca `sin_dimension`.
+- `contexto`, `tarea`, `resultado_tipo`, `metrica`, `valor_a`, `valor_b`, `direccion`, `ubicacion`: como en la
+  Fase 2 general. Los números **impresos dentro de una figura** son cifras (`solo_figura = false`, ubicación
+  «Figura k, valores impresos»). Si no hay números, `solo figura` y nunca se leen valores a ojo.
 - `tipo`:
-  - `ablacion`: mismo algoritmo, cambia **una** dimensión, sin confusores relevantes;
+  - `ablacion`: mismo algoritmo, cambia **una** dimensión. Apagar el sueño (D0) cuenta como una sola dimensión
+    aunque las demás pasen a `na`. Si apagarlo quita además algo de la vigilia (DreamCoder: sin modelo de
+    reconocimiento tampoco hay guía de búsqueda), es `ablacion_multiple`;
   - `ablacion_multiple`: mismo algoritmo, cambian varias dimensiones o hay confusores;
+  - `control_mismo_generador`: el control usa el mismo generador entrenado igual, pero no sueña (lo usa solo
+    para planificar al actuar: PlaNet frente a Dreamer). Es evidencia de D0 con el confusor «uso en línea»;
   - `entre_sistemas`: algoritmos distintos;
-  - `afirmacion`: el paper lo afirma sin experimento (se registra; no entra al mapa).
-- `confusores`: lo que cambia además de las dimensiones (cómputo total, número de actualizaciones, tamaño,
-  hiperparámetros). **Importante en SV:** soñar más suele significar más actualizaciones de gradiente. Si el
-  control no iguala el número de actualizaciones, va como confusor.
-- `certeza`: `establecido` solo para `ablacion` sin confusores relevantes; `sugerido` para `ablacion_multiple`
-  y `entre_sistemas`. Las proposiciones nuestras son `conjetura`.
-- `mecanismo_declarado`: si el paper explica **por qué** funciona, la explicación en una frase con su ubicación.
-  Es la «M» explícita de la síntesis realista y se distingue del cambio de dimensión observado.
+  - `afirmacion`: sin experimento (se registra; no entra al mapa).
+- `confusores`: lo que cambia además de las dimensiones. En SV, soñar suele añadir actualizaciones de gradiente:
+  si el paper no dice que iguala actualizaciones o cómputo, se agrega `actualizaciones_no_igualadas`.
+- `control_descrito`: `sí` / `no`. Es `no` si el paper no dice de qué variante parte la ablación (Behrouz et
+  al., Tabla 3) o no describe el control.
+- `certeza`: `establecido` solo si `tipo = ablacion`, `control_descrito = sí` y no hay confusores relevantes
+  (incluido `actualizaciones_no_igualadas`). Todo lo demás es `sugerido`. Las proposiciones nuestras son `conjetura`.
+- `mecanismo_declarado`: la explicación del paper de **por qué** funciona, en una frase con su ubicación.
+- Recuentos agregados («gana en 16 de 20 tareas») se copian tal cual; las inconsistencias del paper van en `nota`.
 
 ### B5 · Reglas del cruce (Fase 3, determinista)
 
-1. **Arista de una dimensión.** Un contraste con `tipo = ablacion` que cambia una sola dimensión, de x a y,
-   cae en la arista `Dk: x — y`. Es **revisada** si al menos un contraste es `establecido`, **dudosa** si
-   solo hay contrastes `sugerido` que tocan esa dimensión (incluye `ablacion_multiple` y `entre_sistemas`),
-   y **no revisada** si no hay ninguno.
-2. **Mapa de brechas.** Hay dos matrices: dimensión-arista × contexto y dimensión-arista × resultado. Cada celda
-   tiene el número de contrastes por certeza y la dirección (cuántos a favor de cada valor).
-3. **D6** no genera aristas: se reporta como serie (dosis frente a resultado) por paper.
-4. Un valor `?` en una dimensión que cambia vuelve el contraste dudoso, nunca revisado.
+1. **Arista.** Un contraste de `eje_b = sueño` que cambia una sola dimensión categórica (D0–D5, D6.longitud,
+   D6.cierre, D7), de x a y, cae en la arista `Dk: x — y`. Es **revisada** si al menos un contraste es
+   `establecido`; **dudosa** si solo hay contrastes `sugerido` que la tocan (incluye `ablacion_multiple`,
+   `control_mismo_generador` y `entre_sistemas` con esa dimensión entre las que cambian); **no revisada** si
+   no hay ninguno.
+2. **Series.** H (D6), dosis y frecuencia (D8) y fidelidad no generan aristas: se reportan como series por paper.
+3. **Mapa de brechas.** Hay dos matrices: arista × contexto y arista × resultado. Cada celda muestra el número de
+   contrastes por certeza, la dirección (cuántos a favor de cada valor) y aparte cuántos son `solo figura`.
+4. Un `?` en una dimensión que cambia vuelve el contraste dudoso, nunca revisado.
+5. Las filas `sin_dimension` se listan aparte como candidatas a dimensiones nuevas.
 
 ---
 
-## Codificaciones preliminares (para calibrar; se confirman leyendo)
+## Codificaciones de calibración (con lectura y ubicación; detalle en `calibracion/`)
 
-| Algoritmo | Nivel | Generador | Aprendiz | D1 | D2 | D3 | D4 | D5 |
-|---|---|---|---|---|---|---|---|---|
-| Wake-sleep / máquina de Helmholtz | nucleo | red generativa | red de reconocimiento | libre | percibir | causa_conocida | no | un_paso |
-| DreamCoder, sueño de fantasías | nucleo | biblioteca + gramática | red de reconocimiento | libre | percibir | causa_conocida | sí (ver abajo) | un_paso |
-| DreamCoder, abstracción | nucleo | (no genera) | biblioteca | na | generar | sin_etiqueta | sí | na |
-| Dreamer (V1–V3) | imaginacion | modelo del mundo | actor y crítico | anclado_real | actuar | critico | no | secuencia (H=15) |
-| Replay generativo profundo | replay_generado | generativo anterior | clasificador y generativo nuevos | condicionado o libre | recordar; generar | maestro | no | un_paso |
-| MuZero (Hamrick et al.) | frontera | modelo aprendido + MCTS | política y valor | anclado_real | actuar | critico | no | secuencia (H = profundidad) |
+| Algoritmo | Nivel | D1 | D2 | D3 | D4 | D5 | D6 |
+|---|---|---|---|---|---|---|---|
+| RWS, sueño (Bornschein y Bengio 2015) | nucleo | generada | libre | percibir | causa_conocida | no | un_paso |
+| DreamCoder, dreaming (Ellis et al.) | nucleo | mezcla (fantasías + replays) | libre | percibir | busqueda_verificada | refactoriza (generador) | un_paso |
+| DreamerV1 (Hafner et al. 2020) | imaginacion | generada | anclado_real | actuar | critico | no | secuencia, cierre valor_aprendido |
+| Deep Generative Replay (Shin et al. 2017) | replay_generado | generada | condicionado o libre | recordar; generar | maestro | no | un_paso |
+| SRC (Bazhenov et al. 2026) | frontera | ruido | estadistico | recordar | regla_local | no | secuencia (pasos de espigas) |
+| Sleep en LLMs (Behrouz et al. 2026), Dreaming | nucleo | generada | anclado_real | incorporar | recompensa_tarea | expande (aprendiz, en la consolidación) | un_paso, D7 filtro |
 
-Notas de calibración:
-- En DreamCoder, el D4 de las fantasías depende de cómo se defina el ciclo: la biblioteca que genera las
-  fantasías se reestructura en otra fase del mismo ciclo. **Decisión provisional:** D4 se codifica en el sueño
-  donde ocurre la reestructuración (abstracción), y las fantasías llevan `D4 = no`. Se revisa en la calibración.
-- En Dreamer la vigilia entrena el modelo del mundo y el sueño entrena al actor-crítico: el aprendiz del sueño
-  no es el generador, como en Helmholtz, pero D2 difiere (`actuar` frente a `percibir`).
+Los JSON de calibración se codificaron con la v1; en la Fase 2 se recodifican con la v2.
 
 ---
 
@@ -200,26 +250,30 @@ Notas de calibración:
 ```json
 {
   "paper_id": "...", "titulo": "...", "enlace": "...", "version_leida": "...",
-  "nivel": "nucleo|imaginacion|replay_generado|frontera",
+  "nivel": "nucleo|imaginacion|replay_generado|replay_real|frontera",
   "condiciones": [
     {"id": "...", "descripcion": "...", "locus": "...", "bits": "111110", "fase": "ambas",
      "rol_locus": "generador", "dudas": {}}
   ],
   "comparaciones": [ "… formato Tarea A, sin cambios …" ],
   "sv": {
-    "roles": {"generador": "...", "aprendiz": ["..."], "vigilia": "...", "ciclo": "..."},
+    "roles": {"fuente": "...", "aprendiz": ["..."], "vigilia": "...", "ciclo": "..."},
     "variantes": [
-      {"id": "...", "descripcion": "...",
-       "sueños": [{"nombre": "...", "D0": "sí", "D1": "...", "D2": ["..."], "D3": "...",
-                  "D4": "...", "D5": "...", "D6": "...", "dudas": {}}]}
+      {"id": "...", "descripcion": "...", "D0": "sí",
+       "D5": {"valor": "no", "objeto": "na"}, "fidelidad": "",
+       "sueños": [{"nombre": "...", "D1": "...", "D2": "...", "D3": ["..."], "D4": ["..."],
+                  "D6": {"longitud": "...", "H": "...", "cierre": "..."}, "D7": "...",
+                  "D8": {"dosis": "...", "frecuencia": "..."}, "dudas": {}}]}
     ],
     "cmo": [
-      {"id": "<paper_id>_m1", "a": "<variante>", "b": "<variante>", "mecanismo": ["D1: libre → anclado_real"],
-       "contexto": {"dominio": "...", "presupuesto": "...", "no_estacionario": "...", "estocastico": "...",
-                    "horizonte": "...", "observacion": "..."},
+      {"id": "<paper_id>_m1", "eje_b": "sueño", "a": "<variante>", "b": "<variante>",
+       "mecanismo": ["D1: generada → real_guardada"],
+       "contexto": {"dominio": "...", "presupuesto": "...", "no_estacionario": "...", "n_tareas": "",
+                    "estocastico": "...", "horizonte": "...", "observacion": "..."},
        "tarea": "...", "resultado_tipo": "...", "metrica": "...", "valor_a": "...", "valor_b": "...",
        "direccion": "...", "ubicacion": "...", "solo_figura": false, "tipo": "ablacion",
-       "confusores": [], "certeza": "establecido", "mecanismo_declarado": "", "nota": ""}
+       "confusores": [], "control_descrito": "sí", "certeza": "establecido",
+       "mecanismo_declarado": "", "nota": ""}
     ]
   },
   "notas_generales": ""
@@ -227,3 +281,28 @@ Notas de calibración:
 ```
 
 Un paper puede aportar solo a la Tarea A (sin `cmo`), solo a la B (sin `comparaciones`) o a ambas.
+
+---
+
+## Cambios frente a la v1 (calibración, 22-11-2026)
+
+| Problema detectado | Paper | Cambio |
+|---|---|---|
+| El replay real quedaba fuera, aunque fuera el control central o parte del sueño | Shin; Ellis | Decisión del usuario: entra si el paper lo presenta como sueño. Nueva **D1 Fuente** y nivel `replay_real` |
+| El ruido calibrado no era «generado» ni «real» | Bazhenov; Shin | D1 = `ruido`, D2 = `estadistico`, nivel `frontera` |
+| La etiqueta de DreamCoder es una búsqueda verificada, no la causa conocida | Ellis (p. 8) | D4: `busqueda_verificada` |
+| No había valor para reglas locales, recompensa de la tarea ni señales mixtas | Bazhenov; Behrouz | D4: `regla_local`, `recompensa_tarea`, lista de valores |
+| La abstracción figuraba a la vez como sueño y como D4 | Ellis | No es sueño: va en el ciclo y en D5 |
+| La reestructuración era binaria y solo para el generador | Ellis; Behrouz | D5 con tipos y `objeto` |
+| La ablación central de Dreamer (con o sin valor) no cambiaba nada | Hafner | D6.cierre |
+| Los barridos de H no tenían regla | Hafner | H como serie, no arista |
+| No había valor para incorporar conocimiento nuevo | Behrouz | D3: `incorporar` |
+| La curación de los sueños no tenía dimensión | Behrouz | **D7 Curación** |
+| El número de tareas antes de dormir no tenía casilla | Bazhenov | D8.frecuencia y contexto `n_tareas` |
+| La calidad del generador no tenía casilla | Shin | Mediador `fidelidad` |
+| La actualización wake de q no tenía regla | Bornschein | Regla «vigilia frente a sueño» y `eje_b = vigilia` |
+| PlaNet frente a Dreamer caía como `entre_sistemas` | Hafner | Tipo `control_mismo_generador` |
+| Los confusores no reportados y los controles sin describir no tenían regla | Shin; Behrouz | `actualizaciones_no_igualadas` y `control_descrito` |
+| Los números impresos en figuras no tenían regla | Bazhenov | Cuentan como cifras |
+| Faltaban el dominio de lenguaje y los contextos mixtos | Behrouz; Ellis | `lenguaje`, `texto`, `mixto` |
+| Bits de latentes Bernoulli, GAN y bit 6 por dominio | Bornschein; Shin; Ellis | Aclaraciones en la Tarea A |

@@ -1,0 +1,1087 @@
+{
+ "paper_id": "behrouz2026llmsleep",
+ "titulo": "Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories",
+ "enlace": "https://arxiv.org/abs/2606.03979",
+ "version_leida": "arXiv v2 (10 Jul 2026), 26 páginas; texto en papers/behrouz2026llmsleep.txt",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "tokens_dream_KS",
+   "descripcion": "Tokens de las secuencias generadas por el maestro (y por el estudiante, fracción λ) en la consolidación; el estudiante recibe retroalimentación token a token de los logits del maestro y recompensas de imitación (Sec. 3.3).",
+   "locus": "tokens_texto (sueño de consolidación)",
+   "bits": "?1?110",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "el vocabulario no está en el paper: no se decide si log2 K ≤ 16",
+    "2": "tokens entran por tabla de embeddings: 1",
+    "3": "F es «a divergence» sin especificar (Sec. 3.3); parte de la señal es RL con recompensa",
+    "4": "se muestrea de las distribuciones del LM: 1",
+    "5": "muestrear un token: 1",
+    "6": "Levenshtein con umbral z0 y recompensa semántica: tolerancia, no igualdad exacta: 0"
+   }
+  },
+  {
+   "id": "tokens_dream_Dreaming",
+   "descripcion": "Tokens de los sueños (self-edits) generados con LM_θ(·|C) y un experto aleatorio; se usan para SFT (Sec. 3.4).",
+   "locus": "tokens_texto (sueño de Dreaming)",
+   "bits": "?1111?",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "vocabulario no declarado",
+    "3": "«language modeling objective L_SFT»: CE sobre tokens por lectura habitual, el texto no escribe CE",
+    "6": "la recompensa binaria (Ec. 5) depende de que el modelo mejore en τ; si la métrica es exacta no se dice"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "generador": "LM teacher (estado previo a la actualización de pesos) en consolidación (Sec. 3.3) y LM_θ(·|C) con experto aleatorio en Dreaming (Sec. 3.4)",
+   "aprendiz": [
+    "experto low-rank {A,B} nuevo del bloque de menor frecuencia (KS, solo se actualizan parámetros expandidos)",
+    "instancia aislada LoRA θ'(i) entrenada con SFT sobre cada sueño (Dreaming)",
+    "política generadora de sueños, entrenada con ReST^EM (Dreaming)"
+   ],
+   "vigilia": "Nested Learning (CMS): bloques con frecuencias de actualización distintas con datos externos y en contexto (Secs. 2.2, 3.1)",
+   "ciclo": "el sueño se dispara cada C(ℓ)×b pasos; primero consolidación (compute, consolidate, update) y luego Dreaming; no se reporta nº de ciclos (Secs. 3.2-3.4)"
+  },
+  "variantes": [
+   {
+    "id": "sleep_completo",
+    "descripcion": "Sleep: consolidación (expansión + KS) y luego Dreaming (SEAL mejorado con experto aleatorio y selección por gradiente).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming (self-edits)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "m≥1 sueños por contexto (valor no dado en Sec. 3.4); Top-k + b aleatorios (k, b sin valor); CPT: cinco sueños por pasaje (Sec. 4.1); ARC: se muestrean 60 sueños por tarea y se rechazan 45, y en la prueba se generan 5 (App. B.3)",
+      "dudas": {
+       "D1": "los sueños parten de un contexto C real (pasaje) más un experto aleatorio en el router; condicionado frente a anclado_real: se elige anclado_real porque C es un documento concreto",
+       "D2": "el LoRA aislado se entrena con SFT sobre el sueño para incorporar conocimiento nuevo (ni recordar ni percibir ni actuar); el generador se entrena con ReST^EM",
+       "D3": "el sueño se premia con 1 si el modelo ajustado con SFT mejora en la tarea τ (Ec. 5): verificador/recompensa de tarea, no es un crítico aprendido ni maestro; valor faltante en la rúbrica. Para el SFT interno sería sin_etiqueta",
+       "D5": "sueño = texto autoregresivo, sin H reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_dreaming",
+    "descripcion": "removing Dreaming (Tabla 3): conserva consolidación.",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming",
+      "D0": "no",
+      "D1": "na",
+      "D2": [
+       "na"
+      ],
+      "D3": "na",
+      "D4": "na",
+      "D5": "na",
+      "D6": "na",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "sin_seleccion_gradiente",
+    "descripcion": "removing gradient-based selection (Tabla 3).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming (self-edits)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "m≥1 sueños por contexto (valor no dado en Sec. 3.4); Top-k + b aleatorios (k, b sin valor); CPT: cinco sueños por pasaje (Sec. 4.1); ARC: se muestrean 60 sueños por tarea y se rechazan 45, y en la prueba se generan 5 (App. B.3)",
+      "dudas": {
+       "D1": "los sueños parten de un contexto C real (pasaje) más un experto aleatorio en el router; condicionado frente a anclado_real: se elige anclado_real porque C es un documento concreto",
+       "D2": "el LoRA aislado se entrena con SFT sobre el sueño para incorporar conocimiento nuevo (ni recordar ni percibir ni actuar); el generador se entrena con ReST^EM",
+       "D3": "el sueño se premia con 1 si el modelo ajustado con SFT mejora en la tarea τ (Ec. 5): verificador/recompensa de tarea, no es un crítico aprendido ni maestro; valor faltante en la rúbrica. Para el SFT interno sería sin_etiqueta",
+       "D5": "sueño = texto autoregresivo, sin H reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_experto_aleatorio",
+    "descripcion": "removing random expert (Tabla 3).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming (self-edits)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "m≥1 sueños por contexto (valor no dado en Sec. 3.4); Top-k + b aleatorios (k, b sin valor); CPT: cinco sueños por pasaje (Sec. 4.1); ARC: se muestrean 60 sueños por tarea y se rechazan 45, y en la prueba se generan 5 (App. B.3)",
+      "dudas": {
+       "D1": "los sueños parten de un contexto C real (pasaje) más un experto aleatorio en el router; condicionado frente a anclado_real: se elige anclado_real porque C es un documento concreto",
+       "D2": "el LoRA aislado se entrena con SFT sobre el sueño para incorporar conocimiento nuevo (ni recordar ni percibir ni actuar); el generador se entrena con ReST^EM",
+       "D3": "el sueño se premia con 1 si el modelo ajustado con SFT mejora en la tarea τ (Ec. 5): verificador/recompensa de tarea, no es un crítico aprendido ni maestro; valor faltante en la rúbrica. Para el SFT interno sería sin_etiqueta",
+       "D5": "sueño = texto autoregresivo, sin H reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_expansion",
+    "descripcion": "Sleep w/o Expansion (Tabla 1).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "no reportado",
+      "dudas": {
+       "D4": "no se describe cómo se destila sin expansión"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_IL",
+    "descripcion": "Sleep - Imitation Learning (Tabla 1).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado",
+      "dudas": {
+       "D3": "solo destilación on-policy; sin la recompensa de LTI"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_recompensa_semantica",
+    "descripcion": "Sleep - Semantic Reward (Tabla 1): solo r_abs.",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     }
+    ]
+   },
+   {
+    "id": "OPSD",
+    "descripcion": "Autodestilación on-policy sin expansión (Tabla 1/2).",
+    "sueños": [
+     {
+      "nombre": "autodestilación on-policy",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "no reportado",
+      "dudas": {
+       "D1": "OPSD no se describe en el texto del paper",
+       "D0": "no se verifica que cuente como sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "OPSD_expansion",
+    "descripcion": "OPSD + Expansion (Tabla 1).",
+    "sueños": [
+     {
+      "nombre": "autodestilación on-policy",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "SEAL",
+    "descripcion": "SEAL: self-edits con SFT interno y ReST^EM (Tabla 3/4); sin consolidación.",
+    "sueños": [
+     {
+      "nombre": "self-edits (SEAL)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "no reportado en este paper (Zweiger et al. 2025)",
+      "dudas": {
+       "D3": "ver Dreaming"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sleep_T",
+    "descripcion": "Sleep (Transformer), dos niveles de memoria.",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming (self-edits)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "m≥1 sueños por contexto (valor no dado en Sec. 3.4); Top-k + b aleatorios (k, b sin valor); CPT: cinco sueños por pasaje (Sec. 4.1); ARC: se muestrean 60 sueños por tarea y se rechazan 45, y en la prueba se generan 5 (App. B.3)",
+      "dudas": {
+       "D1": "los sueños parten de un contexto C real (pasaje) más un experto aleatorio en el router; condicionado frente a anclado_real: se elige anclado_real porque C es un documento concreto",
+       "D2": "el LoRA aislado se entrena con SFT sobre el sueño para incorporar conocimiento nuevo (ni recordar ni percibir ni actuar); el generador se entrena con ReST^EM",
+       "D3": "el sueño se premia con 1 si el modelo ajustado con SFT mejora en la tarea τ (Ec. 5): verificador/recompensa de tarea, no es un crítico aprendido ni maestro; valor faltante en la rúbrica. Para el SFT interno sería sin_etiqueta",
+       "D5": "sueño = texto autoregresivo, sin H reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sleep_4L",
+    "descripcion": "Sleep (Transformer + four-level).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     },
+     {
+      "nombre": "Dreaming (self-edits)",
+      "D0": "sí",
+      "D1": "anclado_real",
+      "D2": [
+       "generar"
+      ],
+      "D3": "?",
+      "D4": "no",
+      "D5": "un_paso",
+      "D6": "m≥1 sueños por contexto (valor no dado en Sec. 3.4); Top-k + b aleatorios (k, b sin valor); CPT: cinco sueños por pasaje (Sec. 4.1); ARC: se muestrean 60 sueños por tarea y se rechazan 45, y en la prueba se generan 5 (App. B.3)",
+      "dudas": {
+       "D1": "los sueños parten de un contexto C real (pasaje) más un experto aleatorio en el router; condicionado frente a anclado_real: se elige anclado_real porque C es un documento concreto",
+       "D2": "el LoRA aislado se entrena con SFT sobre el sueño para incorporar conocimiento nuevo (ni recordar ni percibir ni actuar); el generador se entrena con ReST^EM",
+       "D3": "el sueño se premia con 1 si el modelo ajustado con SFT mejora en la tarea τ (Ec. 5): verificador/recompensa de tarea, no es un crítico aprendido ni maestro; valor faltante en la rúbrica. Para el SFT interno sería sin_etiqueta",
+       "D5": "sueño = texto autoregresivo, sin H reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FT_sin_dreaming",
+    "descripcion": "Fine-tuned model with no dreaming (Tabla 3).",
+    "sueños": [
+     {
+      "nombre": "sin sueño (no verificado)",
+      "D0": "no",
+      "D1": "na",
+      "D2": [
+       "na"
+      ],
+      "D3": "na",
+      "D4": "na",
+      "D5": "na",
+      "D6": "na",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "SFT",
+    "descripcion": "SFT sin sueño (Tabla 2, 5).",
+    "sueños": [
+     {
+      "nombre": "ninguno",
+      "D0": "no",
+      "D1": "na",
+      "D2": [
+       "na"
+      ],
+      "D3": "na",
+      "D4": "na",
+      "D5": "na",
+      "D6": "na",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "GRPO",
+    "descripcion": "GRPO (Tabla 2, 5): RL con 500 pasos.",
+    "sueños": [
+     {
+      "nombre": "ninguno",
+      "D0": "no",
+      "D1": "na",
+      "D2": [
+       "na"
+      ],
+      "D3": "na",
+      "D4": "na",
+      "D5": "na",
+      "D6": "na",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "ICL",
+    "descripcion": "ICL: mismo preentrenamiento continuo sin sleep (Figura 3).",
+    "sueños": [
+     {
+      "nombre": "ninguno",
+      "D0": "no",
+      "D1": "na",
+      "D2": [
+       "na"
+      ],
+      "D3": "na",
+      "D4": "na",
+      "D5": "na",
+      "D6": "na",
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "Hope_k",
+    "descripcion": "Hope-1/2/3: consolidación con k etapas (Figuras 4, 5).",
+    "sueños": [
+     {
+      "nombre": "consolidación (Knowledge Seeding)",
+      "D0": "sí",
+      "D1": "?",
+      "D2": [
+       "recordar",
+       "generar"
+      ],
+      "D3": "maestro",
+      "D4": "sí",
+      "D5": "un_paso",
+      "D6": "no reportado en el texto principal: λ, α, γ, z0 sin valores; adicional: 5 bloques MLP de dimensión 64 por expansión (App. B)",
+      "dudas": {
+       "D1": "Sec. 3.3: «constructing a dataset D by sampling from the teacher»; no se dice de dónde salen los x (prefijos/prompts); la Sec. 3.1 dice que el modelo no recibe datos externos",
+       "D2": "Sec. 3.3: la consolidación apunta a evitar olvido (recordar) y el estudiante aprende a reproducir al maestro (generar)",
+       "D3": "logits del maestro (F) más recompensa de imitación (r_sem con modelo de recompensa congelado + r_abs de Levenshtein, Ec. 3-4); se codifica maestro y se anota la mezcla",
+       "D4": "Sec. 3.2-3.3: se agrega un experto low-rank {A,B} en el bloque de menor frecuencia y se reinician los expertos del bloque emisor («synaptic pruning»); el cambio estructural ocurre en el estudiante (que pasa a ser el modelo), no en el generador (maestro)",
+       "D5": "los sueños son secuencias de texto; no se reporta longitud; se codifica como un_paso (texto ≈ programa) por la regla, con duda"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "behrouz2026llmsleep_m1",
+    "a": "sleep_completo",
+    "b": "sin_dreaming",
+    "mecanismo": [
+     "D0 (sueño Dreaming): sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto (media)",
+    "valor_a": "Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2",
+    "valor_b": "removing Dreaming: 35.7 | 36.2",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la tabla no dice sobre qué variante (Transformer o four-level) se quita; ambas dan la misma dirección",
+     "no se describe qué se entrena sin Dreaming ni si se iguala el número de actualizaciones"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: atribuye el resultado a los pasos de consolidación y a las mejoras sobre SEAL (Sec. 3.4)",
+    "nota": "La consolidación (KS) sigue encendida en b: es la ablación del segundo sueño, no del algoritmo entero. [a = «sleep_completo (base no especificada: Sleep (Transformer) o (Transformer + four-level))»; b = «sin_dreaming»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m2",
+    "a": "sleep_completo",
+    "b": "sin_seleccion_gradiente",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto",
+    "valor_a": "Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2",
+    "valor_b": "removing gradient-based selection: 47.1 | 45.2",
+    "direccion": "mixto (a mejor que b en n=1; frente a la variante Transformer b>a en CPT: 45.2 vs 44.3; frente a four-level a>b)",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "base ambigua: el signo en CPT cambia según la base",
+     "ninguna dimensión SV cambia: es filtrado de sueños (Top-k por gradiente + b aleatorios frente a ?)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.4: se eligen los sueños de mayor puntaje de gradiente más b aleatorios para mantener diversidad",
+    "nota": "Sin dimensión en la rúbrica (ver Problema 5). Con la base four-level las cifras son 48.9→47.1 y 46.2→45.2. [a = «sleep_completo (base no especificada)»; b = «sin_seleccion_gradiente»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m3",
+    "a": "sleep_completo",
+    "b": "sin_experto_aleatorio",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto",
+    "valor_a": "Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2",
+    "valor_b": "removing random expert: 48.0 | 44.7",
+    "direccion": "mixto (frente a Transformer: 48.1 vs 48.0 y 44.3 vs 44.7; frente a four-level a mejor que b)",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "base ambigua",
+     "la diferencia con la variante Transformer es de 0.1 y -0.4: dentro de lo que no se puede distinguir sin intervalos (no reportados)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.4: un experto aleatorio introduce conocimiento irrelevante para explorar síntesis novedosas de memorias",
+    "nota": "Toca el generador del sueño (ruta del router): sin dimensión clara (¿D1?). Ver Problema 5. [a = «sleep_completo (base no especificada)»; b = «sin_experto_aleatorio»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m4",
+    "a": "SEAL",
+    "b": "sleep_T",
+    "mecanismo": [
+     "D4: no → sí (expansión + KS)",
+     "sueños: se agrega el sueño de consolidación (KS)",
+     "Dreaming: experto aleatorio y selección por gradiente"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto",
+    "valor_a": "46.7 | 43.2",
+    "valor_b": "Sleep (Transformer): 48.1 | 44.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura distinta (MoE de dos niveles frente a SEAL)",
+     "cambian varias piezas a la vez"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: atribuye a consolidación y a mejoras sobre SEAL",
+    "nota": ""
+   },
+   {
+    "id": "behrouz2026llmsleep_m5",
+    "a": "sleep_T",
+    "b": "sleep_4L",
+    "mecanismo": [
+     "D6: nº de niveles de consolidación (dosis); también arquitectura (¿cuántos niveles de memoria?)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto",
+    "valor_a": "48.1 | 44.3",
+    "valor_b": "48.9 | 46.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian también parámetros totales y niveles de la arquitectura"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Dosis (D6) no genera arista (B5.3). Serie de dos puntos."
+   },
+   {
+    "id": "behrouz2026llmsleep_m6",
+    "a": "FT_sin_dreaming",
+    "b": "sin_dreaming",
+    "mecanismo": [
+     "D0 (sueño KS): no → sí (interpretación nuestra)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "SQuAD, incorporación de conocimiento (n=1 | CPT n=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy sin contexto",
+    "valor_a": "33.4 | 32.0",
+    "valor_b": "35.7 | 36.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el paper no dice qué contiene el baseline «Fine-tuned Model with No Dreaming» ni si tiene expansión",
+     "comparación no presentada por el paper"
+    ],
+    "certeza": "conjetura",
+    "mecanismo_declarado": "",
+    "nota": "Estima el efecto de la consolidación sola; la identificación de las dos filas como pares es nuestra. [a = «FT_sin_dreaming (fine-tuned model with no dreaming)»; b = «sin_dreaming (removing Dreaming)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m7",
+    "a": "sleep_completo",
+    "b": "sin_IL",
+    "mecanismo": [
+     "D3 del sueño KS: maestro + recompensa (LTI) → maestro solo (sin RL de imitación)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "79.2 | 69.0 | 46.1",
+    "valor_b": "76.8 | 67.9 | 45.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "no se dice si el control mantiene el mismo número de pasos de entrenamiento (Tabla 5: 100 pasos para Sleep)",
+     "sin intervalos ni semillas"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la destilación hacia arriba con imitación permite que el estudiante, con más capacidad, preserve el conocimiento y abstraiga en vez de reproducir datos crudos; la expansión evita interferencia con conocimiento previo.",
+    "nota": "El valor de D3 es mixto (distilación + recompensa), caso no previsto (Problema 3). [a = «sleep»; b = «sin_IL (- Imitation Learning)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m8",
+    "a": "sleep_completo",
+    "b": "sin_recompensa_semantica",
+    "mecanismo": [
+     "D3 del sueño KS: recompensa semántica + absoluta (Levenshtein) → solo absoluta"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "79.2 | 69.0 | 46.1",
+    "valor_b": "78.9 | 69.2 | 44.5",
+    "direccion": "mixto (a mejor que b en AIME-24 y HMMT-25; b mejor en AIME-25)",
+    "ubicacion": "Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "sin intervalos"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: r_sem usa un modelo de recompensa congelado; r_abs usa distancia de Levenshtein con umbral z0",
+    "nota": "D3 mixto; el cambio es la composición de la recompensa, no un valor de D3. [a = «sleep»; b = «sin_recompensa_semantica (- Semantic Reward)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m9",
+    "a": "sleep_completo",
+    "b": "sin_expansion",
+    "mecanismo": [
+     "D4: sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "79.2 | 69.0 | 46.1",
+    "valor_b": "78.2 | 67.9 | 44.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros totales distintos (la expansión añade 5 bloques MLP de dimensión 64, App. B)",
+     "no se describe cómo se destila sin expansión"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la destilación hacia arriba con imitación permite que el estudiante, con más capacidad, preserve el conocimiento y abstraiga en vez de reproducir datos crudos; la expansión evita interferencia con conocimiento previo.",
+    "nota": "Cada fila de la Tabla 1 es una sola corrida: «average@16» es el promedio de 16 muestras, no semillas. [a = «sleep»; b = «sin_expansion (- w/o Expansion)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m10",
+    "a": "OPSD",
+    "b": "OPSD_expansion",
+    "mecanismo": [
+     "D4: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "76.6 | 67.4 | 45.1",
+    "valor_b": "77.9 | 68.2 | 45.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros totales distintos",
+     "OPSD no es SV según la rúbrica (sin vigilia propia): se usa solo como control del sueño KS"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Sleep - Imitation Learning (76.8|67.9|45.0) y OPSD + Expansion (77.9|68.2|45.9) difieren de Sleep (79.2|69.0|46.1) en lo que el paper no desglosa (derivación nuestra, no registrada). [a = «OPSD»; b = «OPSD + Expansion»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m11",
+    "a": "SFT",
+    "b": "sleep_completo",
+    "mecanismo": [
+     "D0: no → sí (SFT sin sueño frente a Sleep)",
+     "D4: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "75.5 | 66.4 | 43.7",
+    "valor_b": "79.2 | 69.0 | 46.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.1, «Memory Consolidation for Reasoning»); config. en Tabla 5 (App. B.4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "datos de SFT no descritos",
+     "mismo número de pasos de entrenamiento (100) según Tabla 5, pero el costo por paso difiere: SFT es 4x más eficiente por paso (App. B.5)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "[a = «SFT»; b = «sleep»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m12",
+    "a": "GRPO",
+    "b": "sleep_completo",
+    "mecanismo": [
+     "D0: no → sí",
+     "D4: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "AIME-24 | AIME-25 | HMMT-25 con Qwen3-8B",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "average@16",
+    "valor_a": "76.4 | 68.1 | 44.9",
+    "valor_b": "79.2 | 69.0 | 46.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.1); Tabla 5 (App. B.4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "GRPO usa 500 pasos y Sleep 100 (Tabla 5)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "[a = «GRPO»; b = «sleep»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m13",
+    "a": "SEAL",
+    "b": "sleep_completo",
+    "mecanismo": [
+     "D4: no → sí",
+     "sueño KS agregado"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "ARC few-shot, 8 tareas retenidas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Success Rate (%)",
+    "valor_a": "72.5",
+    "valor_b": "80",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 4.1, «Few-Shot Learning»; detalles en App. B.3)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "solo 11 tareas de entrenamiento y 8 de evaluación (filtradas por el paper)",
+     "en la evaluación se generan 5 sueños por tarea (App. B.3)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "dominio=composicional es nuestra lectura: el paper no lo declara. [a = «SEAL»; b = «sleep (Few-shot ARC, Llama-3.2-1B)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m14",
+    "a": "ICL",
+    "b": "Hope_k",
+    "mecanismo": [
+     "D0 (KS): no → sí",
+     "D4: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Clasificación incremental de clases: CLINC, Banking, DBpedia (Llama-3B y Llama3-8B)",
+    "resultado_tipo": "olvido",
+    "metrica": "accuracy",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a peor que b (según el texto; sin cifras)",
+    "ubicacion": "Figura 3 (Sec. 4.1, «Class Incremental Learning»)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la arquitectura Hope puede diferir de ICL (Sec. 4.1 llama «Hope» también a un baseline sin destilación)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: la ganancia viene de convertir la adaptación en el prompt en memoria paramétrica duradera",
+    "nota": "Solo figura: no se leen valores. [a = «ICL (mismo preentrenamiento continuo sin sleep)»; b = «Hope + consolidación»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m15",
+    "a": "Hope_k",
+    "b": "Hope_k",
+    "mecanismo": [
+     "D6: nº de etapas de consolidación (dosis)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "MK-NIAH, LongHealth, QASPER (contexto largo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy (QASPER: menor es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a (según el texto)",
+    "ubicacion": "Figura 4 (Sec. 4.1, «The Effect of Levels»)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "se varían a la vez el número de etapas y la frecuencia más baja"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: más etapas mejoran la abstracción y compresión, reteniendo más con menos parámetros efectivos",
+    "nota": "Solo figura. [a = «Hope con menos etapas de consolidación»; b = «Hope con más etapas de consolidación (variando también la frecuencia más baja)»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m16",
+    "a": "Hope_k",
+    "b": "Hope_k",
+    "mecanismo": [
+     "D6: 1 → 3 etapas de consolidación (dosis)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Traducción continua Manchu y Kalamang a inglés (CTNL)",
+    "resultado_tipo": "olvido",
+    "metrica": "ChRF",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a (según el texto: mejora monótona; Hope-3 casi recupera su rendimiento de un solo idioma)",
+    "ubicacion": "Figura 5 (Sec. 4.1, «Learning a New Language In-Context»)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Solo figura. [a = «Hope-1 / ICL»; b = «Hope-3»]"
+   },
+   {
+    "id": "behrouz2026llmsleep_m17",
+    "a": "SFT",
+    "b": "sleep_completo",
+    "mecanismo": [
+     "D0: no → sí",
+     "D4: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Costo para igualar el rendimiento en AIME-24, AIME-25 y HMMT-25",
+    "resultado_tipo": "computo",
+    "metrica": "tiempo de reloj para alcanzar el mismo rendimiento",
+    "valor_a": "SFT requiere 4.3x, 3.6x y 4.8x el tiempo de Sleep",
+    "valor_b": "1x (referencia)",
+    "direccion": "b mejor que a (menos tiempo)",
+    "ubicacion": "App. B.5 (Efficiency)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "con los mismos pasos, SFT es 4x más eficiente por paso (App. B.5)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Resultado de cómputo, no de calidad. [a = «SFT»; b = «sleep»]"
+   }
+  ]
+ },
+ "notas_generales": "Dos sueños: KS (el maestro genera datos y el estudiante imita) y Dreaming (SEAL). Ninguna comparación cambia bits de la Tarea A. El experto aleatorio toca un locus discreto (índice de experto) que no se codifica: faltan K y regla del router. Inconsistencias del paper: Sec. 4.2 cita «Figure 1» para la ablación que está en la Tabla 1; la Sec. 4.1 dice que los resultados de razonamiento están en la Tabla 2, pero las ablaciones están en la Tabla 1; la Tabla 3 mezcla ablaciones y baselines sin indicar la base de los «removing»."
+}
