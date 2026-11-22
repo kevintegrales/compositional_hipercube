@@ -64,3 +64,6 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
   el id para no romper referencias; el informe lo cita por sus autores reales.
 - Casos frontera nuevos: `fachechi2019dream` (el «sueño» es una fórmula analítica sobre la matriz de pesos, sin
   datos soñados) y `guzel2025imagined` (sin vigilia que aprenda). El grafo y el mapa tendrán un filtro por nivel.
+- **Armonizar en la Fase 3:** SRC en `bazhenov2026src` quedó como `?00010` y en `kubo2025eqprop` como `?00110`
+  (difieren en el bit 4). Las espigas son un umbral determinista sobre entrada de Poisson; según la rúbrica el
+  bit 4 debería ser 0 (no se conserva más de una alternativa). Revisar antes del cruce.
