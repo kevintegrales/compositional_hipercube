@@ -1,0 +1,691 @@
+{
+  "paper_id": "wang2020dmve",
+  "titulo": "Dynamic Horizon Value Estimation for Model-based Reinforcement Learning",
+  "enlace": "https://arxiv.org/abs/2009.09593",
+  "version_leida": "arXiv:2009.09593v1 (21 Sep 2020), preprint",
+  "nivel": "imaginacion",
+  "condiciones": [
+    {
+      "id": "wang2020dmve_estado",
+      "descripcion": "Estado latente del modelo del mundo (RSSM de PlaNet/Dreamer): vector continuo de baja dimensión que recibe la red siguiente; se usa igual en DMVE, MVE-LI y Dreamer (Sec. 4.1 «World Model»)",
+      "locus": "estado",
+      "bits": "000000",
+      "fase": "ambas",
+      "rol_locus": "generador",
+      "dudas": {
+        "1": "el paper dice «low-dimensional continuous vectors» (Sec. 4.1) sin presentar un límite de información como control",
+        "2": "vector continuo",
+        "3": "el paper no detalla la pérdida del latente; es el mismo modelo de PlaNet/Dreamer, se asume KL gaussiano → 0",
+        "4": "no se detalla; transición RSSM gaussiana, unimodal → 0",
+        "5": "sin proyección a retícula",
+        "6": "sin comparación exacta"
+      }
+    }
+  ],
+  "comparaciones": [],
+  "sv": {
+    "roles": {
+      "fuente": "generador aprendido: modelo del mundo RSSM con módulo de reconstrucción, recompensa y transición; despliega estados latentes imaginados desde estados reales s_t y desde estados de imágenes reconstruidas ŝ_t (Sec. 4.1, 4.2, Figura 2)",
+      "sueño": "trayectorias latentes imaginadas de h=1..H pasos de las que se calculan valores V_h(s_t) y V_h(ŝ_t) (Ec. 9); se promedian los K horizontes elegidos (Ec. 10-11)",
+      "aprendiz": [
+        "actor (política) con objetivo max sobre V_h (Ec. 6)",
+        "crítico (valor) con regresión a V(s_t) (Ec. 7); el modelo del mundo queda fijo durante esta fase"
+      ],
+      "vigilia": "el modelo del mundo se entrena con secuencias reales del conjunto D (reconstrucción, recompensa, transición) y se recolectan episodios con el actor más ruido de exploración (Algoritmo 1, líneas 6-7, 14-19)",
+      "ciclo": "C actualizaciones por intervalo de recolección, luego un episodio de interacción (Algoritmo 1)"
+    },
+    "variantes": [
+      {
+        "id": "dmve",
+        "descripcion": "DMVE: expansión de valor con horizonte adaptativo por estado; promedia los K horizontes con menor |Vh(st)-Vh(ŝt)| (Ec. 10-11); K=3 en la comparación principal (Sec. 5.1)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "H máximo, no declarado para la comparación principal; barridos H=10..30 con K=3 (Ec. 13) y K=1..9 con H=15 (Ec. 14)",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "mve_li",
+        "descripcion": "MVE-LI: mismos objetivos de actor y crítico que DMVE pero horizonte fijo en el máximo H, V(st)=V_H(st) (Sec. 4.1, Sec. 5.2 «Fixed Horizon»)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "fijo en H máximo (valor no declarado)",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dreamer",
+        "descripcion": "Dreamer (Hafner et al. 2019a) reejecutado por los autores con su código (nota 1, Sec. 5.2): estimador Vλ (Ec. 12)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "H de Dreamer; valor por defecto no declarado en este paper",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dreamer_H10",
+        "descripcion": "Dreamer con H=10 (Figura 1)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "10",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dreamer_H30",
+        "descripcion": "Dreamer con H=30 (Figura 1)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "30",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dmve_H10",
+        "descripcion": "DMVE con H=10, K=3 (Figura 5)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "10",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dmve_H30",
+        "descripcion": "DMVE con H=30, K=3 (Figura 5)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "30",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dmve_K1",
+        "descripcion": "DMVE con K=1 horizonte seleccionado, H=15 (Figura 6)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "15",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dmve_K9",
+        "descripcion": "DMVE con K=9 horizontes seleccionados, H=15 (Figura 6)",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "15",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dmve_vlambda",
+        "descripcion": "DMVE combinado con Vλ de Dreamer (Sec. 5.2 «Value Estimation»); sin cifras, solo afirmación",
+        "D0": "sí",
+        "D5": {
+          "valor": "no",
+          "objeto": "na"
+        },
+        "fidelidad": "no manipulada; el paper la usa como supuesto: el error entre valores de la imagen original y la reconstruida refleja la generalización del modelo (Sec. 4.2 «Basic Assumptions»), sin medirla aparte",
+        "sueños": [
+          {
+            "nombre": "imaginación latente",
+            "D1": "generada",
+            "D2": "anclado_real",
+            "D3": [
+              "actuar",
+              "actuar"
+            ],
+            "D4": [
+              "critico"
+            ],
+            "D6": {
+              "longitud": "secuencia",
+              "H": "no declarado",
+              "cierre": "valor_aprendido"
+            },
+            "D7": "ninguna",
+            "D8": {
+              "dosis": "trayectorias imaginadas de hasta H pasos desde estados s_t de B secuencias de longitud L (Algoritmo 1, líneas 6-12); valores de B, L y número de trayectorias por estado no reportados en el texto",
+              "frecuencia": "C pasos de actualización por cada intervalo de recolección (Algoritmo 1, líneas 5-19); valor de C no reportado"
+            },
+            "dudas": {
+              "D7": "no se descartan trayectorias; DMVE elige qué horizontes h promediar dentro del mismo despliegue (Ec. 10-11), lo que no es curación de sueños y se registra como sin_dimension en las filas CMO"
+            }
+          }
+        ]
+      }
+    ],
+    "cmo": [
+      {
+        "id": "wang2020dmve_m1",
+        "eje_b": "sueño",
+        "a": "dmve",
+        "b": "mve_li",
+        "mecanismo": [
+          "sin_dimension: horizonte de imaginación adaptativo por estado (promedio de K horizontes elegidos por error de reconstrucción) frente a horizonte fijo en el máximo H; mismos objetivos de actor y crítico"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Finger Spin, Hopper Hop, Quadruped Run, Walker Run (DMC, píxeles 64×64×3, 5 semillas)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figura 4)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "a mejor que b",
+        "ubicacion": "Figura 4; texto Sec. 5.2 «Fixed Horizon»",
+        "solo_figura": true,
+        "tipo": "ablacion",
+        "confusores": [
+          "actualizaciones_no_igualadas",
+          "DMVE hace además el despliegue desde imágenes reconstruidas (cómputo extra), no igualado ni discutido"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 4.2 «Basic Assumptions»: «the output error of the world model between these images reflects its generalization ability of different inputs»; la selección adaptativa limita el uso del modelo donde es poco fiable",
+        "nota": "Texto: «DMVE further improves the performance on its basis». En Hopper Hop «the learning efficiency is slightly reduced after adding dynamic horizon value estimation» pero se alcanza el mejor desempeño final (Sec. 5.2). Sin cifras: dirección tomada del texto."
+      },
+      {
+        "id": "wang2020dmve_m2",
+        "eje_b": "sistema",
+        "a": "dmve",
+        "b": "dreamer",
+        "mecanismo": [
+          "sin_dimension: DMVE cambia estimador de valor (V_H en vez de Vλ), objetivos de actor/crítico, horizonte adaptativo y reconstrucción en el despliegue"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Finger Spin, Hopper Hop, Quadruped Run, Walker Run (DMC, píxeles 64×64×3, 5 semillas)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figura 3)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "a mejor que b",
+        "ubicacion": "Figura 3; texto Sec. 5.1",
+        "solo_figura": true,
+        "tipo": "entre_sistemas",
+        "confusores": [
+          "algoritmos distintos",
+          "estimador de valor y objetivos de política distintos",
+          "cómputo no igualado",
+          "Dreamer reejecutado por los autores (nota 1)"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 4.2 «Basic Assumptions»: «the output error of the world model between these images reflects its generalization ability of different inputs»; la selección adaptativa limita el uso del modelo donde es poco fiable",
+        "nota": "Texto Sec. 5.1: «DMVE learns faster than existing methods and achieves better asymptotic performance». Sin cifras."
+      },
+      {
+        "id": "wang2020dmve_m3",
+        "eje_b": "sistema",
+        "a": "mve_li",
+        "b": "dreamer",
+        "mecanismo": [
+          "sin_dimension: MVE-LI usa V_H con horizonte fijo y objetivos de actor/crítico distintos de Vλ (Ec. 6-7 frente a Dreamer)"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Finger Spin, Hopper Hop, Quadruped Run, Walker Run (DMC, píxeles 64×64×3, 5 semillas)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figura 4)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "mixto",
+        "ubicacion": "Figura 4; texto Sec. 5.2 «Fixed Horizon»",
+        "solo_figura": true,
+        "tipo": "entre_sistemas",
+        "confusores": [
+          "algoritmos distintos",
+          "estimador de valor y objetivos distintos"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 5.2 «Fixed Horizon»: MVE-LI usa «advanced value estimation and policy learning objectives»; el paper atribuye la mejora sobre Dreamer a ese estimador y a los objetivos",
+        "nota": "MVE-LI supera a Dreamer «by a large margin» en Finger Spin y Hopper Hop pero «its performance is not as good as Dreamer» en Quadruped Run y Walker Run (Sec. 5.2). Sin cifras."
+      },
+      {
+        "id": "wang2020dmve_m4",
+        "eje_b": "sueño",
+        "a": "dreamer_H10",
+        "b": "dreamer_H30",
+        "mecanismo": [
+          "D6.H: 10 → 30 (serie, no arista)"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Walker Run (DMC, píxeles, 5 semillas)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figura 1)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "a mejor que b",
+        "ubicacion": "Figura 1; texto Sec. 1 y pie de Figura 1",
+        "solo_figura": true,
+        "tipo": "ablacion",
+        "confusores": [
+          "actualizaciones_no_igualadas"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 1: «the performance of Dreamer is sensitive to the setting of H»; el modelo inexacto degrada despliegues largos (Sec. 1)",
+        "nota": "El texto solo dice que con H=30 Dreamer «fails to learn a good policy»; no declara explícitamente que H=10 sea bueno, dirección inferida del pie de Figura 1. H es serie y no entra al mapa como arista."
+      },
+      {
+        "id": "wang2020dmve_m5",
+        "eje_b": "sueño",
+        "a": "dmve_H10",
+        "b": "dmve_H30",
+        "mecanismo": [
+          "D6.H: 10 → 30 (serie, no arista)"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Walker Run (DMC, píxeles, 5 semillas), K=3",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figura 5)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "mixto",
+        "ubicacion": "Figura 5; texto Sec. 5.2 «Hyperparameters Study»",
+        "solo_figura": true,
+        "tipo": "ablacion",
+        "confusores": [
+          "actualizaciones_no_igualadas"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 5.2: «DMVE has better performance retention for various H than Dreamer»",
+        "nota": "El texto no ordena H=10 frente a H=30 en DMVE; solo dice que con H=30 «DMVE still can learn a relatively good policy»."
+      },
+      {
+        "id": "wang2020dmve_m6",
+        "eje_b": "sistema",
+        "a": "dreamer_H30",
+        "b": "dmve_H30",
+        "mecanismo": [
+          "sin_dimension: horizonte adaptativo y estimador de DMVE frente a Dreamer con Vλ, ambos con H=30"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Walker Run (DMC, píxeles, 5 semillas)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio frente a pasos de entorno (Figura 1 frente a Figura 5)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "b mejor que a",
+        "ubicacion": "Figuras 1 y 5; texto Sec. 5.2 «Hyperparameters Study»",
+        "solo_figura": true,
+        "tipo": "entre_sistemas",
+        "confusores": [
+          "algoritmos distintos",
+          "comparación entre dos figuras distintas",
+          "K=3 en DMVE",
+          "cómputo no igualado"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 5.2: «This demonstrates the importance of adaptive horizon selection for value estimation, and policy learning»",
+        "nota": "Comparación hecha por el texto entre Figura 5 y Figura 1 (Sec. 5.2); sin cifras."
+      },
+      {
+        "id": "wang2020dmve_m7",
+        "eje_b": "sueño",
+        "a": "dmve_K1",
+        "b": "dmve_K9",
+        "mecanismo": [
+          "D6.H: número K de horizontes promediados 1 → 9 (serie, no arista); sin_dimension: K no es H pero es parámetro de la selección de horizonte"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "Walker Run (DMC, píxeles, 5 semillas), H=15",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "retorno por episodio y horizonte promedio seleccionado (Figura 6)",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "mixto",
+        "ubicacion": "Figura 6; texto Sec. 5.2 «Hyperparameters Study»",
+        "solo_figura": true,
+        "tipo": "ablacion",
+        "confusores": [
+          "actualizaciones_no_igualadas"
+        ],
+        "control_descrito": "sí",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 5.2: los horizontes seleccionados «are relatively small even with relatively large K (e.g. K = 9)»",
+        "nota": "Texto: «different K-value choices have some effect on the results, but overall DMVE can learn a good policy»; sin orden entre K=1 y K=9. El horizonte promedio seleccionado varía poco con K."
+      },
+      {
+        "id": "wang2020dmve_m8",
+        "eje_b": "sueño",
+        "a": "dmve",
+        "b": "dmve_vlambda",
+        "mecanismo": [
+          "sin_dimension: estimador Vλ (promedio ponderado de todos los horizontes) en lugar de selección adaptativa de K horizontes"
+        ],
+        "contexto": {
+          "dominio": "rl",
+          "presupuesto": "?",
+          "no_estacionario": "no",
+          "n_tareas": "",
+          "estocastico": "?",
+          "horizonte": "?",
+          "observacion": "imagen"
+        },
+        "tarea": "no declarada (afirmación sin tarea ni figura)",
+        "resultado_tipo": "rendimiento_final",
+        "metrica": "no reportada",
+        "valor_a": "solo figura",
+        "valor_b": "solo figura",
+        "direccion": "a mejor que b",
+        "ubicacion": "Sec. 5.2 «Value Estimation», texto («We do not find incorporating Vλ with DMVE works well»)",
+        "solo_figura": true,
+        "tipo": "afirmacion",
+        "confusores": [],
+        "control_descrito": "no",
+        "certeza": "sugerido",
+        "mecanismo_declarado": "Sec. 5.2 «Value Estimation»: «Vλ itself integrates multi-horizon values»; Vλ incorpora información de horizonte largo que puede dañar la estimación por el sesgo del modelo",
+        "nota": "Afirmación sin experimento ni figura reportada; no entra al mapa."
+      }
+    ]
+  },
+  "notas_generales": "Todas las comparaciones del paper son curvas de aprendizaje sin tablas ni cifras: ninguna fila tiene números, todas son solo figura y la dirección sale del texto. No hay comparaciones de bits (comparaciones: []): todos los experimentos cambian horizonte, estimador o algoritmo sobre el mismo latente continuo. El horizonte máximo H de la comparación principal (Sec. 5.1) no se declara. Posible solape con hafner2020dreamerv1 (misma base Dreamer)."
+}
