@@ -27,6 +27,7 @@ reglas de los campos, que siguen vigentes). Las rúbricas mandan sobre tu intuic
 
 ## Validación y salida
 - `python3 sueno_vigilia/validar.py sueno_vigilia/extraccion/<paper_id>.json` hasta que diga OK.
-- No modifiques otros archivos. No hagas búsquedas web, salvo para bajar el PDF.
+- Escribe **solo** `sueno_vigilia/extraccion/<paper_id>.json`. Nunca escribas en `extraccion/` (corpus general,
+  solo lectura) ni guardes borradores fuera de `/tmp`. No modifiques otros archivos. No hagas búsquedas web, salvo para bajar el PDF.
 - Devuelve al orquestador **solo 1–2 líneas**: número de condiciones, comparaciones (A) y filas CMO (B), y la
   duda más importante.

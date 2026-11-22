@@ -1,0 +1,779 @@
+{
+ "paper_id": "nijjer2026dreamrehearsal",
+ "titulo": "The World Model Remembers, the Actor Forgets: Dream Rehearsal for Continual Model-Based RL",
+ "enlace": "https://arxiv.org/abs/2607.19749",
+ "version_leida": "v1 (22 Jul 2026)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "nijjer2026dreamrehearsal_rehearsal",
+   "descripcion": "DreamerV3 con ensayo de sueño graduado (clonación de las mejores trayectorias imaginadas de tareas previas); el locus es el latente RSSM del modelo del mundo.",
+   "locus": "estado",
+   "bits": "?????0",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "El paper solo dice 'DreamerV3 reference implementation, RSSM' (§3, Tabla 4); no describe el tamaño ni la forma del latente, así que no se decide la capacidad.",
+    "2": "Idem: no se describe cómo se entrega el latente a las redes siguientes.",
+    "3": "Idem: no se dice cómo se entrena el prior del RSSM (el paper no manipula el latente).",
+    "4": "Idem: no se dice si el prior se muestrea en imaginación.",
+    "5": "Idem: no se dice si el estado propagado es un código muestreado.",
+    "6": "Sin igualdad exacta sobre el locus en el algoritmo principal (el router por centroide más cercano de §4.4 usa distancia, no igualdad)."
+   }
+  },
+  {
+   "id": "nijjer2026dreamrehearsal_plain_replay",
+   "descripcion": "DreamerV3 con buffer never-clear (receta Continual-Dreamer); mismo latente RSSM.",
+   "locus": "estado",
+   "bits": "?????0",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "El paper solo dice 'DreamerV3 reference implementation, RSSM' (§3, Tabla 4); no describe el tamaño ni la forma del latente, así que no se decide la capacidad.",
+    "2": "Idem: no se describe cómo se entrega el latente a las redes siguientes.",
+    "3": "Idem: no se dice cómo se entrena el prior del RSSM (el paper no manipula el latente).",
+    "4": "Idem: no se dice si el prior se muestrea en imaginación.",
+    "5": "Idem: no se dice si el estado propagado es un código muestreado.",
+    "6": "Sin igualdad exacta sobre el locus en el algoritmo principal (el router por centroide más cercano de §4.4 usa distancia, no igualdad)."
+   }
+  },
+  {
+   "id": "nijjer2026dreamrehearsal_real_cloning",
+   "descripcion": "DreamerV3 con buffer never-clear y clonación de episodios reales competentes (CLEAR-style), igualada update por update; mismo latente RSSM.",
+   "locus": "estado",
+   "bits": "?????0",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "El paper solo dice 'DreamerV3 reference implementation, RSSM' (§3, Tabla 4); no describe el tamaño ni la forma del latente, así que no se decide la capacidad.",
+    "2": "Idem: no se describe cómo se entrega el latente a las redes siguientes.",
+    "3": "Idem: no se dice cómo se entrena el prior del RSSM (el paper no manipula el latente).",
+    "4": "Idem: no se dice si el prior se muestrea en imaginación.",
+    "5": "Idem: no se dice si el estado propagado es un código muestreado.",
+    "6": "Sin igualdad exacta sobre el locus en el algoritmo principal (el router por centroide más cercano de §4.4 usa distancia, no igualdad)."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El propio modelo del mundo de DreamerV3 (RSSM) imagina desde estados reales guardados de las tareas previas; no se entrena un generador aparte (§2, §6).",
+   "sueño": "Trayectoria imaginada de H=15 pasos desde un estado del buffer, calificada con las cabezas de recompensa, continuación y valor; se clona el top 25% (§6, Ec. 1).",
+   "aprendiz": [
+    "actor (1.8M parámetros), por clonación supervisada; en la imaginación base, actor y crítico por actor-crítico"
+   ],
+   "vigilia": "Entrenar (modelo del mundo, crítico, actor) con experiencia de la tarea actual y el buffer never-clear, como en la receta simple (§6, Alg. 1 línea 1).",
+   "ciclo": "Por cada chunk de 2,000 pasos de entorno de la tarea actual, 50 updates de sueño por tarea previa; una fase termina cuando todas las tareas aprendidas pasan 0.6 tres rondas seguidas o a 150k pasos (§3, §6)."
+  },
+  "variantes": [
+   {
+    "id": "plain_replay",
+    "descripcion": "Receta Continual-Dreamer: buffer never-clear, solo la imaginación base de DreamerV3 entrena el actor (§3, §4.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada; medida en el modelo del mundo: retención de discriminación de recompensa R = 0.99/1.06/1.01, continuación 0.95–1.0 (§4.3, §7).",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rehearsal_realized_first",
+    "descripcion": "Principal: plain_replay más ensayo de sueño graduado con la regla realized-first (Ec. 1); un actor, sin etiquetas de tarea ni parámetros nuevos (§6, §7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada; medida en el modelo del mundo: retención de discriminación de recompensa R = 0.99/1.06/1.01, continuación 0.95–1.0 (§4.3, §7).",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     },
+     {
+      "nombre": "ensayo_graduado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "50 updates de auto-imitación por tarea previa; clonar el top 25% (q=0.25) de las trayectorias imaginadas por lote; 350 updates por chunk con siete tareas previas (8 tareas)",
+       "frecuencia": "cada 2,000 pasos de entorno de la tarea nueva, desde que termina la fase de cada tarea (§6, Algoritmo 1, Tabla 4)"
+      },
+      "dudas": {
+       "D4": "Se califica con las cabezas de recompensa, continuación y valor del modelo (crítico); el objetivo del aprendiz es la acción muestreada del propio actor en la trayectoria elegida (clonación). Se registra solo 'critico' como señal que decide qué se imita.",
+       "D7": "Filtro: se clona solo el top 25% según la puntuación realized-first (Ec. 1)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rehearsal_naive_score",
+    "descripcion": "Ensayo de sueño con el puntaje ingenuo (recompensa descontada más bootstrap terminal); es la corrida inicial de la Tabla 1 (§7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada; medida en el modelo del mundo: retención de discriminación de recompensa R = 0.99/1.06/1.01, continuación 0.95–1.0 (§4.3, §7).",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     },
+     {
+      "nombre": "ensayo_graduado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "50 updates de auto-imitación por tarea previa; clonar el top 25% (q=0.25) de las trayectorias imaginadas por lote; 350 updates por chunk con siete tareas previas (8 tareas)",
+       "frecuencia": "cada 2,000 pasos de entorno de la tarea nueva, desde que termina la fase de cada tarea (§6, Algoritmo 1, Tabla 4)"
+      },
+      "dudas": {
+       "D4": "Se califica con las cabezas de recompensa, continuación y valor del modelo (crítico); el objetivo del aprendiz es la acción muestreada del propio actor en la trayectoria elegida (clonación). Se registra solo 'critico' como señal que decide qué se imita.",
+       "D7": "Filtro por puntaje ingenuo, que sigue puntuando después del final del sueño (§7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rehearsal_survival_weighted",
+    "descripcion": "Ensayo con ponderación por supervivencia de las recompensas, con o sin retorno lambda exacto (§7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada; medida en el modelo del mundo: retención de discriminación de recompensa R = 0.99/1.06/1.01, continuación 0.95–1.0 (§4.3, §7).",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     },
+     {
+      "nombre": "ensayo_graduado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "50 updates de auto-imitación por tarea previa; clonar el top 25% (q=0.25) de las trayectorias imaginadas por lote; 350 updates por chunk con siete tareas previas (8 tareas)",
+       "frecuencia": "cada 2,000 pasos de entorno de la tarea nueva, desde que termina la fase de cada tarea (§6, Algoritmo 1, Tabla 4)"
+      },
+      "dudas": {
+       "D4": "Se califica con las cabezas de recompensa, continuación y valor del modelo (crítico); el objetivo del aprendiz es la acción muestreada del propio actor en la trayectoria elegida (clonación). Se registra solo 'critico' como señal que decide qué se imita.",
+       "D7": "Filtro por puntaje ponderado por supervivencia (§7)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "real_cloning",
+    "descripcion": "Clonación de episodios reales competentes (retorno > 0.05) del buffer, igualada update por update al calendario del sueño (§6.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     },
+     {
+      "nombre": "clonacion_real",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "Igualada update por update al calendario del sueño (50 por tarea previa por chunk)",
+       "frecuencia": "cada 2,000 pasos de entorno, igual que el ensayo (§6.2)"
+      },
+      "dudas": {
+       "D4": "La señal es la acción real guardada; qué episodios entran lo decide el retorno real (> 0.05). No encaja del todo en el listado de D4.",
+       "D6": "Se clona acción por paso sobre episodios reales; no hay despliegue imaginado."
+      }
+     }
+    ]
+   },
+   {
+    "id": "isolation_router",
+    "descripcion": "Referencia de aislamiento: instantáneas congeladas de actor por tarea más un router de centroide más cercano sobre embeddings del codificador (§4.4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "expande",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "No manipulada; medida en el modelo del mundo: retención de discriminación de recompensa R = 0.99/1.06/1.01, continuación 0.95–1.0 (§4.3, §7).",
+    "sueños": [
+     {
+      "nombre": "imaginacion_base",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Train ratio 512 (semántica de la implementación de referencia)",
+       "frecuencia": "valor no reportado en el paper (receta DreamerV3 de referencia)"
+      },
+      "dudas": {
+       "cierre": "DreamerV3 usa retorno lambda con crítico (cita [11]); el paper solo dice 'standard DreamerV3 actor-critic update' (§5). Se asume valor_aprendido por la receta de referencia."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rl_imagination_frozen",
+    "descripcion": "Modelo del mundo congelado; el actor a la deriva se re-entrena con RL en imaginación (actor-crítico estándar de DreamerV3) desde estados del buffer de la tarea olvidada, 20k updates, cero pasos de entorno (§5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Modelo del mundo congelado con sumas de verificación de parámetros (§5).",
+    "sueños": [
+     {
+      "nombre": "rl_imaginacion",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "20k updates, mismos estados de inicio y presupuesto que la auto-imitación",
+       "frecuencia": "no aplica (re-enseñanza única tras la cadena)"
+      },
+      "dudas": {
+       "H": "§5 no repite H; se asume 15 por la configuración global de §3."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dream_selfimit_frozen",
+    "descripcion": "Mismo modelo congelado y mismos estados; auto-imitación en sueño: el actor muestrea en imaginación, se califica con las cabezas congeladas y se clona el top 25% (§5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Modelo del mundo congelado con sumas de verificación de parámetros (§5).",
+    "sueños": [
+     {
+      "nombre": "auto_imitacion_sueno",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "20k updates como máximo; superó la barra en 2,000/3,500/7,500 updates",
+       "frecuencia": "no aplica (re-enseñanza única)"
+      },
+      "dudas": {
+       "H": "§5 no repite H; se asume 15 por §3.",
+       "D7": "Top 25% según la calificación con cabezas de recompensa y valor congeladas; §5 no detalla si usa el puntaje ingenuo o el realized-first."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "nijjer2026dreamrehearsal_m1",
+    "eje_b": "sueño",
+    "confusores": [
+     "cambia además de la curación el objetivo de aprendizaje (RL frente a clonación)",
+     "n=3 semillas"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "Cifras de a y b en el texto de §5; la Figura 1 las muestra como curvas. Misma dosis (20k updates) y mismos estados.",
+    "mecanismo_declarado": "«The supervised channel converts the signal into behavior; the policy-gradient channel thrashes» (§5); explicaciones candidatas sin probar en el Apéndice C.",
+    "a": "dream_selfimit_frozen",
+    "b": "rl_imagination_frozen",
+    "mecanismo": [
+     "D7: filtro → ninguna",
+     "sin_dimension: canal de aprendizaje del actor (clonación supervisada de trayectorias calificadas frente a gradiente de política con retorno bootstrapped)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "Recuperar la tarea siempre olvidada (SimpleCrossing) de las cadenas de cuatro tareas, con modelo del mundo congelado, 20k updates, cero pasos de entorno",
+    "resultado_tipo": "olvido",
+    "metrica": "Semillas que recuperan la tarea perdida (barra 0.75 sostenida 3 evaluaciones); retorno real en la tarea",
+    "valor_a": "3/3 semillas; 0.38→0.85, 0.66→0.92, 0.66→0.85 (a los 2,000/3,500/7,500 updates)",
+    "valor_b": "0/3 semillas; una llega a 0.84 y vuelve a 0.38, otra cae a 0.0 (con una tarea colateral en 0.08), otra no supera 0.57",
+    "direccion": "a mejor que b",
+    "ubicacion": "§5 (viñetas de los dos profesores), Figura 1",
+    "tipo": "ablacion_multiple",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m2",
+    "eje_b": "sueño",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "~15% de cómputo adicional (§6)"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "El paper no iguala updates ni cómputo frente a plain replay; sí frente a la clonación real (fila m4).",
+    "mecanismo_declarado": "El actor olvida porque el gradiente de política no convierte la señal intacta del modelo del mundo en conducta retenida; el ensayo supervisado la convierte (§1, §5).",
+    "a": "rehearsal_realized_first",
+    "b": "plain_replay",
+    "mecanismo": [
+     "D0[ensayo_graduado]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "Cadena de cuatro tareas DoorKey-5x5 → SimpleCrossingS9N1 → LavaGapS5 → MultiRoom-N2-S4",
+    "resultado_tipo": "olvido",
+    "metrica": "Semillas que pasan las cuatro tareas (todas ≥ 0.6)",
+    "valor_a": "3/3",
+    "valor_b": "0/3",
+    "direccion": "a mejor que b",
+    "ubicacion": "§6.1 y §4.1; Figura 2",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m3",
+    "eje_b": "sueño",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "~15% de cómputo adicional (§6)"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "La media de plain replay (0.37) coincide con la Figura 2 (0.37); se copian los valores por semilla de §4.1.",
+    "mecanismo_declarado": "Ver m2.",
+    "a": "rehearsal_realized_first",
+    "b": "plain_replay",
+    "mecanismo": [
+     "D0[ensayo_graduado]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "SimpleCrossingS9N1 (la tarea siempre olvidada) en la cadena de cuatro tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Retención final por semilla (media de las últimas 3 rondas; retorno medio)",
+    "valor_a": "0.868 / 0.751 / 0.825 (media 0.815)",
+    "valor_b": "0.35 / 0.51 / 0.25",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (fila Dream rehearsal) y §4.1 (plain replay)",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m4",
+    "eje_b": "sueño",
+    "confusores": [
+     "el filtro difiere: top 25% calificado por el modelo frente a retorno real > 0.05",
+     "cobertura de estados: estados nuevos del actor actual frente a episodios guardados",
+     "n=3 semillas"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "Diferencia pareada +0.131, IC bootstrap 95% [0.073, 0.238] (10k remuestreos), separación completa de semillas (§6.2). Ambos brazos pasan las cuatro tareas 3/3. La variante sin filtro: una semilla, T1 = 0.649 (§6.2).",
+    "mecanismo_declarado": "«the natural candidates are fresh on-policy state coverage from the current world model, and the gradability of imagined data (§7)» (§6.2, sin probar).",
+    "a": "rehearsal_realized_first",
+    "b": "real_cloning",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: anclado_real → na",
+     "D4: critico → recompensa_tarea",
+     "D6.longitud: secuencia → un_paso"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "SimpleCrossingS9N1 en la cadena de cuatro tareas; clonación real filtrada a episodios con retorno > 0.05, igualada update por update",
+    "resultado_tipo": "olvido",
+    "metrica": "Retención final T1 por semilla (retorno medio)",
+    "valor_a": "0.868 / 0.751 / 0.825 (media 0.815)",
+    "valor_b": "0.630 / 0.678 / 0.743 (media 0.684)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 y §6.2",
+    "tipo": "ablacion_multiple",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m5",
+    "eje_b": "sistema",
+    "confusores": [
+     "isolation usa 5 semillas y ensayo 3",
+     "dos lecturas del mismo agente dieron veredictos opuestos en dos semillas (§4.4)"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "El 0.824 de §6.1 y el 0.815 de §7 corresponden a corridas distintas (inicial y corregida).",
+    "mecanismo_declarado": "«Storing policies caps retention at snapshot quality» (§4.4).",
+    "a": "rehearsal_realized_first",
+    "b": "isolation_router",
+    "mecanismo": [
+     "sin_dimension: algoritmos distintos (ensayo con un actor frente a instantáneas congeladas por tarea con router)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "Cadena de cuatro tareas; tarea más difícil (SimpleCrossing)",
+    "resultado_tipo": "olvido",
+    "metrica": "Semillas que pasan las cuatro tareas; retención de la tarea más difícil",
+    "valor_a": "3/3 semillas; SimpleCrossing media 0.824 (corrida corregida: 0.868/0.751/0.825)",
+    "valor_b": "3/5 semillas (lectura con router); tarea más difícil 0.62 ± 0.13",
+    "direccion": "a mejor que b",
+    "ubicacion": "§4.4 y §6.1; Figura 2",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m6",
+    "eje_b": "sueño",
+    "confusores": [
+     "corridas separadas con no determinismo declarado a nivel de corrida (§3, §9)"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "Todas las semillas pasan las cuatro tareas con ambos puntajes (Tabla 1).",
+    "mecanismo_declarado": "El puntaje ingenuo sigue calificando latentes posteriores al final del sueño; 99.7% de las trayectorias terminan dentro del horizonte y 10–38% de lo clonado eran trayectorias que caían en lava (§7).",
+    "a": "rehearsal_realized_first",
+    "b": "rehearsal_naive_score",
+    "mecanismo": [
+     "sin_dimension: regla de puntuación del filtro (realized-first frente a recompensa descontada más bootstrap terminal)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "LavaGapS5 (tarea letal de episodios cortos) en la cadena de cuatro tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "Estabilidad post-adquisición: porcentaje de evaluaciones posteriores sobre la barra 0.6, por semilla",
+    "valor_a": "95% / 100% / 67%",
+    "valor_b": "27% / 19% / 42%",
+    "direccion": "a mejor que b",
+    "ubicacion": "§7 (párrafo inicial) y leyenda de la Tabla 1",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m7",
+    "eje_b": "sueño",
+    "confusores": [
+     "la medida es offline sobre etiquetas del propio resultado imaginado, no sobre retorno real"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "El AUC 1.0 de realized-first se reporta en ambos perfiles de tarea (corta y larga).",
+    "mecanismo_declarado": "Ver m6.",
+    "a": "rehearsal_realized_first",
+    "b": "rehearsal_naive_score",
+    "mecanismo": [
+     "sin_dimension: regla de puntuación del filtro (realized-first frente a puntaje ingenuo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Calibrador offline de selección sobre sueños hermanos desde estados guardados (perfil de tarea corta, LavaGap)",
+    "resultado_tipo": "otro",
+    "metrica": "AUC de selección del puntaje",
+    "valor_a": "1.0 (pureza del cuartil superior 1.0)",
+    "valor_b": "0.49–0.56",
+    "direccion": "a mejor que b",
+    "ubicacion": "§7 (párrafos 1 y 3)",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m8",
+    "eje_b": "sueño",
+    "confusores": [
+     "medida offline"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "El 0.004 se reporta para ponderación por supervivencia con o sin retorno lambda exacto.",
+    "mecanismo_declarado": "«promises outbid realized successes»: el sueño que sí alcanza la meta tiene su recompensa y bootstrap suprimidos (§7).",
+    "a": "rehearsal_realized_first",
+    "b": "rehearsal_survival_weighted",
+    "mecanismo": [
+     "sin_dimension: regla de puntuación del filtro (realized-first frente a ponderación por supervivencia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Calibrador offline de selección en tareas de horizonte largo",
+    "resultado_tipo": "otro",
+    "metrica": "AUC de selección",
+    "valor_a": "1.0",
+    "valor_b": "0.004",
+    "direccion": "a mejor que b",
+    "ubicacion": "§7 (párrafos 2 y 3)",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "nijjer2026dreamrehearsal_m9",
+    "eje_b": "sueño",
+    "confusores": [
+     "no se da el valor del puntaje ingenuo, solo la razón 1.75×"
+    ],
+    "control_descrito": "sí",
+    "solo_figura": false,
+    "nota": "Se omite el valor derivado (3,500 updates) por no estar impreso.",
+    "mecanismo_declarado": "Ver m6.",
+    "a": "rehearsal_realized_first",
+    "b": "rehearsal_naive_score",
+    "mecanismo": [
+     "sin_dimension: regla de puntuación del filtro (realized-first frente a puntaje ingenuo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "mixto",
+     "observacion": "imagen"
+    },
+    "tarea": "Árbitro de recuperación (recovery referee): re-enseñanza con modelo congelado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Updates hasta la recuperación",
+    "valor_a": "2,000 updates",
+    "valor_b": "no reportado en cifra (1.75× más lento según el texto)",
+    "direccion": "a mejor que b",
+    "ubicacion": "§7 (párrafo 3)",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: sin comparaciones de bits (el paper no manipula el latente); las condiciones solo describen el diseño. Los bits 1–5 son ? porque solo se dice 'DreamerV3 reference, RSSM' sin describir el latente. Nivel: el sueño de ensayo es imaginación con modelo del mundo para recordar (replay_generado); DreamerV3 ya incluye una imaginación base que entrena el actor, por eso todas las variantes tienen D0 = sí y el ensayo se codifica como D0[ensayo_graduado]. Sin control igualado en cadenas de ocho tareas (Tabla 3): afirmación sin contraste, no registrada. Los resultados del paper son todos n=3 semillas en MiniGrid."
+}
