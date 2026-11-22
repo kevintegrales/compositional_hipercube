@@ -1,0 +1,500 @@
+{
+ "paper_id": "marinari2026dreaming",
+ "titulo": "Dreaming improves memorization in a Hopfield model with bounded synaptic strength",
+ "enlace": "https://arxiv.org/abs/2603.09384",
+ "version_leida": "v1 (10 Mar 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "marinari2026dreaming_hopfield",
+   "descripcion": "Red de Hopfield de N neuronas binarias ±1 con J_ij por aprendizaje Hebbiano (con o sin recorte) y sueño anti-Hebbiano de puntos fijos; el locus es la configuración de neuronas, que converge a un atractor (Ec. 1, Alg. 1)",
+   "locus": "estado",
+   "bits": "?0001?",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "K=2 por unidad con neuronas ±1 por construcción; el paper no usa el número de unidades ni el recorte A como límite de información del locus (A acota los pesos, no el estado). No hay evidencia para decidir.",
+    "2": "Se codifica 0 por la forma de entrega (vector ±1 con métrica); con K=2 one-hot y vector no se distinguen.",
+    "3": "na: no hay pérdida; el aprendizaje es una regla local Hebbiana/anti-Hebbiana (Ec. 2 y 3).",
+    "4": "na: la dinámica es determinista (Ec. 1); el sueño solo varía por la configuración inicial aleatoria.",
+    "5": "Converge a un atractor (punto fijo) que sustituye al estado: criterio de la rúbrica para 1.",
+    "6": "El bucle 'while at least one s_i changed' detecta un punto fijo por igualdad exacta de estados, pero es un criterio de parada y no una operación del algoritmo sobre identidad de códigos; no se decide."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Configuraciones iniciales aleatorias s_i ~ Unif({-1,+1}) que la propia red relaja hasta un punto fijo espontáneo (atractor espurio) (Alg. 1, líneas 11-14).",
+   "sueño": "El punto fijo s* alcanzado; se debilita con J_ij ← J_ij − s*_i s*_j / (τd √N) (Ec. 3).",
+   "aprendiz": [
+    "matriz de acoplamientos J_ij (regla local anti-Hebbiana, con recorte opcional |J_ij| ≤ A)"
+   ],
+   "vigilia": "Aprendizaje Hebbiano de patrones aleatorios guardados ξ^μ: J_ij ← J_ij + ξ_i ξ_j /(τl √N), repetido L veces con μ al azar (Ec. 2, Alg. 1); los patrones son un conjunto fijo y se repiten, no llegan en flujo.",
+   "ciclo": "T ciclos de L pasos de aprendizaje seguidos de D pasos de sueño (Alg. 1); casos límite: Hebb (T=1, L=P, D=0), dreaming (T=1, L=P), daydreaming (L=D=1, τl=τd) (Sec. II)."
+  },
+  "variantes": [
+   {
+    "id": "marinari2026dreaming_hebb_std",
+    "descripcion": "Hopfield, regla de Hebb estándar (T=1, L=P, D=0, τl=1), sin recorte",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "marinari2026dreaming_dream_std",
+    "descripcion": "Hopfield sin recorte, un ciclo: Hebb (L=P) seguido de D>0 pasos de sueño (T=1, τl=1, τd=100)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D > 0 pasos de sueño por ciclo; τl = 1, τd = 100 (D óptimo según α, Fig. 2); cada paso es un punto fijo desde configuración aleatoria",
+       "frecuencia": "un ciclo (T = 1): primero L = P pasos de aprendizaje, luego D de sueño"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   },
+   {
+    "id": "marinari2026dreaming_hebb_clip",
+    "descripcion": "Hebb con recorte sináptico |J_ij| ≤ A = 0.4 (T=1, L=P, D=0, τl=1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "marinari2026dreaming_dream_clip",
+    "descripcion": "Hebb recortado + D>0 pasos de sueño (T=1, L=P, τl=1, τd=100, A=0.4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D > 0 pasos de sueño por ciclo; τl = 1, τd = 100 (D óptimo según α, Fig. 2); cada paso es un punto fijo desde configuración aleatoria",
+       "frecuencia": "un ciclo (T = 1): primero L = P pasos de aprendizaje, luego D de sueño"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   },
+   {
+    "id": "marinari2026dreaming_alt_std_balanced",
+    "descripcion": "Aprendizaje y sueño alternados sin recorte, balanceados (L/τl ≈ D/τd; N=200, α=0.8, τl=τd=10, L=D)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D = L (balanceado), τd = τl = 10",
+       "frecuencia": "T ciclos alternando L pasos de aprendizaje y D de sueño (Alg. 1)"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   },
+   {
+    "id": "marinari2026dreaming_alt_std_overdream",
+    "descripcion": "Igual que alt_std_balanced pero con D > L (más sueño que aprendizaje)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D > L, τd = τl = 10 (valores exactos solo en figura)",
+       "frecuencia": "T ciclos alternando L pasos de aprendizaje y D de sueño (Alg. 1)"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   },
+   {
+    "id": "marinari2026dreaming_alt_clip_opt",
+    "descripcion": "Alternancia con recorte A=0.4, región óptima (N=200, α=1.2, τl=1, τd=10; L entre 20 y 40, D entre 50 y 120)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "L entre 20 y 40, D entre 50 y 120, τd = 10",
+       "frecuencia": "T ciclos alternando L pasos de aprendizaje y D de sueño (Alg. 1)"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   },
+   {
+    "id": "marinari2026dreaming_alt_clip_overdream",
+    "descripcion": "Alternancia con recorte A=0.4, con sueño excesivo (D grande para L dada; N=200, α=1.2, τl=1, τd=10)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebbiano de puntos fijos",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "dinámica asincrónica desde configuración aleatoria hasta punto fijo (sin tope reportado)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D muy por encima de la región óptima (valores exactos solo en figura), τd = 10",
+       "frecuencia": "T ciclos alternando L pasos de aprendizaje y D de sueño (Alg. 1)"
+      },
+      "dudas": {
+       "D3": "El paper dice que el sueño 'improves memorization' al debilitar atractores espurios (Sec. II, III.B); lo más cercano es recordar (proteger memorias ya aprendidas), pero no es refuerzo de datos antiguos sino borrado de espurios.",
+       "D1": "Configuración inicial s_i ~ Unif({-1,+1}) (Alg. 1, línea 11): ruido puro sin calibrar con estadísticas de los datos; el atractor al que converge sí depende de J (aprendida). Se codifica ruido/libre como el control Noise de Shin; podría leerse como generada (atractores espontáneos de la propia red).",
+       "D6": "El sueño relaja la red hasta un punto fijo y entrena con ese punto fijo; no hay trayectoria que consuma el aprendiz. Se codifica un_paso; H no es un horizonte sino tiempo de relajación."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "marinari2026dreaming_m1",
+    "eje_b": "sueño",
+    "a": "marinari2026dreaming_hebb_clip",
+    "b": "marinari2026dreaming_dream_clip",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield con recorte, α = 0.4, límite N→∞ (ajuste f(N)=ρ∞+c1/N+c2/N²)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "mejor tasa de reconocimiento ρ (fracción de memorias estables dividida por N) extrapolada, ε = 0.02",
+    "valor_a": "ρ∞ = 0.043",
+    "valor_b": "ρ∞ = 0.139",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3(b), pie de figura y texto de Sec. III.B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "D (y L) elegidos como el máximo de ρ para el sueño; el Hebb no tiene ese ajuste"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los atractores espurios se visitan más en el sueño que los atractores de memorias reforzadas, así que el anti-Hebb debilita preferentemente configuraciones no deseadas y conserva las memorias (Sec. II, texto bajo Ec. 3).",
+    "nota": "Mejor ρ sobre D, no un D fijo. Hebb recortado: T=1, L=P, D=0; sueño: mismos parámetros con D>0."
+   },
+   {
+    "id": "marinari2026dreaming_m2",
+    "eje_b": "sueño",
+    "a": "marinari2026dreaming_hebb_clip",
+    "b": "marinari2026dreaming_dream_clip",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield con recorte, α grande (N=200)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recognition rate ρ, límite de α grande",
+    "valor_a": "about 0.05",
+    "valor_b": "about three times more",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. III.B (texto sobre Fig. 2b)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "D (y L) elegidos como el máximo de ρ para el sueño; el Hebb no tiene ese ajuste"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los atractores espurios se visitan más en el sueño que los atractores de memorias reforzadas, así que el anti-Hebb debilita preferentemente configuraciones no deseadas y conserva las memorias (Sec. II, texto bajo Ec. 3).",
+    "nota": "Cifras copiadas del texto: 'a proper amount of dreaming brings ρ from about 0.05 to about three times more in the large α limit'. El valor de b no es un número; no se calcula."
+   },
+   {
+    "id": "marinari2026dreaming_m3",
+    "eje_b": "sueño",
+    "a": "marinari2026dreaming_hebb_std",
+    "b": "marinari2026dreaming_dream_std",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield sin recorte, carga crítica en N→∞ (N entre 100 y 1600)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "carga crítica αc (ε = 0.02)",
+    "valor_a": "αc ≈ 0.138",
+    "valor_b": "αc ≈ 0.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. III.A y III.B (texto sobre Fig. 1 y Fig. 3a)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "D (y L) elegidos como el máximo de ρ para el sueño; el Hebb no tiene ese ajuste"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los atractores espurios se visitan más en el sueño que los atractores de memorias reforzadas, así que el anti-Hebb debilita preferentemente configuraciones no deseadas y conserva las memorias (Sec. II, texto bajo Ec. 3).",
+    "nota": "El paper dice 'around α ≈ 0.8' para la carga crítica del sueño; con ρ perfecto (ε=0) el SI da αc ≈ 0.59 (SI, sección sobre Fig. S1, que cita [10, 11]); la diferencia viene de la definición de recuperación."
+   },
+   {
+    "id": "marinari2026dreaming_m4",
+    "eje_b": "vigilia",
+    "a": "marinari2026dreaming_dream_std",
+    "b": "marinari2026dreaming_dream_clip",
+    "mecanismo": [
+     "sin_dimension: recorte sináptico |J_ij| ≤ A aplicado a aprendizaje y sueño"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield con sueño, pico de ρ frente a α",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "máximo de ρ sobre D",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3(a); texto Sec. III.B ('not as high as the one seen in the unclipped case')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el recorte actúa en la vigilia (aprendizaje) y en el sueño a la vez",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El recorte elimina el olvido catastrófico (Sec. III.B, Fig. 3a).",
+    "nota": "El texto da la dirección sin cifras: sin recorte el pico es mayor, pero con recorte desaparece la caída a cero para α > 0.3. Fila de eje vigilia: el recorte es una restricción del aprendizaje, no una dimensión del sueño."
+   },
+   {
+    "id": "marinari2026dreaming_m5",
+    "eje_b": "sueño",
+    "a": "marinari2026dreaming_alt_std_balanced",
+    "b": "marinari2026dreaming_alt_std_overdream",
+    "mecanismo": [
+     "D8: dosis D = L → D > L"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield sin recorte, N = 200, α = 0.8, τl = τd = 10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ρ promediado sobre los últimos 50 puntos de ρ(t)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (paneles a y b); texto Sec. III.C",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Soñar demasiado destruye los patrones (Sec. III.C: 'dreaming too much destroys the patterns').",
+    "nota": "Serie de dosis, no arista. El texto dice que para D > L el modelo no recupera memorias; sin cifras."
+   },
+   {
+    "id": "marinari2026dreaming_m6",
+    "eje_b": "sueño",
+    "a": "marinari2026dreaming_alt_clip_opt",
+    "b": "marinari2026dreaming_alt_clip_overdream",
+    "mecanismo": [
+     "D8: dosis D en región óptima → D excesiva"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield con recorte, N = 200, α = 1.2, τl = 1, τd = 10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ρ promediado sobre los últimos 20 puntos de ρ(t)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5; texto Sec. III.C",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Como sin recorte, soñar demasiado destruye todas las memorias, pero la región donde se recuperan es mucho más amplia (Sec. III.C).",
+    "nota": "Serie de dosis, no arista. Región óptima según el texto: L entre 20 y 40, D entre 50 y 120; fuera de ella 'still performs very well' pero la comparación numérica solo está en el mapa de calor."
+   }
+  ]
+ },
+ "notas_generales": "Frontera: el sueño parte solo de ruido uniforme (como SRC), pero el atractor visitado depende de lo aprendido y se desaprende (anti-Hebb), de modo que no hay datos generados que entrenen con un objetivo; la 'vigilia' repite patrones guardados, no datos externos nuevos. Tarea A: sin comparación de bits; el paper compara solo con/sin sueño, con/sin recorte y dosis. Recorte A (Fig. S4) y τd (Fig. S3) son barridos con valores solo en figura; no registrados como filas. El paper no equipara el número de actualizaciones al sumar sueño; D se elige como el óptimo."
+}
