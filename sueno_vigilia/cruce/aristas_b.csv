@@ -1,10 +1,44 @@
 arista,dimension,nombre,x,y,estado,n_contrastes,n_limpios,n_solo_figura,a_favor_x,a_favor_y,empate_o_mixto,papers
-D0: ? — sí,D0,Hay sueño,?,sí,dudosa,1,0,0,0,1,0,behrouz2026llmsleep
-D0: no — sí,D0,Hay sueño,no,sí,dudosa,21,0,12,2,16,3,bazhenov2026src;behrouz2026llmsleep;bornschein2015rws;ellis2021dreamcoder;hafner2020dreamerv1;shin2017dgr
-D1: generada — real_guardada,D1,Fuente,generada,real_guardada,dudosa,3,0,3,0,0,3,shin2017dgr
+D0: ? — no,D0,Hay sueño,?,no,dudosa,3,0,0,0,0,3,sleephomeo2026
+D0: ? — sí,D0,Hay sueño,?,sí,dudosa,3,0,0,0,3,0,behrouz2026llmsleep;hamrick2021planning
+D0: no — sí,D0,Hay sueño,no,sí,revisada,301,19,95,27,242,32,abbas2020selective;atkinson2018pseudo;bazhenov2026src;behrouz2026llmsleep;bornschein2015rws;buckman2018steve;capone2022dream;caselles2018continual;caselles2019strigger;clavera2020maac;daniels2022wakesleep;deperrois2022dreaming;dream2learn2026;ellis2021dreamcoder;ellis2023codeit;fachechi2019dream;feinberg2018mve;franceschelli2024dream;golden2022sleep;hafner2020dreamerv1;hewitt2020mws;jafferjee2020hallucinating;janner2019mbpo;jayasinghe2026robots;jones2023shapecoder;ketz2019world;krishnan2024unsup;kubo2025eqprop;le2019rws;lee2026sleep;lesort2019genmodels;li2026dreamersac;lin2025sleeptime;liu2024teach;llmdream2026;lu2023synther;lu2026memdream;marinari2026dreaming;nijjer2026dreamrehearsal;palenicek2022revisitingmve;pan2019hillclimb;peng2018deepdynaq;ramapuram2019gai;robinson2022sleep;sekar2020plan2explore;seslr2025;shin2017dgr;shinde2026scm;sleephomeo2026;sorrenti2023wscl;sun2019lamol;tadros2022src;thiele2017spikingws;trappe2026phasor;tziafas2024lrll;vandeven2018rtf;vandeven2020bir;weber2017i2a;wu2018memoryreplaygan;zhang2022genGap;zhao2024ssr
+D1: ? — generada,D1,Fuente,?,generada,dudosa,1,0,1,1,0,0,ding2026dynaweb
+D1: ? — mezcla,D1,Fuente,?,mezcla,dudosa,1,0,1,0,1,0,clavera2020maac
+D1: generada — mezcla,D1,Fuente,generada,mezcla,dudosa,7,0,0,0,4,3,jones2021plad;lu2023synther;spens2025offline
+D1: generada — real_guardada,D1,Fuente,generada,real_guardada,revisada,42,7,6,14,18,10,atkinson2018pseudo;franceschelli2024dream;jones2021plad;lesort2019genmodels;nijjer2026dreamrehearsal;shin2017dgr;spens2025offline;sun2019lamol;trappe2026phasor;zhao2024ssr
 D1: generada — ruido,D1,Fuente,generada,ruido,dudosa,2,0,2,2,0,0,shin2017dgr
+D1: mezcla — real_guardada,D1,Fuente,mezcla,real_guardada,dudosa,11,0,1,6,0,5,daniels2022wakesleep;jones2021plad;spens2025offline;zhao2024ssr
 D1: na — ruido,D1,Fuente,na,ruido,dudosa,2,0,2,0,0,2,shin2017dgr
+D2: ? — anclado_real,D2,Ancla,?,anclado_real,dudosa,1,0,1,0,1,0,kaiser2020simple
+D2: ? — mezcla,D2,Ancla,?,mezcla,dudosa,3,0,0,3,0,0,jones2021plad
+D2: anclado_real — condicionado,D2,Ancla,anclado_real,condicionado,revisada,1,1,0,0,0,1,zhao2024ssr
+D2: anclado_real — libre,D2,Ancla,anclado_real,libre,revisada,6,1,3,4,2,0,franceschelli2024dream;jones2021plad;pan2019hillclimb
+D2: anclado_real — mezcla,D2,Ancla,anclado_real,mezcla,revisada,4,4,2,3,0,1,deperrois2022dreaming
+D2: anclado_real — na,D2,Ancla,anclado_real,na,dudosa,4,0,0,2,2,0,jones2021plad;nijjer2026dreamrehearsal
+D2: condicionado — libre,D2,Ancla,condicionado,libre,dudosa,8,0,2,7,0,1,sun2019lamol;vandeven2020bir
+D2: condicionado — mezcla,D2,Ancla,condicionado,mezcla,dudosa,2,0,0,0,1,1,spens2025offline
+D2: condicionado — na,D2,Ancla,condicionado,na,dudosa,3,0,0,2,1,0,spens2025offline
+D2: libre — mezcla,D2,Ancla,libre,mezcla,revisada,1,1,1,0,0,1,deperrois2022dreaming
+D2: libre — na,D2,Ancla,libre,na,dudosa,8,0,1,2,2,4,daniels2022wakesleep;franceschelli2024dream;jones2021plad
+D2: mezcla — na,D2,Ancla,mezcla,na,dudosa,2,0,0,1,0,1,spens2025offline
+D4: ? — busqueda_verificada,D4,Señal,?,busqueda_verificada,dudosa,2,0,0,2,0,0,ellis2023codeit
+D4: ? — causa_conocida,D4,Señal,?,causa_conocida,dudosa,5,0,0,4,0,1,jones2021plad;spens2025offline
+D4: ? — etiqueta_real,D4,Señal,?,etiqueta_real,dudosa,2,0,0,1,0,1,spens2025offline
+D4: ? — maestro,D4,Señal,?,maestro,dudosa,8,0,0,3,3,2,jones2021plad;wu2018memoryreplaygan
+D4: autosupervisada — causa_conocida,D4,Señal,autosupervisada,causa_conocida,dudosa,1,0,1,1,0,0,zhang2022genGap
+D4: causa_conocida — etiqueta_real,D4,Señal,causa_conocida,etiqueta_real,dudosa,2,0,0,1,1,0,spens2025offline
+D4: causa_conocida — maestro,D4,Señal,causa_conocida,maestro,dudosa,6,0,0,2,4,0,jones2021plad
+D4: critico — etiqueta_real,D4,Señal,critico,etiqueta_real,dudosa,1,0,1,1,0,0,franceschelli2024dream
+D4: critico — recompensa_tarea,D4,Señal,critico,recompensa_tarea,dudosa,1,0,0,1,0,0,nijjer2026dreamrehearsal
+D4: etiqueta_real — maestro,D4,Señal,etiqueta_real,maestro,dudosa,1,0,1,0,1,0,zhao2024ssr
 D5: ? — expande,D5,Reestructuración,?,expande,dudosa,1,0,0,0,1,0,behrouz2026llmsleep
-D5: expande — no,D5,Reestructuración,expande,no,dudosa,3,0,1,3,0,0,behrouz2026llmsleep
-D5: no — refactoriza,D5,Reestructuración,no,refactoriza,dudosa,2,0,1,0,2,0,ellis2021dreamcoder
-D6.cierre: truncado — valor_aprendido,D6.cierre,Cierre,truncado,valor_aprendido,dudosa,2,0,2,0,2,0,hafner2020dreamerv1
+D5: expande — no,D5,Reestructuración,expande,no,dudosa,5,0,1,3,2,0,behrouz2026llmsleep;dream2learn2026
+D5: no — poda,D5,Reestructuración,no,poda,dudosa,2,0,0,0,1,1,shinde2026scm
+D5: no — refactoriza,D5,Reestructuración,no,refactoriza,dudosa,3,0,1,0,3,0,ellis2021dreamcoder;jones2023shapecoder
+D6.cierre: truncado — valor_aprendido,D6.cierre,Cierre,truncado,valor_aprendido,dudosa,4,0,4,2,2,0,hafner2020dreamerv1;weber2017i2a
+D6.longitud: ? — ?,D6.longitud,Longitud,?,?,dudosa,3,0,0,1,1,2,wong2026probdream
+D6.longitud: ? — secuencia,D6.longitud,Longitud,?,secuencia,dudosa,1,0,1,0,1,0,franceschelli2024dream
+D6.longitud: secuencia — un_paso,D6.longitud,Longitud,secuencia,un_paso,dudosa,16,0,4,15,1,0,hamrick2021planning;jafferjee2020hallucinating;nijjer2026dreamrehearsal;sekar2020plan2explore
+D7: ? — ninguna,D7,Curación,?,ninguna,dudosa,1,0,0,1,0,0,wong2026probdream
+D7: filtro — filtro,D7,Curación,filtro,filtro,dudosa,1,0,0,1,1,0,lu2026memdream
+D7: filtro — ninguna,D7,Curación,filtro,ninguna,revisada,33,2,10,26,3,4,abbas2020selective;chen2025dreamgym;ellis2023codeit;guzel2025imagined;kidambi2020morel;nijjer2026dreamrehearsal;pan2020m2ac;spens2025offline;wong2026probdream;zhao2024ssr
