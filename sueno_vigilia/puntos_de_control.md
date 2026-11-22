@@ -55,3 +55,12 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
 - Los textos de Dyna (Sutton 1990), Hinton et al. 1995, Dayan et al. 1995, Mattar y Daw 2018 y Hopfield
   1983 no son accesibles desde el entorno.
 - `serricchio2024daydream` es frontera porque su «sueño» no es una fase separada.
+
+---
+
+## Notas de la Fase 2 (en curso)
+
+- `ellis2023codeit` (CodeIt, arXiv 2402.04858) tiene como primer autor a **Butt et al.**, no a Ellis. Se conserva
+  el id para no romper referencias; el informe lo cita por sus autores reales.
+- Casos frontera nuevos: `fachechi2019dream` (el «sueño» es una fórmula analítica sobre la matriz de pesos, sin
+  datos soñados) y `guzel2025imagined` (sin vigilia que aprenda). El grafo y el mapa tendrán un filtro por nivel.
