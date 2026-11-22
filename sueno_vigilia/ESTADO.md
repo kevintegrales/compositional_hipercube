@@ -22,7 +22,7 @@ persona u otro modelo continúe el trabajo sin el historial de la conversación.
 | 2 · Extracción | cerrada: 101 JSON validados | `extraccion/<paper_id>.json`; validar con `validar.py` |
 | 3 · Cruce y grafos | cerrada | `cruce/` (B) y `cruce/hipercubo_union/` (A); grafos `cruce/grafo.html` y `../hipercubo/grafo.html` |
 | 5 · Verificación | cerrada | `verificacion/` (`auto.csv`, `verificacion_sv.csv`) |
-| **4 · Fichas** | **pendiente** | ver abajo |
+| 4 · Fichas | cerrada (script) | `fichas/` (`generar_fichas.py`) |
 | **6 · Informe y resumen** | **pendiente** | ver abajo |
 
 ## Cómo reconstruir todo (determinista, sin LLM)
@@ -55,7 +55,7 @@ original. El grafo de la Tarea A en `hipercubo/grafo.html` es la versión unida 
     generador, qué se elige soñar, estimador del valor, corrección o penalización de lo soñado, regla
     sináptica, espacio del replay y tipo de etiqueta.
 - **Tarea A:** la unión tiene 152 papers; vértices firmes de 14 a 17, aristas limpias siguen en 5. El SV agrega
-  los vértices `000011` y `001111` (identidad exacta: DreamCoder, MWS, CodeIt, ShapeCoder). MWS frente a RWS es
+  los vértices `000011` y `001111` (identidad exacta; firmes por DreamCoder, CodeIt y ShapeCoder; MWS solo vía «?»). MWS frente a RWS es
   la primera comparación que puede caer en una arista de la pieza 6: es dudosa y `sugerido` (apoya H-A1 sin
   establecerla).
 

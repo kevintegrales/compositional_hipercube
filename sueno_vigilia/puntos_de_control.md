@@ -124,7 +124,7 @@ alfabético, y la orientación se toma de las variantes.
 - La unión tiene 152 papers y 523 comparaciones. Los vértices firmes pasan de 14 a 17 y las aristas limpias
   siguen en 5. El corpus SV solo aporta 1 arista revisada y 12 dudosas.
 - Los 3 vértices nuevos con evidencia firme vienen del corpus SV: `000011` y `001111` (los dos con
-  identidad exacta: DreamCoder, MWS, CodeIt, ShapeCoder) y `011100`.
+  identidad exacta; evidencia firme de DreamCoder, CodeIt y ShapeCoder; MWS solo vía su «?») y `011100`.
 - **Pieza 6:** MWS frente a RWS (`?01111` frente a `?01110`) es la primera comparación que puede caer en una
   arista de identidad exacta. Es dudosa por el `?` del bit 1 y tiene certeza «sugerido». Apoya H-A1 sin
   establecerla.
@@ -153,3 +153,12 @@ Hecha con **2 subagentes** (decisión del usuario: menos subagentes) más un scr
 
 **Límite.** El criterio se revisó solo en las filas `establecido`. Las `sugerido` conservan la lectura del
 extractor; para ellas solo se verificaron las cifras.
+
+---
+
+## Fase 4 · Fichas (cerrada)
+
+Generadas **por script** (`fichas/generar_fichas.py`), sin subagentes, desde el cruce verificado: una ficha
+por dimensión (D0–D8 y fidelidad), una de contexto, una de cambios sin dimensión (candidatos, **conjetura**) y
+una de la Tarea A. Correcciones: el cruce ya no forma un arco cuando el valor no cambia tras normalizar
+(«filtro — filtro»), y la ficha A lista solo papers con evidencia firme por vértice.

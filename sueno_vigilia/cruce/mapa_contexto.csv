@@ -313,12 +313,6 @@ D6.cierre: truncado — valor_aprendido,horizonte,?,2,0,2,2,2,0,0
 D6.cierre: truncado — valor_aprendido,horizonte,largo,1,0,1,1,0,1,0
 D6.cierre: truncado — valor_aprendido,horizonte,mixto,1,0,1,1,0,1,0
 D6.cierre: truncado — valor_aprendido,observacion,imagen,4,0,4,4,2,2,0
-D6.longitud: ? — ?,dominio,rl,3,0,3,0,1,1,2
-D6.longitud: ? — ?,presupuesto,?,3,0,3,0,1,1,2
-D6.longitud: ? — ?,no_estacionario,no,3,0,3,0,1,1,2
-D6.longitud: ? — ?,estocastico,sí,3,0,3,0,1,1,2
-D6.longitud: ? — ?,horizonte,?,3,0,3,0,1,1,2
-D6.longitud: ? — ?,observacion,estado,3,0,3,0,1,1,2
 D6.longitud: ? — secuencia,dominio,rl,1,0,1,1,0,1,0
 D6.longitud: ? — secuencia,presupuesto,restringido,1,0,1,1,0,1,0
 D6.longitud: ? — secuencia,no_estacionario,no,1,0,1,1,0,1,0
@@ -345,12 +339,6 @@ D7: ? — ninguna,no_estacionario,no,1,0,1,0,1,0,0
 D7: ? — ninguna,estocastico,sí,1,0,1,0,1,0,0
 D7: ? — ninguna,horizonte,?,1,0,1,0,1,0,0
 D7: ? — ninguna,observacion,estado,1,0,1,0,1,0,0
-D7: filtro — filtro,dominio,lenguaje,1,0,1,0,1,1,0
-D7: filtro — filtro,presupuesto,?,1,0,1,0,1,1,0
-D7: filtro — filtro,no_estacionario,?,1,0,1,0,1,1,0
-D7: filtro — filtro,estocastico,?,1,0,1,0,1,1,0
-D7: filtro — filtro,horizonte,largo,1,0,1,0,1,1,0
-D7: filtro — filtro,observacion,texto,1,0,1,0,1,1,0
 D7: filtro — ninguna,dominio,composicional,2,0,2,0,0,2,0
 D7: filtro — ninguna,dominio,lenguaje,8,2,6,1,5,0,3
 D7: filtro — ninguna,dominio,percepcion,2,0,2,0,2,0,0

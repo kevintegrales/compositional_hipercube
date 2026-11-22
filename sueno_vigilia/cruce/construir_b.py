@@ -115,6 +115,9 @@ def construir():
                 va = norm_valor(dim, valor_variante(variantes.get(m.get("a")), dim, sueno) or "")
                 if va == y and va != x:  # el mecanismo venía escrito b → a
                     x, y = y, x
+                if x == y:  # tras normalizar no cambia el valor: no es un arco (se lista como sin dimensión)
+                    sin_dim.append({**base, "cambio": f"sin_dimension: {c[0]} sin cambio de valor tras normalizar ({c[2]} → {c[3]})"})
+                    continue
                 cat.append((dim, sueno, x, y))
             ser = [c for c in cambios if c and c[0] in SERIES]
             raros = [x for x, c in zip(m.get("mecanismo") or [], cambios)

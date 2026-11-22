@@ -38,9 +38,7 @@ D5: expande — no,D5,Reestructuración,expande,no,dudosa,5,0,1,3,2,0,behrouz202
 D5: no — poda,D5,Reestructuración,no,poda,dudosa,2,0,0,0,1,1,shinde2026scm
 D5: no — refactoriza,D5,Reestructuración,no,refactoriza,dudosa,4,0,1,0,4,0,ellis2021dreamcoder;jones2023shapecoder;zhang2026dreamprover
 D6.cierre: truncado — valor_aprendido,D6.cierre,Cierre,truncado,valor_aprendido,dudosa,4,0,4,2,2,0,hafner2020dreamerv1;weber2017i2a
-D6.longitud: ? — ?,D6.longitud,Longitud,?,?,dudosa,3,0,0,1,1,2,wong2026probdream
 D6.longitud: ? — secuencia,D6.longitud,Longitud,?,secuencia,dudosa,1,0,1,0,1,0,franceschelli2024dream
 D6.longitud: secuencia — un_paso,D6.longitud,Longitud,secuencia,un_paso,dudosa,16,0,4,15,1,0,hamrick2021planning;jafferjee2020hallucinating;nijjer2026dreamrehearsal;sekar2020plan2explore
 D7: ? — ninguna,D7,Curación,?,ninguna,dudosa,1,0,0,1,0,0,wong2026probdream
-D7: filtro — filtro,D7,Curación,filtro,filtro,dudosa,1,0,0,1,1,0,lu2026memdream
 D7: filtro — ninguna,D7,Curación,filtro,ninguna,revisada,33,2,10,26,3,4,abbas2020selective;chen2025dreamgym;ellis2023codeit;guzel2025imagined;kidambi2020morel;nijjer2026dreamrehearsal;pan2020m2ac;spens2025offline;wong2026probdream;zhao2024ssr

@@ -65,13 +65,11 @@ D5: no — poda,resultado,rendimiento_final,1,0,1,0,0,0,1
 D5: no — refactoriza,resultado,generalizacion,1,0,1,0,0,1,0
 D5: no — refactoriza,resultado,rendimiento_final,3,0,3,1,0,3,0
 D6.cierre: truncado — valor_aprendido,resultado,rendimiento_final,4,0,4,4,2,2,0
-D6.longitud: ? — ?,resultado,rendimiento_final,3,0,3,0,1,1,2
 D6.longitud: ? — secuencia,resultado,generalizacion,1,0,1,1,0,1,0
 D6.longitud: secuencia — un_paso,resultado,eficiencia,6,0,6,1,6,0,0
 D6.longitud: secuencia — un_paso,resultado,olvido,1,0,1,0,1,0,0
 D6.longitud: secuencia — un_paso,resultado,rendimiento_final,9,0,9,3,8,1,0
 D7: ? — ninguna,resultado,rendimiento_final,1,0,1,0,1,0,0
-D7: filtro — filtro,resultado,rendimiento_final,1,0,1,0,1,1,0
 D7: filtro — ninguna,resultado,eficiencia,1,0,1,0,1,0,0
 D7: filtro — ninguna,resultado,generalizacion,8,0,8,0,7,0,1
 D7: filtro — ninguna,resultado,olvido,2,0,2,0,2,0,0
