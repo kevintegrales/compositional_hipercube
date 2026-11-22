@@ -16,11 +16,11 @@ commit por fase, puntos de control.
 
 Un algoritmo es SV si tiene:
 1. una fase de **vigilia**, que aprende con datos externos (observaciones, tareas, interacción), y
-2. una fase de **sueño**, que entrena algún componente con datos **generados por el propio modelo**, sin pedir
-   datos externos nuevos.
+2. una fase de **sueño**, offline, que entrena algún componente con datos generados por el propio modelo o,
+   si el paper la presenta como sueño, con datos reales guardados que se repiten.
 
-Quedan fuera el experience replay de datos reales (DQN) y los métodos que solo planifican en el momento de
-actuar sin entrenar nada con lo imaginado (MPC puro). Los casos en la frontera se anotan con su motivo.
+La definición operativa completa está en `rubrica_sv.md` (sección 0). Quedan fuera el experience replay sin
+encuadre de sueño (DQN) y los métodos que solo planifican al actuar (MPC puro), salvo como controles. Los casos en la frontera se anotan con su motivo.
 
 ---
 
