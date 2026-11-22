@@ -14,7 +14,7 @@ FASES = {"vigilia", "sueño", "ambas"}
 D0 = {"no", "sí"}
 D1 = {"generada", "real_guardada", "ruido", "mezcla"}
 D2 = {"libre", "condicionado", "anclado_real", "estadistico", "mezcla"}
-D3 = {"percibir", "actuar", "recordar", "incorporar", "generar"}
+D3 = {"percibir", "actuar", "recordar", "incorporar", "generar", "anticipar"}
 D4 = {"causa_conocida", "busqueda_verificada", "critico", "recompensa_tarea", "maestro",
       "autosupervisada", "regla_local"}
 D5 = {"no", "refactoriza", "comprime", "memoriza", "expande", "poda"}

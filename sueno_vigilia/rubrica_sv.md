@@ -121,6 +121,7 @@ D0 y D5 son **del sistema**; D1–D4, D6 y D7 son **de cada sueño**; D8 se regi
 - `recordar`: el sueño sustituye o refuerza datos antiguos para evitar el olvido.
 - `incorporar`: el sueño sirve para fijar conocimiento **nuevo** de la vigilia reciente en memoria de largo plazo.
 - `generar`: el generador se entrena con sus propios sueños (autodestilación).
+- `anticipar`: el sueño prepara para tareas futuras aún no vistas (v2.1).
 
 **D4 · Señal del sueño.** Contra qué se compara lo que el aprendiz produce sobre el sueño.
 - `causa_conocida`: el sueño trae su respuesta exacta porque se conoce lo que lo generó (Helmholtz: el z muestreado).
@@ -289,6 +290,8 @@ Un paper puede aportar solo a la Tarea A (sin `cmo`), solo a la B (sin `comparac
 - **Apagar uno de varios sueños** (Behrouz et al.: quitar solo Dreaming con la consolidación encendida). Se
   codifica como `D0[<nombre del sueño>]: sí → no` en `mecanismo`. El cruce lo trata como arista de D0, porque
   es la presencia de ese sueño, y lo marca con el nombre. No es `sin_dimension`.
+- **D3 `anticipar`** (nuevo valor): el sueño prepara al aprendiz para tareas o situaciones **futuras** que aún no
+  vio (transferencia hacia adelante; dream2learn2026). Se distingue de `recordar` (pasado) e `incorporar` (lo reciente).
 - **Temperatura o ruido de lo soñado** (τ en World Models; perturbaciones del sueño). Es una manipulación de la
   calidad del sueño: va como `fidelidad: <valor a> → <valor b>` (serie), no como `sin_dimension`.
 - **D2 con ruido.** Si D1 = `ruido`, D2 = `estadistico` cuando el ruido se calibra con estadísticas de los
