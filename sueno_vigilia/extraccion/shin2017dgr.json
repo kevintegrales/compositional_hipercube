@@ -2,180 +2,251 @@
  "paper_id": "shin2017dgr",
  "titulo": "Continual Learning with Deep Generative Replay",
  "enlace": "https://arxiv.org/abs/1705.08690",
- "version_leida": "arXiv v3 (12 Dic 2017), NIPS 2017; PDF sin material suplementario",
+ "version_leida": "arXiv v3 (12 dic 2017) y versión NeurIPS 2017 (papers/shin2017dgr_nips.pdf, 10 páginas); ninguna incluye el suplemento",
  "nivel": "replay_generado",
  "condiciones": [
   {
-   "id": "gr_generador_GAN",
-   "descripcion": "Entradas replay x' muestreadas de un generador GAN (WGAN-GP) entrenado sobre datos reales actuales + replay del generador anterior; el solver anterior etiqueta x' (S(x';θ_{i-1})).",
-   "locus": "tokens_imagen (muestra generada que consume el solver)",
+   "id": "shin2017dgr_gr_GAN",
+   "descripcion": "Entradas replay x' muestreadas de un generador WGAN-GP entrenado con datos reales actuales más replay del generador anterior; el solver anterior las etiqueta (Eq. 1).",
+   "locus": "tokens_imagen",
    "bits": "00??00",
    "fase": "sueño",
    "rol_locus": "sueño",
    "dudas": {
-    "3": "la pérdida L del solver/etiqueta del maestro no se especifica en el texto principal (Eq. 1 usa L genérica); el generador usa pérdida WGAN-GP, no CE sobre clases",
-    "4": "un GAN muestrea de una distribución posiblemente multimodal pero la rúbrica no dice cómo codificar generativos implícitos",
-    "1": "vector de píxeles/ruido z continuo, sin cuello de bits declarado",
-    "5": "na: salida continua, no hay proyección a código"
+    "3": "la pérdida L del solver no se especifica (Eq. 1 usa L genérica) y el generador usa WGAN-GP, no CE sobre un conjunto finito; la rúbrica fija bit 3 = 0 para un GAN, pero el solver sí puede usar CE: no decidible",
+    "4": "un GAN muestrea de ruido (rúbrica: bit 4 = 1 por analogía con difusión, con la analogía anotada), pero el texto no dice que la distribución sea multimodal; se deja ?",
+    "1": "na: píxeles y ruido z continuos, sin cuello de bits declarado",
+    "5": "na: la salida es continua, no hay proyección a código"
    }
   }
  ],
  "comparaciones": [],
  "sv": {
   "roles": {
-   "generador": "generador GAN (WGAN-GP) del scholar anterior G_{i-1} (Sec. 3.1, Sec. 4)",
+   "fuente": "generador G_{i-1} (GAN, WGAN-GP) del scholar anterior (Sec. 3.1, Sec. 4); en ER, memoria de datos reales; en Noise, ruido gaussiano",
+   "sueño": "par (x', y') con x' ~ G_{i-1} e y' = S(x'; θ_{i-1}) (Eq. 1, Fig. 1c); ejemplo repetido en ER",
    "aprendiz": [
-    "solver nuevo S_i (clasificador, recordar)",
-    "generador nuevo G_i (generar)"
+    "solver nuevo S_i (D3 recordar)",
+    "generador nuevo G_i (D3 generar); ambos aprenden de la misma mezcla real/replay (Sec. 3.1, Fig. 1b-c)"
    ],
-   "vigilia": "datos reales de la tarea actual (x,y)~D_i entran al solver y al generador nuevos",
-   "ciclo": "secuencia de scholars: por tarea i, G_i y S_i se entrenan con mezcla real/replay a razón r (Eq. 1, Fig. 1); no hay fase de sueño separada de la vigilia, la mezcla va en el mismo lote"
+   "vigilia": "datos reales (x, y) ~ D_i de la tarea actual, que entran al solver y al generador nuevos",
+   "ciclo": "una secuencia de scholars: por tarea i se entrenan G_i y S_i con la mezcla a razón r (Eq. 1, Fig. 1a); no hay fase de sueño separada de la vigilia, el replay va en el mismo lote. El generador anterior y el solver anterior son copias congeladas."
   },
   "variantes": [
    {
     "id": "GR",
-    "descripcion": "Deep generative replay: entradas x' ~ G_{i-1}, etiquetas y'=S(x';θ_{i-1}), mezcladas con datos reales actuales a razón r.",
+    "descripcion": "Deep generative replay: x' ~ G_{i-1} (WGAN-GP), y' = S(x'; θ_{i-1}), mezclados con datos reales de la tarea actual a razón r (Eq. 1, Sec. 3.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador WGAN-GP imperfecto; sin FID ni medida numérica (Sec. 4, Sec. 5, Fig. 4 y 7 solo muestras)",
     "sueños": [
      {
       "nombre": "replay generativo",
-      "D0": "sí",
-      "D1": "libre",
-      "D2": [
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
        "recordar",
        "generar"
       ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "un_paso",
-      "D6": "razón r de datos reales en la mezcla (Eq. 1, Sec. 3.1: 'depende de la importancia deseada de la tarea nueva'); valor numérico no reportado en el texto principal",
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mezcla de pérdida r·E_real + (1−r)·E_replay (Eq. 1, Sec. 3.1); r «depende de la importancia deseada de la tarea nueva»; valor no reportado",
+       "frecuencia": "un scholar nuevo por tarea i; el replay va mezclado en cada lote de entrenamiento del solver y del generador (Sec. 3.1, Fig. 1)"
+      },
       "dudas": {
-       "D1": "GAN no condicionado según el texto (genera x', no pares); Fig. 7 muestra clases balanceadas pero no dice que se condicione a la clase; libre vs condicionado no decidible con certeza",
-       "D6": "r sin valor; solo se sabe que se mezclan real y replay y que el generador usa la misma mezcla (Sec. 3.1)"
+       "D2": "el texto dice que el generador produce entradas x' y que el solver anterior las etiqueta (Sec. 3.1); no dice que el GAN se condicione a la clase (Fig. 7 muestra clases equilibradas): libre, con duda frente a condicionado",
+       "D4": "el solver usa la respuesta del solver anterior como etiqueta (Eq. 1) = maestro; el generador nuevo aprende de la mezcla real+replay con WGAN-GP, lo que podría leerse como autosupervisada; se codifica maestro por la tabla de calibración de la rúbrica"
       }
      }
     ]
    },
    {
     "id": "None",
-    "descripcion": "Solver entrenado de forma ingenua solo con la tarea actual.",
+    "descripcion": "Solver entrenado de forma ingenua solo con la tarea actual (Sec. 4, «naively trained»).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "Solver1",
+    "descripcion": "Primer solver de la cadena de la Tabla 1: aprende solo de datos reales (Sec. 3.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "GR_cadena",
+    "descripcion": "Solvers 2 a 5 de la Tabla 1: aprenden de los scholars anteriores sin datos reales (Sec. 3.2, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador WGAN-GP imperfecto, error acumulado en 4 generaciones sin medida numérica",
     "sueños": [
      {
-      "nombre": "ninguno",
-      "D0": "no",
-      "D1": "na",
-      "D2": [
-       "na"
+      "nombre": "replay generativo en cadena",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
       ],
-      "D3": "na",
-      "D4": "na",
-      "D5": "na",
-      "D6": "na",
-      "dudas": {}
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "solvers 2-5 sin datos reales (Tabla 1: «subsequent solvers learned from previous scholar networks»); valor de r no reportado",
+       "frecuencia": "un scholar nuevo por generación, 4 generaciones (Tabla 1)"
+      },
+      "dudas": {
+       "D2": "igual que GR",
+       "D4": "el solver usa la respuesta del solver anterior como etiqueta (Eq. 1) = maestro; el generador nuevo aprende de la mezcla real+replay con WGAN-GP, lo que podría leerse como autosupervisada; se codifica maestro por la tabla de calibración de la rúbrica"
+      }
      }
     ]
    },
    {
     "id": "Noise",
-    "descripcion": "Entradas replay = ruido gaussiano, etiquetadas con las respuestas del solver anterior (Sec. 4.1, Fig. 2; Sec. 4.3).",
+    "descripcion": "Replay con ruido gaussiano como x', etiquetado con las respuestas del solver anterior (Sec. 4 «Noise»; Sec. 4.1; Sec. 4.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "nula: las entradas «do not resemble the real distribution at all» (Sec. 4, p. 5)",
     "sueños": [
      {
       "nombre": "ruido etiquetado",
-      "D0": "?",
-      "D1": "libre",
-      "D2": [
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
        "recordar"
       ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "un_paso",
-      "D6": "?",
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón r no reportada; valor no reportado",
+       "frecuencia": "un scholar nuevo por tarea i; el replay va mezclado en cada lote de entrenamiento del solver y del generador (Sec. 3.1, Fig. 1)"
+      },
       "dudas": {
-       "D0": "el ruido gaussiano no sale de un modelo aprendido de los datos; ¿cuenta como sueño? la rúbrica solo excluye aumentos fijos y datos reales",
-       "D6": "razón no reportada"
+       "D2": "el ruido gaussiano no parte de ningún dato real ni de estadísticas de los datos; se usa libre por no haber valor más cercano (estadistico exige estadísticas agregadas)",
+       "D4": "etiqueta = respuesta del solver anterior (Sec. 4.1)"
       }
      }
     ]
    },
    {
     "id": "ER",
-    "descripcion": "Exact replay: datos reales pasados con la respuesta del solver anterior como etiqueta; cota superior si el generador fuese perfecto (Sec. 4).",
+    "descripcion": "Exact replay: datos reales pasados guardados, con la respuesta del solver anterior como etiqueta; cota superior si el generador fuese perfecto (Sec. 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "perfecta por construcción: datos reales (cota superior, Sec. 4, p. 4)",
     "sueños": [
      {
       "nombre": "replay exacto de datos reales",
-      "D0": "no",
-      "D1": "na",
-      "D2": [
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
        "recordar"
       ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "na",
-      "D6": "razón r de real actual vs real pasado (no reportada)",
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón r no reportada; valor no reportado",
+       "frecuencia": "mezcla en cada lote, por tarea (Sec. 4)"
+      },
       "dudas": {
-       "D0": "por la rúbrica (Sec. 0, rehearsal con buffer real) no es sueño, aunque aquí es el control que aísla la calidad del generador; D1 sin valor posible para 'real guardado'"
+       "D1": "entra como control dentro de un paper SV (Sec. 0 de la rúbrica v2); Shin et al. no lo llaman sueño"
       }
      }
     ]
    },
    {
     "id": "LwF",
-    "descripcion": "Learning without Forgetting: entradas de la tarea actual con respuestas de la red anterior; cabezas por tarea.",
-    "sueños": [
-     {
-      "nombre": "ninguno",
-      "D0": "no",
-      "D1": "na",
-      "D2": [
-       "na"
-      ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "na",
-      "D6": "na",
-      "dudas": {
-       "D3": "hay destilación con maestro pero sobre datos reales actuales, no sueño; D0=no"
-      }
-     }
-    ]
+    "descripcion": "Learning without Forgetting: entradas de la tarea actual con las respuestas de la red anterior; cabezas por tarea (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
    },
    {
     "id": "LwF-GR",
-    "descripcion": "LwF más entradas generadas de la tarea anterior para mantener las respuestas viejas (Sec. 4.2, Fig. 5).",
+    "descripcion": "LwF más entradas generadas específicas de la tarea anterior para mantener las respuestas viejas (Sec. 4.2, Fig. 5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador WGAN-GP imperfecto",
     "sueños": [
      {
       "nombre": "replay generativo por tarea",
-      "D0": "sí",
-      "D1": "libre",
-      "D2": [
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
        "recordar"
       ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "un_paso",
-      "D6": "no reportada",
-      "dudas": {
-       "D1": "generadores específicos por tarea; condicionamiento no detallado"
-      }
-     }
-    ]
-   },
-   {
-    "id": "Solver5_cadena",
-    "descripcion": "Quinto solver de una cadena de scholars entrenados desde cero solo con replay del scholar anterior (Sec. 3.2, Tabla 1).",
-    "sueños": [
-     {
-      "nombre": "replay generativo",
-      "D0": "sí",
-      "D1": "libre",
-      "D2": [
-       "recordar"
+      "D4": [
+       "maestro"
       ],
-      "D3": "maestro",
-      "D4": "no",
-      "D5": "un_paso",
-      "D6": "sin datos reales en solvers 2-5 (el texto: aprenden 'from previous scholar networks'); razón no explicitada",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada; valor no reportado",
+       "frecuencia": "por tarea, en el ajuste fino de LwF (Sec. 4.2)"
+      },
       "dudas": {
-       "D6": "inferido de Tabla 1 caption; no hay la cifra r"
+       "D2": "entradas «task-specific generated» (Sec. 4.2): se condicionan a la tarea; sin más detalle"
       }
      }
     ]
@@ -184,41 +255,46 @@
   "cmo": [
    {
     "id": "shin2017dgr_m1",
+    "eje_b": "sueño",
     "a": "Solver1",
-    "b": "Solver5_cadena",
+    "b": "GR_cadena",
     "mecanismo": [
-     "D0: no → sí",
-     "D6: datos reales → solo replay (inferido)"
+     "D0: no → sí"
     ],
     "contexto": {
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST (clasificación completa)",
+    "tarea": "MNIST, clasificación completa",
     "resultado_tipo": "rendimiento_final",
     "metrica": "precisión de test (%)",
-    "valor_a": "98.81% (Solver1, datos reales)",
-    "valor_b": "98.56% (Solver5, vía scholars encadenados)",
+    "valor_a": "98.81%",
+    "valor_b": "98.56%",
     "direccion": "a ≈ b",
     "ubicacion": "Tabla 1, Sec. 3.2",
     "solo_figura": false,
     "tipo": "ablacion_multiple",
     "confusores": [
-     "cambia también el origen total de datos y no es una ablación del mismo algoritmo con sueño apagado; sin réplicas ni intervalos",
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "Solver1 aprende de datos reales y el solver 5 solo de scholars anteriores: cambia toda la fuente de datos, no solo el sueño",
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "una sola corrida, sin intervalos"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3 / Sec. 4: mezclar entradas generadas del generador anterior con las respuestas del solver anterior representa las tareas viejas (la actuación es equivalente al entrenamiento conjunto si el generador recupera la distribución de entrada).",
-    "nota": "único valor numérico del paper; descenso de 0.25 pt sobre 4 generaciones"
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
+    "nota": "descenso de 0.25 puntos tras 4 generaciones (98.81, 98.64, 98.58, 98.53, 98.56); el paper concluye que el scholar «transfers knowledge without losing information» (Sec. 3.2). Única fila con cifras."
    },
    {
     "id": "shin2017dgr_m2",
-    "a": "GR",
-    "b": "None",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "GR",
     "mecanismo": [
      "D0: no → sí"
     ],
@@ -226,96 +302,143 @@
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST con permutación de píxeles por tarea (tareas independientes)",
+    "tarea": "MNIST con permutación de píxeles por tarea",
     "resultado_tipo": "olvido",
-    "metrica": "precisión media en tareas aprendidas",
+    "metrica": "precisión de test en tareas aprendidas",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "a mejor que b",
-    "ubicacion": "Fig. 2(a)(b); texto Sec. 4.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2(a)(b); texto Sec. 4.1",
     "solo_figura": true,
     "tipo": "ablacion_multiple",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario",
-     "GR añade entrenamiento del generador y más muestras por paso"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "GR añade el entrenamiento de un generador"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3 / Sec. 4: mezclar entradas generadas del generador anterior con las respuestas del solver anterior representa las tareas viejas (la actuación es equivalente al entrenamiento conjunto si el generador recupera la distribución de entrada).",
-    "nota": ""
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
+    "nota": "n de tareas no legible en el texto"
    },
    {
     "id": "shin2017dgr_m3",
-    "a": "GR",
-    "b": "Noise",
+    "eje_b": "sueño",
+    "a": "Noise",
+    "b": "GR",
     "mecanismo": [
-     "D0: ? → sí",
-     "D1: libre (ruido) → libre (generador): cambia la calidad de la distribución de entrada"
+     "D1: ruido → generada"
     ],
     "contexto": {
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST con permutación de píxeles por tarea (tareas independientes)",
+    "tarea": "MNIST con permutación de píxeles por tarea",
     "resultado_tipo": "olvido",
-    "metrica": "precisión media en tareas aprendidas",
+    "metrica": "precisión de test en tareas aprendidas",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "a mejor que b",
-    "ubicacion": "Fig. 2(b); texto Sec. 4.1 ('Replaying random gaussian noises ... did not help')",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2(b); texto Sec. 4.1 («Replaying random gaussian noises paired with recorded responses did not help»)",
     "solo_figura": true,
-    "tipo": "ablacion_multiple",
+    "tipo": "ablacion",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "no se dice si Noise entrena un generador"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.3: sin distribución de entrada significativa, solo recuperar la distribución de salida no basta.",
-    "nota": ""
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
+    "nota": "Contraste de fidelidad (lo soñado se parece o no a los datos); caption de Fig. 2: «Higher accuracy is achieved when the replayed inputs better resembled real data»"
    },
    {
     "id": "shin2017dgr_m4",
+    "eje_b": "sueño",
     "a": "GR",
     "b": "ER",
     "mecanismo": [
-     "D0: sí → no (ER es real, no sueño por rúbrica)",
-     "fuente de la entrada replay: generador → datos reales pasados"
+     "D1: generada → real_guardada"
     ],
     "contexto": {
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST con permutación de píxeles por tarea (tareas independientes)",
+    "tarea": "MNIST con permutación de píxeles por tarea",
     "resultado_tipo": "olvido",
-    "metrica": "precisión media en tareas aprendidas",
+    "metrica": "precisión de test en tareas aprendidas",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "mixto",
-    "ubicacion": "Fig. 2(b) (caption: 'Higher accuracy is achieved when the replayed inputs better resembled real data')",
+    "ubicacion": "Figura 2(b), caption",
     "solo_figura": true,
-    "tipo": "entre_sistemas",
+    "tipo": "ablacion",
     "confusores": [
-     "es el control que mide la pérdida por calidad del generador; ER requiere almacenar datos",
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "ER exige guardar datos reales"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4: ER es la cota superior con generador perfecto.",
-    "nota": "no hay cifra; el caption sugiere ER >= GR pero sin valor no se registra dirección"
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
+    "nota": "el caption solo dice que más parecido a lo real da más precisión; sin cifra no hay dirección entre GR y ER"
    },
    {
     "id": "shin2017dgr_m5",
-    "a": "GR",
-    "b": "None",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "Noise",
+    "mecanismo": [
+     "D0: no → sí",
+     "D1: na → ruido"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST con permutación de píxeles por tarea",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de test en tareas aprendidas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 2(b); texto Sec. 4.1 («did not help»)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
+    "nota": ""
+   },
+   {
+    "id": "shin2017dgr_m6",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "GR",
     "mecanismo": [
      "D0: no → sí"
     ],
@@ -323,30 +446,34 @@
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "2",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
     "tarea": "MNIST luego SVHN",
     "resultado_tipo": "olvido",
-    "metrica": "precisión por dominio en el tiempo",
+    "metrica": "precisión por dominio durante el entrenamiento",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "a mejor que b",
-    "ubicacion": "Fig. 3(a); texto Sec. 4.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3(a); texto Sec. 4.2",
     "solo_figura": true,
     "tipo": "ablacion_multiple",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3 / Sec. 4: mezclar entradas generadas del generador anterior con las respuestas del solver anterior representa las tareas viejas (la actuación es equivalente al entrenamiento conjunto si el generador recupera la distribución de entrada).",
-    "nota": "GR logra la nueva tarea ligeramente peor que None (texto Sec. 4.2)"
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
+    "nota": ""
    },
    {
-    "id": "shin2017dgr_m6",
-    "a": "GR",
-    "b": "None",
+    "id": "shin2017dgr_m7",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "GR",
     "mecanismo": [
      "D0: no → sí"
     ],
@@ -354,62 +481,34 @@
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "2",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
     "tarea": "SVHN luego MNIST",
     "resultado_tipo": "olvido",
-    "metrica": "precisión por dominio en el tiempo",
+    "metrica": "precisión por dominio durante el entrenamiento",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "a mejor que b",
-    "ubicacion": "Fig. 3(b); texto Sec. 4.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3(b); texto Sec. 4.2",
     "solo_figura": true,
     "tipo": "ablacion_multiple",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3 / Sec. 4: mezclar entradas generadas del generador anterior con las respuestas del solver anterior representa las tareas viejas (la actuación es equivalente al entrenamiento conjunto si el generador recupera la distribución de entrada).",
-    "nota": ""
-   },
-   {
-    "id": "shin2017dgr_m7",
-    "a": "LwF-GR",
-    "b": "LwF",
-    "mecanismo": [
-     "D0: no → sí"
-    ],
-    "contexto": {
-     "dominio": "percepcion",
-     "presupuesto": "?",
-     "no_estacionario": "sí",
-     "estocastico": "?",
-     "horizonte": "?",
-     "observacion": "imagen"
-    },
-    "tarea": "SVHN luego MNIST (cabezas por tarea)",
-    "resultado_tipo": "olvido",
-    "metrica": "precisión en SVHN tras fine-tuning",
-    "valor_a": "solo figura",
-    "valor_b": "solo figura",
-    "direccion": "a mejor que b",
-    "ubicacion": "Fig. 5; texto Sec. 4.2",
-    "solo_figura": true,
-    "tipo": "ablacion_multiple",
-    "confusores": [
-     "LwF usa cabezas por tarea y calentamiento de la cabeza nueva (régimen original)",
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.2: las entradas generadas de la tarea anterior mantienen las respuestas viejas que el fine-tuning compartido altera.",
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
     "nota": ""
    },
    {
     "id": "shin2017dgr_m8",
-    "a": "GR",
-    "b": "None",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "GR",
     "mecanismo": [
      "D0: no → sí"
     ],
@@ -417,91 +516,245 @@
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "2",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST en 5 subconjuntos disjuntos de 2 clases (aprendizaje por clases)",
-    "resultado_tipo": "olvido",
-    "metrica": "precisión de test acumulada",
+    "tarea": "MNIST luego SVHN (tarea nueva)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión en la tarea nueva",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Fig. 6; texto Sec. 4.3",
+    "ubicacion": "Figura 3 (curvas tenues); texto Sec. 4.2 («the model trained without any replay data achieved slightly better performance on new task»)",
     "solo_figura": true,
     "tipo": "ablacion_multiple",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.3: se recupera la distribución acumulada de entrada y salida.",
-    "nota": ""
+    "mecanismo_declarado": "Sec. 4.2 (p. 6): la red sin replay se optimiza solo para la segunda tarea.",
+    "nota": "costo de soñar en la tarea nueva; el texto lo dice para ER y GR a la vez"
    },
    {
     "id": "shin2017dgr_m9",
-    "a": "Noise",
-    "b": "None",
+    "eje_b": "sueño",
+    "a": "GR",
+    "b": "ER",
     "mecanismo": [
-     "D0: no → ?",
-     "D3: na → maestro (se replican las salidas con entradas sin significado)"
+     "D1: generada → real_guardada"
     ],
     "contexto": {
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "2",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST por clases (Fig. 6)",
+    "tarea": "MNIST luego SVHN y viceversa",
     "resultado_tipo": "olvido",
-    "metrica": "precisión de test acumulada",
+    "metrica": "precisión por dominio durante el entrenamiento",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a ≈ b",
-    "ubicacion": "Fig. 6; texto Sec. 4.3 ('did not help retaining knowledge')",
+    "ubicacion": "Figura 3 caption y texto Sec. 4.2 («The results were no worse than replaying past real inputs paired with predicted responses»)",
     "solo_figura": true,
-    "tipo": "ablacion_multiple",
+    "tipo": "ablacion",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "ER exige guardar datos reales"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.3: se mantiene la distribución de salida pero la de entrada solo refleja la tarea actual.",
+    "mecanismo_declarado": "Sec. 4 (p. 4): «training the networks with generative replay is equivalent to joint training on entire data when the generative model is optimal»; Sec. 5 (p. 8): la eficacia depende de la calidad del generador.",
     "nota": ""
    },
    {
     "id": "shin2017dgr_m10",
-    "a": "GR",
-    "b": "ER",
+    "eje_b": "sueño",
+    "a": "LwF",
+    "b": "LwF-GR",
     "mecanismo": [
-     "D0: sí → no",
-     "fuente de la entrada replay: generador → datos reales pasados"
+     "D0: no → sí"
     ],
     "contexto": {
      "dominio": "percepcion",
      "presupuesto": "?",
      "no_estacionario": "sí",
+     "n_tareas": "2",
      "estocastico": "?",
      "horizonte": "?",
      "observacion": "imagen"
     },
-    "tarea": "MNIST por clases (Fig. 6)",
+    "tarea": "SVHN luego MNIST, cabezas por tarea",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión en SVHN tras el ajuste fino",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5; texto Sec. 4.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "LwF usa cabezas por tarea y calentamiento de la cabeza nueva"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2 (p. 6-7): las entradas generadas de la tarea anterior mantienen las respuestas viejas que el ajuste fino compartido altera.",
+    "nota": ""
+   },
+   {
+    "id": "shin2017dgr_m11",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "GR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST en 5 subconjuntos de 2 clases",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de test acumulada",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6; texto Sec. 4.3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
+    "nota": ""
+   },
+   {
+    "id": "shin2017dgr_m12",
+    "eje_b": "sueño",
+    "a": "None",
+    "b": "Noise",
+    "mecanismo": [
+     "D0: no → sí",
+     "D1: na → ruido"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST en 5 subconjuntos de 2 clases",
     "resultado_tipo": "olvido",
     "metrica": "precisión de test acumulada",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a ≈ b",
-    "ubicacion": "Fig. 6 caption ('Only our networks achieved test performance close to the upper bound'); Sec. 4",
+    "ubicacion": "Figura 6; texto Sec. 4.3 («did not help retaining knowledge»)",
     "solo_figura": true,
-    "tipo": "entre_sistemas",
+    "tipo": "ablacion_multiple",
     "confusores": [
-     "iteraciones de entrenamiento, tamaño y composición del lote (razón r) y número de actualizaciones por tarea no reportados en el texto principal; la versión arXiv v3 leída no incluye el material suplementario"
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.3: ER y GR recuperan la distribución acumulada de entrada y salida.",
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
     "nota": ""
+   },
+   {
+    "id": "shin2017dgr_m13",
+    "eje_b": "sueño",
+    "a": "Noise",
+    "b": "GR",
+    "mecanismo": [
+     "D1: ruido → generada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST en 5 subconjuntos de 2 clases",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de test acumulada",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6; texto Sec. 4.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "no se dice si Noise entrena un generador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
+    "nota": ""
+   },
+   {
+    "id": "shin2017dgr_m14",
+    "eje_b": "sueño",
+    "a": "GR",
+    "b": "ER",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST en 5 subconjuntos de 2 clases",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de test acumulada",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 6 caption («Only our networks achieved test performance close to the upper bound»); Sec. 4.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros (iteraciones, tamaño de lote, valor de r) no reportados en el texto leído; el suplemento al que remite Sec. 4.2 no estaba disponible",
+     "ER exige guardar datos reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3 (p. 7): se compara según si se recupera la distribución de entrada y de salida acumuladas; ER y GR recuperan ambas, Noise solo la de salida, None ninguna.",
+    "nota": "el caption llama «our networks» a ER y GR; sin cifra"
    }
   ]
  },
- "notas_generales": "El PDF arXiv v3 no incluye el material suplementario al que el texto remite (Sec. 4.2, Sec. 5) para hiperparámetros y el análisis de SVHN. Por eso r (D6), iteraciones y tamaños de lote quedan sin valor. Todas las comparaciones son figuras sin cifra salvo la Tabla 1. Tarea A: no hay comparación entre vértices; los bits describen el locus 'muestra generada'."
+ "notas_generales": "Recodificación con la v2 (paso 4): ER pasa a D0 = sí con D1 = real_guardada y Noise a D1 = ruido; ambos entran como controles dentro de un paper SV. La búsqueda de la versión NeurIPS 2017 con suplemento (para r, D8) encontró solo el PDF principal de 10 páginas (proceedings.neurips.cc / papers.nips.cc); no hay archivo suplementario publicado, así que r queda «valor no reportado». Solo la Tabla 1 trae cifras; el resto son figuras sin números impresos legibles en el texto. La fila 8 (costo en la tarea nueva) está en el texto de Sec. 4.2 para ER y GR a la vez. Tarea A: sin comparaciones entre vértices; los bits describen el locus «muestra generada». Todas las filas son «sugerido» por actualizaciones_no_igualadas e hiperparámetros no reportados."
 }

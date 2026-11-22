@@ -48,159 +48,307 @@
  "comparaciones": [],
  "sv": {
   "roles": {
-   "generador": "modelo del mundo (RSSM: representación, transición, recompensa) que despliega estados latentes desde estados reales",
+   "fuente": "generador aprendido: modelo del mundo (RSSM) que despliega estados latentes a partir de estados reales del conjunto de experiencia (Sec. 3 «Imagination environment»)",
+   "sueño": "trayectorias imaginadas {sτ, aτ, rτ} de H pasos que ramifican desde estados st de lotes de secuencias reales (Sec. 3 «Value estimation»)",
    "aprendiz": [
-    "modelo de acción (política)",
-    "modelo de valor"
+    "modelo de acción (política): gradientes analíticos a través de la dinámica",
+    "modelo de valor: regresión a los objetivos Vλ"
    ],
-   "vigilia": "el modelo del mundo se entrena con experiencia real (reconstrucción de imágenes, recompensa); también se recolectan episodios con la política",
-   "ciclo": "se alternan 100 pasos de entrenamiento y 1 episodio recolectado (o en paralelo), Apéndice A; Algorithm 1"
+   "vigilia": "el modelo del mundo se entrena con experiencia real (reconstrucción de imágenes y recompensa) y se recolectan episodios con la política (Algorithm 1)",
+   "ciclo": "100 pasos de entrenamiento por episodio recolectado; el modelo del mundo se mantiene fijo mientras se aprenden los comportamientos (Sec. 3; Apéndice A «Environment interaction»)"
   },
   "variantes": [
    {
     "id": "dreamer",
-    "descripcion": "Dreamer completo: actor-crítico con Vλ, H=15 (control), H=10 (discreto)",
+    "descripcion": "Dreamer completo: actor-crítico en imaginación latente con Vλ (Ec. 6), H=15 en control continuo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
     "sueños": [
      {
       "nombre": "imaginación latente",
-      "D0": "sí",
-      "D1": "anclado_real",
-      "D2": [
-       "actuar (modelo de acción)",
-       "actuar (modelo de valor)"
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
       ],
-      "D3": "critico",
-      "D4": "no",
-      "D5": "secuencia (H=15)",
-      "D6": "1 trayectoria imaginada de H=15 pasos desde cada estado st del lote (B=50 secuencias de longitud L=50), en cada paso de actualización; 100 pasos de actualización por episodio recolectado (Algorithm 1; Apéndice A)",
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (control continuo); 10 (control discreto, Apéndice A «Discrete control»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
       "dudas": {
-       "D3": "con o sin modelo de valor, la etiqueta la da un modelo aprendido (recompensa/valor predichos); ver problema 1 de calibración",
-       "D6": "el paper no da una razón real:soñado en una sola cifra"
+       "D8": "el paper no da una razón real:soñado en una sola cifra"
       }
      }
     ]
    },
    {
     "id": "dreamer_sin_valor",
-    "descripcion": "Modelo de acción entrenado con VR (suma de recompensas hasta H, sin valor); 'No value' en Fig. 4, 7, 10",
+    "descripcion": "Modelo de acción entrenado con VR (Ec. 4, suma de recompensas hasta H sin valor); «No value» en Fig. 4, 7 y 10",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
     "sueños": [
      {
       "nombre": "imaginación latente sin valor",
-      "D0": "sí",
-      "D1": "anclado_real",
-      "D2": [
-       "actuar (modelo de acción)"
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
       ],
-      "D3": "critico",
-      "D4": "no",
-      "D5": "secuencia (H=15)",
-      "D6": "1 trayectoria imaginada de H=15 pasos desde cada estado st del lote (B=50 secuencias de longitud L=50), en cada paso de actualización; 100 pasos de actualización por episodio recolectado (Algorithm 1; Apéndice A)",
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (control continuo); 10 (control discreto, Apéndice A «Discrete control»)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
       "dudas": {
-       "D3": "VR suma recompensas predichas hasta H y descarta lo posterior (Ec. 4); la etiqueta sigue siendo un modelo aprendido (modelo de recompensa), así que D3 no cambia; ver problema 1",
-       "D5": "H variable en Fig. 4 (eje 'Imagination Horizon'); valores exactos no legibles sin leer la figura"
+       "D3": "un solo aprendiz: desaparece el modelo de valor; la etiqueta la sigue dando un modelo aprendido (de recompensa)"
       }
      }
     ]
    },
    {
     "id": "dreamer_H_corto",
-    "descripcion": "Dreamer con horizonte de imaginación corto (Fig. 4)",
+    "descripcion": "Dreamer con horizonte de imaginación corto: extremo bajo del eje «Imagination Horizon» de Fig. 4",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
     "sueños": [
      {
       "nombre": "imaginación latente",
-      "D0": "sí",
-      "D1": "anclado_real",
-      "D2": [
-       "actuar (modelo de acción)",
-       "actuar (modelo de valor)"
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
       ],
-      "D3": "critico",
-      "D4": "no",
-      "D5": "secuencia (H=k1, valor no transcrito; solo figura)",
-      "D6": "1 trayectoria imaginada de H=15 pasos desde cada estado st del lote (B=50 secuencias de longitud L=50), en cada paso de actualización; 100 pasos de actualización por episodio recolectado (Algorithm 1; Apéndice A)",
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "valor corto no transcrito (barrido en el eje de Fig. 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
       "dudas": {
-       "D3": "con o sin modelo de valor, la etiqueta la da un modelo aprendido (recompensa/valor predichos); ver problema 1 de calibración",
-       "D6": "el paper no da una razón real:soñado en una sola cifra"
+       "D6": "el paper no imprime los valores de H del barrido; solo el eje de la figura"
       }
      }
     ]
    },
    {
     "id": "dreamer_H_largo",
-    "descripcion": "Dreamer con horizonte de imaginación largo (Fig. 4)",
+    "descripcion": "Dreamer con horizonte de imaginación largo: extremo alto del eje «Imagination Horizon» de Fig. 4",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
     "sueños": [
      {
       "nombre": "imaginación latente",
-      "D0": "sí",
-      "D1": "anclado_real",
-      "D2": [
-       "actuar (modelo de acción)",
-       "actuar (modelo de valor)"
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
       ],
-      "D3": "critico",
-      "D4": "no",
-      "D5": "secuencia (H=k2, valor no transcrito; solo figura)",
-      "D6": "1 trayectoria imaginada de H=15 pasos desde cada estado st del lote (B=50 secuencias de longitud L=50), en cada paso de actualización; 100 pasos de actualización por episodio recolectado (Algorithm 1; Apéndice A)",
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "valor largo no transcrito (barrido en el eje de Fig. 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
       "dudas": {
-       "D3": "con o sin modelo de valor, la etiqueta la da un modelo aprendido (recompensa/valor predichos); ver problema 1 de calibración",
-       "D6": "el paper no da una razón real:soñado en una sola cifra"
+       "D6": "el paper no imprime los valores de H del barrido; solo el eje de la figura"
       }
+     }
+    ]
+   },
+   {
+    "id": "dreamer_contrastivo",
+    "descripcion": "Dreamer con modelo del mundo entrenado con estimación contrastiva (en lugar de reconstrucción); cambia solo la vigilia (Fig. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (control continuo); 10 (control discreto, Apéndice A «Discrete control»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "dreamer_solo_recompensa",
+    "descripcion": "Dreamer con modelo del mundo entrenado solo con predicción de recompensa; cambia solo la vigilia (Fig. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (control continuo); 10 (control discreto, Apéndice A «Discrete control»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos que parten de los estados st de lotes de 50 secuencias de longitud 50 (Sec. 3 «Value estimation»; Apéndice A «Learning updates»); número de trayectorias por estado no declarado",
+       "frecuencia": "100 pasos de entrenamiento por cada episodio recolectado (Apéndice A «Environment interaction»)"
+      },
+      "dudas": {}
      }
     ]
    },
    {
     "id": "planet",
-    "descripcion": "PlaNet: mismo modelo del mundo, planificación en línea sin modelo de acción",
+    "descripcion": "PlaNet: mismo modelo del mundo, planificación en línea (CEM) sin modelo de acción; no entrena nada con lo imaginado (Sec. 6 «Baseline methods»)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
     "sueños": [
      {
       "nombre": "sin sueño (planificación en línea)",
-      "D0": "no",
       "D1": "na",
       "D2": "na",
       "D3": "na",
       "D4": "na",
-      "D5": "na",
-      "D6": "na",
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "na",
+      "D8": {
+       "dosis": "na",
+       "frecuencia": "na"
+      },
       "dudas": {
-       "D0": "PlaNet imagina trayectorias con el mismo modelo del mundo al actuar (planificación en línea), pero no entrena ningún componente con ellas: caso 'sin sueño' de la rúbrica §0"
+       "D0": "imagina trayectorias al actuar (mismo generador) pero no entrena ningún componente con ellas: no es sueño (rúbrica §0)"
       }
      }
     ]
    },
    {
-    "id": "alternativas_sin_valor_o_planet",
-    "descripcion": "Agrupación de 'No value' y PlaNet en el recuento de Appendix D",
-    "sueños": [
-     {
-      "nombre": "sin sueño (planificación en línea)",
-      "D0": "no",
-      "D1": "na",
-      "D2": "na",
-      "D3": "na",
-      "D4": "na",
-      "D5": "na",
-      "D6": "na",
-      "dudas": {
-       "D0": "PlaNet imagina trayectorias con el mismo modelo del mundo al actuar (planificación en línea), pero no entrena ningún componente con ellas: caso 'sin sueño' de la rúbrica §0"
-      }
-     }
-    ]
+    "id": "sin_valor_o_planet",
+    "descripcion": "Agrupación «alternativas» del recuento de Sec. 6 «Long horizons»: sin valor y PlaNet, que el paper no separa en el recuento",
+    "D0": "?",
+    "D5": {
+     "valor": "?",
+     "objeto": "?"
+    },
+    "fidelidad": "",
+    "sueños": [],
+    "dudas": {
+     "D0": "la fila agregada mezcla una variante con sueño (sin valor) y otra sin sueño (PlaNet)"
+    }
    },
    {
-    "id": "d4pg_a3c_libres_de_modelo",
-    "descripcion": "D4PG (pixeles) y A3C (proprio): libres de modelo",
+    "id": "modelo_libre",
+    "descripcion": "D4PG (píxeles) y A3C (proprio): libres de modelo, sin imaginación; D4PG usa replay priorizado y recolección distribuida (Sec. 6 «Baseline methods»)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
     "sueños": [
      {
-      "nombre": "sin sueño (planificación en línea)",
-      "D0": "no",
+      "nombre": "sin sueño",
       "D1": "na",
       "D2": "na",
       "D3": "na",
       "D4": "na",
-      "D5": "na",
-      "D6": "na",
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "na",
+      "D8": {
+       "dosis": "na",
+       "frecuencia": "na"
+      },
       "dudas": {
-       "D0": "PlaNet imagina trayectorias con el mismo modelo del mundo al actuar (planificación en línea), pero no entrena ningún componente con ellas: caso 'sin sueño' de la rúbrica §0"
+       "D0": "el replay de experiencia de D4PG no está presentado como sueño: no entra (rúbrica §0)"
       }
      }
     ]
@@ -208,266 +356,358 @@
   ],
   "cmo": [
    {
-    "id": "hafner2020dreamerv1_m1",
+    "eje_b": "sueño",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el objetivo cambia de Vλ (Ec. 6) a VR (Ec. 4): además de quitar el valor cambia el estimador del retorno",
+     "sin el modelo de valor desaparece un aprendiz"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 «Value estimation», p. 4: «learning a value model in imagination enables Dreamer to solve long-horizon tasks while being robust to the imagination horizon»",
+    "nota": "Ablación nombrada por el paper («an ablation we compare to», Sec. 3). Dirección tomada del texto («more robust to the horizon length», pie de Fig. 4), no de leer valores; no hay cifras. Certeza sugerido: sin cifras y con cómputo no igualado.",
     "a": "dreamer",
     "b": "dreamer_sin_valor",
     "mecanismo": [
-     "D2: aprendices [acción, valor] → [acción] (ninguna dimensión D0–D6 cambia de valor; ver problema 1)"
+     "D6.cierre: valor_aprendido → truncado"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "largo",
      "observacion": "imagen"
     },
-    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk",
+    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk (DMC, píxeles, R=2)",
     "resultado_tipo": "rendimiento_final",
-    "metrica": "retorno por episodio, rendimiento final vs horizonte de imaginación (eje 'Imagination Horizon')",
+    "metrica": "retorno por episodio final frente a H (Figura 4, eje «Imagination Horizon»)",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "mixto",
-    "ubicacion": "Figure 4 (Sec. 3, p. 4) y Sec. 6 «Long horizons»",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 3, p. 4); texto en Sec. 3 y Sec. 6 «Long horizons»",
     "solo_figura": true,
     "tipo": "ablacion",
-    "confusores": [
-     "la estimación del objetivo cambia de Vλ (Ec. 6) a VR (Ec. 4): cambia el estimador del retorno, no solo la presencia del valor"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3 y Fig. 4: el modelo de valor estima las recompensas más allá del horizonte de imaginación, así que el agente es robusto al largo del horizonte; sin él, los comportamientos son miopes (Fig. 7 caption)",
-    "nota": "Ablación señalada por el paper («an ablation we compare to»). Certeza rebajada a sugerido porque el cambio no mapea a una dimensión SV limpia y porque la figura no da cifras. La dirección general que describe el texto es Dreamer más robusto al horizonte y 'performs well even for short horizons'."
+    "id": "hafner2020dreamerv1_m1"
    },
    {
-    "id": "hafner2020dreamerv1_m2",
+    "eje_b": "sueño",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "H más largo implica más pasos imaginados por estado real (dosis D8 cambia con H)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 «Value estimation», p. 4: «learning a value model in imagination enables Dreamer to solve long-horizon tasks while being robust to the imagination horizon»",
+    "nota": "Sec. 6: Dreamer «performs well even for short horizons». El texto no da dirección entre H corto y largo, y los valores de H no se imprimen; por eso `mixto`. Es serie (B5), no arista.",
     "a": "dreamer_H_corto",
     "b": "dreamer_H_largo",
     "mecanismo": [
-     "D5: secuencia (H=k1) → secuencia (H=k2)"
+     "serie: D6.H (barrido de H; no genera arista)"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "largo",
      "observacion": "imagen"
     },
-    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk",
+    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk (DMC, píxeles, R=2)",
     "resultado_tipo": "rendimiento_final",
-    "metrica": "retorno por episodio vs H (Dreamer completo)",
+    "metrica": "retorno por episodio final frente a H, curva de Dreamer (Figura 4)",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "mixto",
-    "ubicacion": "Figure 4 (Sec. 3, p. 4) y Sec. 6 «Long horizons»",
+    "ubicacion": "Figura 4 (Sec. 3, p. 4); Sec. 6 «Long horizons»",
     "solo_figura": true,
     "tipo": "ablacion",
-    "confusores": [
-     "horizonte H también cambia la dosis D6 (pasos imaginados por estado real)",
-     "H no se lista como cifras; el eje de la figura no se transcribe"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 3: con valor aprendido, Dreamer es robusto al largo del horizonte",
-    "nota": "Texto: Dreamer «performs well even for short horizons». Valores de H no legibles sin leer la figura. La rúbrica no define D5 ordenado ni distingue H de D6 (problema 3)."
+    "id": "hafner2020dreamerv1_m2"
    },
    {
-    "id": "hafner2020dreamerv1_m3",
+    "eje_b": "sueño",
+    "confusores": [
+     "uso en línea: PlaNet planifica con CEM al actuar en lugar de entrenar una política",
+     "actualizaciones_no_igualadas",
+     "el horizonte de PlaNet es de planificación y el de Dreamer de imaginación",
+     "PlaNet re-ejecutado con R=2 (Sec. 6 «Baseline methods»)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de Fig. 7: optimizar solo recompensas imaginadas dentro del horizonte, con un modelo de acción o con planificación en línea, produce comportamientos miopes",
+    "nota": "PlaNet «learns the same world model as Dreamer» (Sec. 6 «Baseline methods»). Dirección tomada del texto que dice que Dreamer es más robusto (pie de Fig. 4); sin cifras.",
     "a": "dreamer",
     "b": "planet",
     "mecanismo": [
-     "D0: sí → no",
-     "D2: actuar → na (política aprendida → planificación en línea)"
+     "D0: sí → no"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "largo",
      "observacion": "imagen"
     },
-    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk",
+    "tarea": "Cartpole Swingup, Cheetah Run, Quadruped Walk, Walker Walk (DMC, píxeles, R=2)",
     "resultado_tipo": "rendimiento_final",
-    "metrica": "retorno por episodio vs horizonte (PlaNet: horizonte de planificación)",
+    "metrica": "retorno por episodio final frente a horizonte (PlaNet: horizonte de planificación) (Figura 4)",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
-    "direccion": "mixto",
-    "ubicacion": "Figure 4 (Sec. 3, p. 4) y Sec. 6 «Long horizons»",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 3, p. 4); Sec. 6 «Long horizons»",
     "solo_figura": true,
-    "tipo": "entre_sistemas",
-    "confusores": [
-     "PlaNet usa CEM en línea; el horizonte de PlaNet es de planificación, el de Dreamer de imaginación",
-     "mismo modelo del mundo, pero PlaNet se re-ejecuta con R = 2 (Sec. 6, Baseline methods)"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Fig. 7 caption: optimizar solo recompensas imaginadas dentro del horizonte (modelo de acción o planificación en línea) produce comportamientos miopes",
-    "nota": "Es el caso «sin sueño»: mismo modelo del mundo, la imaginación solo se usa al actuar. Rúbrica: control = otro algoritmo → entre_sistemas; pero es casi una ablación (mismo modelo del mundo) — problema 2."
+    "tipo": "control_mismo_generador",
+    "id": "hafner2020dreamerv1_m3"
    },
    {
-    "id": "hafner2020dreamerv1_m4",
+    "eje_b": "sistema",
+    "confusores": [
+     "agrupa dos alternativas distintas (sin valor y PlaNet) en un solo recuento",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6 «Long horizons»: el modelo de valor hace a Dreamer más robusto al horizonte",
+    "nota": "Recuento copiado tal cual. Inconsistencia del paper: «all 19 tasks» frente a «16 of 20 tasks, with 4 ties». El eje es `sistema` porque el recuento mezcla dos controles.",
     "a": "dreamer",
-    "b": "alternativas_sin_valor_o_planet",
+    "b": "sin_valor_o_planet",
     "mecanismo": [
-     "D0: sí → no (PlaNet)",
-     "D2: aprendices [acción, valor] → [acción] (sin valor)"
+     "D6.cierre: valor_aprendido → truncado (sin valor)",
+     "D0: sí → no (PlaNet)"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
      "horizonte": "largo",
      "observacion": "imagen"
     },
-    "tarea": "19–20 tareas de DMC (el paper dice «19 tasks» y «20 tasks» en la misma frase), H = 20",
+    "tarea": "20 tareas de DMC con H=20 (el texto dice «all 19 tasks» y «of 20 tasks» en el mismo pasaje)",
     "resultado_tipo": "rendimiento_final",
-    "metrica": "nº de tareas en que Dreamer supera a las alternativas",
-    "valor_a": "Dreamer supera en 16 de 20 tareas",
-    "valor_b": "4 empates",
+    "metrica": "número de tareas en que Dreamer supera a las alternativas",
+    "valor_a": "Dreamer outperforms the alternatives on 16 of 20 tasks",
+    "valor_b": "4 ties",
     "direccion": "a mejor que b",
-    "ubicacion": "Sec. 6 «Long horizons» y Appendix D",
+    "ubicacion": "Sec. 6 «Long horizons», p. 9; curvas en Apéndice D, Figura 10",
     "solo_figura": false,
     "tipo": "entre_sistemas",
-    "confusores": [
-     "agrupa dos alternativas (sin valor y PlaNet) en un solo recuento",
-     "el texto dice 'all 19 tasks' pero 'all 20 tasks' después; inconsistencia interna del paper"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 6: el modelo de valor hace a Dreamer robusto al horizonte",
-    "nota": "Se copia tal cual. Fila agregada: no separa los dos controles."
+    "id": "hafner2020dreamerv1_m4"
    },
    {
-    "id": "hafner2020dreamerv1_m5",
+    "eje_b": "sueño",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el objetivo cambia de Vλ a VR"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de Fig. 7: optimizar solo recompensas imaginadas dentro del horizonte produce comportamientos miopes que solo tienen éxito en tareas reactivas como las del dominio walker",
+    "nota": "Pie de Fig. 7: Dreamer tiene éxito en Acrobot y Hopper; sin valor solo en tareas reactivas. La H de la Fig. 7 no se declara en el pie; Apéndice D declara H=20 para sus curvas (Sec. 6). Figura 10: 5 semillas.",
     "a": "dreamer",
     "b": "dreamer_sin_valor",
     "mecanismo": [
-     "D2: aprendices [acción, valor] → [acción]"
+     "D6.cierre: valor_aprendido → truncado"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
-     "horizonte": "largo",
+     "horizonte": "mixto",
      "observacion": "imagen"
     },
-    "tarea": "tareas de crédito a largo plazo: acrobot y hopper (éxito); walker (tareas reactivas)",
+    "tarea": "Figura 7: Acrobot y Hopper (crédito a largo plazo) y Walker (reactiva); Figura 10: todas las tareas de DMC con H=20",
     "resultado_tipo": "rendimiento_final",
-    "metrica": "retorno por episodio vs pasos de entorno",
+    "metrica": "retorno por episodio frente a pasos de entorno (curvas, Figuras 7 y 10)",
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Figure 7 (Sec. 4/5) y Figure 10 (Appendix D)",
+    "ubicacion": "Figura 7 (Sec. 4, p. 8) y Figura 10 (Apéndice D)",
     "solo_figura": true,
     "tipo": "ablacion",
-    "confusores": [
-     "estimador del retorno VR vs Vλ"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Fig. 7 caption: optimizar solo recompensas imaginadas dentro del horizonte produce comportamientos miopes que solo funcionan en tareas reactivas",
-    "nota": "Fig. 7 caption: Dreamer tiene éxito en acrobot y hopper; sin valor solo funciona en tareas reactivas como walker. H de Fig. 7 no se declara en el pie de figura (supuesto H = 15 de Apéndice A: no confirmado)."
+    "id": "hafner2020dreamerv1_m5"
    },
    {
-    "id": "hafner2020dreamerv1_m6",
+    "eje_b": "sueño",
+    "confusores": [
+     "uso en línea: PlaNet planifica con CEM al actuar",
+     "actualizaciones_no_igualadas",
+     "PlaNet re-ejecutado con R=2: «the scores differ from Hafner et al. (2018)» (nota 1, Apéndice G)",
+     "cómputo: ~3 h frente a 11 h por 10^6 pasos (Sec. 6 «Implementation»)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6 «Performance»: Dreamer hereda la eficiencia de datos de PlaNet, lo que confirma que el modelo del mundo aprendido ayuda a generalizar desde poca experiencia",
+    "nota": "Mismo presupuesto de pasos (5×10^6) en ambos. Sin intervalos en la tabla. Por tarea, p. ej. Acrobot Swingup 365.26 frente a 3.21 y Finger Spin 498.88 frente a 495.25 (Apéndice G).",
     "a": "dreamer",
     "b": "planet",
     "mecanismo": [
-     "D0: sí → no",
-     "D2: actuar → na"
+     "D0: sí → no"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
-     "horizonte": "largo",
+     "horizonte": "mixto",
      "observacion": "imagen"
     },
-    "tarea": "promedio de 20 tareas DMC (imagen), 5×10^6 pasos de entorno",
+    "tarea": "promedio de 20 tareas de DMC (píxeles), 5×10^6 pasos de entorno cada uno",
     "resultado_tipo": "eficiencia",
-    "metrica": "retorno medio sobre 20 tareas tras 5×10^6 pasos",
+    "metrica": "puntaje medio sobre 20 tareas",
     "valor_a": "823.39",
     "valor_b": "332.97",
     "direccion": "a mejor que b",
-    "ubicacion": "Appendix G (tabla 'Continuous control scores', fila Average); Figure 6 y Sec. 6 «Performance» (823 vs 332)",
+    "ubicacion": "Apéndice G, tabla «Continuous control scores», fila Average; Figura 6; Sec. 6 «Performance»",
     "solo_figura": false,
-    "tipo": "entre_sistemas",
-    "confusores": [
-     "PlaNet re-ejecutado con acción repetida R=2 (nota al pie de Appendix G): puntajes distintos del paper original",
-     "tiempo de cómputo distinto (3 h vs 11 h por 10^6 pasos, Sec. 6 Implementation)",
-     "PlaNet no tiene modelo de acción"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 6 Performance: Dreamer hereda la eficiencia de datos de PlaNet y supera su rendimiento asintótico",
-    "nota": "Dato por tarea disponible en Appendix G (p. ej. Acrobot Swingup 365.26 vs 3.21; Walker Walk 961.67 vs 944.70; Finger Spin 498.88 vs 495.25). No se transcribe cada fila."
+    "tipo": "control_mismo_generador",
+    "id": "hafner2020dreamerv1_m6"
    },
    {
-    "id": "hafner2020dreamerv1_m7",
+    "eje_b": "sistema",
+    "confusores": [
+     "20 veces menos pasos de entorno en Dreamer",
+     "D4PG usa recolección distribuida, Q distribucional, retornos multipaso y replay priorizado",
+     "A3C recibe estado propioceptivo, no imagen",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6 «Performance»: aprender comportamientos por imaginación latente con modelos del mundo puede superar a métodos basados en experience replay",
+    "nota": "Inconsistencia del paper: las leyendas de las Figuras 7, 8 y 10 dicen «1e9 steps» para D4PG y A3C; la Sec. 6 y el Apéndice G dicen 10^8. Se copia el Apéndice G.",
     "a": "dreamer",
-    "b": "d4pg_a3c_libres_de_modelo",
+    "b": "modelo_libre",
     "mecanismo": [
-     "D0: sí → no (sin modelo del mundo ni imaginación)"
+     "D0: sí → no"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
-     "horizonte": "largo",
+     "horizonte": "mixto",
      "observacion": "imagen"
     },
-    "tarea": "promedio de 20 tareas DMC; Dreamer con pixeles, D4PG pixeles, A3C proprio",
+    "tarea": "promedio de 20 tareas de DMC; Dreamer y D4PG con píxeles, A3C con proprio",
     "resultado_tipo": "eficiencia",
-    "metrica": "retorno medio sobre 20 tareas",
-    "valor_a": "823.39 (5×10^6 pasos)",
-    "valor_b": "D4PG 786.32 (10^8 pasos); A3C 243.70 (10^8 pasos, proprio)",
+    "metrica": "puntaje medio sobre 20 tareas",
+    "valor_a": "823.39 (5×10^6 pasos de entorno)",
+    "valor_b": "D4PG 786.32 (10^8 pasos de entorno); A3C 243.70 (10^8 pasos de entorno, proprio)",
     "direccion": "a mejor que b",
-    "ubicacion": "Appendix G (fila Average); Figure 6 caption; Sec. 6 Performance",
+    "ubicacion": "Apéndice G, fila Average y fila «Environment steps»; Sec. 6 «Performance»",
     "solo_figura": false,
     "tipo": "entre_sistemas",
-    "confusores": [
-     "20 veces menos pasos de entorno (5×10^6 vs 10^8)",
-     "D4PG usa replay priorizado, retornos multipaso y recolección distribuida",
-     "A3C recibe estado propioceptivo, no imagen"
-    ],
-    "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 6: aprender comportamientos por imaginación latente puede superar a métodos con experience replay",
-    "nota": "Comparación entre arquitecturas completamente distintas: casi todo cambia, no solo D0."
+    "id": "hafner2020dreamerv1_m7"
    },
    {
-    "id": "hafner2020dreamerv1_m8",
+    "eje_b": "sueño",
+    "confusores": [
+     "implementaciones distintas",
+     "uso en línea frente a política amortizada (el costo de planificar recae en la actuación)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "El paper no explica el costo; la lectura es nuestra. Las 24 h de D4PG son para rendimiento similar, no por 10^6 pasos.",
     "a": "dreamer",
     "b": "planet",
     "mecanismo": [
-     "D0: sí → no",
-     "D2: actuar → na"
+     "D0: sí → no"
     ],
     "contexto": {
      "dominio": "rl",
-     "presupuesto": "amplio",
+     "presupuesto": "?",
      "no_estacionario": "no",
+     "n_tareas": "",
      "estocastico": "?",
-     "horizonte": "largo",
+     "horizonte": "mixto",
      "observacion": "imagen"
     },
-    "tarea": "entrenamiento en DMC con una GPU V100 y 10 núcleos",
+    "tarea": "entrenamiento en el control suite con una GPU V100 y 10 núcleos de CPU",
     "resultado_tipo": "computo",
-    "metrica": "horas por 10^6 pasos de entorno",
+    "metrica": "horas de entrenamiento por 10^6 pasos de entorno (menos es mejor)",
     "valor_a": "about 3 hours per 10^6 environment steps",
     "valor_b": "11 hours for online planning using PlaNet",
     "direccion": "a mejor que b",
-    "ubicacion": "Sec. 6 «Implementation»",
+    "ubicacion": "Sec. 6 «Implementation», p. 8",
     "solo_figura": false,
-    "tipo": "entre_sistemas",
+    "tipo": "control_mismo_generador",
+    "id": "hafner2020dreamerv1_m8"
+   },
+   {
+    "eje_b": "vigilia",
     "confusores": [
-     "implementaciones distintas",
-     "las 24 h de D4PG son para rendimiento similar, no por 10^6 pasos"
+     "actualizaciones_no_igualadas"
     ],
+    "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "",
-    "nota": "Costo de planificar en línea frente a amortizar la imaginación en una política (la ventaja de cómputo es de la fase de actuación)."
+    "mecanismo_declarado": "Sec. 6 «Representation learning»: pixel reconstruction outperforms contrastive estimation on most tasks; la elección del objetivo es ortogonal al algoritmo",
+    "nota": "Cambia solo el objetivo de la vigilia (reconstrucción frente a contrastivo); ninguna dimensión D0–D8. Texto: «The contrastive objective solves about half of the tasks» (pie de Fig. 8). Dirección tomada del texto; sin cifras. Eje vigilia: no entra al mapa.",
+    "a": "dreamer",
+    "b": "dreamer_contrastivo",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "20 tareas de DMC (píxeles); curvas por tarea",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio frente a pasos de entorno (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8 (Sec. 4, p. 8); Sec. 6 «Representation learning»; curvas en Apéndice E",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "id": "hafner2020dreamerv1_m9"
+   },
+   {
+    "eje_b": "vigilia",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4 «Reward prediction»: con un conjunto de datos finito y recompensas dispersas, aprender sobre observaciones que correlacionan con las recompensas probablemente mejora el modelo del mundo",
+    "nota": "Cambia solo el objetivo de la vigilia (reconstrucción frente a solo recompensa). Texto: «Reward prediction alone was not sufficient in our experiments» (Sec. 6 y pie de Fig. 8). Sin cifras. Eje vigilia: no entra al mapa.",
+    "a": "dreamer",
+    "b": "dreamer_solo_recompensa",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "20 tareas de DMC (píxeles); curvas por tarea",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio frente a pasos de entorno (curvas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8 (Sec. 4, p. 8); Sec. 6 «Representation learning»; curvas en Apéndice E",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "id": "hafner2020dreamerv1_m10"
    }
   ]
  },
- "notas_generales": "Comparaciones sin dimensión SV: reconstrucción vs contrastivo vs solo recompensa para el modelo del mundo (Fig. 8, Fig. 11, Appendix E; solo figura): cambian el objetivo de la vigilia, ninguna dimensión D0–D6; no se registran como CMO. Atari/DMLab (Fig. 9, solo figura) frente a SimPLe, DQN, Rainbow e IMPALA no se registran. La codificación preliminar de la rúbrica para 'Dreamer (V1–V3)' vale para D1–D5 pero no para los bits de la Tarea A: Dreamer V1 es 000000 en el estado (gaussiano), no 111110 (que es V2)."
+ "notas_generales": "Recodificado con la v2 desde la v1 (cifras y ubicaciones reutilizadas y recomprobadas contra el texto). La ablación central (con o sin valor) es ahora D6.cierre; los barridos de H son serie. PlaNet pasa a control_mismo_generador. Las comparaciones de representación (Figura 8) entran con eje_b vigilia. Tarea A: las tres comparaciones de objetivo de la vigilia dejan el estado en 000000 (gaussiano continuo; InfoNCE bit 3 = 0), así que no hay comparaciones de bits (comparaciones: []). El estado de Dreamer V1 es 000000, no el 111110 de V2. No se registran Atari/DMLab (Figura 9, solo figura, frente a SimPLe, DQN, Rainbow e IMPALA)."
 }
