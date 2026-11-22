@@ -21,6 +21,8 @@ COLS = ["paper_id", "titulo", "año", "enlace", "dominio", "nivel", "sv", "inclu
 OBLIGATORIOS = {"bazhenov2026src": "entregado por el usuario", "behrouz2026llmsleep": "entregado por el usuario"}
 # paper_id -> (incluido_final, nota del orquestador)
 DECISIONES: dict[str, tuple[str, str]] = {}
+# identificadores distintos para el mismo paper (mismo arXiv): alias -> paper_id canónico
+ALIAS = {"notjustone2026": "bazhenov2026src"}
 RANGO = {"sí": 4, "figura": 3, "sin_comparacion": 2, "dudoso": 1}
 
 
@@ -45,6 +47,7 @@ def main():
         grupo = f.stem
         for r in csv.DictReader(open(f, encoding="utf-8")):
             pid = (r.get("paper_id") or "").strip()
+            pid = ALIAS.get(pid, pid)
             if not pid:
                 continue
             r["grupo"] = grupo

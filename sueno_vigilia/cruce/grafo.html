@@ -29,7 +29,7 @@ main{display:flex;flex-direction:column;min-width:0;overflow:auto}
 .tog[aria-pressed=false]{opacity:.45}
 .tog .dot{width:10px;height:10px;border-radius:50%}
 .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
-svg#g{width:100%;min-height:620px;flex:1}
+svg#g{flex:none;display:block;margin:0 8px}
 .e{cursor:pointer;transition:opacity .15s}.e:hover{filter:brightness(1.15)}
 .dim .e:not(.hl){opacity:.1}.dim .vx:not(.hl){opacity:.3}
 .vx{cursor:pointer}
@@ -119,9 +119,9 @@ const vis={rev:true,dud:true,no:true};let dom="todos",fig="todas",sel=null,vista
 
 // geometría: una columna por dimensión
 const DIMS=D.dims, MAXV=Math.max(...DIMS.map(d=>d.valores.length));
-const W=Math.max(1000,DIMS.length*128),H=110+MAXV*78;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-const pos={};DIMS.forEach((d,i)=>{const x=60+i*((W-120)/(DIMS.length-1||1));
- d.valores.forEach((v,j)=>pos[d.id+"|"+v]=[x,90+j*78])});
+const W=90+DIMS.length*165,H=110+MAXV*70;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("width",W);svg.setAttribute("height",H);
+const pos={};DIMS.forEach((d,i)=>{const x=150+i*165;
+ d.valores.forEach((v,j)=>pos[d.id+"|"+v]=[x,90+j*70])});
 const arcos=[];DIMS.forEach(d=>{for(let i=0;i<d.valores.length;i++)for(let j=i+1;j<d.valores.length;j++){
  const [x,y]=[d.valores[i],d.valores[j]].sort();const id=`${d.id}: ${x} — ${y}`;
  arcos.push({id,dim:d.id,x,y,todos:D.aristas[id]||[]})}});
@@ -137,7 +137,7 @@ function recalcular(){for(const a of arcos){a.cs=a.todos.filter(filtra);
   `<div class="stat"><b>${D.n_papers}</b><span>papers con filas</span></div>`}
 
 function arcoPath(a){const [x1,y1]=pos[a.dim+"|"+a.x],[x2,y2]=pos[a.dim+"|"+a.y];
- const k=Math.abs(y2-y1)/78,bulge=18+k*16;return `M${x1},${y1} C${x1+bulge},${y1} ${x2+bulge},${y2} ${x2},${y2}`}
+ const k=Math.abs(y2-y1)/70,bulge=14+k*5;return `M${x1},${y1} C${x1+bulge},${y1} ${x2+bulge},${y2} ${x2},${y2}`}
 
 function dibujar(){svg.innerHTML="";
  DIMS.forEach(d=>{const [x]=pos[d.id+"|"+d.valores[0]];
