@@ -1,0 +1,10 @@
+arista,dimension,nombre,x,y,estado,n_contrastes,n_limpios,n_solo_figura,a_favor_x,a_favor_y,empate_o_mixto,papers
+D0: ? — sí,D0,Hay sueño,?,sí,dudosa,1,0,0,0,1,0,behrouz2026llmsleep
+D0: no — sí,D0,Hay sueño,no,sí,dudosa,21,0,12,2,16,3,bazhenov2026src;behrouz2026llmsleep;bornschein2015rws;ellis2021dreamcoder;hafner2020dreamerv1;shin2017dgr
+D1: generada — real_guardada,D1,Fuente,generada,real_guardada,dudosa,3,0,3,0,0,3,shin2017dgr
+D1: generada — ruido,D1,Fuente,generada,ruido,dudosa,2,0,2,2,0,0,shin2017dgr
+D1: na — ruido,D1,Fuente,na,ruido,dudosa,2,0,2,0,0,2,shin2017dgr
+D5: ? — expande,D5,Reestructuración,?,expande,dudosa,1,0,0,0,1,0,behrouz2026llmsleep
+D5: expande — no,D5,Reestructuración,expande,no,dudosa,3,0,1,3,0,0,behrouz2026llmsleep
+D5: no — refactoriza,D5,Reestructuración,no,refactoriza,dudosa,2,0,1,0,2,0,ellis2021dreamcoder
+D6.cierre: truncado — valor_aprendido,D6.cierre,Cierre,truncado,valor_aprendido,dudosa,2,0,2,0,2,0,hafner2020dreamerv1

@@ -1,0 +1,16 @@
+arista,rasgo,valor,n,establecido,sugerido,solo_figura,gana_x,gana_y,empate_o_mixto
+D0: ? — sí,resultado,rendimiento_final,1,0,1,0,0,1,0
+D0: no — sí,resultado,computo,1,0,1,0,0,1,0
+D0: no — sí,resultado,eficiencia,1,0,1,0,0,1,0
+D0: no — sí,resultado,generalizacion,1,0,1,0,0,1,0
+D0: no — sí,resultado,olvido,10,0,10,8,0,8,2
+D0: no — sí,resultado,rendimiento_final,8,0,8,4,2,5,1
+D1: generada — real_guardada,resultado,olvido,3,0,3,3,0,0,3
+D1: generada — ruido,resultado,olvido,2,0,2,2,2,0,0
+D1: na — ruido,resultado,olvido,2,0,2,2,0,0,2
+D5: ? — expande,resultado,rendimiento_final,1,0,1,0,0,1,0
+D5: expande — no,resultado,olvido,1,0,1,1,1,0,0
+D5: expande — no,resultado,rendimiento_final,2,0,2,0,2,0,0
+D5: no — refactoriza,resultado,generalizacion,1,0,1,0,0,1,0
+D5: no — refactoriza,resultado,rendimiento_final,1,0,1,1,0,1,0
+D6.cierre: truncado — valor_aprendido,resultado,rendimiento_final,2,0,2,2,0,2,0
