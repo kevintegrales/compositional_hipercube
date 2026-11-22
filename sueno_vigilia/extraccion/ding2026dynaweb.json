@@ -1,0 +1,771 @@
+{
+ "paper_id": "ding2026dynaweb",
+ "titulo": "DynaWeb: Model-Based Reinforcement Learning of Web Agents",
+ "enlace": "https://arxiv.org/abs/2601.22149",
+ "version_leida": "v2 (17 Apr 2026)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "ding2026dynaweb_wm_ajustado",
+   "descripcion": "Modelo del mundo web: LLM (GPT-oss-120b ajustado) que predice en texto la descripción del cambio de estado y de ahí el árbol de accesibilidad siguiente; se muestrea (T=0.7, top-p 0.9) y el texto generado es lo que consume la política en el sueño",
+   "locus": "tokens_entrada",
+   "bits": "011110",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "tokens de texto de vocabulario grande (>16 bits por unidad); sin cuello de bits deliberado",
+    "2": "índice de token a tabla de embeddings propia (regla de la rúbrica: 1)",
+    "3": "NLL token a token, Ec. 4 (CE sobre vocabulario)",
+    "4": "se muestrea (T=0.7); Tabla 3",
+    "5": "salida discreta por construcción (tokens), es lo que se propaga",
+    "6": "sin igualdad exacta en el algoritmo"
+   }
+  },
+  {
+   "id": "ding2026dynaweb_wm_congelado",
+   "descripcion": "Mismo locus con GPT-oss-120b congelado y solo con prompt (Sec. 5.4)",
+   "locus": "tokens_entrada",
+   "bits": "011110",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "3": "preentrenado con CE pero sin entrenamiento en este locus; se codifica igual que el WM ajustado (la diferencia es fidelidad/ajuste, no pieza)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "WM web aprendido (generador) que produce observaciones imaginadas condicionado a la acción de la política, más trayectorias expertas reales de NNetNav intercaladas (Sec. 3.3, Sec. 4.1)",
+   "aprendiz": [
+    "política Llama-3.1-8B (el WM está congelado durante el RL; no se dice que se actualice)"
+   ],
+   "vigilia": "Ajuste supervisado previo del WM con transiciones reales de NNetNav (Sec. 3.2) y SFT de la política en NNetNav (checkpoint de inicialización); no hay interacción en vivo durante el RL (Sec. 3.3)",
+   "ciclo": "Sin fases alternadas: el WM se entrena una vez y luego el RL (GSPO) corre en línea sobre rollouts imaginados intercalados con trayectorias expertas reales (Sec. 3.3, Apéndice A.3)"
+  },
+  "variantes": [
+   {
+    "id": "dynaweb",
+    "descripcion": "DynaWeb principal: política Llama-3.1-8B (init NNetNav) entrenada con GSPO sobre rollouts imaginados por el WM mezclados con trayectorias expertas reales",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM ajustado: coincidencia de secuencia 97% en transiciones locales; 3.4/4 (juez GPT-5) en transiciones de página completa (~36% del conjunto), ~12% totalmente incorrectas (Sec. 5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "hasta 5 pasos por rollout (WM max steps 10 en Tabla 3; Sec. 4.1: «up to 5 steps»)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50% de los rollouts soñados se reemplazan por trayectorias expertas reales (Sec. 4.1)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaweb_H_corto",
+    "descripcion": "DynaWeb con longitud de sueño máxima menor que el óptimo (Figura 3a, eje «Average Dream Length» 1–8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM ajustado: coincidencia de secuencia 97% en transiciones locales; 3.4/4 (juez GPT-5) en transiciones de página completa (~36% del conjunto), ~12% totalmente incorrectas (Sec. 5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "promedio < 4 (valor exacto solo en Figura 3a)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50% de los rollouts soñados se reemplazan por trayectorias expertas reales (Sec. 4.1)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaweb_H_largo",
+    "descripcion": "DynaWeb con longitud de sueño mayor que el óptimo (Figura 3a)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM ajustado: coincidencia de secuencia 97% en transiciones locales; 3.4/4 (juez GPT-5) en transiciones de página completa (~36% del conjunto), ~12% totalmente incorrectas (Sec. 5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "promedio > 5 (valor exacto solo en Figura 3a)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50% de los rollouts soñados se reemplazan por trayectorias expertas reales (Sec. 4.1)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaweb_real0",
+    "descripcion": "DynaWeb solo con trayectorias simuladas (0% reales, Figura 3b)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM ajustado: coincidencia de secuencia 97% en transiciones locales; 3.4/4 (juez GPT-5) en transiciones de página completa (~36% del conjunto), ~12% totalmente incorrectas (Sec. 5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "hasta 5 pasos por rollout (WM max steps 10 en Tabla 3; Sec. 4.1: «up to 5 steps»)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "0% trayectorias reales (Figura 3b)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaweb_real40",
+    "descripcion": "DynaWeb con ~40% de trayectorias reales (Figura 3b)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM ajustado: coincidencia de secuencia 97% en transiciones locales; 3.4/4 (juez GPT-5) en transiciones de página completa (~36% del conjunto), ~12% totalmente incorrectas (Sec. 5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "hasta 5 pasos por rollout (WM max steps 10 en Tabla 3; Sec. 4.1: «up to 5 steps»)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "~40% trayectorias reales (Sec. 5.3, Figura 3b)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaweb_wm_congelado",
+    "descripcion": "DynaWeb con el WM reemplazado por GPT-oss-120b congelado y solo con prompt (Sec. 5.4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "WM sin ajuste específico del entorno; sin cifras de fidelidad",
+    "sueños": [
+     {
+      "nombre": "imaginacion_web",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "hasta 5 pasos por rollout (WM max steps 10 en Tabla 3; Sec. 4.1: «up to 5 steps»)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50% de los rollouts soñados se reemplazan por trayectorias expertas reales (Sec. 4.1)",
+       "frecuencia": "en línea, intercalado en cada lote de GSPO (sin fase de sueño separada); n = 8 rollouts por prompt, batch 4, 10 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D2": "Los sueños generados parten de estados iniciales muestreados de las trayectorias reales de NNetNav, incluidos estados intermedios (Sec. 4.1); las trayectorias expertas reales no son generadas y por tanto D2 se refiere a la parte generada.",
+       "D4": "Recompensa de tarea {0,1} por autoevaluación con un modelo (Sec. 3.3); no se dice cómo se recompensan las trayectorias expertas reales."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sft_nnetnav",
+    "descripcion": "NNetNav, SFT sobre trayectorias expertas (checkpoint de inicialización; sin sueño)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "webrl",
+    "descripcion": "WebRL: RL offline con trayectorias recogidas en línea y modelo de recompensa (sin sueño)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "itl",
+    "descripcion": "ITL: WM a tiempo de inferencia para elegir acciones; no entrena con lo imaginado (sin sueño)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ding2026dynaweb_m1",
+    "eje_b": "sueño",
+    "a": "dynaweb",
+    "b": "dynaweb_H_corto",
+    "mecanismo": [
+     "D6.H: serie (sin arista); ~4–5 → más corto"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (WA) y WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%) vs longitud promedio del sueño",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3a (solo figura); texto Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambia también el número de pasos imaginados por rollout (cómputo/tokens)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.1: «trajectories that are too short limit the agent's ability to learn multi-step action sequences»",
+    "nota": "Dirección dada por el texto de Sec. 5.1 y el pie de Fig. 3a («shorter trajectories under-complete»); sin cifras."
+   },
+   {
+    "id": "ding2026dynaweb_m2",
+    "eje_b": "sueño",
+    "a": "dynaweb",
+    "b": "dynaweb_H_largo",
+    "mecanismo": [
+     "D6.H: serie (sin arista); ~4–5 → más largo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (WA) y WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%) vs longitud promedio del sueño",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3a (solo figura); texto Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambia también el número de pasos imaginados por rollout (cómputo/tokens)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.1: «excessively long rollouts amplify compounding world model errors and hallucinations»",
+    "nota": "Dirección dada por el texto y el pie de Fig. 3a («longer ones compound hallucinations»); sin cifras."
+   },
+   {
+    "id": "ding2026dynaweb_m3",
+    "eje_b": "sueño",
+    "a": "dynaweb_real0",
+    "b": "dynaweb_real40",
+    "mecanismo": [
+     "D1: generada → mezcla (generada + real_guardada)",
+     "D8.dosis: 0% → ~40% reales (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (WA) y WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%) vs porcentaje de trayectorias reales",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3b (solo figura); Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si las trayectorias reales sustituyen o se suman a las imaginadas en el lote"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «real interaction data serves as a critical regularizer for imagination-driven training»",
+    "nota": "Dirección inferida del texto de Sec. 5.3 (solo simulado queda bajo SFT; ~40% real mejora sobre SFT). Nota: Sec. 4.1 usa 50% real y Sec. 5.3 señala ~40%; el paper no concilia ambas cifras."
+   },
+   {
+    "id": "ding2026dynaweb_m4",
+    "eje_b": "sistema",
+    "a": "sft_nnetnav",
+    "b": "dynaweb_real0",
+    "mecanismo": [
+     "D0: no → sí",
+     "vigilia/objetivo: SFT → RL (GSPO) sobre rollouts imaginados"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (WA) y WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3b (solo figura); Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "objetivo de entrenamiento distinto (SFT vs RL)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «agents trained exclusively on simulated trajectories tend to underperform the SFT baseline, indicating that world model hallucinations and compounding errors can degrade learning when unregularized»",
+    "nota": ""
+   },
+   {
+    "id": "ding2026dynaweb_m5",
+    "eje_b": "sistema",
+    "a": "sft_nnetnav",
+    "b": "dynaweb_real40",
+    "mecanismo": [
+     "D0: no → sí",
+     "vigilia/objetivo: SFT → RL (GSPO) sobre rollouts imaginados + reales"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (WA) y WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3b (solo figura); Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "objetivo de entrenamiento distinto (SFT vs RL)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «introducing approximately 40% real trajectories leads to a substantial performance improvement over SFT, after which additional real data yields diminishing returns»",
+    "nota": ""
+   },
+   {
+    "id": "ding2026dynaweb_m6",
+    "eje_b": "sueño",
+    "a": "dynaweb_wm_congelado",
+    "b": "dynaweb",
+    "mecanismo": [
+     "fidelidad: LLM congelado sin ajuste → WM ajustado con transiciones reales"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena (Sim.)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "20.9",
+    "valor_b": "31.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (valores impresos); Sec. 5.4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.4: la mejora «does not arise merely from increased model capacity or prompting, but from grounding policy optimization in a world model explicitly trained to capture web interaction dynamics»",
+    "nota": "Sec. 5.4 dice «Table 4» pero la cifra impresa está en Figura 4 (no existe Tabla 4 en el texto; Tabla 3 son hiperparámetros). Agente, algoritmo RL y protocolo fijos según el texto. Sin intervalos de error."
+   },
+   {
+    "id": "ding2026dynaweb_m7",
+    "eje_b": "sueño",
+    "a": "dynaweb_wm_congelado",
+    "b": "dynaweb",
+    "mecanismo": [
+     "fidelidad: LLM congelado sin ajuste → WM ajustado con transiciones reales"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebVoyager (Live)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "28.6",
+    "valor_b": "35.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (valores impresos); Sec. 5.4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.4: igual que m6",
+    "nota": "Misma nota de rotulado Tabla 4/Figura 4. Sin intervalos de error."
+   },
+   {
+    "id": "ding2026dynaweb_m8",
+    "eje_b": "sistema",
+    "a": "sft_nnetnav",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena autoalojado, promedio de 5 sitios",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average SR (%)",
+    "valor_a": "15.8",
+    "valor_b": "31.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Average SR), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Cifras de las filas de baseline copiadas de la Tabla 1; no se dice si son reejecuciones propias."
+   },
+   {
+    "id": "ding2026dynaweb_m9",
+    "eje_b": "sistema",
+    "a": "sft_nnetnav",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebVoyager (sitios en vivo), All Rec",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "28.9",
+    "valor_b": "38.7",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (columna All Rec), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Promedio de dos ejecuciones en la misma ventana de tiempo (Sec. 4.1). Tareas filtradas por sitios inaccesibles."
+   },
+   {
+    "id": "ding2026dynaweb_m10",
+    "eje_b": "sistema",
+    "a": "webrl",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena autoalojado, promedio de 5 sitios",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average SR (%)",
+    "valor_a": "26.7",
+    "valor_b": "31.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Average SR), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Cifras de las filas de baseline copiadas de la Tabla 1; no se dice si son reejecuciones propias."
+   },
+   {
+    "id": "ding2026dynaweb_m11",
+    "eje_b": "sistema",
+    "a": "webrl",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebVoyager (sitios en vivo), All Rec",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "32.6",
+    "valor_b": "38.7",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (columna All Rec), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Promedio de dos ejecuciones en la misma ventana de tiempo (Sec. 4.1). Tareas filtradas por sitios inaccesibles."
+   },
+   {
+    "id": "ding2026dynaweb_m12",
+    "eje_b": "sistema",
+    "a": "itl",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebArena autoalojado, promedio de 5 sitios",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average SR (%)",
+    "valor_a": "22.4",
+    "valor_b": "31.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Average SR), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Cifras de las filas de baseline copiadas de la Tabla 1; no se dice si son reejecuciones propias."
+   },
+   {
+    "id": "ding2026dynaweb_m13",
+    "eje_b": "sistema",
+    "a": "itl",
+    "b": "dynaweb",
+    "mecanismo": [
+     "D0: no → sí",
+     "otros cambios de sistema"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "WebVoyager (sitios en vivo), All Rec",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Success rate (%)",
+    "valor_a": "25.6",
+    "valor_b": "38.7",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (columna All Rec), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo completo distinto (objetivo, datos, uso del WM)",
+     "tamaño/backbone comparable (Llama-3.1-8B) según Sec. 4.1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: «integrating imagined experience into on-policy optimization provides a more reliable training signal for complex, multi-step web interactions»",
+    "nota": "Promedio de dos ejecuciones en la misma ventana de tiempo (Sec. 4.1). Tareas filtradas por sitios inaccesibles."
+   }
+  ]
+ },
+ "notas_generales": "Los efectos de longitud del sueño y de porcentaje de datos reales solo están en figuras (Fig. 3a, 3b) sin cifras impresas, por lo que se registran como solo figura. Hay un posible choque entre el 50% de trayectorias reales de Sec. 4.1 y el ~40% óptimo de Sec. 5.3. Tarea A: el paper no compara bits (ninguna comparación cambia pieza), por eso comparaciones = []. Si hay que decidir si D4 es critico (autoevaluación por modelo) o recompensa_tarea, se eligió critico porque el juicio lo hace un modelo (Sec. 3.3)."
+}

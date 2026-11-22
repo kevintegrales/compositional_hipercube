@@ -2,12 +2,12 @@
  "paper_id": "ha2018worldmodels",
  "titulo": "World Models",
  "enlace": "https://arxiv.org/abs/1803.10122",
- "version_leida": "desconocida (texto en sueno_vigilia/papers/ha2018world.txt, formato ICML/Distill con apéndice A.1–A.5)",
+ "version_leida": "arXiv:1803.10122v4 (9 May 2018); texto en sueno_vigilia/papers/ha2018world.txt",
  "nivel": "imaginacion",
  "condiciones": [
   {
    "id": "ha2018worldmodels_estado",
-   "descripcion": "Estado latente z (ConvVAE gaussiano, Nz=32 en CarRacing, 64 en Doom, Apéndice A.1) y su predicción z_{t+1} por MDN-RNN con 5 gaussianas, muestreada con temperatura τ (Sec. 2.3, Apéndice A.2). El controlador C recibe [z_t h_t] como vector continuo (Ec. 1).",
+   "descripcion": "Estado latente z (ConvVAE gaussiano, Nz=32 en CarRacing, 64 en Doom, Apéndice A.1) y su predicción z_{t+1} por MDN-RNN con 5 gaussianas, muestreada con temperatura τ (Sec. 2, Apéndice A.2). El controlador C recibe [z_t h_t] como vector continuo (Ec. 1).",
    "locus": "estado",
    "bits": "000100",
    "fase": "ambas",
