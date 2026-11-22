@@ -95,3 +95,10 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 | 2026-11-08 | 1 | Descarga directa de PDFs de arXiv para las 51 semillas y los incluidos de la expansión | todos los títulos coinciden con el PDF | sí |
 | 2026-11-08 | 1 | openreview.net/pdf?id=X6D9bAHhBQ1 (Stochastic MuZero) | devuelve una página HTML, no el PDF; no se intentó eludir | no |
 | 2026-11-08 | 2 | Extracción: 59 subagentes leyeron `papers/<id>.txt` (sin búsquedas web) | 59 JSON válidos, 305 condiciones, 484 comparaciones | sí |
+
+<!-- sueno_vigilia · fase 0 -->
+| 2026-11-22 | SV-0 | WebSearch: RAMESES publication standards realist syntheses (Wong et al. 2013) | Confirmado: BMC Medicine 11:21, doi:10.1186/1741-7015-11-21; base CMO de la Tarea B | sí |
+| 2026-11-22 | SV-0 | WebSearch: evidence gap maps Snilstveit 2016 | Confirmado: J Clin Epidemiol 79:120–129 (PMID 27387966); base del mapa de brechas | sí |
+| 2026-11-22 | SV-0 | WebSearch: Moerland et al. Model-based RL: A Survey | Confirmado: arXiv:2006.16712; FnTML 16(1):1–118, doi:10.1561/2200000086 | sí |
+| 2026-11-22 | SV-0 | WebSearch: Hamrick et al. On the role of planning in model-based deep RL | Confirmado: arXiv:2011.04021, ICLR 2021; ablaciones de MuZero (candidato frontera para el corpus) | sí |
+| 2026-11-22 | SV-0 | Prueba de red: arxiv.org (200), export.arxiv.org y api.semanticscholar.org (429) | arXiv accesible para PDFs; APIs con límite de tasa | no |

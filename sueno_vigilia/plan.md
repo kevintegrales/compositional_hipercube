@@ -131,6 +131,17 @@ ablación limpia → establecido; las demás → sugerido; las nuestras → conj
 
 Los nombres son **pistas de búsqueda**: cada subagente confirma identificador y ubicación antes de anotar.
 
+## Grafos interactivos (al cierre de la Fase 3, y de nuevo tras la Fase 5)
+- **Tarea A · `hipercubo/grafo.html` actualizado.** Se regenera con `hipercubo/grafo_web.py` (no se edita
+  el HTML a mano) sobre la unión del corpus general y el SV. Se agrega un filtro «todos / solo SV / solo
+  general» y, para SV, la `fase` (vigilia / sueño) de cada contraste. Se conservan el diseño, la leyenda, el
+  glosario y el modo oscuro.
+- **Tarea B · `sueno_vigilia/cruce/grafo.html` nuevo, del mismo estilo.** Hay un nodo por valor de cada
+  dimensión (D0–D5) y una arista por contraste entre dos valores de la misma dimensión, coloreada como en el
+  hipercubo: revisada (ablación limpia), dudosa (con confusores) o no revisada. Tiene filtros por contexto y
+  por dominio (RL / composicional), y al hacer clic muestra las filas CMO con cifra y ubicación. Lo genera un
+  script determinista (`sueno_vigilia/cruce/grafo_web.py`) que reutiliza la plantilla del hipercubo.
+
 ## Detalles técnicos
 - **Carpeta:** `sueno_vigilia/`, con la misma estructura que el proyecto. No se tocan `extraccion/` ni los
   resultados ya reportados del hipercubo general.
