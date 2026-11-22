@@ -1,0 +1,1126 @@
+{
+ "paper_id": "buckman2018steve",
+ "titulo": "Sample-Efficient Reinforcement Learning with Stochastic Ensemble Value Expansion",
+ "enlace": "https://arxiv.org/abs/1807.01675",
+ "version_leida": "arXiv:1807.01675v2 (7 Jun 2019), NeurIPS 2018",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "buckman2018steve_estado",
+   "descripcion": "Estado del entorno (vector de observación continuo) predicho por el modelo de transición T-hat (red de 8 capas de 512), determinista, entrenado con MSE (Ec. 4); el rollout propaga el estado predicho continuo (Sec. 2.2; Apéndice C)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello explícito",
+    "2": "vector continuo",
+    "3": "MSE (Ec. 4)",
+    "4": "predicción puntual determinista; la diversidad del conjunto M=4 sirve para medir varianza, no se conservan alternativas como modos (se muestrean/usan M trayectorias solo para estadísticas de media y varianza)",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta en los experimentos continuos (el juguete tabular indexa una tabla por estado, pero no se contrasta)"
+   }
+  },
+  {
+   "id": "buckman2018steve_objetivo_td",
+   "descripcion": "Objetivo TD (T^STEVE, T^MVE) del Q-function: escalar continuo regresado con MSE (Ec. 2)",
+   "locus": "objetivo",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "MSE sobre el valor, no clasificación"
+   }
+  },
+  {
+   "id": "buckman2018steve_terminacion",
+   "descripcion": "Función de terminación d-hat(s): probabilidad Bernoulli de estado terminal, entrenada con entropía cruzada (Ec. 4); se usa como probabilidad acumulada D_i que descuenta el retorno (nota 2, p. 3)",
+   "locus": "terminacion",
+   "bits": "0010?0",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: K=2",
+    "2": "K=2 por unidad: no se distingue; se entrega la probabilidad escalar",
+    "3": "CE sobre dos clases (Bernoulli)",
+    "4": "se usa la probabilidad completa, sin muestrear ni ramificar",
+    "5": "no se redondea: se acumula la probabilidad",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "ensamble de M=4 modelos de dinámica aprendidos (transición, recompensa, terminación) que despliegan H pasos desde transiciones del buffer de repetición real (Sec. 3.1; Apéndice C)",
+   "sueño": "trayectoria imaginada de H pasos, con sus H+1 objetivos candidatos T_i, de la que sale un único objetivo TD interpolado (Sec. 3, Ec. 7)",
+   "aprendiz": [
+    "Q-function (ensamble de L=4), entrenado con T^STEVE (Ec. 2); la política se entrena con -Q (Ec. 3), de modo que recibe el sueño solo a través del crítico"
+   ],
+   "vigilia": "modelos (Ec. 4), Q-function y política se entrenan con transiciones reales del buffer; 8 agentes recolectan con epsilon-greedy (Apéndice C)",
+   "ciclo": "4 actualizaciones de política y 4 de modelo por cada frame recolectado; primeros 1e5 frames aleatorios y 1e5 actualizaciones de preentrenamiento del modelo; el checkpoint del modelo se recarga cada 500 actualizaciones (Apéndice C)"
+  },
+  "variantes": [
+   {
+    "id": "steve",
+    "descripcion": "STEVE-DDPG: objetivo TD interpolado con pesos de varianza inversa sobre candidatos T0..TH, conjuntos de M=N=L=4 (Sec. 3.1; Apéndice C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 en Figuras 4 y 5 (leyendas); H=1,2,3,5 en el barrido de la Figura 4",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve",
+    "descripcion": "MVE-DDPG: objetivo T_H^MVE con H fijo (Feinberg et al.), con TD-k (Sec. 4.1; Sec. 2.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 en Figuras 4 y 5 (leyendas); H=1,2,3,5 en el barrido de la Figura 4",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo que entrena el Q-function; solo actuar",
+       "D7": "ninguna: todos los rollouts se usan con H fijo",
+       "D4": "crítico (Q-hat y r-hat aprendidos)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ddpg",
+    "descripcion": "DDPG sin modelo (línea base): objetivo TD de un paso T0 (Ec. 1); sin rollouts",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "mean_mve",
+    "descripcion": "Mean-MVE: misma arquitectura que STEVE con ponderación uniforme de los candidatos (Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 (leyenda Figura 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "ensemble_mve",
+    "descripcion": "Ensemble MVE: MVE regular con modelo y Q-functions reemplazados por conjuntos (Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 (leyenda Figura 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "tdl25",
+    "descripcion": "TDL25: pesos tipo TD(lambda) con lambda=0.25 sobre los candidatos (Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 (leyenda Figura 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "tdl75",
+    "descripcion": "TDL75: pesos tipo TD(lambda) con lambda=0.75 (Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 (leyenda Figura 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "cov_steve",
+    "descripcion": "COV-STEVE: STEVE con covarianzas entre candidatos en los pesos (Sec. 4.3; Sec. 3.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; el paper nota que el modelo de Humanoid-v1 tiene error alto (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=3 (leyenda Figura 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "td_toy",
+    "descripcion": "TD tabular sin modelo en el entorno de juguete (Apéndice A; Figura 1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "mve_oraculo",
+    "descripcion": "MVE tabular, H=5, modelo de dinámica oráculo (Figura 1; Apéndice A)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "oráculo (perfecta)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=5 (leyenda Figura 1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_ruidoso",
+    "descripcion": "MVE tabular, H=5, modelo ruidoso: 10% de las veces transiciona a un estado aleatorio (Figura 1; Apéndice A)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruidoso: 10% de transiciones aleatorias",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=5 (leyenda Figura 1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "steve_oraculo",
+    "descripcion": "STEVE tabular, H=5, modelo oráculo; conjunto de tamaño 8 (Figura 1; Apéndice A)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "oráculo (perfecta)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=5 (leyenda Figura 1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   },
+   {
+    "id": "steve_ruidoso",
+    "descripcion": "STEVE tabular, H=5, modelo ruidoso (10% de transiciones aleatorias); conjunto de tamaño 8 (Figura 1; Apéndice A)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruidoso: 10% de transiciones aleatorias",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo para el objetivo TD",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H=5 (leyenda Figura 1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria de H pasos por cada uno de los M=4 modelos del conjunto, a partir de cada transición (s,a,r,s') del minibatch de 512 muestreado del buffer (Sec. 3.1; Apéndice C)",
+       "frecuencia": "4 actualizaciones de política por cada frame recolectado; checkpoint del modelo recargado cada 500 actualizaciones (Apéndice C)"
+      },
+      "dudas": {
+       "D3": "el rollout produce el objetivo T^MVE que entrena el Q-function (crítico); la política se entrena con -Q (Ec. 3), así que el sueño llega a la política por el crítico. Se registra solo actuar.",
+       "D7": "STEVE pondera los objetivos candidatos por varianza inversa (Ec. 7): es una ponderación continua, no un filtro duro; ningún rollout se descarta. Se codifica ninguna y la ponderación va como sin_dimension en los cmo.",
+       "D4": "el valor de cierre Q-hat y la recompensa r-hat son aprendidos (critico); no hay etiqueta externa sobre el rollout."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "buckman2018steve_m1",
+    "eje_b": "sueño",
+    "a": "mve_oraculo",
+    "b": "td_toy",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete (FSM de 101 estados, política única), estimación de valor con política fija",
+    "resultado_tipo": "eficiencia",
+    "metrica": "error de valor por actualización (Figura 1); muestras necesarias",
+    "valor_a": "«5× fewer samples than model-free TD learning» (cifra del pie, compartida con STEVE)",
+    "valor_b": "TD tabular sin modelo (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Pie de la Figura 1, p. 2; montaje en Apéndice A",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el pie da un único factor para MVE y STEVE juntos con oráculo",
+     "no se dice si TD usa conjunto de Q-functions"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: con modelo perfecto los métodos híbridos resuelven la tarea con menos muestras",
+    "nota": "Cifra del pie, no medida de la figura. En H=0, MVE se reduce a TD (Sec. 2.2)."
+   },
+   {
+    "id": "buckman2018steve_m2",
+    "eje_b": "sueño",
+    "a": "steve_oraculo",
+    "b": "td_toy",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete, modelo oráculo",
+    "resultado_tipo": "eficiencia",
+    "metrica": "error de valor por actualización (Figura 1); muestras necesarias",
+    "valor_a": "«5× fewer samples than model-free TD learning» (cifra del pie, compartida con MVE)",
+    "valor_b": "TD tabular sin modelo (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Pie de la Figura 1, p. 2; Apéndice A",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "STEVE añade conjuntos y ponderación de varianza inversa además de los rollouts"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «STEVE dynamically adapts its rollout horizon to accommodate model error»",
+    "nota": "Mismo factor 5× que la fila anterior, atribuido en el pie a «MVE and STEVE» con modelo perfecto."
+   },
+   {
+    "id": "buckman2018steve_m3",
+    "eje_b": "sueño",
+    "a": "steve_ruidoso",
+    "b": "td_toy",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete, modelo ruidoso (10% de transiciones aleatorias)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "error de valor por actualización (Figura 1); aceleración respecto de TD",
+    "valor_a": "«2× speedup over TD learning» (pie de la Figura 1)",
+    "valor_b": "TD tabular sin modelo (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Pie de la Figura 1, p. 2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "STEVE añade conjuntos y ponderación además de los rollouts"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «STEVE dynamically adapts its rollout horizon to accommodate model error»",
+    "nota": "Cifra del pie. Es la comparación de D0 en presencia de error de modelo."
+   },
+   {
+    "id": "buckman2018steve_m4",
+    "eje_b": "sueño",
+    "a": "mve_oraculo",
+    "b": "mve_ruidoso",
+    "mecanismo": [
+     "fidelidad: oráculo → ruidoso (10% de transiciones aleatorias)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete, MVE H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "error de valor por actualización (Figura 1)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 1 (derecha frente a izquierda), p. 2; pie de la figura",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «MVE diverges due to model errors»",
+    "nota": "Dirección tomada del texto del pie («MVE diverges»), no de leer valores. Cambia solo la fidelidad del modelo."
+   },
+   {
+    "id": "buckman2018steve_m5",
+    "eje_b": "sueño",
+    "a": "steve_oraculo",
+    "b": "steve_ruidoso",
+    "mecanismo": [
+     "fidelidad: oráculo → ruidoso (10% de transiciones aleatorias)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete, STEVE H=5",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras necesarias frente a TD (Figura 1)",
+    "valor_a": "«5× fewer samples than model-free TD learning» (modelo oráculo)",
+    "valor_b": "«2× speedup over TD learning» (modelo ruidoso)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Pie de la Figura 1, p. 2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «STEVE dynamically adapts its rollout horizon to accommodate model error»",
+    "nota": "Ambas cifras son factores frente a TD, no medidas de STEVE directamente comparables; la fila registra cómo cae la ganancia con el ruido del modelo. STEVE converge en ambos casos."
+   },
+   {
+    "id": "buckman2018steve_m6",
+    "eje_b": "sueño",
+    "a": "steve_ruidoso",
+    "b": "mve_ruidoso",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Entorno tabular de juguete, modelo ruidoso, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "error de valor por actualización (Figura 1)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 1 (derecha), p. 2; pie de la figura",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "STEVE usa conjuntos; en el juguete MVE promedia los rollouts del mismo conjunto de tamaño 8 (Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «STEVE dynamically adapts its rollout horizon to accommodate model error»",
+    "nota": "Dirección del texto del pie («MVE diverges ... STEVE converges to the correct solution»). Candidata a nueva dimensión de ponderación."
+   },
+   {
+    "id": "buckman2018steve_m7",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, RoboschoolHumanoid-v1, RoboschoolHumanoidFlagrun-v1, BipedalWalkerHardcore-v2 y otras tareas de control continuo (Sec. 4.2)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras de entorno necesarias (Figura 3)",
+    "valor_a": "«order-of-magnitude increase in sample efficiency» / «reducing sample complexity by an order magnitude» (sin cifra por tarea)",
+    "valor_b": "DDPG sin modelo (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Resumen (p. 1) y Sec. 7 (p. 9); curvas en Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "STEVE añade conjuntos de Q, recompensa y modelo, y ponderación de varianza inversa",
+     "cómputo por actualización mayor"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Pie de la Figura 1, p. 2: «STEVE dynamically adapts its rollout horizon to accommodate model error»",
+    "nota": "Afirmación cuantitativa del resumen y la conclusión, sin cifra ni tabla por tarea; las curvas de la Figura 3 no traen números. Sec. 4.2 la califica como «significant improvements ... across a wide range of environments»."
+   },
+   {
+    "id": "buckman2018steve_m8",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, RoboschoolHumanoid-v1, RoboschoolHumanoidFlagrun-v1, BipedalWalkerHardcore-v2",
+    "resultado_tipo": "eficiencia",
+    "metrica": "aprendizaje significativo en 5M de frames (Figura 3)",
+    "valor_a": "significant learning within 5M frames (único algoritmo)",
+    "valor_b": "sin aprendizaje significativo en 5M frames",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.2, p. 6 (texto); Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "conjuntos y ponderación además de los rollouts"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: las ganancias son mayores en los entornos complejos",
+    "nota": "El texto dice que STEVE es «the only algorithm» con aprendizaje significativo en esas cuatro tareas; los demás incluyen líneas de otros trabajos. Sin cifra."
+   },
+   {
+    "id": "buckman2018steve_m9",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "mve",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "las tareas de la Figura 3 (Sec. 4.2; Sec. 5)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a muestras (Figura 3)",
+    "valor_a": "«matching or out-performing both MVE-DDPG and DDPG baselines on every task» (Sec. 5)",
+    "valor_b": "MVE-DDPG (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 5, p. 8 (texto); Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "STEVE usa conjuntos de modelo, Q y recompensa; MVE se compara en su versión de una sola red (Sec. 4.2/4.3 describen Ensemble MVE aparte)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Recuento cualitativo del texto; sin cifras. Dirección «igual o mejor» de STEVE en todas las tareas."
+   },
+   {
+    "id": "buckman2018steve_m10",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "mean_mve",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, H=3",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4, eje en 1e5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 4.3, p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Humanoid-v1 (título de la Figura 4). El texto dice que todas las variantes muestran «fast initial gains, which quickly taper off and are overtaken by the baseline» y que STEVE es la única que converge más rápido y más alto que la línea base (Sec. 4.3). No se leen valores."
+   },
+   {
+    "id": "buckman2018steve_m11",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "ensemble_mve",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, H=3",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4, eje en 1e5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 4.3, p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Humanoid-v1 (título de la Figura 4). El texto dice que todas las variantes muestran «fast initial gains, which quickly taper off and are overtaken by the baseline» y que STEVE es la única que converge más rápido y más alto que la línea base (Sec. 4.3). No se leen valores."
+   },
+   {
+    "id": "buckman2018steve_m12",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "tdl25",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, H=3",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4, eje en 1e5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 4.3, p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Humanoid-v1 (título de la Figura 4). El texto dice que todas las variantes muestran «fast initial gains, which quickly taper off and are overtaken by the baseline» y que STEVE es la única que converge más rápido y más alto que la línea base (Sec. 4.3). No se leen valores."
+   },
+   {
+    "id": "buckman2018steve_m13",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "tdl75",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, H=3",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4, eje en 1e5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 4.3, p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Humanoid-v1 (título de la Figura 4). El texto dice que todas las variantes muestran «fast initial gains, which quickly taper off and are overtaken by the baseline» y que STEVE es la única que converge más rápido y más alto que la línea base (Sec. 4.3). No se leen valores."
+   },
+   {
+    "id": "buckman2018steve_m14",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "cov_steve",
+    "mecanismo": [
+     "sin_dimension: ponderación de los objetivos candidatos T_i (varianza inversa en STEVE; otra regla en la variante b), sin cambio en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, H=3",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4, eje en 1e5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 4.3, p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «this provides strong evidence that the gains come specifically from the uncertainty-aware reweighting of targets»",
+    "nota": "Humanoid-v1 (título de la Figura 4). El texto dice que todas las variantes muestran «fast initial gains, which quickly taper off and are overtaken by the baseline» y que STEVE es la única que converge más rápido y más alto que la línea base (Sec. 4.3). No se leen valores. Las covarianzas se omitieron en el resto de experimentos por velocidad con «slight performance degradation» (nota 3, p. 5)."
+   },
+   {
+    "id": "buckman2018steve_m15",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "steve",
+    "mecanismo": [
+     "D6.H (serie): H=1/2/3 → H=5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (leyenda H=1,2,3,5) y Sec. 4.3, p. 7",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "más cómputo por actualización con H mayor"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: «increasing the rollout horizon increases the sample efficiency of STEVE, even though the dynamics model for Humanoid-v1 has high error»",
+    "nota": "Serie de H, no arista. a = H mayor, b = H menor, según el texto (no se leen valores). Sec. 5 repite que el rendimiento «consistently increases with longer horizon lengths»."
+   },
+   {
+    "id": "buckman2018steve_m16",
+    "eje_b": "sueño",
+    "a": "mve",
+    "b": "mve",
+    "mecanismo": [
+     "D6.H (serie): H=1,2,3,5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje frente a pasos de entorno (Figura 4)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4 (leyenda MVE-DDPG H=1,2,3,5), Sec. 4.3, p. 7",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "más cómputo por actualización con H mayor"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "no declarado para MVE",
+    "nota": "El texto afirma el efecto de H solo para STEVE; para MVE no da dirección y no se lee la figura. La dirección queda mixto por falta de texto."
+   },
+   {
+    "id": "buckman2018steve_m17",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid-v1, tiempo de reloj, 8 CPUs y P100 (STEVE usa una segunda P100 para el modelo)",
+    "resultado_tipo": "computo",
+    "metrica": "puntaje frente a horas de reloj (Figura 5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 y Sec. 4.4, p. 7",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "ejecución asíncrona (datos, política y modelo desincronizados)",
+     "STEVE usa una segunda GPU",
+     "conjuntos y ponderación además de los rollouts"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: la ganancia en muestras basta para ser competitivo en tiempo de reloj",
+    "nota": "Texto: «learns more quickly on both tasks» y «achieves a higher reward than DDPG and MVE-DDPG on Humanoid-v1». Sin cifras."
+   },
+   {
+    "id": "buckman2018steve_m18",
+    "eje_b": "sueño",
+    "a": "steve",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "RoboschoolHumanoidFlagrun-v1, tiempo de reloj",
+    "resultado_tipo": "computo",
+    "metrica": "puntaje frente a horas de reloj (Figura 5)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 5 y Sec. 4.4, p. 7",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "ejecución asíncrona",
+     "STEVE usa una segunda GPU",
+     "conjuntos y ponderación"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: la ganancia en muestras basta para ser competitivo en tiempo de reloj",
+    "nota": "Texto: STEVE «learns more quickly» pero «performs comparably to DDPG» en recompensa final: mixto (más rápido, no mejor al final)."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: el locus estado queda en 000000 en todas las variantes (continuo, MSE, determinista) y no hay contrastes de bits: comparaciones []. Tarea B: ninguna cifra de resultado está impresa en tablas; todas las curvas (Figuras 3, 4, 5, 6) son solo figura. Las únicas cifras son los factores del pie de la Figura 1 (5× y 2× frente a TD en el entorno de juguete) y la afirmación de «order of magnitude» del resumen. Nivel imaginacion pero frontera con valor expansion: el rollout no entrena una política de forma directa, solo mejora el objetivo del crítico, y el aprendizaje del dueño de sueño D3 = actuar pasa por el crítico. El contraste central del paper (STEVE frente a Mean-MVE, Ensemble MVE, TDL25/75, COV-STEVE) es una ponderación de los candidatos T_i que no cabe en ninguna dimensión D0–D8: se registra como sin_dimension (candidata a dimensión nueva, p. ej. regla de ponderación de rollouts de distinto horizonte). Filas de la Figura 4 en certeza establecido: ablación de una sola pieza con control descrito y misma arquitectura (Sec. 4.3); el paper no dice explícitamente que iguale cómputo pero las variantes comparten arquitectura y 4 actualizaciones por frame. Figura 6 (uso del modelo, ~50% estable salvo Humanoid-v1 y Swimmer-v1) es un diagnóstico, no un contraste, y no se registra como fila. El paper deja sin tratar STEVE+TD-k (Apéndice B) y todos los MVE usan TD-k. Experimentos: 4 corridas en Figura 3, 2 en Figura 4, 3 en Figura 5."
+}
