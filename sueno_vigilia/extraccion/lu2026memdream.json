@@ -657,7 +657,7 @@
     ],
     "control_descrito": "sí",
     "certeza": "sugerido",
-    "mecanismo_declarado": "Sec. 4.3: la poda dura descarta nodos que sesiones posteriores necesitan; la olvido reversible mantiene la memoria de largo plazo.",
+    "mecanismo_declarado": "Sec. 4.3: la poda dura descarta nodos que sesiones posteriores necesitan; el olvido reversible mantiene la memoria de largo plazo.",
     "nota": "Diferencia -14.10 F1 (texto); en preguntas abiertas -18.54 F1 (Cat3: 35.89 vs 17.35, Tabla 6). Barrido de γ en la Figura 3c (valores impresos en la figura, no transcritos aquí)."
    },
    {
