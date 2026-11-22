@@ -1,0 +1,923 @@
+{
+ "paper_id": "sun2019lamol",
+ "titulo": "LAMOL: LAnguage MOdeling for Lifelong Language Learning",
+ "enlace": "https://arxiv.org/abs/1909.03329",
+ "version_leida": "ICLR 2020 (pie de página «Published as a conference paper at ICLR 2020»); versión arXiv no indicada en el texto",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "sun2019lamol_tokens_gen",
+   "descripcion": "Tokens de texto (contexto, pregunta, respuesta) de las pseudo-muestras que el LM genera con top-k (k = 20) a partir del token GEN o TASK (Sec. 3.1-3.3, 4.2).",
+   "locus": "tokens_texto",
+   "bits": "?11110",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vocabulario de GPT-2 pequeño no declarado en el paper; no se decide log2 K ≤ 16, y no es un límite deliberado",
+    "2": "tokens entran por tabla de embeddings: 1",
+    "3": "el paper habla de «LM loss» (Sec. 3.2) sin escribir entropía cruzada; por lectura habitual es CE sobre tokens",
+    "4": "top-k sampling: se muestrea (Sec. 3.2)",
+    "5": "muestrear un token: 1",
+    "6": "no hay igualdad exacta sobre los tokens (el descarte exige exactamente un ANS, formato y no identidad de estados)"
+   }
+  },
+  {
+   "id": "sun2019lamol_tokens_real",
+   "descripcion": "Tokens de muestras reales de tareas previas que sustituyen a las pseudo-muestras (LAMOLREAL, Sec. 4.2).",
+   "locus": "tokens_texto",
+   "bits": "?10000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "vocabulario no declarado",
+    "2": "tokens entran por tabla de embeddings: 1",
+    "3": "na: no se sabe si la pérdida LM se aplica a las muestras reales",
+    "4": "na: no se genera",
+    "5": "na: no se genera",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El propio LM (GPT-2 pequeño) genera pseudo-muestras de tareas previas con top-k (k = 20) a partir de GEN o TASK (Sec. 3.2); en LAMOLREAL, muestras reales guardadas (Sec. 4.2)",
+   "aprendiz": [
+    "el mismo LM, que es a la vez generador y resolutor de QA (Sec. 3.1-3.2); rol doble: fuente y aprendiz (D3: recordar; generar)"
+   ],
+   "vigilia": "el LM aprende la tarea nueva Ti con datos externos; en el mismo paso de optimización se mezclan datos de Ti y pseudo-muestras y se minimiza L = L_QA + λ·L_LM, λ = 0.25 (Sec. 3.2, 4.2)",
+   "ciclo": "antes de empezar cada tarea Ti, i > 1, el LM genera γ|Ti| pseudo-muestras de T1..Ti-1; luego entrena nueve épocas sobre la mezcla (Sec. 3.2, 4.2). El sueño no es una fase offline separada: se mezcla con la vigilia en el mismo lote; la generación sí ocurre antes de la tarea."
+  },
+  "variantes": [
+   {
+    "id": "fine_tuned",
+    "descripcion": "Fine-tuned: GPT-2 entrenado secuencialmente sin sueño (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "gen_0",
+    "descripcion": "LAMOL0GEN: γ = 0, no se generan pseudo-muestras; la pérdida LM se sigue optimizando, por eso no es lo mismo que Fine-tuned (Sec. 5.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "gen_0.05",
+    "descripcion": "LAMOL0.05GEN: LAMOL con γ = 0.05 y token GEN común.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "pseudo-muestras de calidad imperfecta: cuanto más largos los párrafos, más difícil generar muestras de calidad; con TASK hay «chaos» (Sec. 5.3)",
+    "sueños": [
+     {
+      "nombre": "pseudo-muestras del propio LM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "γ = 0.05: se generan γ|Ti| pseudo-muestras por tarea nueva; mismo token GEN para todas (Sec. 3.2)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "el LM, antes de aprender Ti, genera contexto, pregunta y respuesta (Sec. 3.1-3.2); sus propias respuestas son la etiqueta: se codifica maestro (copia anterior de sí mismo) como en Shin; podría leerse autosupervisada",
+       "D7": "filtro mínimo: se descartan las muestras sin exactamente un ANS (0.5%-1% de las generadas, Sec. 3.2); no hay filtro por calidad",
+       "D2": "con GEN no hay ancla; con TASK el token fija la tarea (Sec. 3.3), pero no un ejemplo concreto"
+      }
+     }
+    ]
+   },
+   {
+    "id": "gen_0.2",
+    "descripcion": "LAMOL0.2GEN: LAMOL con γ = 0.2 y token GEN común.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "pseudo-muestras de calidad imperfecta: cuanto más largos los párrafos, más difícil generar muestras de calidad; con TASK hay «chaos» (Sec. 5.3)",
+    "sueños": [
+     {
+      "nombre": "pseudo-muestras del propio LM",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "γ = 0.2: se generan γ|Ti| pseudo-muestras por tarea nueva; mismo token GEN para todas (Sec. 3.2)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "el LM, antes de aprender Ti, genera contexto, pregunta y respuesta (Sec. 3.1-3.2); sus propias respuestas son la etiqueta: se codifica maestro (copia anterior de sí mismo) como en Shin; podría leerse autosupervisada",
+       "D7": "filtro mínimo: se descartan las muestras sin exactamente un ANS (0.5%-1% de las generadas, Sec. 3.2); no hay filtro por calidad",
+       "D2": "con GEN no hay ancla; con TASK el token fija la tarea (Sec. 3.3), pero no un ejemplo concreto"
+      }
+     }
+    ]
+   },
+   {
+    "id": "task_0",
+    "descripcion": "LAMOL0TASK: γ = 0, no se generan pseudo-muestras; la pérdida LM se sigue optimizando, por eso no es lo mismo que Fine-tuned (Sec. 5.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "task_0.05",
+    "descripcion": "LAMOL0.05TASK: LAMOL con γ = 0.05 y token TASK por tarea.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "pseudo-muestras de calidad imperfecta: cuanto más largos los párrafos, más difícil generar muestras de calidad; con TASK hay «chaos» (Sec. 5.3)",
+    "sueños": [
+     {
+      "nombre": "pseudo-muestras del propio LM",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "γ = 0.05: se generan γ|Ti| pseudo-muestras por tarea nueva; repartidas por igual entre tareas previas con token TASK (Sec. 3.3)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "el LM, antes de aprender Ti, genera contexto, pregunta y respuesta (Sec. 3.1-3.2); sus propias respuestas son la etiqueta: se codifica maestro (copia anterior de sí mismo) como en Shin; podría leerse autosupervisada",
+       "D7": "filtro mínimo: se descartan las muestras sin exactamente un ANS (0.5%-1% de las generadas, Sec. 3.2); no hay filtro por calidad",
+       "D2": "con GEN no hay ancla; con TASK el token fija la tarea (Sec. 3.3), pero no un ejemplo concreto"
+      }
+     }
+    ]
+   },
+   {
+    "id": "task_0.2",
+    "descripcion": "LAMOL0.2TASK: LAMOL con γ = 0.2 y token TASK por tarea.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "pseudo-muestras de calidad imperfecta: cuanto más largos los párrafos, más difícil generar muestras de calidad; con TASK hay «chaos» (Sec. 5.3)",
+    "sueños": [
+     {
+      "nombre": "pseudo-muestras del propio LM",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "γ = 0.2: se generan γ|Ti| pseudo-muestras por tarea nueva; repartidas por igual entre tareas previas con token TASK (Sec. 3.3)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "el LM, antes de aprender Ti, genera contexto, pregunta y respuesta (Sec. 3.1-3.2); sus propias respuestas son la etiqueta: se codifica maestro (copia anterior de sí mismo) como en Shin; podría leerse autosupervisada",
+       "D7": "filtro mínimo: se descartan las muestras sin exactamente un ANS (0.5%-1% de las generadas, Sec. 3.2); no hay filtro por calidad",
+       "D2": "con GEN no hay ancla; con TASK el token fija la tarea (Sec. 3.3), pero no un ejemplo concreto"
+      }
+     }
+    ]
+   },
+   {
+    "id": "real_0.05",
+    "descripcion": "LAMOL0.05REAL: las pseudo-muestras se reemplazan por muestras reales de tareas previas, γ = 0.05 (Sec. 4.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "muestras reales (fidelidad perfecta): «upper bound» de LAMOL (Sec. 4.2)",
+    "sueños": [
+     {
+      "nombre": "replay de muestras reales",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "γ = 0.05: cantidad de muestras reales = γ|Ti|, repartida por igual entre tareas previas (Sec. 4.2)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "las muestras reales traen su respuesta original; etiqueta_real no está en la lista de la rúbrica v2.1 pero lo admite el validador. El paper no dice si se les aplica también la pérdida LM (Sec. 3.2 solo la describe para pseudo-muestras)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "real_0.2",
+    "descripcion": "LAMOL0.2REAL: las pseudo-muestras se reemplazan por muestras reales de tareas previas, γ = 0.2 (Sec. 4.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "muestras reales (fidelidad perfecta): «upper bound» de LAMOL (Sec. 4.2)",
+    "sueños": [
+     {
+      "nombre": "replay de muestras reales",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "γ = 0.2: cantidad de muestras reales = γ|Ti|, repartida por igual entre tareas previas (Sec. 4.2)",
+       "frecuencia": "antes de entrenar cada tarea nueva Ti, i>1, se generan las muestras de T1..Ti-1 (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "las muestras reales traen su respuesta original; etiqueta_real no está en la lista de la rúbrica v2.1 pero lo admite el validador. El paper no dice si se les aplica también la pérdida LM (Sec. 3.2 solo la describe para pseudo-muestras)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "sun2019lamol_m1",
+    "eje_b": "sueño",
+    "a": "gen_0",
+    "b": "gen_0.05",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "44.8",
+    "valor_b": "74.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0GEN frente a LAMOL0.05GEN)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.2 y Sec. 1: el LM genera pseudo-muestras de tareas previas y las repasa al aprender la nueva; sin ellas (γ = 0) el desempeño es parecido a Fine-tuned, EWC y MAS (Sec. 5.2)",
+    "nota": "Con γ = 0 la pérdida LM sigue activa; el paper no dice que se igualen los pasos de gradiente (γ > 0 agrega muestras). La dosis γ es D8, pero γ = 0 equivale a apagar el sueño."
+   },
+   {
+    "id": "sun2019lamol_m2",
+    "eje_b": "sueño",
+    "a": "task_0",
+    "b": "task_0.05",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "42.9",
+    "valor_b": "76.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0TASK frente a LAMOL0.05TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.2 y Sec. 1: el LM genera pseudo-muestras de tareas previas y las repasa al aprender la nueva; sin ellas (γ = 0) el desempeño es parecido a Fine-tuned, EWC y MAS (Sec. 5.2)",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m3",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "gen_0.2",
+    "mecanismo": [
+     "D8: dosis γ 0.05 → 0.2"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "74.9",
+    "valor_b": "79.7",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.2GEN)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.5: más muestras generadas mejoran el desempeño, pero la ganancia desaparece hacia γ ≈ 0.1-0.3; con pocas muestras la proporción de tareas previas decae exponencialmente (Sec. 3.3, Sec. 5.5)",
+    "nota": "Serie de dosis: no genera arista (B5.2)."
+   },
+   {
+    "id": "sun2019lamol_m4",
+    "eje_b": "sueño",
+    "a": "task_0.05",
+    "b": "task_0.2",
+    "mecanismo": [
+     "D8: dosis γ 0.05 → 0.2"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "76.0",
+    "valor_b": "79.5",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05TASK frente a LAMOL0.2TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.5: más muestras generadas mejoran el desempeño, pero la ganancia desaparece hacia γ ≈ 0.1-0.3; con pocas muestras la proporción de tareas previas decae exponencialmente (Sec. 3.3, Sec. 5.5)",
+    "nota": "Serie de dosis."
+   },
+   {
+    "id": "sun2019lamol_m5",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "task_0.05",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "74.9",
+    "valor_b": "76.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.05TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": "El token TASK cambia además el reparto (igual por tarea) de las muestras."
+   },
+   {
+    "id": "sun2019lamol_m6",
+    "eje_b": "sueño",
+    "a": "gen_0.2",
+    "b": "task_0.2",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "79.7",
+    "valor_b": "79.5",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0.2GEN frente a LAMOL0.2TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": "El paper dice que con γ = 0.2 el token no ayuda (Sec. 5.2); la diferencia (0.2) no tiene error reportado."
+   },
+   {
+    "id": "sun2019lamol_m7",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "real_0.05",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SST, QA-SRL, WOZ; promedio de 6 órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes (0-100) tras la última tarea, última época (Tabla 3)",
+    "valor_a": "74.9",
+    "valor_b": "79.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.05REAL)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "en REAL no se dice si se sigue optimizando la pérdida LM sobre las muestras reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: con muestras reales se tiene mejor desempeño por muestra porque la calidad de las pseudo-muestras no es ideal",
+    "nota": "El texto de la Tabla 3 rotula la otra fila REAL como γ = 0.02, mientras Tabla 4 y su pie hablan de 0.05 y 0.2: probable errata; esa fila no se registra."
+   },
+   {
+    "id": "sun2019lamol_m8",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "real_0.05",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "69.6",
+    "valor_b": "74.5",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.05REAL)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.3: con muestras reales se tiene mejor desempeño por muestra porque la calidad de las pseudo-muestras no es ideal",
+    "nota": "Texto Sec. 5.3: «5% of real samples beats 20% of pseudo-samples». Una sola corrida y un solo orden de tareas."
+   },
+   {
+    "id": "sun2019lamol_m9",
+    "eje_b": "sueño",
+    "a": "gen_0.2",
+    "b": "real_0.2",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "73.1",
+    "valor_b": "76.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (LAMOL0.2GEN frente a LAMOL0.2REAL)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.3: con muestras reales se tiene mejor desempeño por muestra porque la calidad de las pseudo-muestras no es ideal",
+    "nota": "Una sola corrida y un solo orden."
+   },
+   {
+    "id": "sun2019lamol_m10",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "gen_0.2",
+    "mecanismo": [
+     "D8: dosis γ 0.05 → 0.2"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "69.6",
+    "valor_b": "73.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.2GEN)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.5: más muestras generadas mejoran el desempeño, pero la ganancia desaparece hacia γ ≈ 0.1-0.3; con pocas muestras la proporción de tareas previas decae exponencialmente (Sec. 3.3, Sec. 5.5)",
+    "nota": "Serie de dosis."
+   },
+   {
+    "id": "sun2019lamol_m11",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "task_0.05",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "69.6",
+    "valor_b": "71.5",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.05TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m12",
+    "eje_b": "sueño",
+    "a": "gen_0.2",
+    "b": "task_0.2",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "73.1",
+    "valor_b": "74.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (LAMOL0.2GEN frente a LAMOL0.2TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m13",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "real_0.05",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "WOZ, QA-SRL, SST, WikiSQL, SQuAD (orden inverso, pequeñas a grandes); promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 6)",
+    "valor_a": "63.2",
+    "valor_b": "75.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.05REAL)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.3: con muestras reales se tiene mejor desempeño por muestra porque la calidad de las pseudo-muestras no es ideal",
+    "nota": "Una sola corrida y un solo orden."
+   },
+   {
+    "id": "sun2019lamol_m14",
+    "eje_b": "sueño",
+    "a": "gen_0.2",
+    "b": "real_0.2",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "WOZ, QA-SRL, SST, WikiSQL, SQuAD (orden inverso, pequeñas a grandes); promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 6)",
+    "valor_a": "73.0",
+    "valor_b": "78.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.2GEN frente a LAMOL0.2REAL)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.3: con muestras reales se tiene mejor desempeño por muestra porque la calidad de las pseudo-muestras no es ideal",
+    "nota": "Una sola corrida y un solo orden."
+   },
+   {
+    "id": "sun2019lamol_m15",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "task_0.05",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "WOZ, QA-SRL, SST, WikiSQL, SQuAD (orden inverso, pequeñas a grandes); promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 6)",
+    "valor_a": "63.2",
+    "valor_b": "75.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.05TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m16",
+    "eje_b": "sueño",
+    "a": "gen_0.2",
+    "b": "task_0.2",
+    "mecanismo": [
+     "D2: libre → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "WOZ, QA-SRL, SST, WikiSQL, SQuAD (orden inverso, pequeñas a grandes); promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 6)",
+    "valor_a": "73.0",
+    "valor_b": "76.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.2GEN frente a LAMOL0.2TASK)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "token TASK por tarea agrega tokens al vocabulario y cambia el reparto de muestras entre tareas previas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el token por tarea hace que cada tarea previa reciba la misma parte de las γ|Ti| muestras, mitigando la desaparición de la distribución; Sec. 5.2: es útil con γ = 0.05 y redundante con 0.2",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m17",
+    "eje_b": "sueño",
+    "a": "gen_0.05",
+    "b": "gen_0.2",
+    "mecanismo": [
+     "D8: dosis γ 0.05 → 0.2"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "WOZ, QA-SRL, SST, WikiSQL, SQuAD (orden inverso, pequeñas a grandes); promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 6)",
+    "valor_a": "63.2",
+    "valor_b": "73.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.2GEN)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.5: más muestras generadas mejoran el desempeño, pero la ganancia desaparece hacia γ ≈ 0.1-0.3; con pocas muestras la proporción de tareas previas decae exponencialmente (Sec. 3.3, Sec. 5.5)",
+    "nota": ""
+   },
+   {
+    "id": "sun2019lamol_m18",
+    "eje_b": "sistema",
+    "a": "fine_tuned",
+    "b": "gen_0.2",
+    "mecanismo": [
+     "sin_dimension: sistema distinto (sin sueño ni pérdida LM) frente a LAMOL"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "SQuAD, WikiSQL, SST, QA-SRL, WOZ en ese orden; promedio de las 5 tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "promedio de puntajes tras entrenar todas las tareas (Tabla 4)",
+    "valor_a": "51.5",
+    "valor_b": "73.1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Sec. 5.3) (Fine-tuned frente a LAMOL0.2GEN)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "Fine-tuned no optimiza la pérdida LM",
+     "sin sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.2 y Sec. 1: el LM genera pseudo-muestras de tareas previas y las repasa al aprender la nueva; sin ellas (γ = 0) el desempeño es parecido a Fine-tuned, EWC y MAS (Sec. 5.2)",
+    "nota": "Fine-tuned es el control sin sueño; difiere también en la pérdida LM (Sec. 5.2)."
+   }
+  ]
+ },
+ "notas_generales": "Fase 1 vio Tabla 3 y Tabla 4; esta lectura agrega la Tabla 6 (Apéndice C) y la Figura 4 / Sec. 5.5 (barrido de γ, solo figura; no se registran filas). No hay comparación de bits (comparaciones vacías): GEN frente a TASK, γ y REAL no cambian ninguna de las 6 piezas. El paper no presenta LAMOL como sueño: entra por la rúbrica (generativo propio que repasa muestras sin datos externos nuevos, camino a). Todas las cifras de las tablas son promedios de una corrida salvo Tabla 3 (6 órdenes) y Tabla 5 (dos corridas); las tablas no reportan desviaciones para Tabla 4 y 6. Tabla 5 (MBPA++ frente a LAMOL0.2TASK: 74.2 frente a 76.5 en promedio, implementación propia) no se registró: MBPA++ no es una variante SV. Presupuesto, estocástico y horizonte quedan vacíos porque el paper no los declara."
+}
