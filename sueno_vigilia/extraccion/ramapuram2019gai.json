@@ -1,0 +1,459 @@
+{
+ "paper_id": "ramapuram2019gai",
+ "titulo": "Generative Adversarial Imagination for Sample Efficient Deep Reinforcement Learning",
+ "enlace": "https://arxiv.org/abs/1904.13255",
+ "version_leida": "v2 (10 Jun 2019); tesis de pregrado, Univ. de Birmingham, abril 2019",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "ramapuram2019gai_mlp_estado",
+   "descripcion": "Imaginación MLP: el siguiente estado se genera con un MLP [512,512] entrenado con pérdida L1 (Sec. 6.2.3; Tabla 3a). Estado continuo (MountainCar, Acrobot).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello de botella",
+    "2": "estado continuo entregado como vector",
+    "3": "L1 (regresión) → 0",
+    "4": "predictor determinista, un solo punto",
+    "5": "na: el estado generado propagado es continuo, sin proyección a retícula",
+    "6": "na: sin comparaciones exactas en el algoritmo (el sobremuestreo de estados terminales de la memoria no es identidad sobre el locus)"
+   }
+  },
+  {
+   "id": "ramapuram2019gai_wgangp_estado",
+   "descripcion": "Imaginación GAIRL: el siguiente estado se genera con un WGAN-GP condicional (generador y crítico [512,512], pérdida de Wasserstein con penalización de gradiente) (Sec. 5; Sec. 6.2.3; Tabla 2). Estado continuo.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello de botella",
+    "2": "estado continuo entregado como vector",
+    "3": "pérdida adversaria de Wasserstein, no CE sobre un conjunto finito → 0 (rúbrica SV, GAN de replay)",
+    "4": "el paper omite la entrada de ruido porque ambos entornos son deterministas (Sec. 6.2.3, p. 33): sin muestreo ni multimodalidad → 0. Con ruido, la rúbrica SV daría 1 (analogía con difusión); en el diseño general del paper (Sec. 5) el ruido sí es parte de la propuesta",
+    "5": "na: estado continuo propagado, sin proyección",
+    "6": "na"
+   }
+  },
+  {
+   "id": "ramapuram2019gai_rainbow_sin_imaginacion",
+   "descripcion": "Rainbow DQN sin módulo de imaginación, entrenado solo con el entorno real (línea base, Sec. 6.2.1; Tabla 1). Misma red e hiperparámetros que el módulo model-free de GAIRL (Sec. 6.2.3).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: el estado real entra continuo a la red Q",
+    "2": "na",
+    "3": "na: el locus no se predice; la pérdida es TD sobre Q",
+    "4": "na",
+    "5": "na",
+    "6": "na: sin igualdad exacta sobre el estado (la repetición priorizada indexa transiciones, no compara estados)"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "ramapuram2019gai_c1",
+   "eje": "piezas",
+   "a": "ramapuram2019gai_mlp_estado",
+   "b": "ramapuram2019gai_wgangp_estado",
+   "contexto_a": "MLP con L1 como imaginación de estado",
+   "contexto_b": "WGAN-GP sin ruido de entrada como imaginación de estado",
+   "tarea": "MountainCar",
+   "dominio": "RL basado en modelo",
+   "metrica": "prueba de Wilcoxon de rangos con signo (bilateral, N = 15 semillas) sobre las muestras reales necesarias hasta converger; menos muestras es mejor",
+   "valor_a": "MLP-GAIRL: Tm+2 = 82 (rank sum del contraste GAIRL vs MLP)",
+   "valor_b": "WGANGP-GAIRL: Tm−2 = 38; ωc = 25, no significativo",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Sec. 7.2, p. 40 (Figura 13a sin cifras; Tabla 4, Apéndice A, por semilla)",
+   "solo_figura": false,
+   "confusores": [
+    "el tipo de generador cambia a la vez la formulación de la pérdida (adversaria vs L1) y los hiperparámetros (Tabla 2 vs Tabla 3a)",
+    "ambos codificados 000000: distancia 0, el contraste solo mueve confusores",
+    "el paper dice que no se hizo ajuste fino sistemático de la arquitectura y los hiperparámetros (Sec. 8, p. 41)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El paper concluye que la superioridad de GAN no es significativa en MountainCar (T−2 = 38 > ωc = 25). Figura 13: «GAIRL also solves it most optimally» en el texto, sin cifra."
+  },
+  {
+   "id": "ramapuram2019gai_c2",
+   "eje": "piezas",
+   "a": "ramapuram2019gai_mlp_estado",
+   "b": "ramapuram2019gai_wgangp_estado",
+   "contexto_a": "MLP con L1 como imaginación de estado",
+   "contexto_b": "WGAN-GP sin ruido de entrada como imaginación de estado",
+   "tarea": "Acrobot",
+   "dominio": "RL basado en modelo",
+   "metrica": "prueba de Wilcoxon de rangos con signo (bilateral, N = 15 semillas) sobre las muestras reales necesarias hasta converger; menos muestras es mejor",
+   "valor_a": "MLP-GAIRL: Ta+2 = 102 (rank sum del contraste GAIRL vs MLP)",
+   "valor_b": "WGANGP-GAIRL: Ta−2 = 18; ωc = 25, significativo",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Sec. 7.2, p. 40 (Figura 13b sin cifras; Tabla 4, Apéndice A, por semilla)",
+   "solo_figura": false,
+   "confusores": [
+    "el tipo de generador cambia a la vez la formulación de la pérdida (adversaria vs L1) y los hiperparámetros (Tabla 2 vs Tabla 3a)",
+    "ambos codificados 000000: distancia 0, el contraste solo mueve confusores",
+    "el paper dice que no se hizo ajuste fino sistemático de la arquitectura y los hiperparámetros (Sec. 8, p. 41)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto dice: «GAIRL requires even as much as over three times fewer experience samples than the framework with MLP-based imagination» (Sec. 7.2, p. 39); no es explícito si la cifra es solo de Acrobot."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "módulo de imaginación (WGAN-GP o MLP para el siguiente estado, MLP para la recompensa) entrenado de forma supervisada con la memoria M de transiciones reales (Sec. 4.2, 4.4, 5)",
+   "sueño": "episodios imaginados que parten de un estado real muestreado al azar de M, con transiciones y recompensas generadas por el módulo (Sec. 5, p. 25-26; Sec. 4.5)",
+   "aprendiz": [
+    "Rainbow DQN (módulo model-free), entrenado con gradiente sobre el entorno imaginado en el IBP (Sec. 4.5)"
+   ],
+   "vigilia": "MFP: Rainbow DQN interactúa con el entorno real, se actualiza y guarda transiciones en M; el generador se entrena con M en el ITP (aprendiz distinto, aprendizaje supervisado sin sueño) (Sec. 4.3-4.4)",
+   "ciclo": "bucle MFP (ρ1 = 20,000 pasos reales) → ITP (ρ2 = 40,000 pasos de gradiente) → IBP (ρ3 = 60,000 pasos imaginados) hasta que Rainbow converge en el entorno real (Algoritmo 1; Sec. 6.2.3, p. 34)"
+  },
+  "variantes": [
+   {
+    "id": "rainbow",
+    "descripcion": "Rainbow DQN sin imaginación, solo entorno real (Sec. 6.2.1; Tabla 1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "gairl_mlp",
+    "descripcion": "Marco imaginativo con MLP-L1 para el siguiente estado y MLP para la recompensa; mismo Rainbow DQN como módulo model-free (Sec. 6.2.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "exactitud del siguiente estado (1 − MAE) sobre la memoria de prueba: más de 99.9% MountainCar, 99.5% Acrobot (Sec. 7.1.2, p. 38); recompensa: más de 99% de recall y precisión en MountainCar (Sec. 7.1.1, p. 36)",
+    "sueños": [
+     {
+      "nombre": "imaginación MLP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado: rollouts hasta el fin de episodio (Sec. 4.5; Sec. 5)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ3 = 60,000 pasos en el entorno imaginado por iteración frente a ρ1 = 20,000 pasos reales (Sec. 6.2.3, p. 34); «only three times more steps in the imagination than in the real environment» (Sec. 4.5, p. 22)",
+       "frecuencia": "cada iteración del bucle MFP → ITP → IBP (Algoritmo 1); ITP con ρ2 = 40,000 pasos de gradiente en la versión final (Sec. 6.2.3, p. 34)"
+      },
+      "dudas": {
+       "D2": "cada episodio imaginado parte de un estado real muestreado al azar de la memoria M (Sec. 5, p. 25-26)",
+       "D4": "el aprendiz (Rainbow DQN) entrena con transiciones y recompensas que produce el modelo aprendido (MLP de recompensa redondeada al entero más cercano, Sec. 6.2.3): se lee como crítico/modelo aprendido; la señal TD usa además su red Q. Lectura mía",
+       "D6.cierre": "Rainbow DQN con retornos a n = 3 pasos y red objetivo (Tabla 1) arranca valores de su propia Q, pero el paper no habla de un horizonte H de imaginación ni de cierre con valor: ? para no adivinar",
+       "D8": "inconsistencia del paper: Sec. 6.2.3 (p. 34) fija ρ2 = 40,000 en la versión final, Sec. 7.1.1 (p. 36) habla de ρ2 = 60,000 y Figura 11/12 muestran saltos cada 60,000 pasos",
+       "fuente": "el generador se entrena con transiciones reales de la memoria (ITP, supervisado) y luego produce los sueños; no hay replay de datos reales en el IBP (Sec. 4.5)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "gairl_wgangp",
+    "descripcion": "GAIRL: WGAN-GP para el siguiente estado y MLP para la recompensa; mismo Rainbow DQN (Sec. 5; Sec. 6.2.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "exactitud del siguiente estado: más de 97% en ambos entornos; distancia de Wasserstein estimada menor que 0.015 en ambos (menor que 0.005 en MountainCar) (Sec. 7.1.2, p. 38)",
+    "sueños": [
+     {
+      "nombre": "imaginación WGAN-GP",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado: rollouts hasta el fin de episodio (Sec. 4.5; Sec. 5)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ3 = 60,000 pasos en el entorno imaginado por iteración frente a ρ1 = 20,000 pasos reales (Sec. 6.2.3, p. 34); «only three times more steps in the imagination than in the real environment» (Sec. 4.5, p. 22)",
+       "frecuencia": "cada iteración del bucle MFP → ITP → IBP (Algoritmo 1); ITP con ρ2 = 40,000 pasos de gradiente en la versión final (Sec. 6.2.3, p. 34)"
+      },
+      "dudas": {
+       "D2": "cada episodio imaginado parte de un estado real muestreado al azar de la memoria M (Sec. 5, p. 25-26)",
+       "D4": "el aprendiz (Rainbow DQN) entrena con transiciones y recompensas que produce el modelo aprendido (MLP de recompensa redondeada al entero más cercano, Sec. 6.2.3): se lee como crítico/modelo aprendido; la señal TD usa además su red Q. Lectura mía",
+       "D6.cierre": "Rainbow DQN con retornos a n = 3 pasos y red objetivo (Tabla 1) arranca valores de su propia Q, pero el paper no habla de un horizonte H de imaginación ni de cierre con valor: ? para no adivinar",
+       "D8": "inconsistencia del paper: Sec. 6.2.3 (p. 34) fija ρ2 = 40,000 en la versión final, Sec. 7.1.1 (p. 36) habla de ρ2 = 60,000 y Figura 11/12 muestran saltos cada 60,000 pasos",
+       "fuente": "el generador se entrena con transiciones reales de la memoria (ITP, supervisado) y luego produce los sueños; no hay replay de datos reales en el IBP (Sec. 4.5)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ramapuram2019gai_m1",
+    "eje_b": "sueño",
+    "a": "rainbow",
+    "b": "gairl_mlp",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar y Acrobot, 15 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras reales hasta converger (Wilcoxon bilateral, N = 15; ωc = 25)",
+    "valor_a": "Rainbow DQN: referencia (Tm−1 = 6 en MountainCar; Ta−1 = 9 en Acrobot)",
+    "valor_b": "MLP-GAIRL: «more than twice as data efficient on both environments»; Tm+1 = 114, Ta+1 = 111",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 7.2, pp. 38-39 (Figura 13 sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper reconoce que GAIRL hace mucho más cómputo (Apéndice B)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el modelo aprendido reemplaza al entorno real para que el agente aprenda con pasos imaginados y gaste menos experiencia real (Sec. 4.5-4.6, p. 21-22; Sec. 9)",
+    "nota": "La rúbrica pide D0 como una sola dimensión; se marca sugerido por actualizaciones no igualadas: el IBP añade 3 veces más pasos que los reales y el paper dice que Rainbow no recibe ese cómputo (Sec. 8, p. 42). La notación T−1 = 6, 9 < ωc = 25 la dice el paper para rechazar la hipótesis nula. Cifras absolutas por semilla en Tabla 4 (Apéndice A) sin unidad declarada en el pie."
+   },
+   {
+    "id": "ramapuram2019gai_m2",
+    "eje_b": "sueño",
+    "a": "rainbow",
+    "b": "gairl_wgangp",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar y Acrobot, 15 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras reales hasta converger",
+    "valor_a": "Rainbow DQN: referencia",
+    "valor_b": "GAIRL (WGAN-GP): «Both imaginative algorithms highly outperform imagination-free Rainbow DQN being more than twice as data efficient on both environments»; en Acrobot «over 6 times less than the current state-of-the-art»",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 7.2, pp. 38-39 (Figura 13 sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper reconoce que GAIRL hace mucho más cómputo (Apéndice B)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el modelo aprendido reemplaza al entorno real para que el agente aprenda con pasos imaginados y gaste menos experiencia real (Sec. 4.5-4.6, p. 21-22; Sec. 9)",
+    "nota": "No hay prueba de Wilcoxon de GAIRL frente a Rainbow en el texto, solo la de MLP-GAIRL frente a Rainbow y la de GAIRL frente a MLP. «Over 6 times» se refiere a Acrobot según la lectura literal."
+   },
+   {
+    "id": "ramapuram2019gai_m3",
+    "eje_b": "sueño",
+    "a": "gairl_mlp",
+    "b": "gairl_wgangp",
+    "mecanismo": [
+     "sin_dimension: tipo de generador del estado (MLP con L1 → WGAN-GP sin ruido de entrada); misma D0..D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar, 15 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras reales hasta converger (Wilcoxon bilateral, N = 15; ωc = 25)",
+    "valor_a": "Tm+2 = 82",
+    "valor_b": "Tm−2 = 38 (> ωc = 25: no significativo)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sec. 7.2, p. 40",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tipo de generador, hiperparámetros distintos (Tabla 2 vs Tabla 3a)",
+     "sin ruido de entrada en WGAN-GP (entornos deterministas)",
+     "fidelidad del generador distinta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "los GAN deberían escalar mejor en entornos complejos y de alta dimensión; el MLP «should not be much worse in an elementary environment like MountainCar» (Sec. 7.2, p. 40)",
+    "nota": "Se codifica sin_dimension porque el cambio de generador no mueve ninguna D; lo que cambia es la fidelidad y el aprendizaje del modelo (candidato a mediador). Figura 13a muestra mayor inestabilidad del WGAN-GP."
+   },
+   {
+    "id": "ramapuram2019gai_m4",
+    "eje_b": "sueño",
+    "a": "gairl_mlp",
+    "b": "gairl_wgangp",
+    "mecanismo": [
+     "sin_dimension: tipo de generador del estado (MLP con L1 → WGAN-GP sin ruido de entrada); misma D0..D8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, 15 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "muestras reales hasta converger (Wilcoxon bilateral, N = 15; ωc = 25)",
+    "valor_a": "Ta+2 = 102",
+    "valor_b": "Ta−2 = 18 (< ωc = 25: significativo)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 7.2, pp. 39-40 (cifra de «over three times fewer» en p. 39)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tipo de generador, hiperparámetros distintos (Tabla 2 vs Tabla 3a)",
+     "sin ruido de entrada en WGAN-GP",
+     "fidelidad del generador distinta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "la superioridad de los GAN es estadísticamente significativa «only for the more complicated environment» (Sec. 7.2, p. 40)",
+    "nota": "Texto: «GAIRL requires even as much as over three times fewer experience samples than the framework with MLP-based imagination» (p. 39)."
+   },
+   {
+    "id": "ramapuram2019gai_m5",
+    "eje_b": "sueño",
+    "a": "gairl_mlp",
+    "b": "gairl_wgangp",
+    "mecanismo": [
+     "sin_dimension: tipo de generador del estado (MLP con L1 → WGAN-GP sin ruido de entrada); fidelidad medida"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar y Acrobot, memoria de prueba",
+    "resultado_tipo": "otro",
+    "metrica": "exactitud del siguiente estado (1 − MAE); mayor es mejor",
+    "valor_a": "MLP: «over 99.9% accuracy on MountainCar and 99.5% accuracy on Acrobot»",
+    "valor_b": "WGANGP: «over 97% accuracy for both environments»",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 7.1.2, p. 38 (Figura 12b-c)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tipo de generador",
+     "métrica MAE favorece al MLP porque lo optimiza directamente"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el MLP optimiza L1 directamente; el GAN minimiza la distancia entre distribuciones, así que MAE no es una comparación justa para WGAN-GP (Sec. 7.1.2, p. 38)",
+    "nota": "Mide la calidad del sueño (fidelidad), no el rendimiento del agente. El paper advierte que usar estos gráficos para comparar directamente los modelos sería injusto para el WGAN-GP."
+   },
+   {
+    "id": "ramapuram2019gai_m6",
+    "eje_b": "sueño",
+    "a": "rainbow",
+    "b": "gairl_mlp",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar y Acrobot, 4 CPU",
+    "resultado_tipo": "computo",
+    "metrica": "minutos hasta converger, media de 15 semillas",
+    "valor_a": "MountainCar 40.171; Acrobot 19.175 (Rainbow DQN sin imaginación)",
+    "valor_b": "MountainCar 258.959; Acrobot 137.777 (MLP imaginación)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice B, p. 52",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "soñar exige entrenar el generador y el IBP: relación inversa entre eficiencia en datos y en cómputo (Apéndice B, p. 51)",
+    "nota": "Menos minutos es mejor. El texto dice «approximately 7 times more time» para MLP-GAIRL."
+   },
+   {
+    "id": "ramapuram2019gai_m7",
+    "eje_b": "sueño",
+    "a": "rainbow",
+    "b": "gairl_wgangp",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MountainCar y Acrobot, 4 CPU",
+    "resultado_tipo": "computo",
+    "metrica": "minutos hasta converger, media de 15 semillas",
+    "valor_a": "MountainCar 40.171; Acrobot 19.175 (Rainbow DQN sin imaginación)",
+    "valor_b": "MountainCar 656.722; Acrobot 335.155 (WGANGP imaginación)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice B, p. 52",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "soñar exige entrenar el generador y el IBP: relación inversa entre eficiencia en datos y en cómputo (Apéndice B, p. 51)",
+    "nota": "Menos minutos es mejor. El texto dice que GAIRL completo corre «17 times longer than the imagination-free agent» (Apéndice B, p. 51)."
+   }
+  ]
+ },
+ "notas_generales": "La tesis es de Kacper P. Kielak (arXiv 1904.13255); el paper_id del corpus conserva la etiqueta ramapuram2019gai. Tesis de pregrado con dos entornos deterministas (MountainCar, Acrobot) y 15 semillas; sin el generador de los 6 bits como eje de manipulación: los dos generadores caen en 000000 para el estado, así que Tarea A solo registra confusores (distancia 0). Se registran las cifras del texto y los pesos de Wilcoxon; la Figura 13 no trae números y la Tabla 4 (Apéndice A) por semilla no declara unidad ('number of samples from the real environment') ni el orden de columnas coincide con una media, por lo que no se copian cifras por semilla. Inconsistencia: ρ2 = 40,000 (Sec. 6.2.3) frente a ρ2 = 60,000 (Sec. 7.1.1). El recorte de la recompensa a entero (Sec. 6.2.3) es otro locus (recompensa) no comparado. El texto de Sec. 7.2 dice 'Tm+1' y 'Tm−1' sin definir el signo; se copian tal cual."
+}

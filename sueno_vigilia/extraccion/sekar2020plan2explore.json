@@ -1,0 +1,859 @@
+{
+ "paper_id": "sekar2020plan2explore",
+ "titulo": "Planning to Explore via Self-Supervised World Models",
+ "enlace": "https://arxiv.org/abs/2005.05960",
+ "version_leida": "arXiv:2005.05960v2 (30 Jun 2020)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "sekar2020plan2explore_estado",
+   "descripcion": "Estado latente RSSM de PlaNet/Dreamer: posterior y prior parametrizados como gaussianas diagonales, entrenado como VAE con ELBO (Sec. 2); tamaño ampliado (GRU 400, componentes determinista y estocástico 60; Sec. 4 «Implementation»)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "el tamaño se amplía para rendimiento, no se presenta como control de capacidad del paquete de discretización",
+    "2": "gaussianas diagonales continuas (Sec. 2)",
+    "3": "ELBO con KL entre gaussianas, no CE",
+    "4": "gaussiana muestreada, unimodal",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta"
+   }
+  },
+  {
+   "id": "sekar2020plan2explore_accion",
+   "descripcion": "Acción de la política de exploración y de tarea (actor de Dreamer); el texto no describe su parametrización",
+   "locus": "accion",
+   "bits": "??????",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)",
+    "2": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)",
+    "3": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)",
+    "4": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)",
+    "5": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)",
+    "6": "el paper no compara variantes de este locus ni describe la parametrización de la acción (control continuo, Sec. 4)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo del mundo latente (RSSM) que despliega trayectorias imaginadas (Sec. 2, Sec. 3)",
+   "sueño": "trayectorias latentes imaginadas con recompensa intrínseca (desacuerdo del ensamble) en el sueño de exploración, o con recompensa predicha R̂ en el sueño de tarea (Alg. 1 línea 8; Alg. 2 línea 8)",
+   "aprendiz": [
+    "actor-crítico de exploración πLD (Alg. 1)",
+    "actor-crítico de tarea πR (Alg. 2)"
+   ],
+   "vigilia": "el modelo del mundo M y el ensamble E se entrenan con el dataset D de episodios reales; πLD se ejecuta en el entorno para ampliar D; R̂ se destila de la recompensa real (Alg. 1 líneas 6-7 y 9; Alg. 2 línea 7)",
+   "ciclo": "Fase 1 (exploración sin recompensa): entrenar M y E en D, soñar πLD, ejecutarla, repetir (Alg. 1). Fase 2 (adaptación): destilar R̂, soñar πR, ejecutar y opcionalmente añadir episodios con tarea (Alg. 2)"
+  },
+  "variantes": [
+   {
+    "id": "p2e",
+    "descripcion": "Plan2Explore: política de exploración entrenada en imaginación con recompensa intrínseca de desacuerdo de un ensamble de 5 modelos de un paso (Alg. 1); luego política de tarea entrenada en imaginación (Alg. 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "exploración",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de exploración se entrena «in imagination of M» (Algoritmo 1, línea 8)",
+       "frecuencia": "una vez por iteración del bucle de exploración, tras entrenar M y E y antes de ejecutar la política en el entorno (Algoritmo 1); cada cuántos pasos de entorno: no reportado"
+      },
+      "dudas": {
+       "D2": "el paper dice que las trayectorias se imaginan en el modelo (Sec. 3.2, Alg. 1) y usa Dreamer; que parten de estados latentes de secuencias reales del buffer D no se afirma en este texto, se hereda de Dreamer (Sec. 2)"
+      }
+     },
+     {
+      "nombre": "tarea",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de tarea se entrena «in imagination of M» con el predictor de recompensa R̂ (Algoritmo 2, línea 8)",
+       "frecuencia": "zero-shot: en cada punto de control de la exploración (Sec. 5.1); few-shot: se añaden 100-150 episodios con recompensa a D (Sec. 5.3); cada cuántos pasos: no reportado"
+      },
+      "dudas": {
+       "D2": "igual que en el sueño de exploración: heredado de Dreamer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "retrospective",
+    "descripcion": "Retrospective Disagreement: agente de planificación de un paso; no planifica a visitar estados a más de un paso del buffer (Sec. 5.4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "exploración",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 (planificación de un paso, Sec. 5.4)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de exploración se entrena «in imagination of M» (Algoritmo 1, línea 8)",
+       "frecuencia": "una vez por iteración del bucle de exploración, tras entrenar M y E y antes de ejecutar la política en el entorno (Algoritmo 1); cada cuántos pasos de entorno: no reportado"
+      },
+      "dudas": {
+       "D2": "ver p2e",
+       "D6": "el texto no describe la implementación; lo presenta como «somewhat similar to a Q-learning agent» y no se ve si hay valor aprendido que cierre el horizonte (cierre = ?)"
+      }
+     },
+     {
+      "nombre": "tarea",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de tarea se entrena «in imagination of M» con el predictor de recompensa R̂ (Algoritmo 2, línea 8)",
+       "frecuencia": "zero-shot: en cada punto de control de la exploración (Sec. 5.1); few-shot: se añaden 100-150 episodios con recompensa a D (Sec. 5.3); cada cuántos pasos: no reportado"
+      },
+      "dudas": {
+       "D2": "igual que en el sueño de exploración: heredado de Dreamer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "random",
+    "descripcion": "Exploración con política aleatoria uniforme (sin sueño de exploración); la política de tarea se entrena en imaginación igual (Sec. 4 «Baselines»; Sec. 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "tarea",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de tarea se entrena «in imagination of M» con el predictor de recompensa R̂ (Algoritmo 2, línea 8)",
+       "frecuencia": "zero-shot: en cada punto de control de la exploración (Sec. 5.1); few-shot: se añaden 100-150 episodios con recompensa a D (Sec. 5.3); cada cuántos pasos: no reportado"
+      },
+      "dudas": {
+       "D2": "igual que en el sueño de exploración: heredado de Dreamer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "curiosity",
+    "descripcion": "Curiosity adaptado al montaje basado en modelo: recompensa intrínseca = pérdida RSSM completa, calculada solo con datos reales, entrenada con un predictor de recompensa aparte (Apéndice A «Baselines»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "exploración",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de exploración se entrena «in imagination of M» (Algoritmo 1, línea 8)",
+       "frecuencia": "una vez por iteración del bucle de exploración, tras entrenar M y E y antes de ejecutar la política en el entorno (Algoritmo 1); cada cuántos pasos de entorno: no reportado"
+      },
+      "dudas": {
+       "D2": "ver p2e"
+      }
+     },
+     {
+      "nombre": "tarea",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado: la política de tarea se entrena «in imagination of M» con el predictor de recompensa R̂ (Algoritmo 2, línea 8)",
+       "frecuencia": "zero-shot: en cada punto de control de la exploración (Sec. 5.1); few-shot: se añaden 100-150 episodios con recompensa a D (Sec. 5.3); cada cuántos pasos: no reportado"
+      },
+      "dudas": {
+       "D2": "igual que en el sueño de exploración: heredado de Dreamer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamer",
+    "descripcion": "Dreamer supervisado (oracle): recibe la recompensa de la tarea durante toda la exploración (Sec. 4 «Baselines»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "tarea con recompensa real",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no declarado en el texto del paper (Dreamer con sus hiperparámetros originales, Sec. 4 «Implementation»)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "3.5M pasos de entorno con experiencia específica de tarea (Tabla 1); 1.15M en Tabla 2"
+      },
+      "dudas": {
+       "D2": "igual que en el sueño de exploración: heredado de Dreamer"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "sekar2020plan2explore_m1",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cheetah Run",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "784.45",
+    "valor_b": "9.11",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Fila de 4 tareas representativas de las 8 de la Tabla 1 donde Retrospective aparece (el resto de las 20 tareas lleva «−»)."
+   },
+   {
+    "id": "sekar2020plan2explore_m2",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cartpole Swingup",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "759.65",
+    "valor_b": "700.59",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Fila de 4 tareas representativas de las 8 de la Tabla 1 donde Retrospective aparece (el resto de las 20 tareas lleva «−»)."
+   },
+   {
+    "id": "sekar2020plan2explore_m3",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Pendulum Swingup",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "792.71",
+    "valor_b": "1.383",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Fila de 4 tareas representativas de las 8 de la Tabla 1 donde Retrospective aparece (el resto de las 20 tareas lleva «−»)."
+   },
+   {
+    "id": "sekar2020plan2explore_m4",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Walker Walk",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "911.04",
+    "valor_b": "538.84",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Fila de 4 tareas representativas de las 8 de la Tabla 1 donde Retrospective aparece (el resto de las 20 tareas lleva «−»)."
+   },
+   {
+    "id": "sekar2020plan2explore_m5",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 8 tareas (DM Control)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "643.73",
+    "valor_b": "258.78",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12), fila Task Average; Sec. 5.4, Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Promedio de las 8 tareas de la Tabla 2, todas con Retrospective."
+   },
+   {
+    "id": "sekar2020plan2explore_m6",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cheetah Run",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "697.80",
+    "valor_b": "79.90",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Una de 4 tareas representativas; además existe el promedio de 8 tareas (fila anterior)."
+   },
+   {
+    "id": "sekar2020plan2explore_m7",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Hopper Hop",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "307.16",
+    "valor_b": "29.97",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Una de 4 tareas representativas; además existe el promedio de 8 tareas (fila anterior)."
+   },
+   {
+    "id": "sekar2020plan2explore_m8",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Pendulum Swingup",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "771.51",
+    "valor_b": "21.23",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Una de 4 tareas representativas; además existe el promedio de 8 tareas (fila anterior)."
+   },
+   {
+    "id": "sekar2020plan2explore_m9",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "retrospective",
+    "mecanismo": [
+     "D6.longitud: secuencia → un_paso (sueño de exploración)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Walker Walk",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "892.63",
+    "valor_b": "820.54",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "implementación del agente Retrospective no descrita en el texto",
+     "cierre del horizonte (valor) no visible: D6.cierre = ?",
+     "recompensa calculada solo en estados del buffer (retrospectiva)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.4: «The one-step planning agent is not able to plan to visit states that are more than one step away from the replay buffer»; el agente completo «measure[s] expected novelty by imagining future states that have not been visited yet»",
+    "nota": "Una de 4 tareas representativas; además existe el promedio de 8 tareas (fila anterior)."
+   },
+   {
+    "id": "sekar2020plan2explore_m10",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "random",
+    "mecanismo": [
+     "D0[exploración]: sí → no (la política de tarea sigue soñando)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 20 tareas (DM Control)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "563.58",
+    "valor_b": "342.11",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "datos de exploración: política aleatoria uniforme en lugar de política entrenada",
+     "sin recompensa intrínseca ni ensamble",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Apagar el sueño de exploración cambia además los datos de la vigilia; por eso es ablacion_multiple."
+   },
+   {
+    "id": "sekar2020plan2explore_m11",
+    "eje_b": "sueño",
+    "a": "p2e",
+    "b": "random",
+    "mecanismo": [
+     "D0[exploración]: sí → no (la política de tarea sigue soñando)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 8 tareas (DM Control)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "643.73",
+    "valor_b": "155.23",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "datos de exploración: política aleatoria uniforme en lugar de política entrenada",
+     "sin recompensa intrínseca ni ensamble",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": ""
+   },
+   {
+    "id": "sekar2020plan2explore_m12",
+    "eje_b": "sistema",
+    "a": "p2e",
+    "b": "curiosity",
+    "mecanismo": [
+     "sin_dimension: recompensa intrínseca del sueño de exploración: pérdida RSSM completa (retrospectiva, solo con datos reales) frente a desacuerdo de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 20 tareas (DM Control)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "563.58",
+    "valor_b": "489.26",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "función de recompensa intrínseca",
+     "predictor de recompensa aparte para Curiosity",
+     "sistemas distintos con la misma base Dreamer"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Curiosity no tiene promedio completo propio comparable en MAX/Retrospective («−»)."
+   },
+   {
+    "id": "sekar2020plan2explore_m13",
+    "eje_b": "sistema",
+    "a": "p2e",
+    "b": "curiosity",
+    "mecanismo": [
+     "sin_dimension: recompensa intrínseca del sueño de exploración: pérdida RSSM completa (retrospectiva, solo con datos reales) frente a desacuerdo de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 8 tareas (DM Control)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "643.73",
+    "valor_b": "537.95",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "función de recompensa intrínseca",
+     "predictor de recompensa aparte para Curiosity",
+     "sistemas distintos con la misma base Dreamer"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": ""
+   },
+   {
+    "id": "sekar2020plan2explore_m14",
+    "eje_b": "sistema",
+    "a": "p2e",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: la recompensa de la tarea guía la recolección de datos (oracle supervisado) en lugar de recompensa intrínseca"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 20 tareas (DM Control)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 3.5M pasos de entorno, modo del actor sin ruido (zero-shot; más es mejor)",
+    "valor_a": "563.58",
+    "valor_b": "694.77",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "acceso a la recompensa de la tarea durante la exploración",
+     "sistemas distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: «Dreamer is the oracle as it is given task rewards during exploration»",
+    "nota": ""
+   },
+   {
+    "id": "sekar2020plan2explore_m15",
+    "eje_b": "sistema",
+    "a": "p2e",
+    "b": "dreamer",
+    "mecanismo": [
+     "sin_dimension: la recompensa de la tarea guía la recolección de datos (oracle supervisado) en lugar de recompensa intrínseca"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Promedio de 8 tareas (DM Control)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Retorno medio de los últimos 20 episodios antes de 1.15M pasos (1M sin tarea + 150K con tarea), modo del actor sin ruido (adaptación; más es mejor)",
+    "valor_a": "643.73",
+    "valor_b": "700.27",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Apéndice A, p. 12), fila Task Average",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "acceso a la recompensa de la tarea durante la exploración",
+     "sistemas distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: «Dreamer is the oracle as it is given task rewards during exploration»",
+    "nota": ""
+   }
+  ]
+ },
+ "notas_generales": "El paper no tiene comparaciones sobre los 6 bits (comparaciones: []). Las condiciones describen el diseño. Las filas CMO salen de las Tablas 1 y 2 (Apéndice A, p. 12) y de la Sec. 5.4; Figuras 3 y 4 no se leen a ojo. Retrospective solo figura en 8 de 20 tareas de la Tabla 1 y no tiene promedio ahí (celda «−»); solo la Tabla 2 da su promedio. La fila de MAX no se registró (sin promedio completo). Retrospective Disagreement se codifica D6.longitud = un_paso con cierre = ? porque el texto no describe su implementación."
+}
