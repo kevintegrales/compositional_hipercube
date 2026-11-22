@@ -1,0 +1,1083 @@
+{
+ "paper_id": "jones2021plad",
+ "titulo": "PLAD: Learning to Infer Shape Programs with Pseudo-Labels and Approximate Distributions",
+ "enlace": "https://arxiv.org/abs/2011.13045",
+ "version_leida": "v4 (22 Mar 2022); el PDF incluye la sección principal y parte del apéndice A (gramáticas); el material suplementario (reset de P_BEST, generalización fuera de S*) no está en el texto leído",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "jones2021plad_sp",
+   "descripcion": "SP: p(z|x) con preentrenamiento supervisado en programas sintéticos (Sec. 3, 4.2)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_rl",
+   "descripcion": "RL: ajuste fino con REINFORCE; recompensa = CD o IoU de la forma ejecutada (Sec. 4.2)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "REINFORCE pondera el log-prob de programas muestreados por la recompensa; no hay etiqueta objetivo sobre un conjunto finito de clases. Aun así el paper no lo describe como CE; se codifica 1 solo por la identidad de la pérdida sobre tokens (log-prob). Duda: podría ser 0 (política, no CE a un objetivo).",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_ws",
+   "descripcion": "WS: p(z) VAE entrenado con P_BEST; (X,Z) = programas muestreados de p(z) y su ejecución (Sec. 3.1)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_st",
+   "descripcion": "ST: X = formas reales S*, Z = P_BEST (pseudo-etiquetas) (Sec. 3.2)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_lest",
+   "descripcion": "LEST: Z = P_BEST, X = ejecución de cada z (Sec. 3.3)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_lest_st",
+   "descripcion": "LEST+ST: cada lote muestreado al azar de uno de los dos conjuntos (X,Z) (Sec. 3.5)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  },
+  {
+   "id": "jones2021plad_lest_st_ws",
+   "descripcion": "LEST+ST+WS: cada lote de uno de los tres conjuntos (X,Z) (Sec. 3.5)",
+   "locus": "programa",
+   "bits": "111110",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Programas = secuencias de tokens de una gramática discretizada a propósito: 2D CSG 400 tokens de forma; 3D CSG y ShapeAssembly con atributos en 32 bins (Sec. 4.1, p. 5). log2 K <= 16 -> 1. El tamaño del vocabulario no se manipula como control de capacidad.",
+    "2": "El paper no dice cómo el decodificador (GRU / Transformer, Sec. 4.2) recibe los tokens; se asume índice + embedding aprendido (regla de la rúbrica) -> 1. Lectura, no dato del paper.",
+    "3": "MLE sobre tokens del programa (trainMLE, Fig. 1; Sec. 3) = entropía cruzada sobre el vocabulario -> 1.",
+    "4": "Inferencia con beam search (tamaño 10) que conserva varios programas candidatos y escoge el más similar a la forma (Sec. 4.2, 3.4) -> 1.",
+    "5": "El programa es discreto por construcción (tokens de una gramática) y el token elegido es el que se propaga y se ejecuta -> 1.",
+    "6": "Ninguna operación del algoritmo depende de igualdad exacta de programas o formas: la similitud es CD o IoU (tolerancia). La corrección de la etiqueta en LEST/WS es por construcción (el ejecutor es determinista), no una verificación en el algoritmo. P_BEST se indexa por forma de entrenamiento, no por valor del locus -> 0."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "WS: muestras del generativo p(z) (VAE sobre programas); LEST: programas de P_BEST (hallados por beam search de p(z|x) sobre formas reales) ejecutados; ST: formas reales S* con programas de P_BEST. P_BEST guarda el mejor programa por forma de entrenamiento (Sec. 3.4).",
+   "sueño": "Un par (forma, programa) para entrenar p(z|x) por MLE: X = muestra ejecutada de p(z) o ejecución de P_BEST o forma real, Z = su programa (Fig. 1).",
+   "aprendiz": [
+    "p(z|x) (modelo de inferencia, CNN + decodificador autorregresivo)"
+   ],
+   "vigilia": "Inferencia de programas sobre formas reales S* con p(z|x) y beam search para actualizar P_BEST (inferProgs, Fig. 1, Sec. 3.4); en WS además el ajuste del VAE p(z) a P_BEST ejecutado (Sec. 3.1).",
+   "ciclo": "Rondas: (1) actualizar P_BEST, (2) construir (X,Z) según el método, (3) entrenar p(z|x) por MLE (Fig. 1). Se parte de un p(z|x) con preentrenamiento supervisado en programas sintéticos (Sec. 3). La mezcla (Sec. 3.5) muestrea cada lote de uno de varios conjuntos (X,Z)."
+  },
+  "variantes": [
+   {
+    "id": "sp",
+    "descripcion": "Solo preentrenamiento supervisado, sin ajuste fino",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "rl",
+    "descripcion": "REINFORCE; recompensa CD/IoU; sin conjunto (X,Z) soñado",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ws",
+    "descripcion": "Wake-sleep: generativo p(z) VAE + p(z|x) con muestras de p(z)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "La distribución de X generada difiere de S*; mismatch que 'should become smaller' si P_BEST mejora y p(z) tiene capacidad (Sec. 3.1). No se mide.",
+    "sueños": [
+     {
+      "nombre": "ws_muestras_del_prior",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "|S*| programas muestreados de p(z) por ronda (Sec. 3.1)",
+       "frecuencia": "una ronda = actualizar P_BEST (beam search), construir (X,Z), entrenar p(z|x) por MLE; se repite 'Number of Rounds' (Fig. 1); número de rondas y de pasos por ronda: valor no reportado en el texto principal"
+      },
+      "dudas": {
+       "D2": "Z se decodifica de vectores normales aleatorios, sin partir de ninguna forma real (Sec. 3.1). p(z) sí se entrena con P_BEST (programas hallados en real) pero el sueño no ancla en un ejemplo.",
+       "D4": "Z es siempre la etiqueta correcta de su X (Sec. 3.1).",
+       "D7": "P_BEST solo reemplaza el programa de una forma si el nuevo es más similar (Sec. 3.4); eso selecciona etiquetas entre rondas, pero todos los pares (X,Z) de P_BEST se usan en el entrenamiento -> ninguna.",
+       "D3": "p(z) (el generador) se entrena con P_BEST ejecutado antes de soñar; se lee como parte de la vigilia (ajuste del generador a lo inferido en real), no como sueño autónomo. No se registra como segundo aprendiz del sueño."
+      }
+     }
+    ]
+   },
+   {
+    "id": "st",
+    "descripcion": "Self-training con pseudo-etiquetas P_BEST sobre formas reales",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Sin mismatch de X; etiquetas aproximadas (Sec. 3.2). No se mide.",
+    "sueños": [
+     {
+      "nombre": "st_pseudoetiquetas",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un par por cada forma de entrenamiento: X = S*, Z = P_BEST (Sec. 3.2)",
+       "frecuencia": "una ronda = actualizar P_BEST (beam search), construir (X,Z), entrenar p(z|x) por MLE; se repite 'Number of Rounds' (Fig. 1); número de rondas y de pasos por ronda: valor no reportado en el texto principal"
+      },
+      "dudas": {
+       "D1": "X son formas reales guardadas; el sueño según la rúbrica aparece porque Z se recupera de memoria (P_BEST) sin dato nuevo. El paper no lo llama sueño: se incluye como parte del marco PLAD que mezcla con WS. Si se aplicara la regla de 'vigilia' (entrada real presente + inferencia directa) ST sería vigilia.",
+       "D4": "Etiqueta = mejor programa hallado por beam search del propio modelo (rondas previas) elegido por similitud con la forma (Sec. 3.2, 3.4): maestro (copia anterior) con selección por similitud (tolerancia, no verificación exacta). El paper dice que las pseudo-etiquetas son 'incorrectas' salvo que reproduzcan exactamente la forma (Sec. 3.2).",
+       "D7": "P_BEST solo reemplaza el programa de una forma si el nuevo es más similar (Sec. 3.4); eso selecciona etiquetas entre rondas, pero todos los pares (X,Z) de P_BEST se usan en el entrenamiento -> ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "lest",
+    "descripcion": "LEST: pseudo-etiquetas P_BEST con la forma ejecutada de cada una",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Etiquetas exactas por construcción; mismatch de X frente a S* (Sec. 3.3). No se mide.",
+    "sueños": [
+     {
+      "nombre": "lest_ejecucion_latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "|S*|-equivalente: un par por cada forma de entrenamiento en P_BEST (Sec. 3.3: X = {E(z) | z in Z})",
+       "frecuencia": "una ronda = actualizar P_BEST (beam search), construir (X,Z), entrenar p(z|x) por MLE; se repite 'Number of Rounds' (Fig. 1); número de rondas y de pasos por ronda: valor no reportado en el texto principal"
+      },
+      "dudas": {
+       "D1": "Z viene de P_BEST (programas inferidos por el modelo sobre formas reales, guardados) y X es su ejecución: el aprendiz ve una forma que no llegó del exterior. Se codifica generada (el modelo y el ejecutor la producen); real_guardada es la lectura alternativa porque Z está guardado.",
+       "D2": "Cada par parte del programa hallado para una forma real concreta de S*.",
+       "D4": "Z es correcto para X por construcción (Sec. 3.3).",
+       "D7": "P_BEST solo reemplaza el programa de una forma si el nuevo es más similar (Sec. 3.4); eso selecciona etiquetas entre rondas, pero todos los pares (X,Z) de P_BEST se usan en el entrenamiento -> ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "lest_st",
+    "descripcion": "LEST+ST por lotes",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "lest_st",
+      "D1": "mezcla",
+      "D2": "mezcla",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "cada lote se muestrea al azar de uno de los conjuntos (X,Z) (Sec. 3.5); proporción por conjunto: valor no reportado",
+       "frecuencia": "una ronda = actualizar P_BEST (beam search), construir (X,Z), entrenar p(z|x) por MLE; se repite 'Number of Rounds' (Fig. 1); número de rondas y de pasos por ronda: valor no reportado en el texto principal"
+      },
+      "dudas": {
+       "D1": "Mezcla de generada (LEST) y real_guardada (ST).",
+       "D2": "anclado_real (LEST), na (ST); se codifica mezcla.",
+       "D7": "P_BEST solo reemplaza el programa de una forma si el nuevo es más similar (Sec. 3.4); eso selecciona etiquetas entre rondas, pero todos los pares (X,Z) de P_BEST se usan en el entrenamiento -> ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "lest_st_ws",
+    "descripcion": "LEST+ST+WS por lotes",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "lest_st_ws",
+      "D1": "mezcla",
+      "D2": "mezcla",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "cada lote se muestrea al azar de uno de los conjuntos (X,Z) (Sec. 3.5); proporción por conjunto: valor no reportado",
+       "frecuencia": "una ronda = actualizar P_BEST (beam search), construir (X,Z), entrenar p(z|x) por MLE; se repite 'Number of Rounds' (Fig. 1); número de rondas y de pasos por ronda: valor no reportado en el texto principal"
+      },
+      "dudas": {
+       "D1": "Mezcla de generada (LEST, WS) y real_guardada (ST).",
+       "D2": "anclado_real (LEST), na (ST), libre (WS); se codifica mezcla.",
+       "D7": "P_BEST solo reemplaza el programa de una forma si el nuevo es más similar (Sec. 3.4); eso selecciona etiquetas entre rondas, pero todos los pares (X,Z) de P_BEST se usan en el entrenamiento -> ninguna."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "jones2021plad_m1",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "lest",
+    "mecanismo": [
+     "D2: libre → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "1.118",
+    "valor_b": "0.976",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z) (modelo extra y su capacidad)",
+     "la forma soñada de WS sale de decodificar normales; la de LEST, de programas hallados en formas reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: X no está garantizado cerca de S*, solo aproxima su distribución; LEST: X ejecutado de P_BEST, también con mismatch que baja a medida que P_BEST mejora (Sec. 3.1, 3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m2",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "lest",
+    "mecanismo": [
+     "D2: libre → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "67.4",
+    "valor_b": "69.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z) (modelo extra y su capacidad)",
+     "la forma soñada de WS sale de decodificar normales; la de LEST, de programas hallados en formas reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: X no está garantizado cerca de S*, solo aproxima su distribución; LEST: X ejecutado de P_BEST, también con mismatch que baja a medida que P_BEST mejora (Sec. 3.1, 3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m3",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "lest",
+    "mecanismo": [
+     "D2: libre → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "57.2",
+    "valor_b": "56.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z) (modelo extra y su capacidad)",
+     "la forma soñada de WS sale de decodificar normales; la de LEST, de programas hallados en formas reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: X no está garantizado cerca de S*, solo aproxima su distribución; LEST: X ejecutado de P_BEST, también con mismatch que baja a medida que P_BEST mejora (Sec. 3.1, 3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m4",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: anclado_real → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "0.976",
+    "valor_b": "0.841",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST: etiquetas correctas para X pero mismatch de distribución X frente a S*; ST: X = S* sin mismatch pero pseudo-etiquetas posiblemente incorrectas (Sec. 3.2-3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m5",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: anclado_real → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "69.8",
+    "valor_b": "67.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST: etiquetas correctas para X pero mismatch de distribución X frente a S*; ST: X = S* sin mismatch pero pseudo-etiquetas posiblemente incorrectas (Sec. 3.2-3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m6",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: anclado_real → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "56.5",
+    "valor_b": "61.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST: etiquetas correctas para X pero mismatch de distribución X frente a S*; ST: X = S* sin mismatch pero pseudo-etiquetas posiblemente incorrectas (Sec. 3.2-3.3, p. 4-5)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m7",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: libre → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "1.118",
+    "valor_b": "0.841",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z)",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: etiquetas válidas pero X distinto de S*; ST: sin mismatch de X, etiquetas aproximadas (Sec. 1, 3.1-3.2, p. 2, 4)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m8",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: libre → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "67.4",
+    "valor_b": "67.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z)",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: etiquetas válidas pero X distinto de S*; ST: sin mismatch de X, etiquetas aproximadas (Sec. 1, 3.1-3.2, p. 2, 4)",
+    "nota": " Diferencia de 0.1 IoU sin intervalos."
+   },
+   {
+    "id": "jones2021plad_m9",
+    "eje_b": "sueño",
+    "a": "ws",
+    "b": "st",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: libre → na",
+     "D4: causa_conocida → maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "57.2",
+    "valor_b": "61.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS entrena además un VAE p(z)",
+     "cambian a la vez la fuente de X y la corrección de la etiqueta"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WS: etiquetas válidas pero X distinto de S*; ST: sin mismatch de X, etiquetas aproximadas (Sec. 1, 3.1-3.2, p. 2, 4)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m10",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: generada → mezcla",
+     "D4: causa_conocida → causa_conocida; maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "0.976",
+    "valor_b": "0.829",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezclar métodos 'each method can cover the other's weaknesses': ST asegura que parte de X venga de S* (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m11",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: generada → mezcla",
+     "D4: causa_conocida → causa_conocida; maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "69.8",
+    "valor_b": "70.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezclar métodos 'each method can cover the other's weaknesses': ST asegura que parte de X venga de S* (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m12",
+    "eje_b": "sueño",
+    "a": "lest",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: generada → mezcla",
+     "D4: causa_conocida → causa_conocida; maestro"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "56.5",
+    "valor_b": "66.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezclar métodos 'each method can cover the other's weaknesses': ST asegura que parte de X venga de S* (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m13",
+    "eje_b": "sueño",
+    "a": "st",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D4: maestro → maestro; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "0.841",
+    "valor_b": "0.829",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST asegura que parte de X tenga programas Z que son etiquetas exactas (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m14",
+    "eje_b": "sueño",
+    "a": "st",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D4: maestro → maestro; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "67.3",
+    "valor_b": "70.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST asegura que parte de X tenga programas Z que son etiquetas exactas (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m15",
+    "eje_b": "sueño",
+    "a": "st",
+    "b": "lest_st",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D4: maestro → maestro; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "61.3",
+    "valor_b": "66.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "la mezcla cambia la fuente y la señal a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "LEST asegura que parte de X tenga programas Z que son etiquetas exactas (Sec. 4.3, p. 6)",
+    "nota": ""
+   },
+   {
+    "id": "jones2021plad_m16",
+    "eje_b": "sueño",
+    "a": "lest_st",
+    "b": "lest_st_ws",
+    "mecanismo": [
+     "D2: mezcla → mezcla (se agrega libre)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 2D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Chamfer distance (CD), menos es mejor",
+    "valor_a": "0.829",
+    "valor_b": "0.811",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 2D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS añade un VAE p(z)",
+     "el conjunto de componentes cambia, no una dimensión categórica"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezcla de métodos mejor que cualquier técnica individual; la mejor en cada dominio es LEST+ST+WS (Sec. 4.3, p. 6)",
+    "nota": "Cambia la composición de la mezcla; no hay dimensión categórica que cambie."
+   },
+   {
+    "id": "jones2021plad_m17",
+    "eje_b": "sueño",
+    "a": "lest_st",
+    "b": "lest_st_ws",
+    "mecanismo": [
+     "D2: mezcla → mezcla (se agrega libre)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en 3D CSG (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "70.8",
+    "valor_b": "74.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna 3D CSG",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS añade un VAE p(z)",
+     "el conjunto de componentes cambia, no una dimensión categórica"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezcla de métodos mejor que cualquier técnica individual; la mejor en cada dominio es LEST+ST+WS (Sec. 4.3, p. 6)",
+    "nota": "Cambia la composición de la mezcla; no hay dimensión categórica que cambie."
+   },
+   {
+    "id": "jones2021plad_m18",
+    "eje_b": "sueño",
+    "a": "lest_st",
+    "b": "lest_st_ws",
+    "mecanismo": [
+     "D2: mezcla → mezcla (se agrega libre)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ajuste fino de p(z|x) en ShapeAssembly (conjunto de prueba)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IoU, más es mejor",
+    "valor_a": "66.0",
+    "valor_b": "66.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada método se entrena hasta convergencia con early-stopping en validación (Sec. 4.2, 4.3): pasos de gradiente distintos",
+     "una sola corrida por celda; el paper no reporta intervalos",
+     "WS añade un VAE p(z)",
+     "el conjunto de componentes cambia, no una dimensión categórica"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezcla de métodos mejor que cualquier técnica individual; la mejor en cada dominio es LEST+ST+WS (Sec. 4.3, p. 6)",
+    "nota": "Cambia la composición de la mezcla; no hay dimensión categórica que cambie."
+   },
+   {
+    "id": "jones2021plad_m19",
+    "eje_b": "sistema",
+    "a": "rl",
+    "b": "lest",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "2D CSG, tiempo de reloj hasta el CD convergido de RL",
+    "resultado_tipo": "computo",
+    "metrica": "horas de entrenamiento para alcanzar CD 1.097",
+    "valor_a": "36 horas",
+    "valor_b": "1.1 horas",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 4.6, p. 8 (texto); Figura 2 derecha",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos (REINFORCE frente a MLE sobre P_BEST con beam search)",
+     "RL no tiene búsqueda interna (Sec. 4.4)",
+     "hardware: GeForce RTX 2080 Ti + i9-9900K"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "RL es 'notoriously unstable and slow to converge' por gradientes de alta varianza (Sec. 2, Sec. 4.6)",
+    "nota": "Cifras del texto de la Sec. 4.6; la curva está en la Figura 2. RL = 36 h para CD 1.097; LEST lo igualó en 1.1 h (32x más rápido)."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera: solo WS es sueño por construcción (generativo p(z), nivel nucleo si se tomara aislado); LEST y ST dependen de la regla 'se recupera de memoria sin dato externo nuevo' (P_BEST) y el paper no los llama sueño. Todas las comparaciones de la Tabla 2 son entre métodos con confusores (entre otros, WS entrena un VAE extra, todos hasta convergencia con early-stopping, sin réplicas ni intervalos), por eso ninguna es 'establecido'. Las condiciones comparten locus y bits (111110) y no hay comparación de bits: comparaciones = []. Bit 6 = 0: la similitud es CD/IoU y la exactitud de la etiqueta de LEST/WS es por construcción del ejecutor, no una verificación del algoritmo (la corrección exacta se reporta como propiedad, Tabla 1 'low variance, unbiased gradients'). Figura 2 (beam de P_BEST, número de formas 1000-10000, tiempo) no imprime cifras; solo texto: con 1,000 formas LEST+ST y LEST+ST+WS superan a RL con 10,000 (Sec. 4.5), no registrado como fila por ausencia de valores. Sec. 4.4: mayor beam en P_BEST mejora, y las mezclas son siempre mejores que cualquier método individual (Figura 2 izquierda, solo figura). La ablación de reiniciar P_BEST cada época está en el suplemento, no leído."
+}

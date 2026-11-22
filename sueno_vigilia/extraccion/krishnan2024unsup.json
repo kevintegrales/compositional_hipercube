@@ -1,0 +1,468 @@
+{
+ "paper_id": "krishnan2024unsup",
+ "titulo": "Unsupervised Replay Strategies for Continual Learning with Limited Data",
+ "enlace": "https://arxiv.org/abs/2410.16154",
+ "version_leida": "v1 (21 Oct 2024; IJCNN 2024, DOI 10.1109/IJCNN60899.2024.10650116)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "krishnan2024unsup_ann",
+   "descripcion": "MLP 784-1200-1200-10, ReLU, sin sesgo, dropout 0.25, entrenado con retropropagación (SGD, entropía cruzada binaria); activaciones continuas.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "na: el locus no se predice",
+    "4": "na",
+    "5": "na"
+   }
+  },
+  {
+   "id": "krishnan2024unsup_snn",
+   "descripcion": "Durante SRC la red se convierte en SNN de igual arquitectura: activación Heaviside, pesos escalados por la activación máxima del set de entrenamiento, entrada de trenes de Poisson, regla hebbiana local. Mismo locus que _ann pero binario en el sueño: dos condiciones por fase, sin contraste entre sí.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "?00010",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "? la activación es binaria por paso (espigas) pero el paper la presenta como requisito de la conversión a SNN, no como control de capacidad (Sección II-B)",
+    "2": "K=2: se codifica según la entrega (espiga 0/1 escalar, no one-hot); con K=2 no se distingue",
+    "3": "na: sin predicción ni pérdida, solo regla local",
+    "4": "na",
+    "5": "Heaviside reemplaza la activación por 0/1 y eso se propaga (Sección II-B)",
+    "6": "sin comparaciones exactas de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red convertida en SNN, excitada con trenes de Poisson cuya tasa es la intensidad media de cada píxel sobre las entradas del entrenamiento previo (Sección II-B); sin generador aprendido ni memoria de ejemplos.",
+   "sueño": "Actividad de espigas inducida por ruido de Poisson que se propaga por la red (Algorithm 1).",
+   "aprendiz": [
+    "pesos de las capas ocultas de la misma red; la capa de salida no cambia durante SRC (Sección III-D); rol compartido con la fuente"
+   ],
+   "vigilia": "Retropropagación con SGD sobre los datos limitados de cada tarea (Sección II-A, II-F); ajuste fino opcional de 1 época tras el sueño (Sección II-A).",
+   "ciclo": "Entrenamiento ANN, un único episodio SRC, luego ajuste fino opcional de 1 época con lr 0.02 con los datos originales; en continuo, T1 → T2 → SRC (Sección II-A, II-F)."
+  },
+  "variantes": [
+   {
+    "id": "ann_base",
+    "descripcion": "ANN tras el entrenamiento (una tarea limitada, o tras T2 en el caso secuencial), sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "src",
+    "descripcion": "ANN + un episodio SRC, sin ajuste fino.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T_s = 365 pasos de tiempo (MNIST), 267 (FMNIST) (Tabla II)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "T_s = 365 pasos (MNIST) / 267 (FMNIST), dt = 0.001 (Tabla II); un episodio SRC",
+       "frecuencia": "una vez, tras entrenar con el subconjunto limitado (Sección III-A); en secuencial: una vez, tras entrenar T1 y T2 en secuencia (Sección III-C)"
+      },
+      "dudas": {
+       "D1": "Entrada: trenes de Poisson con tasa igual a la intensidad media de cada píxel sobre todas las entradas vistas en el entrenamiento previo (Sección II-B): ruido calibrado con estadísticas agregadas, sin ejemplos ni generador. Nivel frontera.",
+       "D2": "estadistico: los promedios incluyen todas las sesiones de entrenamiento previas (Sección II-B), es decir, también la tarea vieja; el paper lo presenta como ruido, no como replay de datos.",
+       "D3": "recordar: rescata la tarea 1 olvidada (Sección III-C); en datos limitados además mejora la tarea reciente (Sección III-A).",
+       "D4": "Regla hebbiana local sin pérdida (Algorithm 1, Sección II-B); el paper la llama STDP en el pseudocódigo.",
+       "D6": "Se registra T_s de la Tabla II como número de pasos de sueño; en la Sección II-B se dice 'multiple steps'."
+      }
+     }
+    ]
+   },
+   {
+    "id": "src_ft",
+    "descripcion": "ANN + SRC + ajuste fino de 1 época con los datos limitados originales.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T_s = 365 pasos de tiempo (MNIST), 267 (FMNIST) (Tabla II)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "T_s = 365 pasos (MNIST) / 267 (FMNIST), dt = 0.001 (Tabla II); un episodio SRC",
+       "frecuencia": "una vez, tras entrenar con el subconjunto limitado (Sección III-A)"
+      },
+      "dudas": {
+       "D1": "Entrada: trenes de Poisson con tasa igual a la intensidad media de cada píxel sobre todas las entradas vistas en el entrenamiento previo (Sección II-B): ruido calibrado con estadísticas agregadas, sin ejemplos ni generador. Nivel frontera.",
+       "D2": "estadistico: los promedios incluyen todas las sesiones de entrenamiento previas (Sección II-B), es decir, también la tarea vieja; el paper lo presenta como ruido, no como replay de datos.",
+       "D3": "recordar: rescata la tarea 1 olvidada (Sección III-C); en datos limitados además mejora la tarea reciente (Sección III-A).",
+       "D4": "Regla hebbiana local sin pérdida (Algorithm 1, Sección II-B); el paper la llama STDP en el pseudocódigo.",
+       "D6": "Se registra T_s de la Tabla II como número de pasos de sueño; en la Sección II-B se dice 'multiple steps'."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "krishnan2024unsup_m1",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 3% de los datos de entrenamiento, 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud global",
+    "valor_a": "0.32",
+    "valor_b": "0.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-A, párrafo sobre Figura 2 (matrices de confusión, A frente a B)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Un ejemplo de fracción (3%). El paper no dice cuántas repeticiones tiene esta matriz."
+   },
+   {
+    "id": "krishnan2024unsup_m2",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "FMNIST, 3% de los datos de entrenamiento, 10 clases",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud global",
+    "valor_a": "0.38",
+    "valor_b": "0.59",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-A, párrafo sobre Figura 3 (matrices de confusión, A frente a B)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Un ejemplo de fracción (3%)."
+   },
+   {
+    "id": "krishnan2024unsup_m3",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y FMNIST, fracciones 0.1%-100% de los datos, 10 pruebas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "exactitud frente a fracción de datos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (A y B), texto de Sección III-A: mejora en el rango 0.2-10% de datos",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Texto: 'significant improvement in low data range (0.2-10%)'; sin cifras en la figura. Verificado además con 10 y 50 épocas (Sección III-A)."
+   },
+   {
+    "id": "krishnan2024unsup_m4",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y FMNIST, más de ~10% de los datos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud",
+    "valor_a": "solo figura",
+    "valor_b": "'slight (10-15%) decrease' (texto)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección III-A, párrafo tras Figura 3; Figura 1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Con muchos datos el sueño perjudica. El valor del texto es una cifra aproximada sin unidades claras (puntos o relativa); por eso valor_b también queda 'solo figura'."
+   },
+   {
+    "id": "krishnan2024unsup_m5",
+    "eje_b": "vigilia",
+    "a": "src",
+    "b": "src_ft",
+    "mecanismo": [
+     "sin_dimension: ajuste fino de 1 época en vigilia tras el sueño (cambia solo la vigilia)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y FMNIST, más de ~10% de los datos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud tras sueño",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-A, final; Figura 1 (naranja frente a verde)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Texto: el descenso se 'mitigated' con 1 época de ajuste fino; sin cifras."
+   },
+   {
+    "id": "krishnan2024unsup_m6",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, T1 (clases 0-4) y T2 (clases 5-9), datos iguales en ambas tareas (1-20%)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media entre T1 y T2",
+    "valor_a": "aumento de 15-30% (texto) en el rango de datos probado, sin sueño como referencia",
+    "valor_b": "",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-C, párrafo sobre Figura 6A; Figura 5A",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "El paper da solo la ganancia agregada: 'increase in the mean accuracy in the range 15-30% for MNIST'; sin valores base. Los valores a y b se registran como solo figura salvo el rango del texto."
+   },
+   {
+    "id": "krishnan2024unsup_m7",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "FMNIST, T1 (clases 0-4) y T2 (clases 5-9), datos iguales en ambas tareas (1-20%)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media entre T1 y T2",
+    "valor_a": "aumento de 5-15% (texto) en el rango de datos probado, sin sueño como referencia",
+    "valor_b": "",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-C, párrafo sobre Figura 6B; Figura 5B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Igual que m6; 'increase ... 5-15% for FMNIST'."
+   },
+   {
+    "id": "krishnan2024unsup_m8",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y FMNIST, exactitud en T1 tras entrenar T2 y tras SRC, datos de T1 y T2 variados (0-20%)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud en T1",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-C, párrafos sobre Figura 5 (fila T1)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Texto: tras T2 la exactitud en T1 cae a cero (salvo con muy pocos datos de T2); SRC la rescata, salvo cuando los datos de T2 exceden mucho los de T1. Sin cifras."
+   },
+   {
+    "id": "krishnan2024unsup_m9",
+    "eje_b": "sueño",
+    "a": "ann_base",
+    "b": "src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST 10% con una clase submuestreada (1-10% de esa clase); FMNIST resultado similar, no mostrado",
+    "resultado_tipo": "generalizacion",
+    "metrica": "exactitud por clase de la clase subrepresentada",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección III-B, párrafos sobre Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima del set de entrenamiento (Sección II-B)",
+     "hiperparámetros de SRC elegidos con algoritmo genético sobre el set de validación (Sección II-B, Tabla II)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
+    "nota": "Texto: tras SRC la mayoría de las clases (salvo el dígito 8) mejora; la figura es un mapa de calor de cambios."
+   }
+  ]
+ },
+ "notas_generales": "No existe extraccion/krishnan2024unsup.json del corpus general; la Tarea A se codificó aquí: dos condiciones por fase (ANN 000000 en vigilia; SNN durante SRC ?00010), sin comparaciones de bits (comparaciones: []). El paper (autores Bazhenov, Dewasurendra, Krishnan, Delanois) aplica el SRC de Tadros et al. 2022 a datos limitados. Mismo patrón de codificación que bazhenov2026src. La Figura 1 y la Figura 6 son líneas con barras de error sin números impresos; las únicas cifras son las de texto (0.32→0.60, 0.38→0.59, ganancias de 15-30% y 5-15%). El orden de figuras en el corpus (Figura 1; 3A; 6) difiere del texto: las matrices de confusión son Figura 2 (MNIST) y Figura 3 (FMNIST). Todas las filas de sueño tienen actualizaciones_no_igualadas (el control no recibe pasos extra), por lo que ninguna es 'establecido'. Los hiperparámetros de SRC se ajustaron con un algoritmo genético sobre validación (Sección II-B)."
+}

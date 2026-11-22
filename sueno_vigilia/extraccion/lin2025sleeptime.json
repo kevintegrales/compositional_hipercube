@@ -1,0 +1,806 @@
+{
+ "paper_id": "lin2025sleeptime",
+ "titulo": "Sleep-time Compute: Beyond Inference Scaling at Test-time",
+ "enlace": "https://arxiv.org/abs/2504.13171",
+ "version_leida": "v1 (17 abr 2025, según el PDF)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "lin2025sleeptime_contexto_crudo",
+   "descripcion": "Contexto c en texto crudo, entregado con la pregunta en tiempo de prueba",
+   "locus": "tokens_entrada",
+   "bits": "?1?001",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "vocabulario de los modelos cerrados no reportado; no hay cuello de botella deliberado",
+    "2": "tokens de texto entran a una tabla de embeddings (por construcción de un LLM)",
+    "3": "el paper no entrena nada; la pérdida de preentrenamiento no se manipula",
+    "4": "temperatura 0 en la rama de GSM-Symbolic (Sección 5.1) pero no se reporta para el sueño ni para AIME",
+    "5": "tokens discretos que se propagan",
+    "6": "na: sin igualdad exacta sobre tokens en el algoritmo"
+   }
+  },
+  {
+   "id": "lin2025sleeptime_contexto_reescrito",
+   "descripcion": "Contexto reescrito c′ generado por el modelo en el sueño y entregado en la prueba",
+   "locus": "tokens_entrada",
+   "bits": "?1?001",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "idem",
+    "2": "idem",
+    "3": "idem",
+    "4": "idem",
+    "5": "idem",
+    "6": "na: sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El mismo LLM, que genera c′ re-escribiendo el contexto real c por prompting (Sección 3; Apéndice K)",
+   "sueño": "Un contexto reescrito c′ con inferencias y preguntas anticipadas, en texto",
+   "aprendiz": [
+    "na: ningún parámetro cambia; el estado que se actualiza es el contexto/memoria (función rethink_memory)"
+   ],
+   "vigilia": "Responder la consulta real q con T_b(q,c′); no se actualiza ningún parámetro",
+   "ciclo": "Sueño antes de la consulta, sobre c sin q; luego respuesta en prueba con presupuesto b << B; c′ se reutiliza entre consultas del mismo contexto"
+  },
+  "variantes": [
+   {
+    "id": "lin2025sleeptime_solo_testtime",
+    "descripcion": "Cómputo estándar en tiempo de prueba: c y q llegan juntos al modelo (T_B(q,c) → a)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lin2025sleeptime_sleep",
+    "descripcion": "Sleep-time compute: S(c) → c′ por prompting; luego T_b(q,c′) → a. Una generación de c′ (no razonadores) o esfuerzo de razonamiento por defecto",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una generación de c′ por contexto (k=1); hasta 10 llamadas a rethink_memory en modelos razonadores",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_k2",
+    "descripcion": "Sleep-time con 2 generaciones paralelas c1,c2 concatenadas en la entrada de prueba",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "k=2 generaciones paralelas",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_k5",
+    "descripcion": "Sleep-time con 5 generaciones paralelas concatenadas",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "k=5 generaciones paralelas",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_k10",
+    "descripcion": "Sleep-time con 10 generaciones paralelas concatenadas",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "k=10 generaciones paralelas",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_esfuerzo_bajo",
+    "descripcion": "Sleep-time en o1/o3-mini con esfuerzo de razonamiento bajo en el prompt de sueño",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "esfuerzo de razonamiento: low",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_esfuerzo_alto",
+    "descripcion": "Sleep-time en o1/o3-mini con esfuerzo de razonamiento alto en el prompt de sueño",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "esfuerzo de razonamiento: high",
+       "frecuencia": "una vez por contexto, antes de que llegue la consulta; el c′ se comparte entre consultas del mismo contexto (Sección 3)"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_1q",
+    "descripcion": "Sleep-time con 1 pregunta por contexto (sin amortizar)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una generación de c′ por contexto",
+       "frecuencia": "1 pregunta por contexto"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_sleep_10q",
+    "descripcion": "Sleep-time con 10 preguntas por contexto (c′ amortizado)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "reescritura de contexto",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "hasta 10 llamadas a rethink_memory (Apéndice K); en no razonadores, una generación por c′",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una generación de c′ por contexto",
+       "frecuencia": "10 preguntas por contexto"
+      },
+      "dudas": {
+       "D4": "na: ningún aprendiz cambia sus parámetros; no hay señal de entrenamiento",
+       "D3": "anticipar es la lectura más cercana: el sueño infiere preguntas probables y cantidades útiles (Sección 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lin2025sleeptime_solo_contexto",
+    "descripcion": "Línea base solo-contexto: el modelo recibe únicamente c y debe adivinar la pregunta más probable y responderla (Apéndice I)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lin2025sleeptime_passk",
+    "descripcion": "Escalado paralelo en tiempo de prueba con pass@k, con verificador oráculo (Sección 5.1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lin2025sleeptime_m1",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic P1 y P2, GPT-4o-mini y GPT-4o, presupuesto de prueba bajo",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tokens de prueba por pregunta para igual precisión (menos es mejor)",
+    "valor_a": "~5× más tokens de prueba",
+    "valor_b": "1× (referencia)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Resumen; Sección 5.1; Figura 3 (cifra ~5× solo en texto)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 1 (Introducción) y Sección 3: el sueño pre-computa inferencias sobre el contexto c y las deja en c′, así el modelo no repite esos cálculos al llegar la consulta",
+    "nota": "La cifra ~5× es el resumen del texto; la Figura 3 no imprime valores."
+   },
+   {
+    "id": "lin2025sleeptime_m2",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic P1 y P2, GPT-4o-mini y GPT-4o, presupuesto de prueba alto",
+    "resultado_tipo": "eficiencia",
+    "metrica": "precisión (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 5.1; Figura 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.1: hipótesis de los autores, el control solo tiene el contenido relevante a la pregunta y hay menos información que distraiga en el prompt",
+    "nota": "El texto dice que a presupuestos altos el control «slightly outperforms» al sueño; sin cifra."
+   },
+   {
+    "id": "lin2025sleeptime_m3",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful AIME, o3-mini, Claude 3.7 Sonnet, DeepSeek-R1 y o1",
+    "resultado_tipo": "eficiencia",
+    "metrica": "precisión frente a tokens de prueba (desplazamiento pareto)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 5.1; Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 1 (Introducción) y Sección 3: el sueño pre-computa inferencias sobre el contexto c y las deja en c′, así el modelo no repite esos cálculos al llegar la consulta",
+    "nota": "El texto reporta cambio pareto significativo en todos salvo o1, con ganancia limitada. Promedios sobre 3 ejecuciones (o1, o3-mini, R1) y 10 (Claude)."
+   },
+   {
+    "id": "lin2025sleeptime_m4",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "SWE-Features (agente de ingeniería de software), Claude 3.7 Sonnet, predecir archivos modificados",
+    "resultado_tipo": "eficiencia",
+    "metrica": "F1 frente a tokens de prueba (presupuesto bajo)",
+    "valor_a": "menor precisión a igual F1; ~1.5× más tokens de prueba",
+    "valor_b": "~1.5× menos tokens de prueba",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 6, Resultados; Figura 11",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)",
+     "sueño con exploración del repositorio por el agente (multi-turno)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 1 (Introducción) y Sección 3: el sueño pre-computa inferencias sobre el contexto c y las deja en c′, así el modelo no repite esos cálculos al llegar la consulta",
+    "nota": "A presupuestos altos el control es mejor (mayor precisión, recall comparable); la Figura 11 no imprime valores. Ver fila siguiente."
+   },
+   {
+    "id": "lin2025sleeptime_m5",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "SWE-Features, presupuesto de prueba alto",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 6, Resultados; Figura 11",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6: hipótesis de los autores, con sueño el agente explora más archivos y edita más, lo que baja la precisión",
+    "nota": ""
+   },
+   {
+    "id": "lin2025sleeptime_m6",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_sleep",
+    "b": "lin2025sleeptime_sleep_k5",
+    "mecanismo": [
+     "D8.dosis: k=1 → k=5 generaciones paralelas (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic P1 y P2, GPT-4o-mini y GPT-4o",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión a presupuesto de prueba similar",
+    "valor_a": "línea sleep-time k=1",
+    "valor_b": "hasta +13% de precisión",
+    "direccion": "b mejor que a",
+    "ubicacion": "Resumen; Sección 5.2; Figura 7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: más generaciones de sueño",
+     "entrada de prueba más larga (c1..ck concatenados)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.2: más cómputo en el sueño desplaza el pareto hacia afuera; sin explicación causal más allá",
+    "nota": "Cifra «up to 13%» del texto; el control (qué variante es k=1) es la línea de sleep-time de la Sección 5.1."
+   },
+   {
+    "id": "lin2025sleeptime_m7",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_sleep_k5",
+    "b": "lin2025sleeptime_sleep_k10",
+    "mecanismo": [
+     "D8.dosis: k=5 → k=10 generaciones paralelas (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic, GPT-4o-mini y GPT-4o",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 5.2; Figura 7",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado",
+     "entrada de prueba más larga"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.2: «there seems to be a limit to the number of parallel agents that can improve performance»",
+    "nota": "El texto dice que 5 generaciones «generally outperforms 10»; es una dosis no monótona."
+   },
+   {
+    "id": "lin2025sleeptime_m8",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_sleep_esfuerzo_bajo",
+    "b": "lin2025sleeptime_sleep_esfuerzo_alto",
+    "mecanismo": [
+     "D8.dosis: esfuerzo de razonamiento low → high (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful AIME, o1 y o3-mini",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión frente a tokens de prueba",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 5.2; Figura 8; Figuras 25 y 26 (por año)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.2: más cómputo de sueño mueve la curva pareto",
+    "nota": "El texto dice que el aumento de cómputo de sueño «generally» desplaza la curva; hasta +18% (Resumen, Sección 5.2)."
+   },
+   {
+    "id": "lin2025sleeptime_m9",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_sleep_1q",
+    "b": "lin2025sleeptime_sleep_10q",
+    "mecanismo": [
+     "D8.frecuencia: 1 → 10 preguntas por contexto (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Multi-Query GSM-Symbolic (P1 y P2), costo total por consulta con costo de token de prueba t = 10 veces el de sueño",
+    "resultado_tipo": "computo",
+    "metrica": "costo total de inferencia por consulta (menos es mejor)",
+    "valor_a": "1× (referencia de una pregunta por contexto)",
+    "valor_b": "hasta 2.5× menos costo por consulta",
+    "direccion": "b mejor que a",
+    "ubicacion": "Resumen; Sección 5.3; Figura 9",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "modelo de costo lineal con t = 10 asumido por los autores",
+     "preguntas adicionales generadas sintéticamente con o3-mini (Sección 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3 y Sección 5.3: c′ se comparte entre consultas y amortiza el costo del sueño",
+    "nota": "Con pocas preguntas por contexto el sueño es menos favorable en costo (pie de la Figura 9)."
+   },
+   {
+    "id": "lin2025sleeptime_m10",
+    "eje_b": "sueño",
+    "a": "lin2025sleeptime_solo_testtime",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic P1 y P2, GPT-4o-mini, presupuesto de prueba más bajo, por quintil de predecibilidad de la pregunta",
+    "resultado_tipo": "eficiencia",
+    "metrica": "diferencia de precisión sueño menos control",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 5.4; Figura 10",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo_total_no_igualado: el sueño añade tokens de sueño que el control no tiene",
+     "contexto más largo en la entrada de prueba (c′ incluye razonamiento extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.4: el sueño rinde más cuando la pregunta es predecible desde el contexto",
+    "nota": "Moderador, no mecanismo: la brecha crece con la predecibilidad (log-prob. de la pregunta bajo Llama2-70B). Contraste D0 estratificado."
+   },
+   {
+    "id": "lin2025sleeptime_m11",
+    "eje_b": "sistema",
+    "a": "lin2025sleeptime_passk",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "sin_dimension: escalado paralelo en prueba (pass@k, verificador oráculo) frente a cómputo de sueño sobre el contexto"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic y Stateful AIME, mismo presupuesto de tokens de prueba",
+    "resultado_tipo": "eficiencia",
+    "metrica": "precisión frente a tokens de prueba",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 5.1; Figuras 5 y 6",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "pass@k usa un verificador oráculo que el sueño no usa",
+     "cómputo total distinto"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 5.1: el sueño permite escalar cómputo de inferencia de forma más eficaz que el paralelo",
+    "nota": "Pie de la Figura 5: «sleep-time compute generally pareto dominates pass@k»."
+   },
+   {
+    "id": "lin2025sleeptime_m12",
+    "eje_b": "sistema",
+    "a": "lin2025sleeptime_solo_contexto",
+    "b": "lin2025sleeptime_sleep",
+    "mecanismo": [
+     "sin_dimension: línea base que adivina la pregunta desde c, sin reescritura de contexto previa"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Stateful GSM-Symbolic y Stateful AIME",
+    "resultado_tipo": "eficiencia",
+    "metrica": "precisión frente a tokens de prueba",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Apéndice I; Figuras 21 y 22",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "el control no recibe la pregunta real"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice I: muestra que las preguntas no son trivialmente predecibles desde el contexto",
+    "nota": "Control de validez del montaje, no ablación."
+   }
+  ]
+ },
+ "notas_generales": "Caso frontera: el sueño reorganiza contexto sin entrenar pesos (no cumple la parte «entrena al menos un componente» de la rúbrica SV), así que aprendiz = na y D4 = na. Se codifican igual las dimensiones y la dosis (D8). Sin comparaciones de bits (el locus es el mismo texto en ambas condiciones; bits sin cambio). Casi todos los resultados están solo en figuras sin valores impresos; las cifras de texto son ~5×, 13%, 18%, 2.5× y ~1.5×. Todas las filas son «sugerido»: el sueño añade cómputo no igualado. Dosis (k, esfuerzo) y amortización van como serie D8, no como arista."
+}

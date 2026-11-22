@@ -1,0 +1,765 @@
+{
+ "paper_id": "kubo2025eqprop",
+ "titulo": "Toward Lifelong Learning in Equilibrium Propagation: Sleep-like and Awake Rehearsal for Enhanced Stability",
+ "enlace": "https://arxiv.org/abs/2508.14081",
+ "version_leida": "arXiv v1 (12 Aug 2025), 16 páginas, papers/kubo2025eqprop.pdf",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "kubo2025eqprop_ep_vigilia",
+   "descripcion": "MRNN entrenado con Equilibrium Propagation en vigilia: activaciones ocultas continuas (ReLU), salida hard sigmoid, MSE sobre la salida.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "na: no se predice el locus; el costo MSE es sobre las salidas",
+    "4": "na",
+    "5": "na"
+   }
+  },
+  {
+   "id": "kubo2025eqprop_src_sueno",
+   "descripcion": "Durante SRC la red se convierte en SNN: umbral de voltaje, espigas 0/1, entrada de trenes de Poisson según la intensidad media de cada elemento; STDP local. Mismo locus que la condición de vigilia pero binario en el sueño: dos condiciones por fase, sin contraste entre sí.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "?00110",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "? K = 2 por paso (espiga 0/1) pero en el tiempo; el paper no lo presenta como control de capacidad",
+    "2": "K=2: se codifica según la entrega (espiga escalar 0/1, no one-hot); con K=2 no se distingue",
+    "3": "na: sin pérdida, regla local STDP",
+    "4": "entrada muestreada de Poisson, pero la dinámica es determinista y no hay predictor categórico; se copia el 1 de bazhenov2026src, dudoso",
+    "5": "el umbral reemplaza el voltaje por 0/1 y eso se propaga (Algorithm 1). bazhenov2026src codificó 0 en este bit con la misma duda; esta extracción sigue la rúbrica literal (1)",
+    "6": "sin comparación exacta de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red convertida en SNN, excitada con trenes de Poisson con la intensidad media de entrada; sin generador ni memoria (Methods, SRC; Algorithm 1).",
+   "sueño": "Actividad de espigas inducida por ruido de Poisson, propagada por capas de salida y ocultas con retroalimentación (Methods, SRC).",
+   "aprendiz": [
+    "pesos de la misma red (entrada-oculta y oculta-salida), por STDP; rol compartido con la fuente (Methods, SRC; Figura 7)"
+   ],
+   "vigilia": "Equilibrium Propagation (fase libre y débilmente sujeta) sobre cada tarea, con rehearsal 2% opcional (Methods, EP; Rehearsal).",
+   "ciclo": "T1 → S1 → T2 → S2 … T5 → S5: un episodio SRC tras cada tarea (Methods, Phase Notation; Figura 3). Los pesos de la SNN se mapean de vuelta a la ANN (Methods, SRC)."
+  },
+  "variantes": [
+   {
+    "id": "ep_seq",
+    "descripcion": "MRNN-EP entrenado en secuencia (5 tareas de 2 clases), sin replay ni regularización.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ep_src",
+    "descripcion": "MRNN-EP con SRC tras cada tarea.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T pasos de tiempo de espigas, valor no reportado (Algorithm 1, 'T - Time step duration of sleep')",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un episodio SRC; duración T e hiperparámetros de SRC (inc, dec, scales, threshold) no reportados; optimizados con algoritmo genético sobre 10% de validación (Methods, SRC Hyperparameter Optimization)",
+       "frecuencia": "tras cada nueva tarea (5 tareas, fases S1..S5) (Methods, Sleep Replay Consolidation; Abstract)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson cuya tasa sigue la intensidad media de cada elemento de entrada sobre los datos de entrenamiento (Methods, SRC): ruido calibrado con estadísticas agregadas, sin generador aprendido ni memoria de ejemplos. Nivel frontera, igual que bazhenov2026src.",
+       "D2": "El paper no dice si la intensidad media se calcula con las tareas viejas (filtración) o solo con la actual; se codifica estadistico.",
+       "D3": "recordar: SRC recupera tareas viejas olvidadas (Abstract; Figura 3, Figura 8).",
+       "D4": "STDP local sin pérdida (Algorithm 1; Methods, SRC).",
+       "D6": "Despliegue temporal de espigas, no un paso; T no reportado en este paper (remite a Tadros et al. 2022)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "ep_reh",
+    "descripcion": "MRNN-EP con rehearsal 2% de datos viejos intercalado en la tarea nueva ('awake rehearsal', no sueño); se trata como control de la vigilia.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ep_src_reh",
+    "descripcion": "MRNN-EP con SRC tras cada tarea y rehearsal 2% en la vigilia.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T pasos de tiempo de espigas, valor no reportado (Algorithm 1, 'T - Time step duration of sleep')",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un episodio SRC; duración T e hiperparámetros de SRC (inc, dec, scales, threshold) no reportados; optimizados con algoritmo genético sobre 10% de validación (Methods, SRC Hyperparameter Optimization)",
+       "frecuencia": "tras cada nueva tarea (5 tareas, fases S1..S5) (Methods, Sleep Replay Consolidation; Abstract)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson cuya tasa sigue la intensidad media de cada elemento de entrada sobre los datos de entrenamiento (Methods, SRC): ruido calibrado con estadísticas agregadas, sin generador aprendido ni memoria de ejemplos. Nivel frontera, igual que bazhenov2026src.",
+       "D2": "El paper no dice si la intensidad media se calcula con las tareas viejas (filtración) o solo con la actual; se codifica estadistico.",
+       "D3": "recordar: SRC recupera tareas viejas olvidadas (Abstract; Figura 3, Figura 8).",
+       "D4": "STDP local sin pérdida (Algorithm 1; Methods, SRC).",
+       "D6": "Despliegue temporal de espigas, no un paso; T no reportado en este paper (remite a Tadros et al. 2022)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "bptt_src",
+    "descripcion": "MRNN-BPTT (RNN convergente con BPTT, misma arquitectura) con SRC tras cada tarea; hiperparámetros de SRC afinados por modelo.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T pasos de tiempo de espigas, valor no reportado (Algorithm 1, 'T - Time step duration of sleep')",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un episodio SRC; duración T e hiperparámetros de SRC (inc, dec, scales, threshold) no reportados; optimizados con algoritmo genético sobre 10% de validación (Methods, SRC Hyperparameter Optimization)",
+       "frecuencia": "tras cada nueva tarea (5 tareas, fases S1..S5) (Methods, Sleep Replay Consolidation; Abstract)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson cuya tasa sigue la intensidad media de cada elemento de entrada sobre los datos de entrenamiento (Methods, SRC): ruido calibrado con estadísticas agregadas, sin generador aprendido ni memoria de ejemplos. Nivel frontera, igual que bazhenov2026src.",
+       "D2": "El paper no dice si la intensidad media se calcula con las tareas viejas (filtración) o solo con la actual; se codifica estadistico.",
+       "D3": "recordar: SRC recupera tareas viejas olvidadas (Abstract; Figura 3, Figura 8).",
+       "D4": "STDP local sin pérdida (Algorithm 1; Methods, SRC).",
+       "D6": "Despliegue temporal de espigas, no un paso; T no reportado en este paper (remite a Tadros et al. 2022)."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "eje_b": "sueño",
+    "a": "ep_seq",
+    "b": "ep_src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST incremental por clases, 5 tareas de 2 clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas tras la última (media ± desviación)",
+    "valor_a": "24.76 ± 3.03%",
+    "valor_b": "64.68 ± 4.35%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, MNIST, MRNN-EP, filas «Sequential training» y «SRC»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas (Methods, Incremental Task Evaluation).",
+    "id": "kubo2025eqprop_m1"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_seq",
+    "b": "ep_src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "FMNIST incremental por clases, 5 tareas de 2 clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas tras la última (media ± desviación)",
+    "valor_a": "21.17 ± 3.31%",
+    "valor_b": "45.73 ± 1.98%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, FMNIST, MRNN-EP, filas «Sequential training» y «SRC»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas (Methods, Incremental Task Evaluation).",
+    "id": "kubo2025eqprop_m2"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_seq",
+    "b": "ep_src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "KMNIST incremental por clases, 5 tareas de 2 clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas tras la última (media ± desviación)",
+    "valor_a": "19.94 ± 2.25%",
+    "valor_b": "48.39 ± 2.90%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, KMNIST, MRNN-EP, filas «Sequential training» y «SRC»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas (Methods, Incremental Task Evaluation).",
+    "id": "kubo2025eqprop_m3"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_seq",
+    "b": "ep_src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10 incremental por clases, 5 tareas de 2 clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas tras la última (media ± desviación)",
+    "valor_a": "33.56 ± 3.19%",
+    "valor_b": "81.30 ± 1.98%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, CIFAR10, MRNN-EP, filas «Sequential training» y «SRC»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas (Methods, Incremental Task Evaluation). Entrada: características extraídas por una red preentrenada, no píxeles crudos (Methods).",
+    "id": "kubo2025eqprop_m4"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_seq",
+    "b": "ep_src",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ImageNet incremental por clases, 5 tareas de 2 clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas tras la última (media ± desviación)",
+    "valor_a": "58.15 ± 3.78%",
+    "valor_b": "77.71 ± 2.91%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, ImageNet, MRNN-EP, filas «Sequential training» y «SRC»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas (Methods, Incremental Task Evaluation). Entrada: características extraídas por una red preentrenada, no píxeles crudos (Methods).",
+    "id": "kubo2025eqprop_m5"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST incremental por clases, 5 tareas, MRNN-EP con rehearsal 2%",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas (media ± desviación)",
+    "valor_a": "31.15 ± 1.99%",
+    "valor_b": "67.77 ± 3.98%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, MNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas. El sueño se agrega sobre rehearsal 2% en ambos lados.",
+    "id": "kubo2025eqprop_m6"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "FMNIST incremental por clases, 5 tareas, MRNN-EP con rehearsal 2%",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas (media ± desviación)",
+    "valor_a": "30.70 ± 4.09%",
+    "valor_b": "50.90 ± 2.10%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, FMNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas. El sueño se agrega sobre rehearsal 2% en ambos lados.",
+    "id": "kubo2025eqprop_m7"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "KMNIST incremental por clases, 5 tareas, MRNN-EP con rehearsal 2%",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas (media ± desviación)",
+    "valor_a": "22.57 ± 2.91%",
+    "valor_b": "50.27 ± 3.12%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, KMNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas. El sueño se agrega sobre rehearsal 2% en ambos lados. El texto dice que la ganancia de SRC+rehearsal es modesta (2–3%), similar a la de rehearsal solo (Results, Kuzushiji-MNIST).",
+    "id": "kubo2025eqprop_m8"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10 incremental por clases, 5 tareas, MRNN-EP con rehearsal 2%",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas (media ± desviación)",
+    "valor_a": "43.53 ± 2.07%",
+    "valor_b": "83.49 ± 1.39%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, CIFAR10, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas. El sueño se agrega sobre rehearsal 2% en ambos lados. Texto: SRC+rehearsal da solo ~2% más; SRC solo explica la mayor parte (Results, Performance on CIFAR-10). Entrada: características de red preentrenada.",
+    "id": "kubo2025eqprop_m9"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ImageNet incremental por clases, 5 tareas, MRNN-EP con rehearsal 2%",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test sobre todas las tareas (media ± desviación)",
+    "valor_a": "67.07 ± 3.27%",
+    "valor_b": "81.35 ± 2.10%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, ImageNet, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "hiperparámetros: los de SRC se optimizan con algoritmo genético sobre validación (fitness = precisión media en todas las tareas); el paper no dice que se ajusten los del control",
+     "costo: 4 min sin SRC vs 7 min con SRC en MNIST (Methods, Computational cost)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC aumenta la inhibición entre tareas ('increasing cross-task inhibition, while enhancing only a small fraction of task specific weights'), Results, Analysis of Weight Differences; y SRC 'helps allocating distinct neurons to different tasks', Results, Correlation matrix of activations in the hidden layer.",
+    "nota": "Promedio sobre 6 órdenes de tareas. El sueño se agrega sobre rehearsal 2% en ambos lados. Entrada: características de ResNet152 preentrenada.",
+    "id": "kubo2025eqprop_m10"
+   },
+   {
+    "eje_b": "vigilia",
+    "a": "ep_seq",
+    "b": "ep_reh",
+    "mecanismo": [
+     "vigilia: sin rehearsal → rehearsal 2% de datos viejos"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST incremental por clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test (media ± desviación)",
+    "valor_a": "24.76 ± 3.03%",
+    "valor_b": "31.15 ± 1.99%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, MNIST, MRNN-EP, filas «Sequential training» y «Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "usa datos reales guardados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: rehearsal 'reintroduce examples from previously learned tasks during training' (Methods, Rehearsal Method); no hay explicación mecanística adicional.",
+    "nota": "Rehearsal se presenta como 'awake replay' y no como sueño; es control de vigilia. Ganancia 'about a 6% improvement over baseline' según el texto (Results, Performances on MNIST).",
+    "id": "kubo2025eqprop_m11"
+   },
+   {
+    "eje_b": "vigilia",
+    "a": "ep_src",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "vigilia: sin rehearsal → rehearsal 2% (con SRC en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST incremental por clases, MRNN-EP",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test (media ± desviación)",
+    "valor_a": "64.68 ± 4.35%",
+    "valor_b": "67.77 ± 3.98%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, MNIST, MRNN-EP, filas «SRC» y «SRC + Rehearsal (2% data)»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "usa datos reales guardados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: el paper dice que SRC y rehearsal son 'complementary' ('Together, these findings suggest that SRC is complimentary to rehearsal'), Results, Old data for rehearsal method with SRC.",
+    "nota": "La diferencia (3.09 puntos) es menor que las desviaciones reportadas (4.35 y 3.98), pero el paper la llama efecto complementario.",
+    "id": "kubo2025eqprop_m12"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "ep_src",
+    "b": "bptt_src",
+    "mecanismo": [
+     "sistema: entrenamiento de vigilia EP vs BPTT (D0–D8 iguales: SRC en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST incremental por clases, 5 tareas, ambos con SRC",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test (media ± desviación)",
+    "valor_a": "64.68 ± 4.35%",
+    "valor_b": "65.41 ± 4.98%",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, MNIST, filas «SRC», columnas MRNN-EP y MRNN-BPTT",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de aprendizaje de vigilia (EP vs BPTT)",
+     "hiperparámetros de SRC afinados independientemente por modelo (Results, Performances on MNIST)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: 'SRC may align better with the local nature of EP plasticity', Discussion, contribución 2 (especulativo).",
+    "nota": "Eje sistema: no entra al mapa.",
+    "id": "kubo2025eqprop_m13"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "ep_src",
+    "b": "bptt_src",
+    "mecanismo": [
+     "sistema: entrenamiento de vigilia EP vs BPTT (D0–D8 iguales: SRC en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "FMNIST incremental por clases, 5 tareas, ambos con SRC",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test (media ± desviación)",
+    "valor_a": "45.73 ± 1.98%",
+    "valor_b": "37.92 ± 5.77%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, FMNIST, filas «SRC», columnas MRNN-EP y MRNN-BPTT",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de aprendizaje de vigilia (EP vs BPTT)",
+     "hiperparámetros de SRC afinados independientemente por modelo (Results, Performances on MNIST)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: 'SRC may align better with the local nature of EP plasticity', Discussion, contribución 2 (especulativo).",
+    "nota": "Eje sistema: no entra al mapa.",
+    "id": "kubo2025eqprop_m14"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "ep_src",
+    "b": "bptt_src",
+    "mecanismo": [
+     "sistema: entrenamiento de vigilia EP vs BPTT (D0–D8 iguales: SRC en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10 incremental por clases, 5 tareas, ambos con SRC",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media de test (media ± desviación)",
+    "valor_a": "81.30 ± 1.98%",
+    "valor_b": "41.13 ± 2.93%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, CIFAR10, filas «SRC», columnas MRNN-EP y MRNN-BPTT",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de aprendizaje de vigilia (EP vs BPTT)",
+     "hiperparámetros de SRC afinados independientemente por modelo (Results, Performances on MNIST)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: 'SRC may align better with the local nature of EP plasticity', Discussion, contribución 2 (especulativo).",
+    "nota": "Eje sistema: no entra al mapa. Entrada: características de red preentrenada.",
+    "id": "kubo2025eqprop_m15"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "ep_reh",
+    "b": "ep_src_reh",
+    "mecanismo": [
+     "D0: no → sí, variando la fracción de datos viejos del rehearsal (serie D8 del rehearsal)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, un solo orden de tareas, fracción de datos viejos variable",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión de MRNN-EP con y sin SRC según % de datos viejos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5; texto en Results, Old data for rehearsal method with SRC",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "un solo orden de tareas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cita: SRC 'reduces the dependence on large quantities of old data', Results, Old data for rehearsal method with SRC.",
+    "nota": "Texto: con poca fracción la brecha con/sin SRC es sustancial; con más de 20% rinden parecido; se necesita al menos 15% de datos viejos para igualar la ganancia de SRC sin datos (texto, sin cifras). Se marca eje_b vigilia solo por reflejar la serie de rehearsal; el contraste con/sin SRC es D0.",
+    "id": "kubo2025eqprop_m16"
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: sin comparaciones de bits (no hay contraste que cambie piezas sobre el mismo locus; la condición de sueño y la de vigilia son de fases distintas). Tarea B: ablaciones D0 por dataset (Tabla 2) con confusores (SRC afinado con GA y más actualizaciones). Solo MRNN-EP; el BPTT con SRC aparece como eje sistema. El rehearsal 2% se presenta como 'awake rehearsal' y se trata como control de la vigilia, no como sueño. Tabla 3 (FF-BP, valores de Tadros et al. 2022) no se registra por venir de otro paper. Valores de MRNN-BPTT para CIFAR10 tomados de Tabla 2 (41.13 ± 2.93%) por coherencia con la tabla impresa; el texto cita 20.52% para secuencial BPTT."
+}
