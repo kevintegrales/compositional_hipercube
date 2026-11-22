@@ -1,0 +1,470 @@
+{
+ "paper_id": "palenicek2022revisitingmve",
+ "titulo": "Revisiting Model-based Value Expansion",
+ "enlace": "https://arxiv.org/abs/2203.14660",
+ "version_leida": "v1 (28 Mar 2022)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "palenicek2022revisitingmve_modelo_aprendido",
+   "descripcion": "Modelo de dinámica aprendido: ensemble de redes probabilísticas que dan media y varianza de la transición de estado y la recompensa; en inferencia se muestrea una red (Sección 2). Usado en MVE.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: vector continuo sin cuello de botella",
+    "2": "vector continuo",
+    "3": "el modelo es un ensemble de redes probabilísticas que dan media y varianza de la transición y la recompensa (Sec. 2); se trata como regresión gaussiana, no CE",
+    "4": "gaussiana unimodal; se muestrea una red del ensemble (Sec. 2); unimodal → 0 (Bit 4 de la rúbrica)",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta de estados"
+   }
+  },
+  {
+   "id": "palenicek2022revisitingmve_modelo_oraculo",
+   "descripcion": "Modelo oráculo: el simulador físico BRAX real como dinámica dentro del bucle de RL (OVE; Sección 3, Introducción).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: vector continuo",
+    "2": "vector continuo",
+    "3": "na: no se entrena",
+    "4": "simulador determinista, un punto",
+    "5": "sin proyección",
+    "6": "sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo de dinámica (ensemble aprendido en MVE; simulador BRAX en OVE) que despliega H pasos con la política desde estados de partida (Sección 2, Sección 3)",
+   "aprendiz": [
+    "crítico Q de SAC (objetivo de expansión de valor, Sección 2)"
+   ],
+   "vigilia": "SAC con datos reales del entorno; el modelo aprendido se entrena con esos datos (Sección 1, primer párrafo; Sección 2). El texto no detalla el ciclo.",
+   "ciclo": "?: el texto no dice la frecuencia de actualizaciones ni cómo se alternan modelo, crítico y actor (no hay apéndice en la v1)"
+  },
+  "variantes": [
+   {
+    "id": "sac_h0",
+    "descripcion": "SAC de línea base, equivale a MVE/OVE con H = 0 (Sección 3.1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "mve",
+    "descripcion": "MVE con modelo aprendido y H ∈ {1, 3, 5, 10, 20, 30} (Figura 1 fila superior)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido; el paper atribuye los fallos a error compuesto sin medirlo directamente (Sección 3.1)",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1, 3, 5, 10, 20, 30 (serie)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ove",
+    "descripcion": "OVE con modelo oráculo y H ∈ {1, 3, 5, 10, 20, 30} (Figura 1 fila inferior)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto (oráculo, error de modelo = 0)",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1, 3, 5, 10, 20, 30 (serie)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_hcorto",
+    "descripcion": "MVE con H corto (H = 1, 3 o 5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1, 3, 5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_hlargo",
+    "descripcion": "MVE con H largo (H = 20, 30)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "20, 30",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ove_hcorto",
+    "descripcion": "OVE con H = 5 o 10",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5, 10",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ove_hlargo",
+    "descripcion": "OVE con H = 20, 30",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "20, 30",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto: H pasos imaginados por estado de partida",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el crítico Q se entrena con el objetivo de expansión de valor (Sección 2); el actor SAC se actualiza con J_π(s_t,a_t) sin que el texto diga si usa estados imaginados; solo el crítico se registra como aprendiz",
+       "D2": "Sección 2 no dice de dónde parten los estados de partida de los rollouts; se asume que son estados reales del buffer, como en MVE",
+       "D4": "valor aprendido Q(s_H,a_H) cierra el horizonte (Sección 2, ecuación de V^H)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "palenicek2022revisitingmve_m1",
+    "eje_b": "sueño",
+    "a": "sac_h0",
+    "b": "mve",
+    "mecanismo": [
+     "D0: no → sí",
+     "D6.H: 0 → {1,3,5,10,20,30} (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "InvertedPendulum, Cartpole Swingup, Hopper, Walker2d, HalfCheetah (BRAX), media y desviación estándar de 5 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa de episodio durante el entrenamiento (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 1 fila superior; Sección 3.1 párrafo 3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "modelo de dinámica aprendido añadido (sin modelo en la línea base)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los errores del modelo se acumulan a lo largo de la trayectoria imaginada («compounding model error»); no es una explicación probada para MVE, el paper la «assume» (Sección 3.1, párrafo 3) y concluye que con modelo exacto H largo ayuda con rendimientos decrecientes (Sección 3.2 y Sección 4).",
+    "nota": "El texto dice que H largo ayuda en InvertedPendulum, Cartpole y Walker2d y perjudica «immensely» en Hopper y HalfCheetah; sin cifras, solo figura."
+   },
+   {
+    "id": "palenicek2022revisitingmve_m2",
+    "eje_b": "sueño",
+    "a": "sac_h0",
+    "b": "ove",
+    "mecanismo": [
+     "D0: no → sí",
+     "D6.H: 0 → {1,3,5,10,20,30} (serie, no arista)",
+     "fidelidad: sin modelo → oráculo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "InvertedPendulum, Cartpole Swingup, Hopper, Walker2d, HalfCheetah (BRAX), media y desviación estándar de 5 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa de episodio durante el entrenamiento (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 fila inferior; Sección 3.1 párrafo 2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "oráculo no realizable: usa el simulador real"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los errores del modelo se acumulan a lo largo de la trayectoria imaginada («compounding model error»); no es una explicación probada para MVE, el paper la «assume» (Sección 3.1, párrafo 3) y concluye que con modelo exacto H largo ayuda con rendimientos decrecientes (Sección 3.2 y Sección 4).",
+    "nota": "«OVE shows a clear trend that the theoretical improvements of increased horizons can be achieved in the absence of model errors»; solo figura."
+   },
+   {
+    "id": "palenicek2022revisitingmve_m3",
+    "eje_b": "sueño",
+    "a": "mve",
+    "b": "ove",
+    "mecanismo": [
+     "fidelidad: modelo aprendido → oráculo (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "InvertedPendulum, Cartpole Swingup, Hopper, Walker2d, HalfCheetah (BRAX), media y desviación estándar de 5 semillas; mismos H en ambos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa de episodio durante el entrenamiento (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (filas superior e inferior); Sección 3.2 párrafo 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "oráculo determinista frente a ensemble probabilístico muestreado: cambia además de la exactitud la estocasticidad de la dinámica",
+     "el texto no dice que se iguale el número de actualizaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los errores del modelo se acumulan a lo largo de la trayectoria imaginada («compounding model error»); no es una explicación probada para MVE, el paper la «assume» (Sección 3.1, párrafo 3) y concluye que con modelo exacto H largo ayuda con rendimientos decrecientes (Sección 3.2 y Sección 4).",
+    "nota": "Afirmación del texto: con modelo aprendido H > 3 o 5 perjudica salvo en InvertedPendulum; con oráculo no. Resultado agregado entre entornos no cuantificado."
+   },
+   {
+    "id": "palenicek2022revisitingmve_m4",
+    "eje_b": "sueño",
+    "a": "mve_hcorto",
+    "b": "mve_hlargo",
+    "mecanismo": [
+     "D6.H: {1,3,5} → {20,30} (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "InvertedPendulum, Cartpole Swingup, Hopper, Walker2d, HalfCheetah (BRAX), media y desviación estándar de 5 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "pasos de entorno hasta alcanzar un umbral de recompensa de episodio (menos es mejor) y recompensa de entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2; Sección 3.2 párrafo 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "entorno InvertedPendulum es excepción: H largo no perjudica"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los errores del modelo se acumulan a lo largo de la trayectoria imaginada («compounding model error»); no es una explicación probada para MVE, el paper la «assume» (Sección 3.1, párrafo 3) y concluye que con modelo exacto H largo ayuda con rendimientos decrecientes (Sección 3.2 y Sección 4).",
+    "nota": "El texto dice que H > 3 o 5 «hurt the overall performance» salvo InvertedPendulum y que HalfCheetah no se resuelve con H = 30. Sin cifras, solo figura."
+   },
+   {
+    "id": "palenicek2022revisitingmve_m5",
+    "eje_b": "sueño",
+    "a": "ove_hcorto",
+    "b": "ove_hlargo",
+    "mecanismo": [
+     "D6.H: {5,10} → {20,30} (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "InvertedPendulum, Cartpole Swingup, Hopper, Walker2d, HalfCheetah (BRAX), media y desviación estándar de 5 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "pasos de entorno hasta alcanzar un umbral de recompensa de episodio (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 2; Sección 3.1 párrafo 2; Sección 3.2 párrafo 2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los errores del modelo se acumulan a lo largo de la trayectoria imaginada («compounding model error»); no es una explicación probada para MVE, el paper la «assume» (Sección 3.1, párrafo 3) y concluye que con modelo exacto H largo ayuda con rendimientos decrecientes (Sección 3.2 y Sección 4).",
+    "nota": "Con oráculo las curvas se aplanan en H = 20, 30 (rendimientos decrecientes); Walker2d y HalfCheetah sufren «a slight performance decrease for H = 30» (Sección 3.1). Se codifica mixto."
+   }
+  ]
+ },
+ "notas_generales": "El paper no es de bits: ambas condiciones de dinámica son 000000 (regresión gaussiana continua u oráculo); la diferencia aprendido/oráculo es fidelidad (mediador), y los barridos de H son serie (D6.H), así que comparaciones (Tarea A) = []. Solo hay figuras: 6 H × 5 entornos en Figura 1 y Figura 2 sin cifras impresas; no se leyó ningún valor a ojo. La v1 no tiene apéndice ni tablas. Umbrales de Figura 2 (texto, Sección 3.2): InvertedPendulum [50,200], Cartpole [100,400], Hopper [250,1000], Walker2d [500,1900], HalfCheetah [500,3000]."
+}
