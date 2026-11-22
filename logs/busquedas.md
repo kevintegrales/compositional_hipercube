@@ -102,3 +102,5 @@ Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 | 2026-11-22 | SV-0 | WebSearch: Moerland et al. Model-based RL: A Survey | Confirmado: arXiv:2006.16712; FnTML 16(1):1–118, doi:10.1561/2200000086 | sí |
 | 2026-11-22 | SV-0 | WebSearch: Hamrick et al. On the role of planning in model-based deep RL | Confirmado: arXiv:2011.04021, ICLR 2021; ablaciones de MuZero (candidato frontera para el corpus) | sí |
 | 2026-11-22 | SV-0 | Prueba de red: arxiv.org (200), export.arxiv.org y api.semanticscholar.org (429) | arXiv accesible para PDFs; APIs con límite de tasa | no |
+| 2026-11-22 | SV-0 | PDF entregado por el usuario: Bazhenov et al., arXiv:2606.08447 | Sleep-inspired replay (SRC) tras varias tareas; entra a calibración y corpus (grupo 4) | sí |
+| 2026-11-22 | SV-0 | PDF entregado por el usuario: Behrouz et al., arXiv:2606.03979 | «Language Models Need Sleep»: consolidación + dreaming en LLMs; entra a calibración y corpus | sí |

@@ -129,6 +129,13 @@ ablación limpia → establecido; las demás → sugerido; las nuestras → conj
 5. **Neuroinspirados:** sueños perturbados y adversariales, modelos NREM/REM, sistemas de aprendizaje
    complementarios con experimentos computacionales.
 
+**Papers obligatorios** (entregados por el usuario; entran al corpus sin pasar por la búsqueda, y sus
+referencias y citantes se usan como semilla de los grupos 4 y 5):
+- Bazhenov, Delanois y Krishnan (2026), *Not Just After One: Sleep-Inspired Replay Prevents Catastrophic
+  Forgetting After Sequential Tasks*, arXiv:2606.08447.
+- Behrouz, Hashemi, Javanmard y Mirrokni (2026), *Language Models Need Sleep: Learning to Self-Modify and
+  Consolidate Memories*, arXiv:2606.03979.
+
 Los nombres son **pistas de búsqueda**: cada subagente confirma identificador y ubicación antes de anotar.
 
 ## Grafos interactivos (al cierre de la Fase 3, y de nuevo tras la Fase 5)
