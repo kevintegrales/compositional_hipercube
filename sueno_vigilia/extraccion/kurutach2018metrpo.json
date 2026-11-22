@@ -1,0 +1,1258 @@
+{
+ "paper_id": "kurutach2018metrpo",
+ "titulo": "Model-Ensemble Trust-Region Policy Optimization",
+ "enlace": "https://arxiv.org/abs/1802.10592",
+ "version_leida": "ICLR 2018 (conference paper)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "kurutach2018metrpo_estado_ensamble",
+   "descripcion": "Estado del entorno (vector continuo) predicho por un ensamble de K redes de dinámica 1024-1024 entrenadas con MSE (Ec. 1); en cada paso imaginado se usa la predicción de un modelo elegido al azar y esa predicción continua se propaga (Sec. 5; Apéndice A.1.2)",
+   "locus": "estado",
+   "bits": "0000?0",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello explícito",
+    "2": "vector continuo",
+    "3": "MSE (Ec. 1)",
+    "4": "cada modelo es determinista y puntual; elegir un modelo al azar por paso equivale a muestrear una mezcla uniforme de K predicciones puntuales, caso que la rúbrica no cubre explícitamente; no se adivina",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta"
+   }
+  },
+  {
+   "id": "kurutach2018metrpo_estado_un_modelo",
+   "descripcion": "Estado predicho por un único modelo de dinámica determinista con MSE (Sec. 4.1, 6.3; Figura 3, K=1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo",
+    "2": "vector continuo",
+    "3": "MSE (Ec. 1)",
+    "4": "predicción puntual determinista",
+    "5": "sin proyección",
+    "6": "sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "ensamble de K modelos de dinámica aprendidos con los datos reales; cada paso imaginado usa un modelo elegido al azar (Sec. 5)",
+   "sueño": "trayectoria ficticia de la política en el ensamble (estados predichos, acciones de la política, recompensa conocida) sobre la que TRPO calcula el gradiente (Algoritmo 2, líneas 7-8)",
+   "aprendiz": [
+    "política πθ (red 32-32, o 100-50-25 en Humanoid), actualizada con TRPO sobre las muestras ficticias (Apéndice A.1.3)"
+   ],
+   "vigilia": "los modelos de dinámica se reentrenan con MSE con los datos reales recogidos por la política (Algoritmo 2, líneas 4-5; Apéndice A.1.1-A.1.2)",
+   "ciclo": "bucle externo: recoger 3000 pasos reales (6000 en Humanoid), entrenar los modelos, optimizar la política con TRPO en el ensamble hasta que la validación falla; repetir (Algoritmo 2; Apéndice A.1)"
+  },
+  "variantes": [
+   {
+    "id": "metrpo_k5",
+    "descripcion": "ME-TRPO con K=5 modelos: cada paso imaginado usa un modelo elegido al azar, TRPO sobre las muestras ficticias, parada por validación con el ensamble; base de las ablaciones del Apéndice D (Algoritmo 2; Sec. 5; Apéndice D)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "trpo_k1",
+    "descripcion": "un solo modelo de dinámica, TRPO, parada por validación con ese único modelo (Sec. 6.3; Figuras 3 y 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 1",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "metrpo_k10",
+    "descripcion": "ME-TRPO con K=10 modelos (Figura 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 10",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "metrpo_k20",
+    "descripcion": "ME-TRPO con K=20 modelos (Figura 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 20",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "bptt_k1",
+    "descripcion": "un solo modelo, política optimizada por backpropagation a través del tiempo (BPTT, Ec. 3) con Adam y recorte de gradiente (Sec. 4.2; Figura 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 1",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vpg_k1",
+    "descripcion": "un solo modelo, política optimizada con Vanilla Policy Gradient (Sec. 5, Figura 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 1",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "samp_mean_std",
+    "descripcion": "ablación D.1 (2): siguiente estado muestreado de una normal ajustada a las predicciones del ensamble (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "samp_mean",
+    "descripcion": "ablación D.1 (3): siguiente estado = media de las predicciones del ensamble (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "samp_median",
+    "descripcion": "ablación D.1 (4): siguiente estado = mediana de las predicciones del ensamble (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "samp_eps_rand",
+    "descripcion": "ablación D.1 (5): un modelo fijo durante todo el episodio (eps rand), equivale a promediar el gradiente entre simulaciones (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "samp_one_model",
+    "descripcion": "ablación D.1 (6): se simula con un solo modelo (one model)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 1 en el muestreo (el texto no dice cuántos modelos tiene el resto del algoritmo)",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "val_real",
+    "descripcion": "ablación D.2 (1): validación con el rendimiento real del entorno (oráculo) (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "val_trpo_mean",
+    "descripcion": "ablación D.2 (2): validación con el retorno medio de los rollouts de TRPO (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "val_no_early_50",
+    "descripcion": "ablación D.2 (3): sin validación, parada tras 50 actualizaciones de gradiente (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "val_no_early_5",
+    "descripcion": "ablación D.2 (4): sin validación, parada tras 5 actualizaciones de gradiente (K=5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "val_one_model",
+    "descripcion": "ablación D.2 (5): validación con un solo modelo (K=5 para el resto)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "K = 5 en muestreo; 1 en validación",
+    "sueños": [
+     {
+      "nombre": "rollouts ficticios del ensamble de modelos",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "horizonte de optimización por entorno: Swimmer 200, Snake 200, Hopper 100, Half Cheetah 100, Ant 100, Humanoid 100 (Apéndice A.2)",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "TRPO con batch size 50000 muestras ficticias por actualización; actualizaciones hasta que la validación falla durante 25 actualizaciones (validación cada 5; umbral 70% de modelos que mejoran) (Sec. 5; Apéndice A.1.3)",
+       "frecuencia": "una fase de sueño tras cada iteración externa de vigilia (3000 pasos reales; 6000 en Humanoid) (Apéndice A.1.1)"
+      },
+      "dudas": {
+       "D2": "el paper escribe s0 ~ rho0 (Ec. 2) y no dice si los estados iniciales del sueño son los del entorno real o estados reales guardados; no se decide.",
+       "D4": "la recompensa es la función conocida del entorno (Apéndice A.2), no un crítico aprendido; el paper no describe un valor aprendido, por eso se usa recompensa_tarea como valor más cercano.",
+       "D6": "el cierre del horizonte (valor de línea base de TRPO) no se describe; cierre = ?.",
+       "D7": "se usan todas las muestras ficticias; el ensamble solo decide cuándo parar (D8), no filtra datos."
+      }
+     }
+    ]
+   },
+   {
+    "id": "trpo_libre_modelo",
+    "descripcion": "TRPO libre de modelo (baseline de la Sec. 6.2; batch 50000, 1000 iteraciones, δKL 0.05; Apéndice A.2.1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "kurutach2018metrpo_m1",
+    "eje_b": "sueño",
+    "a": "bptt_k1",
+    "b": "trpo_k1",
+    "mecanismo": [
+     "sin_dimension: estimador del gradiente de la política sobre el sueño (BPTT a través del modelo → razón de verosimilitud)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco, un solo modelo; las tareas de la figura no se enumeran en el texto",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "optimizador y hiperparámetros distintos: BPTT con Adam y recorte de gradiente, TRPO con región de confianza (Sec. 4.2, Sec. 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "BPTT sufre gradientes que explotan y se desvanecen y supone que las derivadas del modelo igualan las reales; con TRPO el modelo solo actúa como simulador (Sec. 6.3, párrafo previo a Figura 3)",
+    "nota": "Solo figura, sin cifras. TRPO gana con un solo modelo (Sec. 6.3)"
+   },
+   {
+    "id": "kurutach2018metrpo_m2",
+    "eje_b": "sueño",
+    "a": "bptt_k1",
+    "b": "vpg_k1",
+    "mecanismo": [
+     "sin_dimension: estimador del gradiente de la política sobre el sueño (BPTT a través del modelo → razón de verosimilitud)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco, un solo modelo; las tareas de la figura no se enumeran en el texto",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "optimizador y hiperparámetros distintos: BPTT con Adam y recorte de gradiente, TRPO con región de confianza (Sec. 4.2, Sec. 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "BPTT sufre gradientes que explotan y se desvanecen y supone que las derivadas del modelo igualan las reales; con TRPO el modelo solo actúa como simulador (Sec. 6.3, párrafo previo a Figura 3)",
+    "nota": "Solo figura, sin cifras. VPG frente a BPTT: «more stable and lead to much better final performance» (Sec. 6.3); el texto agrupa VPG y TRPO"
+   },
+   {
+    "id": "kurutach2018metrpo_m3",
+    "eje_b": "sueño",
+    "a": "vpg_k1",
+    "b": "trpo_k1",
+    "mecanismo": [
+     "sin_dimension: estimador del gradiente de la política sobre el sueño (VPG → TRPO con región de confianza)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco, un solo modelo; las tareas de la figura no se enumeran en el texto",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "optimizador y hiperparámetros distintos: BPTT con Adam y recorte de gradiente, TRPO con región de confianza (Sec. 4.2, Sec. 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "BPTT sufre gradientes que explotan y se desvanecen y supone que las derivadas del modelo igualan las reales; con TRPO el modelo solo actúa como simulador (Sec. 6.3, párrafo previo a Figura 3)",
+    "nota": "Solo figura, sin cifras. «Using TRPO ... leads to the best policy learning across the different domains» (pie de Figura 3)"
+   },
+   {
+    "id": "kurutach2018metrpo_m4",
+    "eje_b": "sueño",
+    "a": "trpo_k1",
+    "b": "metrpo_k5",
+    "mecanismo": [
+     "sin_dimension: número K de modelos del ensamble (1 → 5); cambia a la vez el muestreo de rollouts y la validación"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto destaca HalfCheetah y Ant",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K cambia a la vez el muestreo de trayectorias y la validación del criterio de parada (Sec. 6.3)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "a más modelos el aprendizaje está mejor regularizado y el rendimiento mejora de forma continua; la mejora es mayor en HalfCheetah y Ant, donde el modelo tiene más margen de explotación (Sec. 6.3, párrafo previo a Figura 4)",
+    "nota": "Solo figura, sin cifras. La Figura 4 compara 1 frente a 5, 10 y 20 modelos; el texto no separa los tres niveles."
+   },
+   {
+    "id": "kurutach2018metrpo_m5",
+    "eje_b": "sueño",
+    "a": "trpo_k1",
+    "b": "metrpo_k10",
+    "mecanismo": [
+     "sin_dimension: número K de modelos del ensamble (1 → 10); cambia a la vez el muestreo de rollouts y la validación"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto destaca HalfCheetah y Ant",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K cambia a la vez el muestreo de trayectorias y la validación del criterio de parada (Sec. 6.3)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "a más modelos el aprendizaje está mejor regularizado y el rendimiento mejora de forma continua; la mejora es mayor en HalfCheetah y Ant, donde el modelo tiene más margen de explotación (Sec. 6.3, párrafo previo a Figura 4)",
+    "nota": "Solo figura, sin cifras. La Figura 4 compara 1 frente a 5, 10 y 20 modelos; el texto no separa los tres niveles."
+   },
+   {
+    "id": "kurutach2018metrpo_m6",
+    "eje_b": "sueño",
+    "a": "trpo_k1",
+    "b": "metrpo_k20",
+    "mecanismo": [
+     "sin_dimension: número K de modelos del ensamble (1 → 20); cambia a la vez el muestreo de rollouts y la validación"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto destaca HalfCheetah y Ant",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4; texto en Sección 6.3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K cambia a la vez el muestreo de trayectorias y la validación del criterio de parada (Sec. 6.3)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "a más modelos el aprendizaje está mejor regularizado y el rendimiento mejora de forma continua; la mejora es mayor en HalfCheetah y Ant, donde el modelo tiene más margen de explotación (Sec. 6.3, párrafo previo a Figura 4)",
+    "nota": "Solo figura, sin cifras. La Figura 4 compara 1 frente a 5, 10 y 20 modelos; el texto no separa los tres niveles."
+   },
+   {
+    "id": "kurutach2018metrpo_m7",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "samp_mean_std",
+    "mecanismo": [
+     "sin_dimension: regla de muestreo del siguiente estado en el sueño (modelo al azar por paso → normal ajustada a las predicciones)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto cita HalfCheetah",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 6; texto en Apéndice D.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "muestrear cada paso de un modelo distinto da una estimación de la incertidumbre del modelo y evita que la política sobreajuste a los modelos aprendidos (Apéndice D.1)",
+    "nota": "Solo figura, sin cifras. El texto agrupa (1) y (2) como estimaciones de incertidumbre del modelo y no ordena entre ellas; la dirección no se decide sin leer valores de la figura."
+   },
+   {
+    "id": "kurutach2018metrpo_m8",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "samp_mean",
+    "mecanismo": [
+     "sin_dimension: regla de muestreo del siguiente estado en el sueño (modelo al azar por paso → media de predicciones)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto cita HalfCheetah",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6; texto en Apéndice D.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "muestrear cada paso de un modelo distinto da una estimación de la incertidumbre del modelo y evita que la política sobreajuste a los modelos aprendidos (Apéndice D.1)",
+    "nota": "Solo figura, sin cifras. El texto dice que usar la media no evita el sobreajuste (caída en HalfCheetah en iteraciones tardías)."
+   },
+   {
+    "id": "kurutach2018metrpo_m9",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "samp_median",
+    "mecanismo": [
+     "sin_dimension: regla de muestreo del siguiente estado en el sueño (modelo al azar por paso → mediana de predicciones)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto cita HalfCheetah",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6; texto en Apéndice D.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "muestrear cada paso de un modelo distinto da una estimación de la incertidumbre del modelo y evita que la política sobreajuste a los modelos aprendidos (Apéndice D.1)",
+    "nota": "Solo figura, sin cifras. El texto dice que usar la mediana no evita el sobreajuste (caída en HalfCheetah)."
+   },
+   {
+    "id": "kurutach2018metrpo_m10",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "samp_eps_rand",
+    "mecanismo": [
+     "sin_dimension: regla de muestreo del siguiente estado en el sueño (modelo al azar por paso → modelo fijo por episodio)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto cita HalfCheetah",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6; texto en Apéndice D.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "muestrear cada paso de un modelo distinto da una estimación de la incertidumbre del modelo y evita que la política sobreajuste a los modelos aprendidos (Apéndice D.1)",
+    "nota": "Solo figura, sin cifras. El texto dice que promediar el gradiente (modelo fijo por episodio) deja margen para sobreajustar a uno o más modelos."
+   },
+   {
+    "id": "kurutach2018metrpo_m11",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "samp_one_model",
+    "mecanismo": [
+     "sin_dimension: regla de muestreo del siguiente estado en el sueño (modelo al azar por paso → un solo modelo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco; el texto cita HalfCheetah",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6; texto en Apéndice D.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "muestrear cada paso de un modelo distinto da una estimación de la incertidumbre del modelo y evita que la política sobreajuste a los modelos aprendidos (Apéndice D.1)",
+    "nota": "Solo figura, sin cifras. El texto solo dice que step rand es el método más robusto entre entornos; no comenta one model."
+   },
+   {
+    "id": "kurutach2018metrpo_m12",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "val_real",
+    "mecanismo": [
+     "sin_dimension: criterio de parada del sueño (validación con el ensamble → rendimiento real del entorno)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7; texto en Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "la validación con oráculo usa interacción real con el entorno"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
+    "nota": "Solo figura, sin cifras. El texto dice que el oráculo «is not the best approach» y es demasiado cauteloso; no lo ordena explícitamente frente al ensamble."
+   },
+   {
+    "id": "kurutach2018metrpo_m13",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "val_trpo_mean",
+    "mecanismo": [
+     "sin_dimension: criterio de parada del sueño (validación con el ensamble → retorno medio de los rollouts de TRPO)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 7; texto en Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
+    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura."
+   },
+   {
+    "id": "kurutach2018metrpo_m14",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "val_no_early_50",
+    "mecanismo": [
+     "D8: dosis adaptativa (parada por validación del ensamble) → fija de 50 actualizaciones"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 7; texto en Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
+    "nota": "Solo figura, sin cifras. El texto: buen rendimiento si se acierta el número de actualizaciones; no ordena frente al ensamble."
+   },
+   {
+    "id": "kurutach2018metrpo_m15",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "val_no_early_5",
+    "mecanismo": [
+     "D8: dosis adaptativa (parada por validación del ensamble) → fija de 5 actualizaciones"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 7; texto en Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
+    "nota": "Solo figura, sin cifras. El texto: buen rendimiento si se acierta el número de actualizaciones; no ordena frente al ensamble."
+   },
+   {
+    "id": "kurutach2018metrpo_m16",
+    "eje_b": "sueño",
+    "a": "metrpo_k5",
+    "b": "val_one_model",
+    "mecanismo": [
+     "sin_dimension: criterio de parada del sueño (validación con el ensamble → un solo modelo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 7; texto en Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "el ensamble de modelos da buen rendimiento entre entornos sin añadir hiperparámetros; el oráculo real es demasiado cauteloso y no deja espacio de exploración, y la parada fija depende de acertar el número de actualizaciones (Apéndice D.2)",
+    "nota": "Solo figura, sin cifras. El texto no comenta esta variante; dirección no decidible sin leer la figura."
+   },
+   {
+    "id": "kurutach2018metrpo_m17",
+    "eje_b": "sistema",
+    "a": "metrpo_k5",
+    "b": "trpo_libre_modelo",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Mujoco: Swimmer, Snake, Hopper, Ant, Half Cheetah, Humanoid",
+    "resultado_tipo": "eficiencia",
+    "metrica": "datos reales necesarios para alcanzar el mismo nivel de rendimiento",
+    "valor_a": "≈ 100× menos datos que los métodos libres de modelo (texto)",
+    "valor_b": "TRPO libre de modelo (referencia)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 6.2 (texto); Figura 2 (curvas)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: ME-TRPO añade modelos, ensamble, validación y un batch de 50000 muestras ficticias por actualización",
+     "hiperparámetros distintos (δKL 0.01 frente a 0.05)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el modelo aprendido sirve de simulador donde la política se optimiza con muestras ficticias, de modo que se necesitan menos datos reales (Sec. 1 y 6.2)",
+    "nota": "La cifra es el recuento del texto, no un valor medido en una tabla; la Figura 2 también compara con PPO, DDPG y SVG, no registrados por ser el mismo tipo de contraste. Las cifras de la figura no están impresas."
+   }
+  ]
+ },
+ "notas_generales": "Fase 1 vio Figura 4 (número de modelos), Figura 6 y Figura 7; la lectura añade la Figura 3 (BPTT, VPG, TRPO con un solo modelo) y la comparación con TRPO libre de modelo (Sec. 6.2). Ninguna comparación cambia bits (todas las condiciones de estado son continuas con MSE), por eso comparaciones (Tarea A) = []. El paper no imprime cifras de ninguna ablación: todas las filas son solo figura, salvo el recuento de 100× de la Sec. 6.2. La Figura 5 (rendimiento predicho frente a real con un solo modelo, Apéndice B) no se registra como fila porque no compara dos variantes; sirve de apoyo a mecanismo_declarado de la Figura 4. El paper no dice que iguale actualizaciones entre variantes. En la Figura 4, K cambia a la vez el muestreo y la validación, por eso ablacion_multiple. El bit 4 del ensamble queda en ? por el caso de la mezcla uniforme de modelos deterministas."
+}
