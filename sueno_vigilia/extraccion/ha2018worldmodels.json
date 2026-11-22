@@ -1,0 +1,407 @@
+{
+ "paper_id": "ha2018worldmodels",
+ "titulo": "World Models",
+ "enlace": "https://arxiv.org/abs/1803.10122",
+ "version_leida": "desconocida (texto en sueno_vigilia/papers/ha2018world.txt, formato ICML/Distill con apéndice A.1–A.5)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "ha2018worldmodels_estado",
+   "descripcion": "Estado latente z (ConvVAE gaussiano, Nz=32 en CarRacing, 64 en Doom, Apéndice A.1) y su predicción z_{t+1} por MDN-RNN con 5 gaussianas, muestreada con temperatura τ (Sec. 2.3, Apéndice A.2). El controlador C recibe [z_t h_t] como vector continuo (Ec. 1).",
+   "locus": "estado",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "VAE gaussiano con KL; el Apéndice A.1 dice que el prior gaussiano «limits the amount of information capacity», pero no se usa como control de capacidad (rúbrica bit 1 → 0)",
+    "2": "vector continuo",
+    "3": "MDN-RNN con verosimilitud de mezcla de gaussianas (densidad continua, no CE sobre clases finitas) → 0",
+    "4": "mezcla de gaussianas muestreada; modos discretos explícitos (Sec. 4.5: «discrete modes in a mixture density model»). Con τ=0.1 el paper dice que M queda «almost identical to a deterministic LSTM» con colapso de modos (Sec. 4.5): el bit depende de τ; se codifica τ≥1 y no se trata como cambio de bit",
+    "5": "se muestrea z_{t+1} continuo y se propaga; sin retícula",
+    "6": "sin comparaciones exactas; done se decide con umbral de 50% (Apéndice A.2)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: MDN-RNN (M) que, junto con la predicción de done, forma el entorno virtual en espacio latente (Sec. 4.2; Apéndice A.2)",
+   "sueño": "trayectorias latentes z_{t+1}~MDN(τ) con done predicho, sobre las que C actúa y se calcula el puntaje virtual (pasos sobrevividos) (Sec. 4.2–4.3)",
+   "aprendiz": [
+    "controlador C (lineal, a_t = Wc[z_t h_t]) mediante CMA-ES, población 64 (Apéndice A.3–A.4)"
+   ],
+   "vigilia": "V (ConvVAE) y M (MDN-RNN) se entrenan con 10,000 rollouts de política aleatoria del entorno real (Sec. 4.2 pasos 1–3); el entorno real no se usa para entrenar C en este experimento (Apéndice A.5)",
+   "ciclo": "una iteración: recolectar con política aleatoria → entrenar V → entrenar M → entrenar C en el sueño → desplegar en el entorno real (Sec. 4.2). El ciclo iterativo (Sec. 5) es propuesta sin experimentos; «one iteration of this training loop was enough to solve simple tasks»"
+  },
+  "variantes": [
+   {
+    "id": "dream_tau0.10",
+    "descripcion": "Controlador C (lineal, 1088 parámetros) entrenado con CMA-ES solo dentro del entorno virtual DoomRNN generado por M, con τ=0.10; luego evaluado en VizDoom real (Sec. 4.2–4.4, Apéndice A.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "τ=0.10: M casi determinista, colapso de modos, el entorno virtual no dispara bolas de fuego (Sec. 4.5)",
+    "sueños": [
+     {
+      "nombre": "entorno virtual DoomRNN",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts de hasta 2100 pasos (máximo del entorno real, Sec. 4.1; el paper no da el máximo del entorno virtual, pero cita 2100 como puntaje perfecto virtual en Sec. 4.5)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "población de 64 candidatos, 16 rollouts por candidato (Apéndice A.4, descrito para CarRacing; A.5 dice «similar experiment»); número de generaciones en Doom: solo figura (Figura 28)",
+       "frecuencia": "una sola fase de sueño tras recolectar 10,000 rollouts de política aleatoria y entrenar V y M; sin alternancia (Sec. 4.2; el procedimiento iterativo de la Sec. 5 no se prueba)"
+      },
+      "dudas": {
+       "D2": "el paper no dice si el sueño parte de un fotograma real inicial o del prior de M (Sec. 4.2: «we do not need the V model to encode any real pixel frames during the hallucination process»); no permite decidir",
+       "D4": "la recompensa es el número de pasos sobrevivido, con la muerte predicha por M (done si p>50%, Apéndice A.2); se codifica como crítico aprendido (M predice done). La regla de actualización de C es CMA-ES (caja negra), no gradiente ni regla local: la rúbrica no la nombra",
+       "D3": "C es el único aprendiz; V y M son fijos durante el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dream_tau0.50",
+    "descripcion": "Controlador C (lineal, 1088 parámetros) entrenado con CMA-ES solo dentro del entorno virtual DoomRNN generado por M, con τ=0.50; luego evaluado en VizDoom real (Sec. 4.2–4.4, Apéndice A.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "τ=0.50; entorno virtual menos estocástico que el real (Tabla 2)",
+    "sueños": [
+     {
+      "nombre": "entorno virtual DoomRNN",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts de hasta 2100 pasos (máximo del entorno real, Sec. 4.1; el paper no da el máximo del entorno virtual, pero cita 2100 como puntaje perfecto virtual en Sec. 4.5)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "población de 64 candidatos, 16 rollouts por candidato (Apéndice A.4, descrito para CarRacing; A.5 dice «similar experiment»); número de generaciones en Doom: solo figura (Figura 28)",
+       "frecuencia": "una sola fase de sueño tras recolectar 10,000 rollouts de política aleatoria y entrenar V y M; sin alternancia (Sec. 4.2; el procedimiento iterativo de la Sec. 5 no se prueba)"
+      },
+      "dudas": {
+       "D2": "el paper no dice si el sueño parte de un fotograma real inicial o del prior de M (Sec. 4.2: «we do not need the V model to encode any real pixel frames during the hallucination process»); no permite decidir",
+       "D4": "la recompensa es el número de pasos sobrevivido, con la muerte predicha por M (done si p>50%, Apéndice A.2); se codifica como crítico aprendido (M predice done). La regla de actualización de C es CMA-ES (caja negra), no gradiente ni regla local: la rúbrica no la nombra",
+       "D3": "C es el único aprendiz; V y M son fijos durante el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dream_tau1.00",
+    "descripcion": "Controlador C (lineal, 1088 parámetros) entrenado con CMA-ES solo dentro del entorno virtual DoomRNN generado por M, con τ=1.00; luego evaluado en VizDoom real (Sec. 4.2–4.4, Apéndice A.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "τ=1.00: temperatura sin ajuste (Tabla 2)",
+    "sueños": [
+     {
+      "nombre": "entorno virtual DoomRNN",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts de hasta 2100 pasos (máximo del entorno real, Sec. 4.1; el paper no da el máximo del entorno virtual, pero cita 2100 como puntaje perfecto virtual en Sec. 4.5)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "población de 64 candidatos, 16 rollouts por candidato (Apéndice A.4, descrito para CarRacing; A.5 dice «similar experiment»); número de generaciones en Doom: solo figura (Figura 28)",
+       "frecuencia": "una sola fase de sueño tras recolectar 10,000 rollouts de política aleatoria y entrenar V y M; sin alternancia (Sec. 4.2; el procedimiento iterativo de la Sec. 5 no se prueba)"
+      },
+      "dudas": {
+       "D2": "el paper no dice si el sueño parte de un fotograma real inicial o del prior de M (Sec. 4.2: «we do not need the V model to encode any real pixel frames during the hallucination process»); no permite decidir",
+       "D4": "la recompensa es el número de pasos sobrevivido, con la muerte predicha por M (done si p>50%, Apéndice A.2); se codifica como crítico aprendido (M predice done). La regla de actualización de C es CMA-ES (caja negra), no gradiente ni regla local: la rúbrica no la nombra",
+       "D3": "C es el único aprendiz; V y M son fijos durante el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dream_tau1.15",
+    "descripcion": "Controlador C (lineal, 1088 parámetros) entrenado con CMA-ES solo dentro del entorno virtual DoomRNN generado por M, con τ=1.15; luego evaluado en VizDoom real (Sec. 4.2–4.4, Apéndice A.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "τ=1.15: temperatura usada en el resultado principal de Doom (Apéndice A.5; Sec. 4.5)",
+    "sueños": [
+     {
+      "nombre": "entorno virtual DoomRNN",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts de hasta 2100 pasos (máximo del entorno real, Sec. 4.1; el paper no da el máximo del entorno virtual, pero cita 2100 como puntaje perfecto virtual en Sec. 4.5)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "población de 64 candidatos, 16 rollouts por candidato (Apéndice A.4, descrito para CarRacing; A.5 dice «similar experiment»); número de generaciones en Doom: solo figura (Figura 28)",
+       "frecuencia": "una sola fase de sueño tras recolectar 10,000 rollouts de política aleatoria y entrenar V y M; sin alternancia (Sec. 4.2; el procedimiento iterativo de la Sec. 5 no se prueba)"
+      },
+      "dudas": {
+       "D2": "el paper no dice si el sueño parte de un fotograma real inicial o del prior de M (Sec. 4.2: «we do not need the V model to encode any real pixel frames during the hallucination process»); no permite decidir",
+       "D4": "la recompensa es el número de pasos sobrevivido, con la muerte predicha por M (done si p>50%, Apéndice A.2); se codifica como crítico aprendido (M predice done). La regla de actualización de C es CMA-ES (caja negra), no gradiente ni regla local: la rúbrica no la nombra",
+       "D3": "C es el único aprendiz; V y M son fijos durante el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dream_tau1.30",
+    "descripcion": "Controlador C (lineal, 1088 parámetros) entrenado con CMA-ES solo dentro del entorno virtual DoomRNN generado por M, con τ=1.30; luego evaluado en VizDoom real (Sec. 4.2–4.4, Apéndice A.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "τ=1.30: entorno virtual más difícil; estrategia menos arriesgada y de menor varianza (Sec. 4.5)",
+    "sueños": [
+     {
+      "nombre": "entorno virtual DoomRNN",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts de hasta 2100 pasos (máximo del entorno real, Sec. 4.1; el paper no da el máximo del entorno virtual, pero cita 2100 como puntaje perfecto virtual en Sec. 4.5)",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "población de 64 candidatos, 16 rollouts por candidato (Apéndice A.4, descrito para CarRacing; A.5 dice «similar experiment»); número de generaciones en Doom: solo figura (Figura 28)",
+       "frecuencia": "una sola fase de sueño tras recolectar 10,000 rollouts de política aleatoria y entrenar V y M; sin alternancia (Sec. 4.2; el procedimiento iterativo de la Sec. 5 no se prueba)"
+      },
+      "dudas": {
+       "D2": "el paper no dice si el sueño parte de un fotograma real inicial o del prior de M (Sec. 4.2: «we do not need the V model to encode any real pixel frames during the hallucination process»); no permite decidir",
+       "D4": "la recompensa es el número de pasos sobrevivido, con la muerte predicha por M (done si p>50%, Apéndice A.2); se codifica como crítico aprendido (M predice done). La regla de actualización de C es CMA-ES (caja negra), no gradiente ni regla local: la rúbrica no la nombra",
+       "D3": "C es el único aprendiz; V y M son fijos durante el sueño"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ha2018worldmodels_m1",
+    "eje_b": "sueño",
+    "a": "dream_tau0.10",
+    "b": "dream_tau1.15",
+    "mecanismo": [
+     "sin_dimension: temperatura τ del muestreo del generador M (0.10 → 1.15); dificultad/diversidad del sueño y su fidelidad al entorno real (mediador fidelidad)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "VizDoom Take Cover (DoomTakeCover-v0), C entrenado solo en el sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje real: pasos sobrevividos en VizDoom real, media ± tal cual el paper, 100 rollouts (más es mejor)",
+    "valor_a": "193 ± 58",
+    "valor_b": "1092 ± 556",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.5) y Apéndice A.5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "número de generaciones de CMA-ES y de semillas/entrenamientos de C por τ no reportados en la Tabla 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: «By making the temperature τ an adjustable parameter of the M model, we can see the effect of training the C model on hallucinated virtual environments with different levels of uncertainty»; y «controlling the tradeoff between realism and exploitability» (Sec. 4.5)",
+    "nota": "Política aprendida con τ=0.10 rinde 193±58 en el real, cerca de la política aleatoria (210 ± 108, misma Tabla 2); el paper lo atribuye al colapso de modos (Sec. 4.5). Un solo C por τ, sin repeticiones declaradas."
+   },
+   {
+    "id": "ha2018worldmodels_m2",
+    "eje_b": "sueño",
+    "a": "dream_tau0.50",
+    "b": "dream_tau1.15",
+    "mecanismo": [
+     "sin_dimension: temperatura τ del muestreo del generador M (0.50 → 1.15); dificultad/diversidad del sueño y su fidelidad al entorno real (mediador fidelidad)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "VizDoom Take Cover (DoomTakeCover-v0), C entrenado solo en el sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje real: pasos sobrevividos en VizDoom real, media ± tal cual el paper, 100 rollouts (más es mejor)",
+    "valor_a": "196 ± 50",
+    "valor_b": "1092 ± 556",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.5) y Apéndice A.5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "número de generaciones de CMA-ES y de semillas/entrenamientos de C por τ no reportados en la Tabla 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: «By making the temperature τ an adjustable parameter of the M model, we can see the effect of training the C model on hallucinated virtual environments with different levels of uncertainty»; y «controlling the tradeoff between realism and exploitability» (Sec. 4.5)",
+    "nota": "Mismo patrón que τ=0.10."
+   },
+   {
+    "id": "ha2018worldmodels_m3",
+    "eje_b": "sueño",
+    "a": "dream_tau1.00",
+    "b": "dream_tau1.15",
+    "mecanismo": [
+     "sin_dimension: temperatura τ del muestreo del generador M (1.00 → 1.15); dificultad/diversidad del sueño y su fidelidad al entorno real (mediador fidelidad)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "VizDoom Take Cover (DoomTakeCover-v0), C entrenado solo en el sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje real: pasos sobrevividos en VizDoom real, media ± tal cual el paper, 100 rollouts (más es mejor)",
+    "valor_a": "868 ± 511",
+    "valor_b": "1092 ± 556",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Sec. 4.5) y Apéndice A.5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "número de generaciones de CMA-ES y de semillas/entrenamientos de C por τ no reportados en la Tabla 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: «By making the temperature τ an adjustable parameter of the M model, we can see the effect of training the C model on hallucinated virtual environments with different levels of uncertainty»; y «controlling the tradeoff between realism and exploitability» (Sec. 4.5)",
+    "nota": "Diferencia dentro de las desviaciones reportadas; el paper dice que 1.15 es el mejor puntaje (Sec. 4.5), sin prueba de significancia."
+   },
+   {
+    "id": "ha2018worldmodels_m4",
+    "eje_b": "sueño",
+    "a": "dream_tau1.30",
+    "b": "dream_tau1.15",
+    "mecanismo": [
+     "sin_dimension: temperatura τ del muestreo del generador M (1.30 → 1.15); dificultad/diversidad del sueño y su fidelidad al entorno real (mediador fidelidad)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "VizDoom Take Cover (DoomTakeCover-v0), C entrenado solo en el sueño",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje real: pasos sobrevividos en VizDoom real, media ± tal cual el paper, 100 rollouts (más es mejor)",
+    "valor_a": "753 ± 139",
+    "valor_b": "1092 ± 556",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Sec. 4.5) y Apéndice A.5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "número de generaciones de CMA-ES y de semillas/entrenamientos de C por τ no reportados en la Tabla 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: «By making the temperature τ an adjustable parameter of the M model, we can see the effect of training the C model on hallucinated virtual environments with different levels of uncertainty»; y «controlling the tradeoff between realism and exploitability» (Sec. 4.5)",
+    "nota": "Diferencia dentro de las desviaciones; el paper nota que τ=1.30 da menor puntaje medio pero «less risky strategy with a lower variance of returns» (Tabla 2, texto, Sec. 4.5)."
+   },
+   {
+    "id": "ha2018worldmodels_m5",
+    "eje_b": "sueño",
+    "a": "dream_tau0.10",
+    "b": "dream_tau1.15",
+    "mecanismo": [
+     "sin_dimension: temperatura τ del muestreo del generador M (0.10 → 1.15); dificultad/diversidad del sueño y su fidelidad al entorno real (mediador fidelidad)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "VizDoom Take Cover (DoomTakeCover-v0), C entrenado solo en el sueño",
+    "resultado_tipo": "otro",
+    "metrica": "puntaje virtual: pasos sobrevividos dentro del entorno virtual, media ± tal cual el paper (más es mejor en el sueño, pero mide explotación del modelo)",
+    "valor_a": "2086 ± 140",
+    "valor_b": "918 ± 546",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 4.5) y Apéndice A.5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "número de generaciones de CMA-ES y de semillas/entrenamientos de C por τ no reportados en la Tabla 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: «By making the temperature τ an adjustable parameter of the M model, we can see the effect of training the C model on hallucinated virtual environments with different levels of uncertainty»; y «controlling the tradeoff between realism and exploitability» (Sec. 4.5)",
+    "nota": "Mide la brecha sueño-realidad: virtual 2086 con τ=0.10 frente a real 193; el paper dice que el controlador aprovecha las imperfecciones del modelo (Sec. 4.5, «adversarial policy»). La dirección es en puntaje virtual, no en calidad de la política."
+   }
+  ]
+ },
+ "notas_generales": "No existía extraccion/ha2018worldmodels.json del corpus general; la Tarea A se hizo aquí. comparaciones=[]: la Tabla 2 varía τ (temperatura de muestreo), que no cambia ningún bit del locus (se codifica 000100 con τ≥1). Para τ=0.1 el paper describe a M como casi determinista (Sec. 4.5), lo que sugiere bit 4 → 0; el paper no lo presenta como contraste de piezas. El archivo de texto se llama ha2018world.txt (no ha2018worldmodels.txt). Fuera de las filas CMO: la Tabla 1 (CarRacing: V solo 632±251, con capa oculta 788±141, modelo completo 906±21) entrena C en el entorno real, sin sueño en ninguno de los lados, así que no entra al mapa del sueño; en Doom, 1092±556 frente al líder de Gym 820±58 y política aleatoria 210±108 (Tabla 2) no se codificó como fila porque el líder no es una condición descrita del mismo algoritmo (y su D0 no se puede decidir). No hay un control sin sueño (C entrenado en el Doom real): el paper dice que no lo intentó («we have not actually attempted to train our agent on the actual VizDoom environment», Apéndice A.5). Todas las filas son de un solo experimento sin semillas declaradas; los ± no están definidos en el paper."
+}
