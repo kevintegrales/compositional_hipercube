@@ -347,7 +347,7 @@
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Figura 4 y Sec. 6, p. 458 y Sec. 6 («We exactly saw this outcome in Figure 4»)",
+    "ubicacion": "Figura 4 y Sec. 6 («We exactly saw this outcome in Figure 4»)",
     "solo_figura": true,
     "tipo": "ablacion",
     "confusores": [
@@ -382,7 +382,7 @@
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Figura 6 (pie) y Sec. 5.3, p. 459-460",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3",
     "solo_figura": true,
     "tipo": "ablacion",
     "confusores": [
@@ -418,7 +418,7 @@
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Figura 6 (pie) y Sec. 5.3, p. 459-460",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3",
     "solo_figura": true,
     "tipo": "ablacion",
     "confusores": [
@@ -455,7 +455,7 @@
     "valor_a": "solo figura",
     "valor_b": "solo figura",
     "direccion": "a mejor que b",
-    "ubicacion": "Figura 6 (pie) y Sec. 5.3, p. 459-460; Figura 9 (b1-b3) y Sec. 6",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3; Figura 9 (b1-b3) y Sec. 6",
     "solo_figura": true,
     "tipo": "ablacion",
     "confusores": [
