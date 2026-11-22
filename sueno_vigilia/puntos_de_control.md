@@ -97,3 +97,38 @@ hicieron en 3 lotes de 5. Hallazgos que conviene recordar para la Fase 3:
 - `zhang2026dreamprover` tiene bit 6 = 1 (Lean verifica cada prueba de forma exacta), igual que DreamCoder y
   MWS: la identidad exacta aparece en el sueño-vigilia simbólico (H-A1), aunque sin contraste propio.
 - `zahn2026dreaming` retracta su propio régimen histórico (Sec. 3.5); solo se registró el régimen emparejado.
+
+---
+
+## Fase 3 · Cruce y grafos (cerrada; pendiente de verificación en la Fase 5)
+
+**Armonización previa.** SRC con bit 4 = 0 en los tres papers; D3 `anticipar` en dream2learn2026; D4
+`etiqueta_real` en WSCL y SESLR. Se corrigió el lector de `construir_b.py`, que no reconocía la notación
+`D8 (serie): …`. La aparente inversión de D0 en MVE no existía: la etiqueta de la arista va en orden
+alfabético, y la orientación se toma de las variantes.
+
+**Tarea B** (`cruce/construir_b.py`, `cruce/grafo.html`):
+- 1167 filas CMO de 101 papers: 900 de sueño, 81 de vigilia y 186 entre sistemas.
+- 78 arcos posibles: 7 revisados, 16 dudosos y 55 sin comparaciones.
+- Arcos revisados, con su conteo a favor de cada valor: D0 no/sí 28:272 (341 comparaciones, 27 limpias);
+  D1 generada/real guardada 14:18 (42; 7 limpias); D7 filtro/ninguna 26:3 (33; 2 limpias); y cuatro arcos de
+  D2 con 1 a 6 comparaciones.
+- **D3 (función del aprendiz) no tiene ninguna comparación**: nadie ha probado el mismo sueño entrenando cosas
+  distintas.
+- Hay 183 filas de series (horizonte, dosis, frecuencia y fidelidad) y 282 sin dimensión. Los grupos que se
+  repiten entre papers son candidatos a dimensiones nuevas (**conjetura**): arquitectura del generador
+  (11 papers), qué se elige soñar (8), estimador del valor (7), corrección o penalización de lo soñado (5),
+  regla sináptica (4), espacio del replay (5) y tipo de etiqueta (7).
+
+**Tarea A** (`cruce/hipercubo_union/`, `hipercubo/grafo.html` regenerado con el filtro de corpus):
+- La unión tiene 152 papers y 523 comparaciones. Los vértices firmes pasan de 14 a 17 y las aristas limpias
+  siguen en 5. El corpus SV solo aporta 1 arista revisada y 12 dudosas.
+- Los 3 vértices nuevos con evidencia firme vienen del corpus SV: `000011` y `001111` (los dos con
+  identidad exacta: DreamCoder, MWS, CodeIt, ShapeCoder) y `011100`.
+- **Pieza 6:** MWS frente a RWS (`?01111` frente a `?01110`) es la primera comparación que puede caer en una
+  arista de identidad exacta. Es dudosa por el `?` del bit 1 y tiene certeza «sugerido». Apoya H-A1 sin
+  establecerla.
+
+**Advertencia.** Ninguna cifra de la Fase 3 está verificada todavía. Los «establecidos» incluyen filas de
+solo figura (`feinberg2018mve`, `robinson2022sleep`, `fachechi2019dream`) y casos frontera. La Fase 5 debe
+revisar primero las 44 filas `establecido` de la Tarea B, porque de ellas depende el color verde del grafo.
