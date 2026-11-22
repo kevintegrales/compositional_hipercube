@@ -1,0 +1,726 @@
+{
+ "paper_id": "meo2025gitstorm",
+ "titulo": "Masked Generative Priors Improve World Models Sequence Modelling Capabilities (GIT-STORM)",
+ "enlace": "https://arxiv.org/abs/2410.07836",
+ "version_leida": "v6 (22 Oct 2025)",
+ "condiciones": [
+  {
+   "id": "meo2025gitstorm_onehot32x32",
+   "descripcion": "Estado del modelo de mundo como Categorical-VAE one-hot, 32 categorías con 32 clases cada una (heredado de STORM/DreamerV3); la z se muestrea del posterior/prior categórico con straight-through y unimix; pérdida KL categórica (Ec. 3-4); en imaginación el prior (MaskGIT en GIT-STORM) muestrea los tokens. Es la columna 'One Hot Categorical' de la Tabla 7.",
+   "locus": "estado",
+   "bits": "111110",
+   "dudas": {
+    "1": "32 clases por variable = 5 bits por unidad (<=16)",
+    "2": "la z entra a la red siguiente como one-hot (via state mixer / transformer); el paper dice 'one-hot categorical' pero no detalla la capa de entrada",
+    "3": "KL entre categóricas (Ec. 3-4, sección 3.2) = CE sobre clases",
+    "4": "el prior categórico se muestrea (Algoritmo 1-2, 'z ~ Categorical(logits)'); en Atari la Tabla 7 no dice explícitamente que el prior de esa variante sea MaskGIT o MLP",
+    "5": "se muestrean códigos y ese valor se propaga en imaginación",
+    "6": "no hay operación por igualdad exacta sobre el estado"
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  },
+  {
+   "id": "meo2025gitstorm_vqvae32x32",
+   "descripcion": "Estado como VQ-VAE reducido a 32 entradas de codebook de 32 dimensiones cada una, para igualar el tamaño de la representación one-hot (Apéndice E.3). El paper NO describe pérdida del prior, forma de entrega de los códigos, ni cómo se muestrea en imaginación.",
+   "locus": "estado",
+   "bits": "1?????",
+   "dudas": {
+    "1": "32 entradas = 5 bits por código (<=16); el número de posiciones por observación no se da, pero no cambia el log2 K por unidad",
+    "2": "no se dice si la red siguiente recibe el vector del diccionario (bit 2 = 0) o un índice con embedding propio (bit 2 = 1)",
+    "3": "no se dice cómo se entrena el prior sobre los códigos (CE sobre índices o regresión); Apéndice E.3 y Tabla 7 no lo mencionan",
+    "4": "no se dice si el prior entrega una categórica que se muestrea o un punto",
+    "5": "VQ-VAE cuantiza al vecino más cercano en el codificador, pero el texto no describe qué valor se propaga en imaginación",
+    "6": "sin evidencia de igualdad exacta; se codifica 0 por ausencia"
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "meo2025gitstorm_c1",
+   "eje": "piezas",
+   "a": "meo2025gitstorm_onehot32x32",
+   "b": "meo2025gitstorm_vqvae32x32",
+   "contexto_a": "Categorical-VAE one-hot 32x32",
+   "contexto_b": "VQ-VAE 32 entradas x 32 dim",
+   "tarea": "Atari 100k, Boxing (GIT-STORM)",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error o número de semillas",
+   "valor_a": "81",
+   "valor_b": "0",
+   "resultado": "a mejor que b",
+   "magnitud": "81 puntos de diferencia (b = 0)",
+   "ubicacion": "Tabla 7, Apéndice E.3",
+   "solo_figura": false,
+   "confusores": [
+    "la distancia de Hamming es incierta: bits 2-5 de la variante VQ-VAE no se pueden decidir con el texto",
+    "la pérdida del prior y el muestreo de la variante VQ-VAE no se describen: puede diferir de la KL categórica de la one-hot",
+    "arquitectura del codificador/decodificador y dinámica del entrenamiento del VQ-VAE (colapso del codebook) frente a Categorical-VAE",
+    "el paper dice que VQ-VAE añade sobrecosto de entrenamiento y muestreo",
+    "VQ-VAE reducido deliberadamente respecto a IRIS; sin ajuste de hiperparámetros reportado",
+    "sin semillas ni intervalos reportados en la Tabla 7"
+   ],
+   "certeza": "sugerido",
+   "nota": "El paper dice que las representaciones VQ-VAE 'collapse and fail to learn a meaningful policy' (Apéndice E.3). La pista del cribado se confirma en la ubicación, pero lo que más cambia (pérdida, muestreo, entrega) no está documentado."
+  },
+  {
+   "id": "meo2025gitstorm_c2",
+   "eje": "piezas",
+   "a": "meo2025gitstorm_onehot32x32",
+   "b": "meo2025gitstorm_vqvae32x32",
+   "contexto_a": "Categorical-VAE one-hot 32x32",
+   "contexto_b": "VQ-VAE 32 entradas x 32 dim",
+   "tarea": "Atari 100k, Hero (GIT-STORM)",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error",
+   "valor_a": "13351",
+   "valor_b": "0",
+   "resultado": "a mejor que b",
+   "magnitud": "13351 puntos de diferencia (b = 0)",
+   "ubicacion": "Tabla 7, Apéndice E.3",
+   "solo_figura": false,
+   "confusores": [
+    "bits 2-5 de la variante VQ-VAE indeterminados",
+    "pérdida del prior y muestreo del VQ-VAE no descritos",
+    "arquitectura y colapso del codebook",
+    "sobrecosto de entrenamiento/muestreo del VQ-VAE",
+    "sin semillas ni intervalos reportados"
+   ],
+   "certeza": "sugerido",
+   "nota": "Tres juegos, sin fila agregada; se registran los tres."
+  },
+  {
+   "id": "meo2025gitstorm_c3",
+   "eje": "piezas",
+   "a": "meo2025gitstorm_onehot32x32",
+   "b": "meo2025gitstorm_vqvae32x32",
+   "contexto_a": "Categorical-VAE one-hot 32x32",
+   "contexto_b": "VQ-VAE 32 entradas x 32 dim",
+   "tarea": "Atari 100k, MsPacman (GIT-STORM)",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntuación del juego (más es mejor); la Tabla 7 no nombra la métrica ni da barras de error",
+   "valor_a": "1877",
+   "valor_b": "255",
+   "resultado": "a mejor que b",
+   "magnitud": "1622 puntos de diferencia; a es 7.36 veces b (1877/255)",
+   "ubicacion": "Tabla 7, Apéndice E.3",
+   "solo_figura": false,
+   "confusores": [
+    "bits 2-5 de la variante VQ-VAE indeterminados",
+    "pérdida del prior y muestreo del VQ-VAE no descritos",
+    "arquitectura y colapso del codebook",
+    "sobrecosto de entrenamiento/muestreo del VQ-VAE",
+    "sin semillas ni intervalos reportados"
+   ],
+   "certeza": "sugerido",
+   "nota": "Tabla 7 completa: Boxing 0 vs 81, Hero 0 vs 13351, MsPacman 255 vs 1877."
+  }
+ ],
+ "notas_generales": "Sistema tipo STORM/DreamerV3: la política se entrena solo en imaginación del modelo (Apéndice A.2). Todas las ablaciones del paper cambian el generador (prior, representación, entrada de acción), no el sueño: ninguna cambia D0-D8, por lo que no generan aristas; Tabla 7 y Figura 15 se registran como sin_dimension y los cambios de prior MaskGIT/MLP como fidelidad (serie). Tabla 1 (TECO con prior MLP vs MaskGIT, FVD 153 vs 48 DMLab, 228 vs 199 SSv2) es de otro sistema sin sueño y no se registra como fila CMO. Dosis: B2=1024, L=16, C=8 (Tabla 8); no hay variante sin sueño ni variación de H o de dosis. Condiciones y comparaciones de la Tarea A copiadas de extraccion/meo2025gitstorm.json (corpus general). Duda: el texto no confirma si la 'cabeza MLP' de 'w/o MG' es idéntica al prior de STORM, y Figura 12 no imprime cifras.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "El modelo de mundo aprendido (TSSM: transformer autorregresivo + prior MaskGIT sobre z categórico), que genera trayectorias imaginadas de estados st=[zt,ht], acciones, recompensas y terminaciones (Sección 3.4, Apéndice A.2).",
+   "sueño": "Trayectoria imaginada de longitud L = 16 partiendo de un contexto de C = 8 pasos muestreado del buffer de repetición (Apéndice A.2; Tabla 8).",
+   "aprendiz": [
+    "actor (política)",
+    "crítico (valor, con regularización hacia su EMA)"
+   ],
+   "vigilia": "Interacción con el entorno (100k pasos Atari; 500k DMC) que llena el buffer; actualiza el modelo de mundo (observación + dinámica) con datos reales, 1 actualización por paso (Tabla 8).",
+   "ciclo": "Dos fases iterativas en paralelo: aprender el modelo de mundo y optimizar la política en imaginación; ambas se actualizan en cada paso del entorno (Sección 3; Tabla 8). Sin fase de sueño separada en el tiempo."
+  },
+  "variantes": [
+   {
+    "id": "meo2025gitstorm_gitstorm",
+    "descripcion": "GIT-STORM: estado Categorical-VAE one-hot 32x32, prior MaskGIT con producto punto, actor-crítico entrenado solo con trayectorias imaginadas (Apéndice A.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "referencia; FVD Atari: Boxing 1580.32, Hero 354.16, Freeway 80.33 (Tabla 2)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "meo2025gitstorm_storm_mlp",
+    "descripcion": "STORM (reproducido por los autores): mismo pipeline pero prior MLP en lugar de MaskGIT.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FVD Atari: Boxing 1458.32, Hero 381.16, Freeway 105.45 (Tabla 2); DMC: Cartpole Balance Sparse 2924.81, Hopper Hop 4024.11, Quadruped Run 3560.33 (Tabla 3)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "meo2025gitstorm_sin_mg",
+    "descripcion": "GIT-STORM sin cabeza MaskGIT (cabeza MLP estándar), Figura 12 'w/o MG'.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente en esta ablación",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "meo2025gitstorm_sin_mgdp",
+    "descripcion": "GIT-STORM sin producto punto con los embeddings de MaskGIT (cabeza MLP que recibe ξt y da los logits), Figura 12 'w/o MGDP'.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente en esta ablación",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "meo2025gitstorm_vqvae",
+    "descripcion": "GIT-STORM con estado VQ-VAE reducido a 32 entradas de codebook de 32 dimensiones (Apéndice E.3, Tabla 7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida; el paper dice que las representaciones VQ-VAE 'collapse' (Apéndice E.3)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "meo2025gitstorm_mixer_alt",
+    "descripcion": "GIT-STORM con mezcladores estado-acción alternativos (concatenación+atención, atención cruzada) en DMC (Figura 15).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida; solo se reporta que solo la concatenación funciona (Sección 5)",
+    "sueños": [
+     {
+      "nombre": "imaginacion_actor_critico",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "L = 16 (horizonte de imaginación, Tabla 8); contexto de imaginación C = 8",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "batch de imaginación B2 = 1024 (Tabla 8); valor de rollouts por estado no reportado aparte",
+       "frecuencia": "actualizar agente en cada paso del entorno (Tabla 8: 'Update agent every env step' = 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "meo2025gitstorm_m1",
+    "confusores": [
+     "cambia la representación latente del generador (Categorical-VAE vs VQ-VAE); pérdida del prior, forma de entrega y muestreo de la variante VQ-VAE no descritos (ver bits 2-5 '?' en Tarea A)",
+     "VQ-VAE añade sobrecosto de entrenamiento y muestreo; mismo presupuesto de cómputo según el texto",
+     "sin semillas ni intervalos",
+     "VQ-VAE colapsa (puntuación 0 en Boxing y Hero): posible fallo de entrenamiento",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "mecanismo_declarado": "'VQ-VAE latent representations collapse and fail to learn a meaningful policy. In contrast the categorical representation achieves impressive results with the same compute budget' (Apéndice E.3)",
+    "nota": "Tres juegos, sin fila agregada; se registran los tres. Cambia el generador, no una dimensión D0-D8: se lee como calidad/diseño del generador.",
+    "solo_figura": false,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_vqvae",
+    "mecanismo": [
+     "sin_dimension: representación latente del generador (Categorical-VAE one-hot → VQ-VAE), que cambia la calidad de lo soñado"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Boxing",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación del juego (Tabla 7 no nombra la métrica ni da semillas ni intervalos)",
+    "valor_a": "81",
+    "valor_b": "0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Apéndice E.3",
+    "tipo": "ablacion_multiple",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m2",
+    "confusores": [
+     "cambia la representación latente del generador (Categorical-VAE vs VQ-VAE); pérdida del prior, forma de entrega y muestreo de la variante VQ-VAE no descritos (ver bits 2-5 '?' en Tarea A)",
+     "VQ-VAE añade sobrecosto de entrenamiento y muestreo; mismo presupuesto de cómputo según el texto",
+     "sin semillas ni intervalos",
+     "VQ-VAE colapsa (puntuación 0 en Boxing y Hero): posible fallo de entrenamiento",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "mecanismo_declarado": "'VQ-VAE latent representations collapse and fail to learn a meaningful policy. In contrast the categorical representation achieves impressive results with the same compute budget' (Apéndice E.3)",
+    "nota": "Tres juegos, sin fila agregada; se registran los tres. Cambia el generador, no una dimensión D0-D8: se lee como calidad/diseño del generador.",
+    "solo_figura": false,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_vqvae",
+    "mecanismo": [
+     "sin_dimension: representación latente del generador (Categorical-VAE one-hot → VQ-VAE), que cambia la calidad de lo soñado"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Hero",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación del juego (Tabla 7 no nombra la métrica ni da semillas ni intervalos)",
+    "valor_a": "13351",
+    "valor_b": "0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Apéndice E.3",
+    "tipo": "ablacion_multiple",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m3",
+    "confusores": [
+     "cambia la representación latente del generador (Categorical-VAE vs VQ-VAE); pérdida del prior, forma de entrega y muestreo de la variante VQ-VAE no descritos (ver bits 2-5 '?' en Tarea A)",
+     "VQ-VAE añade sobrecosto de entrenamiento y muestreo; mismo presupuesto de cómputo según el texto",
+     "sin semillas ni intervalos",
+     "VQ-VAE colapsa (puntuación 0 en Boxing y Hero): posible fallo de entrenamiento",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "mecanismo_declarado": "'VQ-VAE latent representations collapse and fail to learn a meaningful policy. In contrast the categorical representation achieves impressive results with the same compute budget' (Apéndice E.3)",
+    "nota": "Tres juegos, sin fila agregada; se registran los tres. Cambia el generador, no una dimensión D0-D8: se lee como calidad/diseño del generador.",
+    "solo_figura": false,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_vqvae",
+    "mecanismo": [
+     "sin_dimension: representación latente del generador (Categorical-VAE one-hot → VQ-VAE), que cambia la calidad de lo soñado"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, MsPacman",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación del juego (Tabla 7 no nombra la métrica ni da semillas ni intervalos)",
+    "valor_a": "1877",
+    "valor_b": "255",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Apéndice E.3",
+    "tipo": "ablacion_multiple",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m4",
+    "confusores": [],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'By improving the quality of the predicted trajectories, the agent is able to learn a superior policy' (Sección 3.4); 'high quality and accurate representations are essential to guarantee and enhance agent policy learning in imagination' (Sección 5)",
+    "nota": "La figura no imprime números; la dirección es la que afirma el texto para los seis entornos. Tabla 8: MaskGIT 4 capas, dim 128 (E.2: parámetros similares al prior MLP). El cambio es de arquitectura del generador; el cruce lo trata como serie de fidelidad, no como arista.",
+    "solo_figura": true,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_sin_mg",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → cabeza MLP (calidad del generador, medida en otra parte con FVD)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "mixto",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari (Hero, Freeway, Boxing) y DMC (Walker Walk, Walker Run, Quadruped Run)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación (curvas de aprendizaje, media de 3 semillas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 12 y texto del Apéndice E.1 ('the removal of the MaskGIT head consistently results in poorer downstream performance')",
+    "tipo": "ablacion",
+    "certeza": "establecido"
+   },
+   {
+    "id": "meo2025gitstorm_m5",
+    "confusores": [],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "El paper no explica el mecanismo; dice que su eficacia 'may be context-dependent' (Apéndice E.1).",
+    "nota": "Texto: efecto 'substantial' en Freeway, Walker Walk y Quadruped Run, 'negligible' en Hero y Walker Run; Boxing no se menciona. Por eso direccion = mixto.",
+    "solo_figura": true,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_sin_mgdp",
+    "mecanismo": [
+     "fidelidad: logits por producto punto con embeddings MaskGIT → cabeza MLP sobre ξt (calidad del generador)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "mixto",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari (Hero, Freeway, Boxing) y DMC (Walker Walk, Walker Run, Quadruped Run)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación (curvas de aprendizaje, media de 3 semillas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 12 y texto del Apéndice E.1",
+    "tipo": "ablacion",
+    "certeza": "establecido"
+   },
+   {
+    "id": "meo2025gitstorm_m6",
+    "confusores": [
+     "la variante de referencia (concatenación) puede no ser la configuración exacta de GIT-STORM en Atari; solo se evalúa en DMC"
+    ],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'the overall learning behavior highly depends on the used inductive bias' (Sección 5)",
+    "nota": "Registrada por completitud; toca la entrada de acción del generador, no una dimensión D0-D8. Figura 14 (comparación con la forma de iVideoGPT) no se registra aparte.",
+    "solo_figura": true,
+    "eje_b": "sueño",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_mixer_alt",
+    "mecanismo": [
+     "sin_dimension: forma de entrada de la acción al generador (concatenación → concatenación+atención o atención cruzada)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "DMC (entornos de la Figura 15)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación en DMC",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 15 y Apéndice E.4.1; Sección 5 ('the simplest one (e.g., concatenation of zt and at) is the only one that works meaningfully')",
+    "tipo": "ablacion",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m7",
+    "confusores": [
+     "STORM se reproduce con el código de los autores originales; GIT-STORM es 'ours' con los mismos hiperparámetros (Tabla 8)",
+     "sin intervalos en la Tabla 5 para IQM"
+    ],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'By improving the quality of the predicted trajectories, the agent is able to learn a superior policy' (Sección 3.4); 'high quality and accurate representations are essential to guarantee and enhance agent policy learning in imagination' (Sección 5)",
+    "nota": "Otras filas agregadas de la Tabla 5: media humana 112.6% vs 94.7%; mediana 42.6% vs 35.7%; brecha óptima 0.500 vs 0.528. Freeway 13 vs 0 (Tabla 5; Sección 5) se registra aparte.",
+    "solo_figura": false,
+    "eje_b": "sistema",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_storm_mlp",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → prior MLP (STORM)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos (agregado)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "IQM de puntuación normalizada por humano (más es mejor)",
+    "valor_a": "0.522",
+    "valor_b": "0.426",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice (fila IQM)",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m8",
+    "confusores": [
+     "STORM reproducido con el código original",
+     "juego único, sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'By improving the quality of the predicted trajectories, the agent is able to learn a superior policy' (Sección 3.4); 'high quality and accurate representations are essential to guarantee and enhance agent policy learning in imagination' (Sección 5)",
+    "nota": "El paper destaca que STORM e IRIS recurrieron a soluciones ad hoc (temperatura de muestreo, trayectorias de demostración) para obtener recompensa positiva (Sección 5).",
+    "solo_figura": false,
+    "eje_b": "sistema",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_storm_mlp",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → prior MLP (STORM)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Freeway",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación del juego",
+    "valor_a": "13",
+    "valor_b": "0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5; Sección 5 (Discussion)",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m9",
+    "confusores": [
+     "STORM reproducido",
+     "sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'By improving the quality of the predicted trajectories, the agent is able to learn a superior policy' (Sección 3.4); 'high quality and accurate representations are essential to guarantee and enhance agent policy learning in imagination' (Sección 5)",
+    "nota": "Mediana: GIT-STORM 475.12 vs STORM 31.5 (Tabla 6, fila Median). Texto: 'using exactly the same policy learning algorithm' (Sección 5).",
+    "solo_figura": false,
+    "eje_b": "sistema",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_storm_mlp",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → prior MLP (STORM)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "DMC, 20 tareas (agregado)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "media humana normalizada (Tabla 6, fila Mean)",
+    "valor_a": "442.1",
+    "valor_b": "214.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, fila Mean; Sección 4.3",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m10",
+    "confusores": [
+     "en Boxing GIT-STORM tiene FVD peor (1580.32 vs 1458.32, Tabla 2); en Hero mejor (354.16 vs 381.16)"
+    ],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'GIT-STORM has better predictive capabilities, learns a better dynamics module, and presents more accurate imagined trajectories' (Sección 5)",
+    "nota": "Tres juegos, resultado mixto en Atari (Boxing peor). FVD se mide con el agente entrenado recolectando episodios, no sobre los sueños de entrenamiento.",
+    "solo_figura": false,
+    "eje_b": "sistema",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_storm_mlp",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → prior MLP (STORM); esta fila mide la fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Freeway (predicción de video)",
+    "resultado_tipo": "otro",
+    "metrica": "FVD (menos es mejor), 256 videos, 8 cuadros de contexto y 48 predichos",
+    "valor_a": "80.33",
+    "valor_b": "105.45",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Freeway); Sección 4.1 (protocolo FVD) y 4.2",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   },
+   {
+    "id": "meo2025gitstorm_m11",
+    "confusores": [],
+    "control_descrito": "sí",
+    "mecanismo_declarado": "'GIT-STORM generates marginally better predictions' (Sección 4.3)",
+    "nota": "Tabla 3: FVD menor para GIT-STORM en las tres tareas (Cartpole Balance Sparse 1892.44 vs 2924.81; Hopper Hop 3458.19 vs 4024.11); el texto dice que ambos modelos fallan en capturar bien la dinámica.",
+    "solo_figura": false,
+    "eje_b": "sistema",
+    "a": "meo2025gitstorm_gitstorm",
+    "b": "meo2025gitstorm_storm_mlp",
+    "mecanismo": [
+     "fidelidad: prior MaskGIT → prior MLP (STORM); esta fila mide la fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "DMC, Quadruped Run (predicción de video)",
+    "resultado_tipo": "otro",
+    "metrica": "FVD (menos es mejor)",
+    "valor_a": "1000.91",
+    "valor_b": "3560.33",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Quadruped Run); Sección 4.3",
+    "tipo": "entre_sistemas",
+    "certeza": "sugerido"
+   }
+  ]
+ }
+}
