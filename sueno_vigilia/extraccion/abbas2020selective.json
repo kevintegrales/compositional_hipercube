@@ -1,0 +1,536 @@
+{
+ "paper_id": "abbas2020selective",
+ "titulo": "Selective Dyna-Style Planning Under Limited Model Capacity",
+ "enlace": "https://arxiv.org/abs/2007.02418",
+ "version_leida": "arXiv v3 (7 Mar 2021), ICML 2020 (PMLR 119); papers/abbas2020selective.txt",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "abbas2020selective_modelo_mse",
+   "descripcion": "Modelo de dinamica determinista (red de una capa oculta, 4/16/64/128 unidades) entrenado con MSE (homocedastico); predice el siguiente estado como vector continuo. Usado por MVE estandar para simular trayectorias.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: las unidades ocultas del modelo son tamano del modelo, no limite de informacion del locus (rubrica, caso predictor angosto de I-JEPA)",
+    "2": "na: vector continuo",
+    "3": "MSE (regresion) -> 0",
+    "4": "na: prediccion puntual determinista (Sec. 2.1: 'deterministically predict the expected next state')",
+    "5": "na: el estado predicho no se proyecta a un conjunto finito",
+    "6": "na: sin comparaciones exactas de estados"
+   }
+  },
+  {
+   "id": "abbas2020selective_modelo_hetero",
+   "descripcion": "Mismo modelo pero con salida de media y varianza por dimension (gaussiana isotropa/diagonal) entrenado con la perdida heterocedastica de la Ec. 1; la traza de la varianza pondera los targets en Selective MVE.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: igual que la condicion MSE; la varianza aprendida no es control de capacidad del locus",
+    "2": "na: vector continuo",
+    "3": "log-verosimilitud gaussiana (equivale a regresion con varianza) -> 0",
+    "4": "gaussiana unimodal -> 0; el paper usa solo media y varianza (Sec. 5), no muestrea",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "abbas2020selective_q_dqn",
+   "descripcion": "Valor de accion q de DQN, actualizado con datos reales del replay (vigilia) y, en MVE, tambien con targets simulados. No se discretiza ningun locus.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na",
+    "2": "na",
+    "3": "na: se predice un valor, no el locus",
+    "4": "na",
+    "5": "na",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo de dinamica aprendido (MLP determinista con MSE, o con perdida heterocedastica) que simula trayectorias desde (s0,a0) del replay con politica greedy sobre q (Figure 1). Recompensa conocida (Appendix B.2).",
+   "sueño": "Trayectoria simulada de H pasos (2..4) con la que se construyen targets TD de 1..H pasos y su promedio ponderado (Figure 1; Ec. 2).",
+   "aprendiz": [
+    "funcion de valor de accion q (red) actualizada hacia U_avg (Figure 1)"
+   ],
+   "vigilia": "DQN: actualizacion de q con transiciones reales del replay, 1 por paso de entorno (Table 1); aprendizaje del modelo con lotes del replay, 1 por paso (Table 2).",
+   "ciclo": "Dyna-style: no hay fases separadas; en cada paso de entorno se entrena el modelo, se simulan rollouts y se actualiza q con experiencia real y simulada sin distinguirlas (Sec. 2.1; Appendix B.2)."
+  },
+  "variantes": [
+   {
+    "id": "dqn",
+    "descripcion": "DQN sin actualizaciones basadas en modelo (Acrobot).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "mve_estandar",
+    "descripcion": "MVE: promedio uniforme de targets multi-paso con modelo MSE; capacidad del modelo 128/64/16/4 unidades ocultas.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "capacidad del modelo (unidades ocultas): 128, 64, 16, 4; el paper atribuye el dano a que el modelo no puede expresar la dinamica (Sec. 3). Serie, no arista.",
+    "sueños": [
+     {
+      "nombre": "rollouts MVE",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 2, 3, 4 (Table 2; Figure 2 'Rollout Length 4/3/2')",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria simulada por cada par estado-accion (s0,a0) del lote de actualizacion de q; longitud como en H",
+       "frecuencia": "una actualizacion de q (con lote muestreado del replay) por cada paso de entorno (Table 1: 'Training frequency 1 update for every environment step'); el modelo se actualiza tambien 1 vez por paso (Table 2)"
+      },
+      "dudas": {
+       "D1": "Dyna-style: el paper dice que las actualizaciones 'do not distinguish between real and simulated experience' (Sec. 2.1) y no hay fase offline separada; se codifica como sueno solo por la regla de vigilia/sueno (entrada del aprendiz contiene estados imaginados desde un estado real, como Dreamer). Nivel imaginacion segun el corpus; es el caso mas debil.",
+       "D2": "Cada rollout parte de un (s0,a0) real del replay (Figure 1; Appendix B.2: el modelo se aprende de transiciones del replay).",
+       "D4": "El objetivo es un target TD de n pasos construido con la recompensa conocida y el modelo aprendido del siguiente estado (Appendix B.2: 'we assume the reward signal to be known') mas el bootstrap q-hat: el valor aprendido cierra el horizonte y hay un critico (q).",
+       "D6": "H = longitud de trayectoria simulada (Table 2: 2, 3, 4; Table 3: 4). Cierre con valor aprendido: el termino gamma^H max_a q(s_H,a) de Figure 1.",
+       "D7": "El MVE estandar usa promedio uniforme de los targets de 1..H pasos (Figure 6, 'Uniform Average (H=k)'); ningun rollout se descarta."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_perdida_hetero",
+    "descripcion": "MVE con promedio uniforme pero con el modelo entrenado con la perdida heterocedastica de selective MVE (control de Sec. 5.1.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "capacidad del modelo 128/64/16/4 (Figure 7)",
+    "sueños": [
+     {
+      "nombre": "rollouts MVE (modelo hetero)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 2, 3, 4 (Table 2; Figure 2 'Rollout Length 4/3/2')",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una trayectoria simulada por cada par estado-accion (s0,a0) del lote de actualizacion de q; longitud como en H",
+       "frecuencia": "una actualizacion de q (con lote muestreado del replay) por cada paso de entorno (Table 1: 'Training frequency 1 update for every environment step'); el modelo se actualiza tambien 1 vez por paso (Table 2)"
+      },
+      "dudas": {
+       "D1": "Dyna-style: el paper dice que las actualizaciones 'do not distinguish between real and simulated experience' (Sec. 2.1) y no hay fase offline separada; se codifica como sueno solo por la regla de vigilia/sueno (entrada del aprendiz contiene estados imaginados desde un estado real, como Dreamer). Nivel imaginacion segun el corpus; es el caso mas debil.",
+       "D2": "Cada rollout parte de un (s0,a0) real del replay (Figure 1; Appendix B.2: el modelo se aprende de transiciones del replay).",
+       "D4": "El objetivo es un target TD de n pasos construido con la recompensa conocida y el modelo aprendido del siguiente estado (Appendix B.2: 'we assume the reward signal to be known') mas el bootstrap q-hat: el valor aprendido cierra el horizonte y hay un critico (q).",
+       "D6": "H = longitud de trayectoria simulada (Table 2: 2, 3, 4; Table 3: 4). Cierre con valor aprendido: el termino gamma^H max_a q(s_H,a) de Figure 1.",
+       "D7": "El MVE estandar usa promedio uniforme de los targets de 1..H pasos (Figure 6, 'Uniform Average (H=k)'); ningun rollout se descarta."
+      }
+     }
+    ]
+   },
+   {
+    "id": "selective_mve_varianza_aprendida",
+    "descripcion": "Selective MVE: targets de 1..4 pasos ponderados por softmax de la varianza aprendida acumulada (Ec. 2, tau = 0.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "capacidad del modelo 128/64/16/4 (Figure 5); el paper mide la correlacion de la varianza con el error verdadero (Figure 9)",
+    "sueños": [
+     {
+      "nombre": "rollouts selective",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 4 (Table 3), ponderado por tau = 0.1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "una trayectoria simulada por cada par estado-accion (s0,a0) del lote de actualizacion de q; longitud como en H",
+       "frecuencia": "una actualizacion de q (con lote muestreado del replay) por cada paso de entorno (Table 1: 'Training frequency 1 update for every environment step'); el modelo se actualiza tambien 1 vez por paso (Table 2)"
+      },
+      "dudas": {
+       "D1": "Dyna-style: el paper dice que las actualizaciones 'do not distinguish between real and simulated experience' (Sec. 2.1) y no hay fase offline separada; se codifica como sueno solo por la regla de vigilia/sueno (entrada del aprendiz contiene estados imaginados desde un estado real, como Dreamer). Nivel imaginacion segun el corpus; es el caso mas debil.",
+       "D2": "Cada rollout parte de un (s0,a0) real del replay (Figure 1; Appendix B.2: el modelo se aprende de transiciones del replay).",
+       "D4": "El objetivo es un target TD de n pasos construido con la recompensa conocida y el modelo aprendido del siguiente estado (Appendix B.2: 'we assume the reward signal to be known') mas el bootstrap q-hat: el valor aprendido cierra el horizonte y hay un critico (q).",
+       "D6": "H = longitud de trayectoria simulada (Table 2: 2, 3, 4; Table 3: 4). Cierre con valor aprendido: el termino gamma^H max_a q(s_H,a) de Figure 1.",
+       "D7": "Selective MVE no rechaza rollouts: pondera con un softmax (Ec. 2, tau=0.1) los targets de h pasos segun la incertidumbre acumulada. Es un filtro blando; se codifica filtro porque la senal de incertidumbre decide cuanto del sueno se usa, pero no es un rechazo duro como Behrouz et al. El codificador podria dudar entre filtro y ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "selective_mve_error_conocido",
+    "descripcion": "Selective MVE con pesos calculados con el error cuadratico verdadero del modelo (oraculo).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "capacidad del modelo 128/64/16/4 (Figure 5)",
+    "sueños": [
+     {
+      "nombre": "rollouts selective (oraculo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 4, tau = 0.1 (Figure 5 caption)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "una trayectoria simulada por cada par estado-accion (s0,a0) del lote de actualizacion de q; longitud como en H",
+       "frecuencia": "una actualizacion de q (con lote muestreado del replay) por cada paso de entorno (Table 1: 'Training frequency 1 update for every environment step'); el modelo se actualiza tambien 1 vez por paso (Table 2)"
+      },
+      "dudas": {
+       "D1": "Dyna-style: el paper dice que las actualizaciones 'do not distinguish between real and simulated experience' (Sec. 2.1) y no hay fase offline separada; se codifica como sueno solo por la regla de vigilia/sueno (entrada del aprendiz contiene estados imaginados desde un estado real, como Dreamer). Nivel imaginacion segun el corpus; es el caso mas debil.",
+       "D2": "Cada rollout parte de un (s0,a0) real del replay (Figure 1; Appendix B.2: el modelo se aprende de transiciones del replay).",
+       "D4": "El objetivo es un target TD de n pasos construido con la recompensa conocida y el modelo aprendido del siguiente estado (Appendix B.2: 'we assume the reward signal to be known') mas el bootstrap q-hat: el valor aprendido cierra el horizonte y hay un critico (q).",
+       "D6": "H = longitud de trayectoria simulada (Table 2: 2, 3, 4; Table 3: 4). Cierre con valor aprendido: el termino gamma^H max_a q(s_H,a) de Figure 1.",
+       "D7": "Selective MVE no rechaza rollouts: pondera con un softmax (Ec. 2, tau=0.1) los targets de h pasos segun la incertidumbre acumulada. Es un filtro blando; se codifica filtro porque la senal de incertidumbre decide cuanto del sueno se usa, pero no es un rechazo duro como Behrouz et al. El codificador podria dudar entre filtro y ninguna. Aqui la senal es el error verdadero (oraculo)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "selective_mve_varianza_ensamble",
+    "descripcion": "Selective MVE con la varianza entre 5 redes de un ensamble (MSE) en lugar de la varianza aprendida; parecido a STEVE (Sec. 5.1.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo de 4 unidades ocultas (Figure 8)",
+    "sueños": [
+     {
+      "nombre": "rollouts selective (ensamble)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 4, tau = 0.1 (Table 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "una trayectoria simulada por cada par estado-accion (s0,a0) del lote de actualizacion de q; longitud como en H",
+       "frecuencia": "una actualizacion de q (con lote muestreado del replay) por cada paso de entorno (Table 1: 'Training frequency 1 update for every environment step'); el modelo se actualiza tambien 1 vez por paso (Table 2)"
+      },
+      "dudas": {
+       "D1": "Dyna-style: el paper dice que las actualizaciones 'do not distinguish between real and simulated experience' (Sec. 2.1) y no hay fase offline separada; se codifica como sueno solo por la regla de vigilia/sueno (entrada del aprendiz contiene estados imaginados desde un estado real, como Dreamer). Nivel imaginacion segun el corpus; es el caso mas debil.",
+       "D2": "Cada rollout parte de un (s0,a0) real del replay (Figure 1; Appendix B.2: el modelo se aprende de transiciones del replay).",
+       "D4": "El objetivo es un target TD de n pasos construido con la recompensa conocida y el modelo aprendido del siguiente estado (Appendix B.2: 'we assume the reward signal to be known') mas el bootstrap q-hat: el valor aprendido cierra el horizonte y hay un critico (q).",
+       "D6": "H = longitud de trayectoria simulada (Table 2: 2, 3, 4; Table 3: 4). Cierre con valor aprendido: el termino gamma^H max_a q(s_H,a) de Figure 1.",
+       "D7": "Selective MVE no rechaza rollouts: pondera con un softmax (Ec. 2, tau=0.1) los targets de h pasos segun la incertidumbre acumulada. Es un filtro blando; se codifica filtro porque la senal de incertidumbre decide cuanto del sueno se usa, pero no es un rechazo duro como Behrouz et al. El codificador podria dudar entre filtro y ninguna. Aqui la senal es la varianza del ensamble."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "abbas2020selective_m1",
+    "eje_b": "sueño",
+    "a": "dqn",
+    "b": "mve_estandar",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, paneles (a) 128 y (b) 64 unidades ocultas del modelo",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figure 2 (a)(b); texto Sec. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "capacidad del modelo varia entre paneles (128, 64, 16, 4 unidades)",
+     "aprendizaje del modelo adicional con 1 lote por paso (Table 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cuando el modelo carece de capacidad, MVE daña el aprendizaje porque se confia en predicciones incorrectas (Sec. 3, Figure 2 caption).",
+    "nota": "Panel (a)(b): con capacidad suficiente 'MVE has the potential to improve the sample efficiency of DQN' (Sec. 3). La figura tiene curvas por longitud de rollout 2, 3, 4; no se leyo ningun valor."
+   },
+   {
+    "id": "abbas2020selective_m2",
+    "eje_b": "sueño",
+    "a": "dqn",
+    "b": "mve_estandar",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, paneles (c) 16 y (d) 4 unidades ocultas del modelo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figure 2 (c)(d); texto Sec. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "capacidad del modelo varia entre paneles (128, 64, 16, 4 unidades)",
+     "aprendizaje del modelo adicional con 1 lote por paso (Table 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cuando el modelo carece de capacidad, MVE daña el aprendizaje porque se confia en predicciones incorrectas (Sec. 3, Figure 2 caption).",
+    "nota": "Con poca capacidad 'MVE can catastrophically damage learning' (Figure 2 caption). Mismo contraste que m1 con la fidelidad del modelo en otro rango; se separa porque la direccion se invierte."
+   },
+   {
+    "id": "abbas2020selective_m3",
+    "eje_b": "sueño",
+    "a": "mve_estandar",
+    "b": "selective_mve_varianza_aprendida",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, modelos de 4 y 16 unidades ocultas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figure 5 (c)(d); texto Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "funcion de perdida del modelo: MSE → heterocedastica (Tables 2 y 3)",
+     "ponderacion softmax de targets de 1..4 pasos frente a promedio uniforme y a H fijo (Tables 2 y 3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Selective MVE evita el fallo catastrofico porque la varianza aprendida detecta el error por inadecuacion del modelo (Sec. 4.3, 5.1).",
+    "nota": "Texto: selective MVE 'not only matches the asymptotic performance of DQN, effectively avoiding planning failures' (Sec. 5.1). Los confusores de perdida se descartan parcialmente en m5."
+   },
+   {
+    "id": "abbas2020selective_m4",
+    "eje_b": "sueño",
+    "a": "dqn",
+    "b": "selective_mve_varianza_aprendida",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, modelos de 4 y 16 unidades ocultas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figure 5 (c)(d); texto Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "funcion de perdida del modelo: MSE → heterocedastica (Tables 2 y 3)",
+     "ponderacion softmax de targets de 1..4 pasos frente a promedio uniforme y a H fijo (Tables 2 y 3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El modelo se usa solo donde es preciso, lo que mantiene la ganancia de eficiencia sin el dano (Sec. 5.1).",
+    "nota": "Texto: 'also achieves better sample-efficiency than the DQN baseline'. Apagar el sueno cambia ademas el filtro (D7) y la perdida del modelo, por eso ablacion_multiple."
+   },
+   {
+    "id": "abbas2020selective_m5",
+    "eje_b": "sueño",
+    "a": "mve_perdida_hetero",
+    "b": "selective_mve_varianza_aprendida",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, modelos de 128, 64, 16 y 4 unidades ocultas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figure 7 (10 corridas) frente a Figure 5 (30 corridas); texto Sec. 5.1.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "a y b salen de figuras distintas con 10 y 30 corridas",
+     "MVE hetero usa rollout 2, 3, 4 con promedio uniforme; selective usa H = 4 ponderado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Cambiar solo la perdida 'does not lead to an accurate model, and the model still needs to be used selectively' (Sec. 5.1.1).",
+    "nota": "Control de la perdida: aisla la ponderacion selectiva con el mismo modelo heterocedastico. Que el texto no lo presente como contraste numerico controlado y que a y b esten en figuras distintas lo deja en sugerido."
+   },
+   {
+    "id": "abbas2020selective_m6",
+    "eje_b": "sueño",
+    "a": "selective_mve_error_conocido",
+    "b": "selective_mve_varianza_aprendida",
+    "mecanismo": [
+     "sin_dimension: senal de la ponderacion (D7 sigue en filtro): error cuadratico verdadero (oraculo) → varianza aprendida"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, modelos de 128, 64, 16 y 4 unidades ocultas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average Return vs pasos (miles); longitud esperada de rollout (Figure 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figure 5; Figure 6; texto Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La varianza aprendida aproxima el error verdadero y permite uso robusto del modelo (Sec. 5.1).",
+    "nota": "El texto no compara explicitamente ambas curvas con una frase direccional; direccion mixto por no leer la figura a ojo. Candidata a dimension nueva: calidad de la senal de curacion."
+   },
+   {
+    "id": "abbas2020selective_m7",
+    "eje_b": "sueño",
+    "a": "selective_mve_varianza_ensamble",
+    "b": "selective_mve_varianza_aprendida",
+    "mecanismo": [
+     "sin_dimension: senal de la ponderacion (D7 sigue en filtro): varianza del ensamble (5 redes, MSE) → varianza aprendida"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, modelo de 4 unidades ocultas, 500 mil pasos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Average Return vs pasos (miles)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figure 8; texto Sec. 5.1.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "perdida del modelo MSE en ensamble frente a heterocedastica",
+     "5 redes frente a 1 (Table 4)",
+     "la varianza del ensamble se calcula sobre predicciones de estado, no de valor (distinto de STEVE)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La varianza del ensamble deja de ser indicador de error porque las redes convergen a predicciones similares e incorrectas (Sec. 5.1.2 y Sec. 6, presunto: 'presumably').",
+    "nota": "Texto: al inicio el ensamble 'performs comparably', luego 'consistently collapses later in training'; la explicacion del paper es una presuncion. Pasos 0 a 500k (Figure 8) frente a 100k en Figura 5."
+   }
+  ]
+ },
+ "notas_generales": "Paper sobre uso selectivo de un modelo imperfecto en planificacion Dyna-style (MVE sobre DQN, Acrobot). No cambia ningun bit del locus (el estado es continuo, regresion o gaussiana): comparaciones de la Tarea A vacias. Aporta a la Tarea B sobre D0 (DQN frente a MVE), D7 (curacion blanda por incertidumbre) y fidelidad (capacidad del modelo). Todos los resultados estan en curvas de aprendizaje (Figuras 2, 5, 7, 8) sin cifras impresas; ninguna cifra se leyo de las figuras. Es el caso mas dudoso de nivel imaginacion: no hay fase offline separada (Dyna mezcla real y simulado, Sec. 2.1). Las Figuras 6 y 9 (longitud esperada de rollout, correlacion con el error) no son contrastes de resultado de aprendizaje y no se registran como filas CMO. Appendix B (Figuras 10-18) repite los contrastes con otras arquitecturas de q ('similar stories', Sec. 3) y barre tau; no se registran."
+}

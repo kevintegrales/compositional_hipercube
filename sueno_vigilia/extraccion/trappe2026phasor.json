@@ -1,0 +1,1003 @@
+{
+ "paper_id": "trappe2026phasor",
+ "titulo": "Phasor Agents: Oscillatory Graphs with Three-Factor Plasticity and Sleep-Staged Learning",
+ "enlace": "https://arxiv.org/abs/2601.04362",
+ "version_leida": "arXiv v1 (7 Jan 2026), texto de papers/trappe2026phasor.pdf; Fases NREM/REM del §3.5 y Algoritmo 1",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "trappe2026phasor_vigilia",
+   "descripcion": "Grafo de osciladores Stuart-Landau con estado complejo (fase y amplitud continuas); aprendizaje local de tres factores en vigilia con entrada externa.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Estado continuo sin cuello de botella explícito",
+    "2": "na: vector complejo continuo",
+    "3": "na: no se predice el locus con CE; hay 'prediction loss (MSE...)' solo para la señal intrínseca (§3.4)",
+    "4": "na",
+    "5": "Los patrones almacenados son binarios (s3-08) pero el estado propagado es continuo",
+    "6": "Sin comparaciones exactas de estados"
+   }
+  },
+  {
+   "id": "trappe2026phasor_sueno",
+   "descripcion": "Mismo grafo en NREM/REM sin entrada externa; sigue continuo (R, fase, amplitud). El sueño no cambia la representación.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "3": "na: sin pérdida; regla local",
+    "4": "na",
+    "5": "Sin proyección a estados válidos; la 'recuperación' de patrones (s3-01, s3-08) es del evaluador de memoria, no del sueño",
+    "6": "Sin comparaciones exactas",
+    "1": "Sin control de capacidad (s3-08 estudia capacidad de memoria, no la usa como pieza)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Depende de la fase: REM reconstruye trayectorias desde los pesos de transición fásicos (rollouts, §3.5, §5.3.6); NREM consume trazas lentas etiquetadas en la vigilia (§3.3).",
+   "sueño": "REM: trayectorias simuladas sobre las que se actualiza el valor (§5.3.6). NREM: trazas e_slow y PRP, sin dato nuevo (§3.3).",
+   "aprendiz": [
+    "pesos de acoplamiento W (NREM: Ec. 12)",
+    "valores del agente (REM en laberintos, §5.3.6)"
+   ],
+   "vigilia": "Actualización de tres factores con eligibilidad rápida, η_wake pequeña y puerta de ventana de fase (Ec. 11, §3.3).",
+   "ciclo": "Vigilia → NREM → REM (Algoritmo 1); los experimentos configuran NREM-only, REM-only o NREM→REM→NREM (§3.7, 'Scheduling variations')."
+  },
+  "variantes": [
+   {
+    "id": "wake_only",
+    "descripcion": "Solo vigilia: aprendizaje online sin fase offline.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "idle_o_gateoff",
+    "descripcion": "Mismo tiempo offline sin aprendizaje (idle) o REM con la generación de sueños pero sin plasticidad (gate-off); el texto dice que ambos igualan a wake-only.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "rem_maze",
+    "descripcion": "REM replay: rollouts desde los pesos de transición fásicos con actualización de valor (s3-04).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM (rollouts)",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "longitud de rollout valor no reportado en el texto",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mismo presupuesto offline que 'idle' (§5.3.6); valor no reportado en el texto",
+       "frecuencia": "tras el entrenamiento de vigilia; calendario exacto valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "Rollouts 'from learned phasor transition weights' (§5.3.6; §3.5: reconstruye experiencia reciente desde el estado interno y la perturba).",
+       "D2": "?: no se dice desde qué estado parte cada rollout (real reciente, aleatorio o del prior).",
+       "D3": "'value updates' desde trayectorias soñadas (§3.5, §5.3.6); la matriz W de transición no se entrena con los sueños (la extensión que lo haría está desactivada, §3.5).",
+       "D4": "Actualización de valor estilo Dyna (§3.5 cita a Sutton 1990); el paper no detalla la señal. Se codifica critico por analogía.",
+       "D6": "H y cierre no reportados.",
+       "D7": "No se describe filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rem_maze_scramble",
+    "descripcion": "REM con fases permutadas al azar (falsificador); conserva amplitud y presupuesto de actualización.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "coherencia de fase destruida (permutación aleatoria) frente a la REM normal",
+    "sueños": [
+     {
+      "nombre": "REM (rollouts)",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "longitud de rollout valor no reportado en el texto",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mismo presupuesto offline que 'idle' (§5.3.6); valor no reportado en el texto",
+       "frecuencia": "tras el entrenamiento de vigilia; calendario exacto valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "Rollouts 'from learned phasor transition weights' (§5.3.6; §3.5: reconstruye experiencia reciente desde el estado interno y la perturba).",
+       "D2": "?: no se dice desde qué estado parte cada rollout (real reciente, aleatorio o del prior).",
+       "D3": "'value updates' desde trayectorias soñadas (§3.5, §5.3.6); la matriz W de transición no se entrena con los sueños (la extensión que lo haría está desactivada, §3.5).",
+       "D4": "Actualización de valor estilo Dyna (§3.5 cita a Sutton 1990); el paper no detalla la señal. Se codifica critico por analogía.",
+       "D6": "H y cierre no reportados.",
+       "D7": "No se describe filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dynaq",
+    "descripcion": "Dyna-Q con buffer explícito de tuplas (s,a,s',r) (línea base fuerte).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Planificación Dyna-Q",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "?",
+       "H": "?",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "El paper solo dice 'explicit replay buffer' / 'explicit transition buffer' (§5.3.6, §5.3.8); el sistema no se describe más.",
+       "D4": "No descrito; Dyna-Q estándar actualiza Q con el modelo."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wake_nrem",
+    "descripcion": "Vigilia con tasa pequeña (η_wake = 0.01) más NREM con captura spindle (s3-07).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_coherente",
+    "descripcion": "NREM con evolución natural de fase (s3-02).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_scramble",
+    "descripcion": "NREM con fases permutadas al azar en cada paso; misma duración, mismo presupuesto de gate y de actualización (s3-02).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "coherencia de fase destruida (permutación en cada paso) frente a la evolución natural",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_sin_guardas",
+    "descripcion": "NREM sin guardas de estabilidad (s3-03).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_con_guardas",
+    "descripcion": "NREM con guardas de fase: retroalimentación proporcional de κ, patadas repulsivas de fase y jitter de rescate (s3-03).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rem_only",
+    "descripcion": "Solo REM tras la vigilia (s3-05).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM (replay de patrones)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "REM = 70% del sueño; 90% de muestreo 'old-bias' (§5.3.7)",
+       "frecuencia": "tras cada episodio/fase de vigilia; valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "REM-only reproduce patrones con 'old-bias sampling' (§5.3.7); el paper no dice si salen de un generador o de una memoria de patrones. Se codifica real_guardada por 'replay of old patterns', con duda.",
+       "D3": "Protege asociaciones previas frente a la interferencia (§5.3.7).",
+       "D4": "Plasticidad de trazas rápidas sobre los patrones reproducidos, sin entrada externa (§5.3.7); regla local.",
+       "D6": "No reportado."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_rem",
+    "descripcion": "Ciclo NREM (30% del sueño) seguido de REM (70%) (s3-05).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     },
+     {
+      "nombre": "REM (replay de patrones)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "REM = 70% del sueño; 90% de muestreo 'old-bias' (§5.3.7)",
+       "frecuencia": "tras cada episodio/fase de vigilia; valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "REM-only reproduce patrones con 'old-bias sampling' (§5.3.7); el paper no dice si salen de un generador o de una memoria de patrones. Se codifica real_guardada por 'replay of old patterns', con duda.",
+       "D3": "Protege asociaciones previas frente a la interferencia (§5.3.7).",
+       "D4": "Plasticidad de trazas rápidas sobre los patrones reproducidos, sin entrada externa (§5.3.7); regla local.",
+       "D6": "No reportado."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rem_only_latente",
+    "descripcion": "Exploración intrínseca sin recompensa + REM-only (s3-06).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM (replay)",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "§5.3.8 solo dice 'REM-only (replay without NREM stabilization)'; no se describe qué se reproduce.",
+       "D2": "?",
+       "D3": "?: se interpreta como construir un modelo del mundo, pero no se dice qué componente aprende.",
+       "D4": "Regla local por analogía con §3.5; no explícito aquí."
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_rem_latente",
+    "descripcion": "Exploración intrínseca + ciclo NREM→REM→NREM (s3-06).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (captura)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "nrem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "nrem_steps valor no reportado en el texto",
+       "frecuencia": "tras la fase de vigilia (§3.7, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "El sueño consume trazas de elegibilidad lentas (e_slow) etiquetadas en la vigilia, con la entrada externa cortada (§3.3, §3.5). No es un dato generado: se codifica real_guardada por analogía con la rúbrica (memoria de lo vivido).",
+       "D3": "Fija en los pesos lo etiquetado en la vigilia reciente (captura de etiquetas).",
+       "D4": "Regla local de tres factores sin pérdida: ΔW = η g_spindle PRP e_slow (Ec. 12).",
+       "D6": "Dinámica del grafo integrada en el tiempo; número de pasos no reportado.",
+       "D7": "La puerta spindle y PRP seleccionan aristas a actualizar, pero no filtran 'sueños'; ninguna."
+      }
+     },
+     {
+      "nombre": "REM (replay)",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rem_steps: valor no reportado en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado en el texto",
+       "frecuencia": "valor no reportado en el texto"
+      },
+      "dudas": {
+       "D1": "§5.3.8 solo dice 'REM-only (replay without NREM stabilization)'; no se describe qué se reproduce.",
+       "D2": "?",
+       "D3": "?: se interpreta como construir un modelo del mundo, pero no se dice qué componente aprende.",
+       "D4": "Regla local por analogía con §3.5; no explícito aquí."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wake_only_latente",
+    "descripcion": "Exploración intrínseca + solo vigilia (s3-06).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "trappe2026phasor_m1",
+    "eje_b": "sueño",
+    "a": "wake_only",
+    "b": "rem_maze",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Laberintos procedurales 8x8, región vista (x<4), 25 laberintos x 16 semillas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito, región vista",
+    "valor_a": "43.0%",
+    "valor_b": "88.5%",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.6 (texto, 1er párrafo de resultados); Figura 12",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper iguala el tiempo offline con 'idle' pero no el número de actualizaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La REM-like mental simulation 'refines value estimates even for visited states' (§5.3.6); el beneficio depende de la estructura de fase de los pesos, no solo del hecho de repetir (§5.3.6).",
+    "nota": "+45.5 puntos porcentuales. El éxito en la región no vista de wake-only es 54.1% (§5.3.6); el de REM no se da en el texto."
+   },
+   {
+    "id": "trappe2026phasor_m2",
+    "eje_b": "sueño",
+    "a": "idle_o_gateoff",
+    "b": "rem_maze",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Laberintos procedurales, región vista",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito, región vista",
+    "valor_a": "igual que wake-only (43.0%) según el texto ('match wake-only exactly')",
+    "valor_b": "88.5%",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.6; Figura 12",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "en gate-off se genera el sueño pero no se entrena: iguala cómputo de generación"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'offline time without learning contributes nothing' (§5.3.6).",
+    "nota": "Control de tiempo/cómputo: idle (mismo presupuesto offline, sin aprendizaje) y REM gate-off (sueño generado sin plasticidad). El paper no da la cifra de cada uno por separado; solo dice que igualan a wake-only. Un solo cambio: el aprendizaje durante el sueño."
+   },
+   {
+    "id": "trappe2026phasor_m3",
+    "eje_b": "sueño",
+    "a": "wake_only",
+    "b": "rem_maze_scramble",
+    "mecanismo": [
+     "D0: no → sí",
+     "fidelidad: coherente → fase permutada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Laberintos procedurales, región no vista (x>=4)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito, región no vista",
+    "valor_a": "54.1%",
+    "valor_b": "8.8%",
+    "direccion": "a mejor que b",
+    "ubicacion": "§5.3.6; Figura 12 (pie)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambian a la vez la presencia de sueño y su coherencia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El falsificador 'destroys holographic phase coherence while preserving amplitude and update budget': la estructura de fase de los pesos, no el hecho del replay, permite una simulación útil (§5.3.6).",
+    "nota": "Falta la fila REM normal en región no vista (el texto no da su cifra), por eso la comparación es contra wake-only. Soñar con coherencia destruida daña por debajo de no soñar."
+   },
+   {
+    "id": "trappe2026phasor_m4",
+    "eje_b": "sueño",
+    "a": "rem_maze",
+    "b": "dynaq",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Laberintos procedurales, región vista",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito, región vista",
+    "valor_a": "88.5%",
+    "valor_b": "99.98%",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.6; Figura 12 (pie)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (tabular con buffer frente a pesos fásicos)",
+     "representación del modelo distinta"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Dyna-Q stores exact (s,a,s',r) tuples, while Phasor Agents reconstruct transitions from superposed weights' (§5.3.6).",
+    "nota": "Región no vista: Dyna-Q 91.6% (REM sin cifra en texto). Contraste de fidelidad del modelo, no una ablación."
+   },
+   {
+    "id": "trappe2026phasor_m5",
+    "eje_b": "sueño",
+    "a": "wake_only",
+    "b": "wake_nrem",
+    "mecanismo": [
+     "D0[NREM]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Cue→target de bloqueo de fase con presupuesto de pesos ||W||_F <= 2.0",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación media (objetivo de bloqueo de fase) bajo presupuesto",
+    "valor_a": "0.55",
+    "valor_b": "0.92",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.6 (s3-07), 2º párrafo de resultados; Figura 11",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "wake-only barre η_wake y wake+NREM fija η_wake = 0.01: los hiperparámetros de vigilia difieren por diseño",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'two-phase learning expands the achievable regime of solutions that are both performant and stable'; la vigilia agresiva rompe el presupuesto de estabilidad (§5.3.6).",
+    "nota": "+67%. Corresponde a 'the best' por régimen según el pie de la Figura 11; el texto dice 'mean score'."
+   },
+   {
+    "id": "trappe2026phasor_m6",
+    "eje_b": "sueño",
+    "a": "nrem_scramble",
+    "b": "nrem_coherente",
+    "mecanismo": [
+     "fidelidad: fase permutada → coherente"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Asociación cue→target, retención",
+    "resultado_tipo": "olvido",
+    "metrica": "mejora de retención tras NREM (n=30)",
+    "valor_a": "+6.9%",
+    "valor_b": "+12.7%",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.3 (s3-02); Figura 9",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'oscillation-timed gating is not merely about deferring updates—the updates must occur when phase relationships are coherent' (§5.3.3).",
+    "nota": "p=0.016, n=30. Misma duración offline, mismo tiempo de gate y presupuesto de actualización. El paper no dice respecto de qué línea base se mide la mejora (se asume wake-only); no se usa para D0."
+   },
+   {
+    "id": "trappe2026phasor_m7",
+    "eje_b": "sueño",
+    "a": "nrem_sin_guardas",
+    "b": "nrem_con_guardas",
+    "mecanismo": [
+     "sin_dimension: guardas de estabilidad durante el sueño (retroalimentación de κ, patadas de fase, jitter)"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Sueño con acoplamiento fuerte; colapso a sincronía global (R >= 0.95)",
+    "resultado_tipo": "otro",
+    "metrica": "tasa de colapso (menos es mejor)",
+    "valor_a": "92.8% de las corridas colapsan",
+    "valor_b": "4.4%",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.4 (s3-03); Figura 10B y texto",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tres guardas a la vez",
+     "la modulación de amplitud sola (α-mod) también colapsa; ver Figura 10"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'sleep-based consolidation requires phase-based stability control; amplitude modulation alone is insufficient' (§5.3.4).",
+    "nota": "Candidata a dimensión nueva: control de estabilidad del propio sueño. R final: 1.00 frente a 0.76 (Figura 10A, valores impresos)."
+   },
+   {
+    "id": "trappe2026phasor_m8",
+    "eje_b": "sueño",
+    "a": "wake_only",
+    "b": "rem_only",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Aprendizaje por inversión (reversal), red 4-4-1 con sesgo, 10 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "ensayos hasta recuperar el mapeo (menos es mejor)",
+    "valor_a": "313.4",
+    "valor_b": "288.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.7 (s3-05), 'The key finding'; Figura 13",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "REM-only es el único sueño con muestreo 'old-bias' 90%"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM 'preferentially reactivates old patterns, supporting the recovery of prior associations' (§5.3.7).",
+    "nota": "25 ensayos más rápido (8%). Existe un control de cómputo igualado (NREM+REM sin replay) sin cifra en el texto. El propio paper marca el resultado como 'existence proof' (§5.3.7)."
+   },
+   {
+    "id": "trappe2026phasor_m9",
+    "eje_b": "sueño",
+    "a": "nrem_rem",
+    "b": "rem_only",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Aprendizaje por inversión, 10 semillas",
+    "resultado_tipo": "eficiencia",
+    "metrica": "ensayos más rápido que wake-only (más es mejor)",
+    "valor_a": "5 ensayos (2%)",
+    "valor_b": "25 ensayos (8%)",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.7; Figura 13",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia además la proporción de REM en el sueño (70% frente a 100%)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'NREM consolidates whatever was tagged during the preceding wake phase—including the interference from the reversal mapping—which can work against flexible relearning' (§5.3.7).",
+    "nota": "Resultado negativo declarado ('Surprisingly'). El paper pide 'a sharper falsifier'."
+   },
+   {
+    "id": "trappe2026phasor_m10",
+    "eje_b": "sueño",
+    "a": "wake_only_latente",
+    "b": "rem_only_latente",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Aprendizaje latente tipo Tolman, cuadrícula; éxito en t=0 al aparecer la recompensa",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito en t=0",
+    "valor_a": "6.5% ± 3.4",
+    "valor_b": "39.4% ± 11.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.8 (s3-06), 1er párrafo de resultados; Figura 14",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'exploration built a usable world model' que se aprovecha de inmediato (§5.3.8).",
+    "nota": "Ambas variantes usan exploración intrínseca. Control 'random-replay' (cómputo igualado) existe, sin cifra en el texto. Contexto: 80 episodios de exploración sin recompensa extrínseca."
+   },
+   {
+    "id": "trappe2026phasor_m11",
+    "eje_b": "sueño",
+    "a": "nrem_rem_latente",
+    "b": "rem_only_latente",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Aprendizaje latente tipo Tolman, t=0",
+    "resultado_tipo": "generalizacion",
+    "metrica": "tasa de éxito en t=0",
+    "valor_a": "32.3% ± 13.5",
+    "valor_b": "39.4% ± 11.3",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3.8; Figura 14",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el ciclo NREM→REM→NREM añade dos fases NREM y reparte el tiempo de REM",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'NREM phase noise can degrade the model before REM can use it' (§5.3.8); explicación declarada, sin prueba directa.",
+    "nota": "~7 puntos porcentuales; las desviaciones se solapan, así que el paper la presenta como tendencia."
+   }
+  ]
+ },
+ "notas_generales": "Paper mecanístico de pequeña escala con todos los resultados en texto y pies de figura; ningún valor se leyó de gráficos. Decisión de nivel: frontera, porque NREM consume trazas guardadas (sin generación) y REM despliega rollouts pero solo actualiza valores y no es claro desde qué parte. No hay contraste de bits: el locus es continuo en ambas fases (comparaciones: []). El paper no muestra una fila REM en la región no vista (§5.3.6), ni cifras de los controles idle/gate-off/random-replay/compute-matched. La Figura 13 asigna etiquetas a NREM-only de forma ambigua en el texto extraído (se omite). Dyna-Q aparece como límite superior, no como ablación. El resumen del abstract usa +45.5 puntos en la región vista (§5.3.6), el 'quick reading guide' no dice región."
+}
