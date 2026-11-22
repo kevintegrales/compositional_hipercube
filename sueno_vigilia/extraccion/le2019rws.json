@@ -1,0 +1,730 @@
+{
+ "paper_id": "le2019rws",
+ "titulo": "Revisiting Reweighted Wake-Sleep for Models with Stochastic Control Flow",
+ "enlace": "https://arxiv.org/abs/1805.10469",
+ "version_leida": "arXiv v2 (16 Sep 2019)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "le2019rws_ws",
+   "descripcion": "WS: theta con wake (K particulas) y phi con sleep (fantasias z,x ~ p_theta, Ec. 5); discreto, ramifica sobre z",
+   "locus": "azar",
+   "bits": "??1110",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "categórica de C=20 clases (GMM) o producciones de una gramática (PCFG): log2 C <= 16, pero el número de categorías es del modelo, no un control de capacidad que el paper ajuste (Sec. 4.1, 4.3); se deja ? por la regla de la v2 para latentes sin control de capacidad explícito",
+    "2": "z se usa como rama de control de flujo (p. ej. escoge mu_z) y, solo en el PCFG, entra al inferidor como embedding de la muestra previa (Sec. 4.1); no hay una entrega homogénea entre tareas, no se decide",
+    "3": "q se entrena con -log q(z|x) ponderado (Ec. 5-7), es decir KL entre categóricas (CE) -> 1",
+    "4": "se muestrean K partículas z_k ~ q(z|x) y se conservan todas con su peso (Ec. 7) -> 1",
+    "5": "el valor muestreado es el que se propaga y sobre el que se ramifica el flujo de control (Sec. 1, Fig. 2: se explora una rama a la vez, en los vértices del símplex) -> 1",
+    "6": "no hay igualdad exacta sobre z en el algoritmo: los pesos w=p/q son razones de probabilidad; el PCFG tiene verosimilitud exacta 1/0 pero el paper la sustituye por una relajación exp(-L^2) con distancia de Levenshtein (Sec. 4.1) -> 0"
+   }
+  },
+  {
+   "id": "le2019rws_ww",
+   "descripcion": "WW: theta con wake y phi con wake (IS autonormalizado con K particulas, Ec. 6-7); sin fantasias",
+   "locus": "azar",
+   "bits": "??1110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "categórica de C=20 clases (GMM) o producciones de una gramática (PCFG): log2 C <= 16, pero el número de categorías es del modelo, no un control de capacidad que el paper ajuste (Sec. 4.1, 4.3); se deja ? por la regla de la v2 para latentes sin control de capacidad explícito",
+    "2": "z se usa como rama de control de flujo (p. ej. escoge mu_z) y, solo en el PCFG, entra al inferidor como embedding de la muestra previa (Sec. 4.1); no hay una entrega homogénea entre tareas, no se decide",
+    "3": "q se entrena con -log q(z|x) ponderado (Ec. 5-7), es decir KL entre categóricas (CE) -> 1",
+    "4": "se muestrean K partículas z_k ~ q(z|x) y se conservan todas con su peso (Ec. 7) -> 1",
+    "5": "el valor muestreado es el que se propaga y sobre el que se ramifica el flujo de control (Sec. 1, Fig. 2: se explora una rama a la vez, en los vértices del símplex) -> 1",
+    "6": "no hay igualdad exacta sobre z en el algoritmo: los pesos w=p/q son razones de probabilidad; el PCFG tiene verosimilitud exacta 1/0 pero el paper la sustituye por una relajación exp(-L^2) con distancia de Levenshtein (Sec. 4.1) -> 0"
+   }
+  },
+  {
+   "id": "le2019rws_dww",
+   "descripcion": "delta-WW: WW con propuesta (1-delta) q + delta Uniform, delta = 0.2 (Sec. 4.3)",
+   "locus": "azar",
+   "bits": "??1110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "categórica de C=20 clases (GMM) o producciones de una gramática (PCFG): log2 C <= 16, pero el número de categorías es del modelo, no un control de capacidad que el paper ajuste (Sec. 4.1, 4.3); se deja ? por la regla de la v2 para latentes sin control de capacidad explícito",
+    "2": "z se usa como rama de control de flujo (p. ej. escoge mu_z) y, solo en el PCFG, entra al inferidor como embedding de la muestra previa (Sec. 4.1); no hay una entrega homogénea entre tareas, no se decide",
+    "3": "q se entrena con -log q(z|x) ponderado (Ec. 5-7), es decir KL entre categóricas (CE) -> 1",
+    "4": "se muestrean K partículas z_k ~ q(z|x) y se conservan todas con su peso (Ec. 7) -> 1",
+    "5": "el valor muestreado es el que se propaga y sobre el que se ramifica el flujo de control (Sec. 1, Fig. 2: se explora una rama a la vez, en los vértices del símplex) -> 1",
+    "6": "no hay igualdad exacta sobre z en el algoritmo: los pesos w=p/q son razones de probabilidad; el PCFG tiene verosimilitud exacta 1/0 pero el paper la sustituye por una relajación exp(-L^2) con distancia de Levenshtein (Sec. 4.1) -> 0"
+   }
+  },
+  {
+   "id": "le2019rws_vimco",
+   "descripcion": "IWAE con REINFORCE + VIMCO (Ec. 2-3); discreto, sin fase de sueno",
+   "locus": "azar",
+   "bits": "???110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "categórica de C=20 clases (GMM) o producciones de una gramática (PCFG): log2 C <= 16, pero el número de categorías es del modelo, no un control de capacidad que el paper ajuste (Sec. 4.1, 4.3); se deja ? por la regla de la v2 para latentes sin control de capacidad explícito",
+    "2": "z se usa como rama de control de flujo (p. ej. escoge mu_z) y, solo en el PCFG, entra al inferidor como embedding de la muestra previa (Sec. 4.1); no hay una entrega homogénea entre tareas, no se decide",
+    "3": "phi se entrena con el estimador de score-function de la ELBO IWAE (Ec. 2-3), no con una CE explicita contra un objetivo; no se decide si cuenta como CE sobre clases",
+    "4": "se muestrean K partículas z_k ~ q(z|x) y se conservan todas con su peso (Ec. 7) -> 1",
+    "5": "el valor muestreado es el que se propaga y sobre el que se ramifica el flujo de control (Sec. 1, Fig. 2: se explora una rama a la vez, en los vértices del símplex) -> 1",
+    "6": "no hay igualdad exacta sobre z en el algoritmo: los pesos w=p/q son razones de probabilidad; el PCFG tiene verosimilitud exacta 1/0 pero el paper la sustituye por una relajación exp(-L^2) con distancia de Levenshtein (Sec. 4.1) -> 0"
+   }
+  },
+  {
+   "id": "le2019rws_concrete",
+   "descripcion": "IWAE con relajacion Concrete / Gumbel-softmax (Sec. 2.2, 4.3); el flujo recibe puntos del simplex, no vertices",
+   "locus": "azar",
+   "bits": "?1??00",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "categórica de C=20 clases (GMM) o producciones de una gramática (PCFG): log2 C <= 16, pero el número de categorías es del modelo, no un control de capacidad que el paper ajuste (Sec. 4.1, 4.3); se deja ? por la regla de la v2 para latentes sin control de capacidad explícito",
+    "2": "la muestra relajada [a,1-a] entra al modelo como vector sobre los indicadores (Sec. 2.2) -> 1 (one-hot blando)",
+    "3": "se optimiza la ELBO reparametrizada, no una CE explicita sobre clases; no se decide",
+    "4": "se usa una muestra relajada por particula; no se ve si 'se conservan alternativas' en el sentido de la rubrica; no se decide",
+    "5": "el valor propagado esta en la superficie del simplex, no en un vertice (Sec. 2.2) -> 0; cota: el paper dice que para ramificar habria que evaluar todas las ramas (Sec. 1)",
+    "6": "sin igualdad exacta -> 0"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "le2019rws_c1",
+   "eje": "estimador",
+   "a": "le2019rws_ws",
+   "b": "le2019rws_ww",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "PCFG astronomers, K in {2,5,10,20}, B=2",
+   "dominio": "gramaticas / parsing no supervisado",
+   "metrica": "E_p(x)[KL(p(z|x)||q(z|x))] (sleep-phi loss) y KL entre producciones verdaderas y del modelo; menos es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, Figura 3 (arriba y abajo)",
+   "solo_figura": true,
+   "confusores": [
+    "cambia la fuente de datos con que se entrena q: fantasias (sleep) frente a x real con IS (wake)",
+    "corridas capadas a 100 h: quedan en promedio 6 de 10 (WW) y 6 (WS) (Sec. 4.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' por falta de eje adecuado (como en Bornschein): mismos bits, cambia el origen de los datos de q; el texto dice que WS mejora con K y WW 'significantly worse'"
+  },
+  {
+   "id": "le2019rws_c2",
+   "eje": "estimador",
+   "a": "le2019rws_ws",
+   "b": "le2019rws_ww",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "GMM C=20, K in {2,5,10,20}, theta inicial con probabilidades decrecientes exponencialmente",
+   "dominio": "mezcla gaussiana",
+   "metrica": "||p_theta(z)-p_true(z)|| y ||q(z|x)-p_true(z|x)|| promedio; menos es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.3, Figura 6 (pie: 'WS performs the worst')",
+   "solo_figura": true,
+   "confusores": [
+    "inicializacion de theta lejos de theta*: sesgo de la distribucion de datos alto (Sec. 4.3)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Con otra inicializacion el resultado se invierte (c3)"
+  },
+  {
+   "id": "le2019rws_c3",
+   "eje": "estimador",
+   "a": "le2019rws_ws",
+   "b": "le2019rws_ww",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "GMM C=20, theta inicial con probabilidades iguales (p_theta(x) cerca de p_theta*)",
+   "dominio": "mezcla gaussiana",
+   "metrica": "||p_theta(z)-p_true(z)|| y ||q(z|x)-p_true(z|x)||; menos es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Apendice C.2, Figura 12 (pie) y texto de C.2",
+   "solo_figura": true,
+   "confusores": [
+    "inicializacion de theta distinta de c2 (es la manipulacion misma)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Apendice C.2, Figura 12: 'WS outperforms other methods including WW'"
+  },
+  {
+   "id": "le2019rws_c4",
+   "eje": "estimador",
+   "a": "le2019rws_ww",
+   "b": "le2019rws_dww",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "GMM C=20, K in {2,5,10,20}",
+   "dominio": "mezcla gaussiana",
+   "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true||; menos es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.3 (parrafo de delta-WW), Figura 6",
+   "solo_figura": true,
+   "confusores": [
+    "solo cambia la propuesta del IS wake-phi (delta = 0.2)"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto dice que delta-WW supera a todos en K bajo y rinde 'similarly as WW' en K alto; WW sufre branch-pruning con pocas particulas (Figura 7)"
+  },
+  {
+   "id": "le2019rws_c5",
+   "eje": "piezas",
+   "a": "le2019rws_ww",
+   "b": "le2019rws_concrete",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "GMM C=20, K in {2,5,10,20}",
+   "dominio": "mezcla gaussiana",
+   "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true||; menos es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.3 (parrafo 'We train using...', 'performed considerably worse'), Figura 6 y pie de Figura 7 ('Concrete distribution fails')",
+   "solo_figura": true,
+   "confusores": [
+    "cambia tambien el estimador del gradiente (reparametrizacion frente a wake-phi) y el objetivo de phi",
+    "anneal de temperatura de 3 a 0.5 elegido por busqueda"
+   ],
+   "certeza": "sugerido",
+   "nota": "Contraste discreto (vertices) frente a relajado (simplex); b2, b3 y b4 inciertos en la relajacion, por eso solo es 'posible arista' del bit 5"
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "generativo aprendido p_theta(z,x) (PCFG, GMM) muestreado ancestralmente: (z,x) ~ p_theta (Sec. 3.1, Ec. 5); solo en WS",
+   "aprendiz": [
+    "inferidor q_phi(z|x) (red recurrente en PCFG, MLP 1-16-C en GMM)"
+   ],
+   "vigilia": "theta se actualiza con x real y z_k ~ q reponderadas (wake-theta, Sec. 3.1); la actualizacion wake de q (Ec. 6-7) tambien es vigilia (x real, z ~ q); K es parametro de la vigilia",
+   "ciclo": "por iteracion: wake-theta siempre; phi por sleep (WS), por wake (WW) o ambos; computo igualado: wake-phi con lote B corresponde a sleep-phi con KB muestras (Sec. 4); sin alternancia por epocas"
+  },
+  "variantes": [
+   {
+    "id": "le2019rws_ws",
+    "descripcion": "WS: theta wake + phi sleep, K in {2,5,10,20}",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: (z,x) ~ p_theta(z,x) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K*B fantasias por actualizacion de phi (K in {2,5,10,20}; B=2 en PCFG)",
+       "frecuencia": "cada actualizacion de phi (iteracion de entrenamiento)"
+      },
+      "dudas": {
+       "D8": "Sec. 4: 'a wake-phase phi update with batch size B implies a sleep phase phi update with KB samples'; PCFG B=2, GMM batch de 100 datos (Sec. 4.1, 4.3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "le2019rws_ws_k2",
+    "descripcion": "WS con K=2",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: (z,x) ~ p_theta(z,x) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K*B = 2B fantasias por actualizacion de phi",
+       "frecuencia": "cada actualizacion de phi (iteracion de entrenamiento)"
+      },
+      "dudas": {
+       "D8": "Sec. 4: 'a wake-phase phi update with batch size B implies a sleep phase phi update with KB samples'; PCFG B=2, GMM batch de 100 datos (Sec. 4.1, 4.3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "le2019rws_ws_k20",
+    "descripcion": "WS con K=20",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: (z,x) ~ p_theta(z,x) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K*B = 20B fantasias por actualizacion de phi",
+       "frecuencia": "cada actualizacion de phi (iteracion de entrenamiento)"
+      },
+      "dudas": {
+       "D8": "Sec. 4: 'a wake-phase phi update with batch size B implies a sleep phase phi update with KB samples'; PCFG B=2, GMM batch de 100 datos (Sec. 4.1, 4.3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "le2019rws_ww",
+    "descripcion": "WW: theta wake + phi wake (IS con K particulas); sin fantasias",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "le2019rws_dww",
+    "descripcion": "delta-WW (WW con propuesta defensiva, delta=0.2); sin fantasias",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "le2019rws_vimco",
+    "descripcion": "IWAE + REINFORCE/VIMCO; sin fantasias",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "le2019rws_concrete",
+    "descripcion": "IWAE + Concrete; sin fantasias",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "le2019rws_m1",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws",
+    "b": "le2019rws_ww",
+    "mecanismo": [
+     "D0: sí → no",
+     "vigilia: q pasa de actualizarse con fantasias (sleep-phi, Ec. 5) a x real con IS autonormalizado (wake-phi, Ec. 6-7)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "PCFG astronomers, K in {2,5,10,20}, B=2 (calidad del inferidor)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "E_p(x)[KL(p(z|x)||q(z|x))] estimado con la sleep-phi loss; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, Figura 3 (fila inferior)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el sueno se apaga y a la vez la vigilia gana la actualizacion wake de q (Regla: wake-phi es vigilia)",
+     "corridas capadas a 100 h; 6 de 10 corridas retenidas en promedio para WS y WW",
+     "comparacion en curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'IS proposals will rarely produce a parse tree z for which s(z) matches x, leading to extremely biased estimates of the wake-phi update' (Sec. 4.1)",
+    "nota": "Computo igualado en muestras (KB fantasias frente a B datos con K particulas, Sec. 4). Aqui WS (con sueno) gana."
+   },
+   {
+    "id": "le2019rws_m2",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws",
+    "b": "le2019rws_ww",
+    "mecanismo": [
+     "D0: sí → no",
+     "vigilia: q pasa de actualizarse con fantasias (sleep-phi, Ec. 5) a x real con IS autonormalizado (wake-phi, Ec. 6-7)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "PCFG astronomers, K in {2,5,10,20}, B=2 (calidad del generativo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "KL promedio entre producciones verdaderas y del modelo; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, Figura 3 (fila superior)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el sueno se apaga y a la vez la vigilia gana la actualizacion wake de q",
+     "theta se actualiza igual en ambos; la diferencia llega solo por la calidad de q",
+     "corridas capadas a 100 h",
+     "comparacion en curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'WS's inference network learns the fastest' y por eso aprende mejor el generativo (pie de Figura 3)",
+    "nota": "Pie de Figura 3: WW 'do not yield significantly better model learning as K is increased'."
+   },
+   {
+    "id": "le2019rws_m3",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws",
+    "b": "le2019rws_ww",
+    "mecanismo": [
+     "D0: sí → no",
+     "vigilia: q pasa de actualizarse con fantasias (sleep-phi, Ec. 5) a x real con IS autonormalizado (wake-phi, Ec. 6-7)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": ""
+    },
+    "tarea": "GMM C=20, theta inicial decreciente exponencial (datos lejos del modelo), K in {2,5,10,20}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true|| promedio; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 4.3, Figura 6 (pie)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el sueno se apaga y a la vez la vigilia gana la actualizacion wake de q",
+     "fidelidad del generativo baja por la inicializacion (p_theta(x) lejos de p_theta*)",
+     "comparacion en curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'the sleep-phase phi update is highly biased [sesgo de la distribucion de datos] which is supported by WS being worse than WW' (Sec. 4.3)",
+    "nota": "Contraste con m4: misma comparacion con generativo de mayor fidelidad inicial invierte la direccion. Es el unico hallazgo del paper que ata el efecto del sueno a la calidad del generativo (mediador fidelidad), pero la fidelidad no se mide, solo se manipula la inicializacion."
+   },
+   {
+    "id": "le2019rws_m4",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws",
+    "b": "le2019rws_ww",
+    "mecanismo": [
+     "D0: sí → no",
+     "vigilia: q pasa de actualizarse con fantasias (sleep-phi, Ec. 5) a x real con IS autonormalizado (wake-phi, Ec. 6-7)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": ""
+    },
+    "tarea": "GMM C=20, theta inicial con probabilidades iguales (p_theta(x) cerca de p_theta*), K in {2,5,10,20}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true|| promedio; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Apendice C.2, Figura 12 (pie) y texto de C.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el sueno se apaga y a la vez la vigilia gana la actualizacion wake de q",
+     "fidelidad inicial del generativo alta",
+     "comparacion en curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'With smaller data bias, we expect WS to perform better. This is empirically verified' (Apendice C.2)",
+    "nota": "Fidelidad: de 'lejos' (m3) a 'cerca' (m4) por inicializacion de theta; no se registra como fila aparte."
+   },
+   {
+    "id": "le2019rws_m5",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws_k20",
+    "b": "le2019rws_ws_k2",
+    "mecanismo": [
+     "D8.dosis: 2B → 20B fantasias (y K de vigilia 2 → 20)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "PCFG astronomers, WS, K=2 frente a K=20",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "calidad del generativo y del inferidor (Figura 3); menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1 (parrafo de resultados) y Figura 3",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K cambia tambien las particulas de las actualizaciones wake de theta (vigilia)",
+     "curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'WS improves as K increases' (Sec. 4.1); el estimador sleep reduce varianza a tasa Monte Carlo con mas muestras (Sec. 3.2)",
+    "nota": "Serie de dosis, no arista."
+   },
+   {
+    "id": "le2019rws_m6",
+    "eje_b": "sueño",
+    "a": "le2019rws_ws_k20",
+    "b": "le2019rws_ws_k2",
+    "mecanismo": [
+     "D8.dosis: 2B → 20B fantasias (y K de vigilia 2 → 20)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": ""
+    },
+    "tarea": "GMM C=20, WS, K=2 frente a K=20",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true||; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.3 (parrafo sobre Figura 6) y Figura 6 (pie)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K cambia tambien las particulas de las actualizaciones wake de theta (vigilia)",
+     "curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'using more samples to estimate the gradient of the sleep phi objective (5) for WS reduces variance at a standard Monte Carlo rate' (Sec. 4.3)",
+    "nota": "Serie de dosis, no arista."
+   },
+   {
+    "id": "le2019rws_m7",
+    "eje_b": "vigilia",
+    "a": "le2019rws_ww",
+    "b": "le2019rws_dww",
+    "mecanismo": [
+     "vigilia: propuesta del IS de wake-phi q → (1-δ)q + δ Uniform, δ=0.2"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": ""
+    },
+    "tarea": "GMM C=20, K in {2,5,10,20}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true||; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 4.3 (parrafo de delta-WW) y Figura 6",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "comparacion en curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "branch-pruning: WW con pocas particulas concentra masa en q; la propuesta defensiva lo evita (Sec. 4.3)",
+    "nota": "Mejor en K bajo; 'performs similarly as WW' en K alto (Sec. 4.3). Solo vigilia: no entra al mapa."
+   },
+   {
+    "id": "le2019rws_m8",
+    "eje_b": "sistema",
+    "a": "le2019rws_ws",
+    "b": "le2019rws_vimco",
+    "mecanismo": [
+     "D0: sí → no",
+     "sistema: estimador de phi distinto (sleep-phi frente a REINFORCE+VIMCO de la ELBO IWAE)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "PCFG astronomers, K in {2,5,10,20}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "KL del generativo y del inferidor (Figura 3); menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, Figura 3",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: objetivo, estimador y varianza",
+     "corridas capadas a 100 h; retenidas en promedio 6 (WS) y 5.75 (VIMCO)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "los gradientes de phi en RWS evitan el termino de alta varianza de REINFORCE y apuntan directo a KL(p||q) (Sec. 3.2; Apendice C.2)",
+    "nota": "No entra al mapa."
+   },
+   {
+    "id": "le2019rws_m9",
+    "eje_b": "sistema",
+    "a": "le2019rws_ww",
+    "b": "le2019rws_vimco",
+    "mecanismo": [
+     "sin sueno en ambos",
+     "sistema: estimador de phi distinto (wake-phi frente a REINFORCE+VIMCO)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "AIR, MNIST 50x50 con 0-2 digitos, K in {5,10,20,40,80}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log p_theta(x) en test y KL(q||p_theta); log mayor y KL menor es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.2, Figura 5",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: objetivo, estimador y varianza",
+     "curvas, sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'increasing number of particles improves VIMCO only up to a point, whereas WW improves monotonically' (Sec. 4.2)",
+    "nota": "Ningun lado suena (D0 = no en ambos): evidencia de vigilia/sistema, no de sueno."
+   },
+   {
+    "id": "le2019rws_m10",
+    "eje_b": "sistema",
+    "a": "le2019rws_ww",
+    "b": "le2019rws_concrete",
+    "mecanismo": [
+     "sin sueno en ambos",
+     "sistema: relajacion continua reparametrizada frente a wake-phi discreto"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": ""
+    },
+    "tarea": "GMM C=20, K in {2,5,10,20}",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "||p_theta(z)-p_true(z)|| y ||q-p_true||; menos es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.3 y Figura 6; pie de Figura 7",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: objetivo y estimador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ramificar sobre una relajacion exige evaluar todas las ramas y los samples caen en la superficie del simplex (Sec. 1, Fig. 2)",
+    "nota": "Ningun lado suena: evidencia de sistema."
+   }
+  ]
+ },
+ "notas_generales": "Sin extraccion general previa ni calibracion: Tarea A y B extraidas de cero. Locus 'azar' (eleccion discreta que ramifica el flujo). Bits 1 y 2 con ? en todas las condiciones; bits 3-4 con ? en VIMCO y Concrete (ver dudas). Regla de la rubrica: la actualizacion wake de q es vigilia, asi que WW no tiene sueno (D0 = no) y WS-frente-a-WW es ablacion_multiple (m1-m4); solo esas y la serie de dosis (m5-m6) tienen eje sueno. El corpus_sv.csv decia 'WS vs WW' como contraste D0/D1: se confirma la existencia pero la lectura es D0 con confusor de vigilia. Todas las comparaciones numericas del paper estan solo en figuras (Figuras 3, 5, 6, 12, sin cifras impresas) y por eso solo_figura = true; no se leyeron valores de graficos. Hallazgo clave: el signo del efecto del sueno depende de la inicializacion del generativo (m3 frente a m4; sesgo de la distribucion de datos, Sec. 3.3 y 4.3), un mediador de fidelidad que el paper no mide. AIR (Sec. 4.2) y SBN (Apendice D) no tienen sueno."
+}

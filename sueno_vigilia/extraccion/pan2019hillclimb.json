@@ -1,0 +1,692 @@
+{
+ "paper_id": "pan2019hillclimb",
+ "titulo": "Hill Climbing on Value Estimates for Search-control in Dyna",
+ "enlace": "https://arxiv.org/abs/1906.07791",
+ "version_leida": "v3 (4 Jul 2019)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "pan2019hillclimb_hcdyna",
+   "descripcion": "HC-Dyna sobre estados continuos, valores Q con MSE/TD y modelo de diferencias regresado",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico",
+    "2": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico",
+    "3": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico",
+    "4": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico",
+    "5": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico",
+    "6": "na: el locus (estado continuo del entorno) no se discretiza; no hay código ni predictor categórico"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo del entorno (verdadero o aprendido en línea) que simula transiciones desde estados de la cola de búsqueda-control, más el ER de transiciones reales",
+   "aprendiz": [
+    "Red de valores Q (DQN) o crítico y actor (DDPG)"
+   ],
+   "vigilia": "Interacción con el entorno: actualización con el ER, aprendizaje del modelo y relleno de la cola SC",
+   "ciclo": "Cada paso real: se actualiza Q y el modelo, se hace ascenso (k = 100 pasos) desde un estado del ER para llenar la cola SC, y se hacen n minibatches mixtos (ρ de SC, 1−ρ de ER) (Alg. 1, Alg. 3)"
+  },
+  "variantes": [
+   {
+    "id": "pan2019hillclimb_dqn",
+    "descripcion": "DQN con ER y red objetivo, sin modelo ni planificación (Nota 1, Sec. 1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna",
+    "descripcion": "HC-Dyna (Alg. 1): estados de búsqueda-control por ascenso de gradiente natural proyectado con ruido sobre V=max_a Q desde un estado del ER; ρ=0.5 mezcla con ER; modelo verdadero o aprendido",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo verdadero y modelo aprendido en línea (Sec. 6.1)",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de búsqueda-control",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5 del minibatch (16 de 32) desde la cola SC; n pasos de planificación por paso real (n = 1, 10, 30 en Fig. 4; 5 en Fig. 6; 10 en Tabular)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna_rho0",
+    "descripcion": "HC-Dyna con ρ=0 (solo ER) (Sec. 5, Fig. 3)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna_rho1",
+    "descripcion": "HC-Dyna con ρ=1.0 (solo cola SC) (Sec. 5, Fig. 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de búsqueda-control",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 1.0 (todo el minibatch desde SC)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_onpolicy",
+    "descripcion": "OnPolicy-Dyna: estados muestreados del ER, siguiente estado y recompensa con acción on-policy (Sec. 6.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados del ER con acción on-policy",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "n pasos de planificación; ρ no declarado para este baseline",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna_true",
+    "descripcion": "HC-Dyna con modelo verdadero (líneas continuas, Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo verdadero",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de búsqueda-control",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5 del minibatch (16 de 32) desde la cola SC; n pasos de planificación por paso real (n = 1, 10, 30 en Fig. 4; 5 en Fig. 6; 10 en Tabular)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna_learned",
+    "descripcion": "HC-Dyna con modelo aprendido en línea (líneas punteadas, Fig. 4; red 2×64 ReLU que predice s'−s, A.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido en línea",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de búsqueda-control",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5 del minibatch (16 de 32) desde la cola SC; n pasos de planificación por paso real (n = 1, 10, 30 en Fig. 4; 5 en Fig. 6; 10 en Tabular)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_gibbs",
+    "descripcion": "Gibbs: estados muestreados ∝ exp(V̂θ) en TabularGridWorld (Sec. 6.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados muestreados de la distribución de Gibbs",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5; 10 pasos de planificación (A.2)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_uniform",
+    "descripcion": "Uniform-Dyna: estados uniformes sobre todo el espacio de estados (Sec. 6.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados uniformes",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5; 10 pasos de planificación (A.2)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_hcdyna_vstar",
+    "descripcion": "HC-Dyna-Vstar: ascenso sobre V* preaprendido en lugar de V̂ (Sec. 6.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de ascenso sobre V*",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "ρ = 0.5; 10 pasos de planificación (A.2)",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pan2019hillclimb_ddpg",
+    "descripcion": "DDPG con ER, sin planificación (Sec. 6.1, Continuous Control)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "pan2019hillclimb_ddpg_hcdyna",
+    "descripcion": "DDPG-HC-Dyna: HC con ∇s Q(s,a*) sobre el crítico de DDPG (Sec. 6.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Transiciones simuladas desde estados de búsqueda-control",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 transición simulada por muestra, con bootstrap de Q'",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "5 pasos de planificación (Fig. 6); ρ = 0.5",
+       "frecuencia": "n actualizaciones de planificación tras cada paso real del entorno"
+      },
+      "dudas": {
+       "D7": "la cola SC solo exige separación mínima entre estados (umbral a); no es un filtro por señal, se codifica ninguna"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "pan2019hillclimb_m1",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_dqn",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld, MountainCar-v0, CartPole-v1, Acrobot-v1 (n = 1, 10, 30 pasos de planificación)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "suma de recompensas por episodio / pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4, Sec. 6.1 (Discrete Action)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "modelo (verdadero o aprendido) añadido"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«HC-Dyna never harms performance over ER and OnPolicy-Dyna, and in some cases significantly improves» y mayor eficiencia muestral por actualizar desde estados de alto valor (Sec. 6.1; Sec. 3)",
+    "nota": "Texto: nunca perjudica, mejora en algunos casos; no hay cifras. No se dice si DQN recibe los mismos pasos de actualización que HC-Dyna con n pasos. Se registra una fila agregada en lugar de una por dominio y n."
+   },
+   {
+    "id": "pan2019hillclimb_m2",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_onpolicy",
+    "mecanismo": [
+     "sin_dimension: criterio de selección de estados de búsqueda-control (ascenso sobre V̂ frente a estados del ER con acción on-policy)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld, MountainCar-v0, CartPole-v1, Acrobot-v1 (n = 1, 10, 30)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "suma de recompensas por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4, Sec. 6.1 (Discrete Action)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "ρ de OnPolicy-Dyna no declarado"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los estados de la cola SC por ascenso, no solo las acciones on-policy, explican la ganancia (Sec. 6.1, párrafo sobre OnPolicy-Dyna)",
+    "nota": "«HC-Dyna is consistently better than OnPolicy-Dyna across all domains/settings» (Sec. 6.1). Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m3",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_hcdyna_rho0",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld continuo y TabularGridWorld, mezcla ρ de 0 a 1",
+    "resultado_tipo": "eficiencia",
+    "metrica": "suma de recompensas por episodio / pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (a)(b), Sec. 5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "n de pasos de planificación de Fig. 3 no declarado para GridWorld continuo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Usar demasiados pocos estados SC no mejora el desempeño (Sec. 5); ρ = 0 es solo ER",
+    "nota": "«using too few search-control samples do not improve performance»; ρ≈0.5 da los mejores resultados (Sec. 5). Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m4",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_hcdyna_rho1",
+    "mecanismo": [
+     "D8: dosis ρ 1.0 → 0.5 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld continuo y TabularGridWorld",
+    "resultado_tipo": "eficiencia",
+    "metrica": "suma de recompensas por episodio / pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (a)(b), Sec. 5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mezclar con ER alivia el sesgo off-policy de la distribución de estados, y mitiga el error del modelo, aunque el efecto aparece también con el modelo verdadero (Sec. 5)",
+    "nota": "Con ρ = 1.0 «later learning suffers» tras acelerar el aprendizaje temprano (Sec. 5). Serie de dosis, no entra al mapa. Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m5",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna_true",
+    "b": "pan2019hillclimb_hcdyna_learned",
+    "mecanismo": [
+     "fidelidad: modelo verdadero → modelo aprendido (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld, MountainCar-v0, CartPole-v1, Acrobot-v1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "suma de recompensas por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4, Sec. 6.1 (Discrete Action)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Ambos métodos basados en modelo rinden peor con el modelo aprendido que con el verdadero (Sec. 6.1)",
+    "nota": "Texto: «both model-based methods perform worse when the model has to be learned». Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m6",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_gibbs",
+    "mecanismo": [
+     "D2: anclado_real → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "TabularGridWorld 20×20, estocástico (0.8 de éxito)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "número de pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7(a), Sec. 6.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "método de muestreo (Gibbs frente a ascenso con estados de transitorio)",
+     "hill climbing por diferencias finitas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los estados del periodo de quemado (transitorio) importan; Gibbs concentra la distribución en estados de muy alto valor (Sec. 6.2, Fig. 7(b))",
+    "nota": "HC-Dyna es el mejor de todas las distribuciones, incluida Gibbs. La codificación D2 de Gibbs como libre es nuestra lectura. Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m7",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_uniform",
+    "mecanismo": [
+     "D2: anclado_real → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "TabularGridWorld 20×20, estocástico",
+    "resultado_tipo": "eficiencia",
+    "metrica": "número de pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7(a), Sec. 6.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "método de muestreo de estados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Beneficio de generar estados subiendo por las estimaciones de valor de bajo a alto (Resumen; Sec. 6.2)",
+    "nota": "HC-Dyna mejor que Uniform-Dyna según el texto de Sec. 6.2 y Fig. 7(a). Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m8",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_hcdyna",
+    "b": "pan2019hillclimb_hcdyna_vstar",
+    "mecanismo": [
+     "sin_dimension: la guía del ascenso es V̂ aprendido frente a V* preaprendido (calidad de la señal de guía)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "sí",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "TabularGridWorld 20×20, estocástico",
+    "resultado_tipo": "eficiencia",
+    "metrica": "número de pasos por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8(a), Sec. 6.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Usar estimaciones en lugar de valores verdaderos es más beneficioso porque el V* concentra demasiado la distribución (Sec. 6.2, Fig. 8(b))",
+    "nota": "«using the estimates, rather than true values, is more beneficial for planning». Solo figura."
+   },
+   {
+    "id": "pan2019hillclimb_m9",
+    "eje_b": "sueño",
+    "a": "pan2019hillclimb_ddpg_hcdyna",
+    "b": "pan2019hillclimb_ddpg",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "GridWorld con acciones continuas A=[−1,1]²",
+    "resultado_tipo": "eficiencia",
+    "metrica": "suma de recompensas por episodio vs pasos de tiempo",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6, Sec. 6.1 (Continuous Control)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "modelo añadido"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mejor búsqueda-control ayuda a algoritmos propensos a mínimos locales como actor-crítico (Sec. 6.1)",
+    "nota": "«significant early learning benefits and also reaches a better solution» con 5 pasos de planificación. Solo figura."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: ninguna comparación de bits; el locus es el estado continuo sin discretizar, todos los bits 0 con na. Tarea B: ningún resultado numérico en el texto, solo curvas en Figuras 3, 4, 6, 7, 8 (sin cifras impresas), así que todas las filas CMO son solo figura. Nivel imaginacion: Dyna entrena valor con transiciones simuladas. Fig. 2 (gradiente natural frente a normal) y Fig. 5 son visualizaciones de la cola SC, sin métrica de desempeño, y no se registran."
+}
