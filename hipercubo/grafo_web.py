@@ -2,6 +2,10 @@
 
 Determinista, sin LLM. Lee hipercubo/contrastes.csv, hipercubo/vertices_cobertura.csv y extraccion/*.json.
 Uso (desde la raíz):  python3 hipercubo/grafo_web.py   y abrir hipercubo/grafo.html en el navegador.
+Con sueño-vigilia (Tarea A de la extensión):
+  python3 hipercubo/grafo_web.py --entradas extraccion sueno_vigilia/extraccion \
+      --hipercubo sueno_vigilia/cruce/hipercubo_union --sv-csv sueno_vigilia/corpus/corpus_sv.csv
+  agrega el filtro de corpus (todos / sueño-vigilia / general) y la fase de cada condición.
 
 Clasificación de cada arista (reglas de rubrica/rubrica.md, «Reglas del cruce»):
   revisada    al menos un contraste limpio (eje piezas, distancia exacta 1, establecido)
@@ -11,6 +15,7 @@ Clasificación de cada arista (reglas de rubrica/rubrica.md, «Reglas del cruce�
   no revisada ningún contraste
 """
 
+import argparse
 import csv
 import glob
 import json
@@ -42,13 +47,29 @@ def resoluciones(bits):
 
 
 def main():
-    papers = {}
-    for ruta in glob.glob(str(RAIZ / "extraccion" / "*.json")):
-        d = json.load(open(ruta, encoding="utf-8"))
-        papers[d["paper_id"]] = {"titulo": d.get("titulo", ""), "enlace": d.get("enlace", "")}
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--entradas", nargs="+", default=["extraccion"])
+    ap.add_argument("--hipercubo", default="hipercubo")
+    ap.add_argument("--sv-csv", default=None)
+    ap.add_argument("--salida", default="hipercubo/grafo.html")
+    args = ap.parse_args()
+    HIP = RAIZ / args.hipercubo
+    sv_ids = set()
+    if args.sv_csv:
+        for r in csv.DictReader(open(RAIZ / args.sv_csv, encoding="utf-8")):
+            if r["sv"] in ("sí", "frontera") and r["incluido"] in ("sí", "figura", "sin_comparacion"):
+                sv_ids.add(r["paper_id"])
+    papers, fase = {}, {}
+    for carpeta in args.entradas:
+        for ruta in sorted(glob.glob(str(RAIZ / carpeta / "*.json"))):
+            d = json.load(open(ruta, encoding="utf-8"))
+            papers[d["paper_id"]] = {"titulo": d.get("titulo", ""), "enlace": d.get("enlace", "")}
+            for c in d.get("condiciones", []):
+                if c.get("fase"):
+                    fase[c["id"]] = c["fase"]
 
     aristas = {}  # "u-v" -> lista de contrastes
-    for x in csv.DictReader(open(RAIZ / "hipercubo" / "contrastes.csv", encoding="utf-8")):
+    for x in csv.DictReader(open(HIP / "contrastes.csv", encoding="utf-8")):
         if x["eje"] != "piezas" or x["dist_min"] not in ("0", "1") or int(x["dist_max"]) < 1:
             continue
         candidatas = set()
@@ -61,19 +82,23 @@ def main():
                                   "resultado", "metrica", "valor_a", "valor_b", "tarea",
                                   "ubicacion", "confusores", "contexto_a", "contexto_b")}
         info["tipo"] = tipo
+        if sv_ids:
+            info["sv"] = x["paper_id"] in sv_ids
+            info["fase_a"] = fase.get(x.get("a", ""), "")
+            info["fase_b"] = fase.get(x.get("b", ""), "")
         info["grupo"] = grupo(x["locus"])
         info["n_candidatas"] = len(candidatas)
         for e in candidatas:
             aristas.setdefault(e, []).append(info)
 
     vertices = {}
-    for f in csv.DictReader(open(RAIZ / "hipercubo" / "vertices_cobertura.csv", encoding="utf-8")):
+    for f in csv.DictReader(open(HIP / "vertices_cobertura.csv", encoding="utf-8")):
         vertices[f["bits"]] = {"evidencia": f["evidencia"], "firmes": int(f["n_condiciones_firmes"]),
                                "ambiguas": int(f["n_condiciones_ambiguas"]),
                                "papers": [x for x in f["papers"].split(";") if x]}
     # evidencia de vértices por grupo de locus (mismas reglas que construir.py, filtrando por locus)
     vlocus = {}
-    for f in csv.DictReader(open(RAIZ / "hipercubo" / "condiciones.csv", encoding="utf-8")):
+    for f in csv.DictReader(open(HIP / "condiciones.csv", encoding="utf-8")):
         g = grupo(f["locus"])
         for v in f["vertices"].split(";"):
             d = vlocus.setdefault(g, {}).setdefault(v, {"firmes": 0, "ambiguas": 0, "papers": set()})
@@ -83,11 +108,27 @@ def main():
         for d in g.values():
             d["evidencia"] = "firme" if d["firmes"] else "ambigua"
             d["papers"] = sorted(d["papers"])
-    datos = {"piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers, "aristas": aristas,
+    vfiltro = None
+    if sv_ids:  # evidencia de vértices por (locus, corpus), mismas reglas que construir.py
+        vfiltro = {}
+        for f in csv.DictReader(open(HIP / "condiciones.csv", encoding="utf-8")):
+            corp = "sv" if f["paper_id"] in sv_ids else "general"
+            for g in ("todos", grupo(f["locus"])):
+                for c in ("todos", corp):
+                    for v in f["vertices"].split(";"):
+                        d = vfiltro.setdefault(f"{g}|{c}", {}).setdefault(
+                            v, {"firmes": 0, "ambiguas": 0, "papers": set()})
+                        d["ambiguas" if f["ambigua"] == "sí" else "firmes"] += 1
+                        d["papers"].add(f["paper_id"])
+        for k in vfiltro.values():
+            for d in k.values():
+                d["evidencia"] = "firme" if d["firmes"] else "ambigua"
+                d["papers"] = sorted(d["papers"])
+    datos = {"vfiltro": vfiltro, "piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers, "aristas": aristas,
              "vertices": vertices, "vlocus": vlocus, "grupos": LOCUS_PRINCIPALES + ["otros"]}
     plantilla = (RAIZ / "hipercubo" / "grafo_plantilla.html").read_text(encoding="utf-8")
     html = plantilla.replace("/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
-    (RAIZ / "hipercubo" / "grafo.html").write_text(html, encoding="utf-8")
+    (RAIZ / args.salida).write_text(html, encoding="utf-8")
     n_rev = sum(any(c["tipo"] == "limpia" for c in v) for v in aristas.values())
     print(f"aristas revisadas: {n_rev} · dudosas: {len(aristas) - n_rev} · "
           f"no revisadas: {192 - len(aristas)}")

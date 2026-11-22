@@ -1,0 +1,994 @@
+{
+ "paper_id": "deperrois2022dreaming",
+ "titulo": "Learning cortical representations through perturbed and adversarial dreaming",
+ "enlace": "https://arxiv.org/abs/2109.04261",
+ "version_leida": "arXiv:2109.04261v3 (18 Feb 2022); eLife 11:e76384 no consultada (la Tabla 1 de ablaciones está en los Suplementos de arXiv)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "deperrois2022dreaming_z",
+   "descripcion": "Latente z de 256 dimensiones continuas (salida de la capa conv. final del encoder Ez), regularizado con KL gaussiano; entra a G y al clasificador lineal",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "KL gaussiano (Ec. 3-4) sin presentarse como control de capacidad",
+    "2": "vector continuo",
+    "3": "L2 en NREM y KL gaussiano: regresión",
+    "4": "gaussiana unimodal",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta; el paper no compara variantes del locus en bits"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador G (feedback) alimentado con latentes z guardados en un hipocampo simulado (NREM: un z; REM: mezcla convexa de z, z_old y ruido N(0,I)) (Sec. 2.1, 4.3.1)",
+   "sueño": "imagen G(z) (NREM, con oclusión aleatoria) o G(z_mix) (REM) de 32x32x3",
+   "aprendiz": [
+    "encoder Ez (NREM: reconstruir z; REM: discriminar interno/externo)",
+    "discriminador Ed (comparte capas con Ez)",
+    "generador G (REM, adversarial)"
+   ],
+   "vigilia": "Ez y G reconstruyen la imagen real (L_img), KL sobre z y discriminador entrenado a ver lo real como externo (L_real); los z se guardan en el hipocampo (Ec. 1)",
+   "ciclo": "cada iteración: Wake, NREM y REM sobre minibatches de 64; 50 epochs (Algorithm 1)"
+  },
+  "variantes": [
+   {
+    "id": "pad",
+    "descripcion": "PAD completo: Wake + NREM (z único con oclusiones) + REM (mezcla convexa de z, z_old y ruido, λ=λ'=0.5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "mezcla",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_rem",
+    "descripcion": "Sin REM: solo Wake + NREM; se añade ruido N(0,0.5 I) a Ez(X) en Wake y la pérdida NREM se escala 0.5 (Sec. 4.4.6)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración; pérdida escalada 0.5",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_nrem",
+    "descripcion": "Sin NREM: Wake + REM",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "mezcla",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "solo_vigilia",
+    "descripcion": "Solo Wake (sin NREM ni REM)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "sin_mezcla",
+    "descripcion": "REM con una sola memoria episódica sin ruido, como en NREM ('w/o memory mix')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)",
+       "D2": "una sola memoria sin ruido (Sec. 2.3, p. 8)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rem_solo_ruido",
+    "descripcion": "REM con solo ruido gaussiano en la entrada de G",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rem_solo_memorias",
+    "descripcion": "REM con solo la combinación convexa de memorias (sin ruido)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)",
+       "D2": "combinación convexa de dos memorias, sin ruido (Supplements 6.3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "nrem_multi",
+    "descripcion": "NREM con dos memorias combinadas más actividad espontánea (como REM)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "mezcla",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "mezcla",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "orden_inverso",
+    "descripcion": "Orden Wake-REM-NREM",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "FID entre actividad generada (NREM, REM) e imágenes reales medido en Figura 3d; no manipulado",
+    "sueños": [
+     {
+      "nombre": "NREM (perturbed dreaming)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes z guardados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D4": "el objetivo de E es el z repetido desde el hipocampo (L_NREM, Ec. 6): causa conocida del sueño G(z) con oclusiones"
+      }
+     },
+     {
+      "nombre": "REM (adversarial dreaming)",
+      "D1": "generada",
+      "D2": "mezcla",
+      "D3": [
+       "percibir",
+       "generar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 minibatch de 64 latentes mezclados por iteración",
+       "frecuencia": "una fase por iteración (minibatch) en el orden Wake-NREM-REM (Algorithm 1, Sec. 4.3)"
+      },
+      "dudas": {
+       "D3": "E actúa como discriminador y G como generador adversario; el paper atribuye la mejora semántica de E (percibir); G se entrena con su propia salida vía el discriminador (generar)",
+       "D4": "el discriminador E_d aprendido evalúa el sueño (L_REM, Ec. 7-8)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "deperrois2022dreaming_m1",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_rem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "58.25 ± 0.70",
+    "valor_b": "46.00 ± 0.43",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "ruido N(0,0.5) añadido a Ez(X) en Wake",
+     "pérdida NREM escalada 0.5"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM adversarial genera inputs virtuales y es esencial para extraer conceptos semánticos (Sec. 2.3, p. 8)",
+    "nota": ""
+   },
+   {
+    "id": "deperrois2022dreaming_m2",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_rem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "78.92 ± 0.40",
+    "valor_b": "42.30 ± 1.51",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "ruido N(0,0.5) añadido a Ez(X) en Wake",
+     "pérdida NREM escalada 0.5"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM adversarial genera inputs virtuales y es esencial para extraer conceptos semánticos (Sec. 2.3, p. 8)",
+    "nota": ""
+   },
+   {
+    "id": "deperrois2022dreaming_m3",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_nrem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "58.25 ± 0.70",
+    "valor_b": "58.00 ± 0.34",
+    "direccion": "a ≈ b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM no mejora la separabilidad de imágenes sin ocluir sino la robustez (Sec. 2.4, p. 8) y estabiliza el rendimiento (Supplements 6.2)",
+    "nota": "CIFAR-10: diferencia 0.25 dentro del SEM; SVHN: diferencia 5.67 con SEM 0.40 y 0.22. Dirección 'a ≈ b' en CIFAR-10 es lectura nuestra de las cifras copiadas."
+   },
+   {
+    "id": "deperrois2022dreaming_m4",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_nrem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "78.92 ± 0.40",
+    "valor_b": "73.25 ± 0.22",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM no mejora la separabilidad de imágenes sin ocluir sino la robustez (Sec. 2.4, p. 8) y estabiliza el rendimiento (Supplements 6.2)",
+    "nota": "CIFAR-10: diferencia 0.25 dentro del SEM; SVHN: diferencia 5.67 con SEM 0.40 y 0.22. Dirección 'a ≈ b' en CIFAR-10 es lectura nuestra de las cifras copiadas."
+   },
+   {
+    "id": "deperrois2022dreaming_m5",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_mezcla",
+    "mecanismo": [
+     "D2[REM]: mezcla → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "58.25 ± 0.70",
+    "valor_b": "53.87 ± 0.85",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "combinar memorias no relacionadas con actividad cortical espontánea acelera el aprendizaje de representaciones (Sec. 2.3, p. 8)",
+    "nota": "Cambian a la vez la mezcla de memorias y el ruido (el paper lo describe como 'single episodic memories without noise'); ambos son valores de D2. SVHN: SEM 5.07 grande."
+   },
+   {
+    "id": "deperrois2022dreaming_m6",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_mezcla",
+    "mecanismo": [
+     "D2[REM]: mezcla → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "78.92 ± 0.40",
+    "valor_b": "60.87 ± 5.07",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "combinar memorias no relacionadas con actividad cortical espontánea acelera el aprendizaje de representaciones (Sec. 2.3, p. 8)",
+    "nota": "Cambian a la vez la mezcla de memorias y el ruido (el paper lo describe como 'single episodic memories without noise'); ambos son valores de D2. SVHN: SEM 5.07 grande."
+   },
+   {
+    "id": "deperrois2022dreaming_m7",
+    "eje_b": "sueño",
+    "a": "sin_nrem",
+    "b": "solo_vigilia",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "58.00 ± 0.34",
+    "valor_b": "42.25 ± 0.54",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si 'Wake only' lleva el ruido añadido a Ez(X) de los modelos sin REM"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM adversarial es esencial para la separabilidad semántica (Sec. 2.3, p. 8)",
+    "nota": ""
+   },
+   {
+    "id": "deperrois2022dreaming_m8",
+    "eje_b": "sueño",
+    "a": "sin_nrem",
+    "b": "solo_vigilia",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "73.25 ± 0.22",
+    "valor_b": "41.93 ± 0.65",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si 'Wake only' lleva el ruido añadido a Ez(X) de los modelos sin REM"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM adversarial es esencial para la separabilidad semántica (Sec. 2.3, p. 8)",
+    "nota": ""
+   },
+   {
+    "id": "deperrois2022dreaming_m9",
+    "eje_b": "sueño",
+    "a": "sin_rem",
+    "b": "solo_vigilia",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "46.00 ± 0.43",
+    "valor_b": "42.25 ± 0.54",
+    "direccion": "a mejor que b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si 'Wake only' lleva el ruido añadido a Ez(X) de los modelos sin REM"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM estabiliza el rendimiento y evita sobreajuste en ausencia de REM (Supplements 6.2, p. 31-32)",
+    "nota": "SVHN: 42.30 ± 1.51 frente a 41.93 ± 0.65, dentro del error; CIFAR-10 diferencia 3.75."
+   },
+   {
+    "id": "deperrois2022dreaming_m10",
+    "eje_b": "sueño",
+    "a": "sin_rem",
+    "b": "solo_vigilia",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal sobre z (%), test, epoch 50",
+    "valor_a": "42.30 ± 1.51",
+    "valor_b": "41.93 ± 0.65",
+    "direccion": "a ≈ b",
+    "ubicacion": "arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si 'Wake only' lleva el ruido añadido a Ez(X) de los modelos sin REM"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM estabiliza el rendimiento y evita sobreajuste en ausencia de REM (Supplements 6.2, p. 31-32)",
+    "nota": "SVHN: 42.30 ± 1.51 frente a 41.93 ± 0.65, dentro del error; CIFAR-10 diferencia 3.75."
+   },
+   {
+    "id": "deperrois2022dreaming_m11",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "sin_nrem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10 y SVHN, imágenes con oclusión 0-100%",
+    "resultado_tipo": "generalizacion",
+    "metrica": "precisión del clasificador lineal frente a intensidad de oclusión",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5c,d (p. 9); texto Sec. 2.4 (p. 8)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "la pérdida NREM fuerza a E a mapear entradas perturbadas al latente de la versión limpia, similar a aumento de datos (Sec. 2.4, p. 8-10)",
+    "nota": "El texto dice que la separabilidad decae mucho más rápido sin NREM con oclusión; sin cifras impresas."
+   },
+   {
+    "id": "deperrois2022dreaming_m12",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "rem_solo_ruido",
+    "mecanismo": [
+     "D2[REM]: mezcla → libre"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10 y SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal a lo largo de epochs",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Supplements 6.3, Figura 13 (p. 32, 34)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "no declarado; el paper solo dice que las estrategias de mezcla no difieren mucho (Supplements 6.3)",
+    "nota": "Texto: «do not show a big difference». Contrasta con 'w/o memory mix' (Tabla 1), que sí cae; el paper no lo reconcilia."
+   },
+   {
+    "id": "deperrois2022dreaming_m13",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "rem_solo_memorias",
+    "mecanismo": [
+     "D2[REM]: mezcla → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10 y SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal a lo largo de epochs",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Supplements 6.3, Figura 13 (p. 32, 34)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "no declarado (Supplements 6.3)",
+    "nota": "Misma nota que la fila anterior."
+   },
+   {
+    "id": "deperrois2022dreaming_m14",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "nrem_multi",
+    "mecanismo": [
+     "D2[NREM]: anclado_real → mezcla"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10 y SVHN, oclusión creciente, epoch 50",
+    "resultado_tipo": "generalizacion",
+    "metrica": "precisión del clasificador lineal frente a intensidad de oclusión",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 2.4 (p. 8) y Supplements 6.5, Figura 15 (p. 33, 35)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "repetir memorias individuales, como se postula en NREM, robustece el latente mejor que su combinación ruidosa (Sec. 2.4, p. 8; Supplements 6.5)",
+    "nota": ""
+   },
+   {
+    "id": "deperrois2022dreaming_m15",
+    "eje_b": "sueño",
+    "a": "pad",
+    "b": "orden_inverso",
+    "mecanismo": [
+     "sin_dimension: orden de las fases en el ciclo (Wake-NREM-REM frente a Wake-REM-NREM)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10 y SVHN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión del clasificador lineal a lo largo de epochs",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Supplements 6.4, Figura 14 (p. 32, 34)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "no declarado; «the order ... has no influence» (Supplements 6.4)",
+    "nota": "Se marca sugerido por no ser una dimensión categórica del cruce."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits (Tarea A vacía): las ablaciones cambian fases de sueño, no piezas de discretización. Texto principal dice ~59% CIFAR-10 y 79% SVHN; la Tabla 1 da 58.25 y 78.92. En las filas de Tabla 1 el SEM es sobre 4 inicializaciones. No se consultó la versión eLife."
+}

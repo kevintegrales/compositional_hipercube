@@ -1,0 +1,1127 @@
+{
+ "paper_id": "zahn2026dreaming",
+ "titulo": "Discovery by Dreaming: Cross-Domain Recombination in Artificial Memory",
+ "enlace": "https://arxiv.org/abs/2607.16256",
+ "version_leida": "v2 (arXiv:2607.16256v2 [cs.LG], 21 Jul 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "zahn2026dreaming_dreams_lora",
+   "descripcion": "Dreams: ajuste fino LoRA de un LLM con datos de consolidación (réplica, contrafácticos, casos límite; puentes entre dominios en el titular) intercalados con el entrenamiento del dominio nuevo",
+   "locus": "tokens_texto",
+   "bits": "?11?10",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el paper no da el tamaño del vocabulario; no se puede decidir si log2 K ≤ 16",
+    "4": "los contrafácticos se generan con el modelo base 8B, pero el paper no dice si se muestrea o se usa decodificación voraz"
+   }
+  },
+  {
+   "id": "zahn2026dreaming_sapience_ko",
+   "descripcion": "Sapience: almacén de objetos de conocimiento (afirmaciones con sujeto, predicado, objeto, confianza, dominio) con recuperación híbrida (embeddings MiniLM-L6-v2 más palabras clave FTS5) y consolidación por replay entre dominios con un LLM",
+   "locus": "objetos_conocimiento",
+   "bits": "0?001?",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "2": "el LLM lee afirmaciones en lenguaje natural; no se ve si el locus entra como índice con embedding o como texto",
+    "3": "na: no se entrena ninguna predicción del locus",
+    "4": "na",
+    "6": "la recuperación mezcla coseno (tolerancia) con palabras clave FTS5 (coincidencia exacta de términos); no se sabe cuál opera sobre la identidad del KO"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Sistema 1 (Dreams): datos sintéticos que el sistema genera a partir de material ya aprendido (paráfrasis, contrafácticos del modelo base, casos límite) y, en el titular de r=256, material de puentes entre dominios de arXiv; no queda claro qué parte es generada y cuál es real guardada (Sec. 3.1, Sec. 3.4). Sistema 2 (Sapience): objetos de conocimiento guardados de dominios distintos (Sec. 4.1).",
+   "sueño": "Dreams: los ejemplos de consolidación que se mezclan con el entrenamiento del dominio B. Sapience: un lote de KO de dominios distintos que un LLM procesa para extraer mecanismos compartidos (Sec. 4.1).",
+   "aprendiz": [
+    "Dreams: adaptadores LoRA del LLM (ΔW = BA); la reconfiguración se concentra en q_proj (coseno 0.71 global, Figura 6)",
+    "Sapience: el almacén de KO (se agregan KO nuevos con aristas), no hay parámetros entrenados"
+   ],
+   "vigilia": "Dreams: entrenamiento del dominio B (ajuste fino LoRA con datos nuevos). Sapience: escritura de KO a partir de documentos y recuperación; el paper no declara una fase de vigilia explícita.",
+   "ciclo": "Dreams: la consolidación se intercala en el entrenamiento del dominio B ('Domain A then Domain B, with or without Domain A consolidation during Domain B', Sec. 3.1); no hay fase de sueño separada. Sapience: pasada de consolidación sobre el almacén (Sec. 4.1); frecuencia no reportada."
+  },
+  "variantes": [
+   {
+    "id": "dreams_r256",
+    "descripcion": "Dreams con puentes entre dominios, LoRA r=256, Llama-3.1-8B, 141 iteraciones (referencia 'v2 / intact')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_r192",
+    "descripcion": "Dreams con puentes entre dominios, LoRA r=192, Llama-3.1-8B",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_r128",
+    "descripcion": "Dreams con puentes entre dominios, LoRA r=128, Llama-3.1-8B (el mismo r=128 se usa en Tabla 1 con otros modelos base)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_r512",
+    "descripcion": "Dreams con puentes entre dominios, LoRA r=512, Llama-3.1-8B (3 semillas)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "no_consolidation",
+    "descripcion": "Misma base, rango, iteraciones y semilla, sin datos de consolidación (celda 'no_consolidation')",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "dreams_shuffled",
+    "descripcion": "full_dreams_shuffled: mismo corpus de consolidación con emparejamientos aleatorios en lugar de puentes entre dominios (r=256, mismo número de tokens, 3 semillas)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_single_domain",
+    "descripcion": "single_domain_control: celda full_dreams entrenada con el corpus de la celda no_consolidation, mismo número de tokens (r=256)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_shuffled_order",
+    "descripcion": "Corpus intacto con el orden de las oraciones mezclado dentro de cada ejemplo (r=256)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "orden de oraciones intacto → mezclado",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_lexical_distractors",
+    "descripcion": "Corpus intacto con 25% de sustitución/borrado/inserción léxica (r=256)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "sin ruido léxico → 25% sustitución/borrado/inserción",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_content_only",
+    "descripcion": "Corpus intacto con 50% de sustitución e inserción, sin borrado (r=256)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "sin ruido léxico → 50% sustitución e inserción, sin borrado",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreams_withindomain",
+    "descripcion": "Consolidación solo dentro del dominio (réplica, contrafácticos o casos límite del mismo dominio), r=128",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidacion_dreams",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "adaptadores LoRA de rango 8 a 512; 141 iteraciones de entrenamiento en el presupuesto emparejado de Llama-3.1-8B; las tres fuentes sintéticas (réplica, contrafácticos, casos límite) en partes iguales, intercaladas con datos del dominio nuevo (Sec. 3.1, Sec. 3.3, Sec. 3.4); proporción real:soñado no reportada",
+       "frecuencia": "intercalado durante el entrenamiento del dominio B; no hay fase de sueño separada (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "el método describe datos sintéticos generados a partir de ejemplos ya vistos con el modelo base (paráfrasis, contrafácticos, casos límite, Sec. 3.1) pero el titular r=256 usa material de puente entre dominios de arXiv (Sec. 3.4, texto tras Tabla 3: 'cross-domain arXiv bridge material'); el texto no deja claro qué parte es generada y qué parte real guardada.",
+       "D2": "sin descripción de desde dónde parte cada ejemplo sintético; no se puede decidir.",
+       "D3": "el paper insiste en 'discovering, not remembering' (resumen) y mide transferencia a tareas no vistas (GSM8K, robustez), por eso anticipar; también mide retención (Sec. 3.4).",
+       "D4": "entrenamiento de LoRA con pérdida de lenguaje; los contrafácticos son 'prefix-preserved for ground truth' (Sec. 3.1). Codificación mía."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sapience_consolidation",
+    "descripcion": "Sapience: pasada de consolidación por replay entre dominios sobre un almacén de objetos de conocimiento (KO) más recuperación top-k",
+    "D0": "sí",
+    "D5": {
+     "valor": "expande",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay_entre_dominios_KO",
+      "D1": "real_guardada",
+      "D2": "condicionado",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "na"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "almacenes de 200 a 5,000 KO (4,797 en el corpus real de cosmología); lotes de KO de dominios distintos procesados por un LLM (Sec. 4.1, Sec. 4.4)",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D2": "el replay parte de KO reales de dominios distintos agrupados en lotes, no de un ejemplo concreto ni de una etiqueta; lo codifico condicionado por 'dominio'. Duda real.",
+       "D3": "el paper la presenta como descubrimiento de conexiones entre dominios (Sec. 4.3); también agrega respuestas que no están en ningún registro individual (prueba de síntesis funcional, Sec. 4.3). No hay entrenamiento: D3 es lectura mía.",
+       "D4": "no hay entrenamiento ni señal; un LLM (Claude Sonnet) extrae conexiones y estas se guardan como KO nuevos con confianza propagada (Sec. 4.1). D4 = na."
+      }
+     }
+    ]
+   },
+   {
+    "id": "retrieval_only",
+    "descripcion": "Almacén con búsqueda top-k = 12 y lector débil, sin pasada de consolidación (Sec. 4.3, 'Functional synthesis test')",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "zahn2026dreaming_m1",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, LoRA r=256, 141 iteraciones, 326 ítems de evaluación retenidos por semilla, todas las familias de tareas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global, juez Qwen-72B)",
+    "valor_a": "+5.64 ± 2.31 pp (5/5 semillas positivas, p = 0.0055; IC bootstrap 95% [+3.56, +6.81])",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 3.4); texto Sec. 3.4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "juez LLM (con Sonnet 4.6 el Δ global de r=256 es +3.54 pp, p = 0.0086, Sec. 3.4)",
+     "corpus de consolidación de la celda a distinto del de la celda b (esa es la manipulación)",
+     "el titular depende de una iteración específica (iter = 141); a iter = 282 el efecto desaparece (Δ = −0.37 ± 0.82 pp, Sec. 5.3, 'Over-training destroys the cross-domain effect')"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'consolidation creates value when it juxtaposes knowledge the normal learning or retrieval process would never compare' (Sec. 5.2, 'The unified explanation')",
+    "nota": "Familias: robustez +10.30 ± 3.53 pp, procedural +6.43 pp (n = 28 por semilla, específica del juez), generalización +4.04 ± 2.94 pp, retención +2.40 pp (IC cruza cero) (Sec. 3.4)."
+   },
+   {
+    "id": "zahn2026dreaming_m2",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, subconjunto de robustez entre dominios",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (robustez, juez Qwen-72B)",
+    "valor_a": "+10.30 ± 3.53 pp (t = 6.53, IC [+7.68, +13.33])",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 3.4 (texto, 'Per-task means'); con juez Sonnet 4.6 +8.22 pp",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "juez LLM (con Sonnet 4.6 el Δ global de r=256 es +3.54 pp, p = 0.0086, Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'consolidation creates value when it juxtaposes knowledge the normal learning or retrieval process would never compare' (Sec. 5.2, 'The unified explanation')",
+    "nota": "Con juez Qwen +10.22 pp y con Sonnet +8.22 pp en el subconjunto de robustez (Sec. 3.4)."
+   },
+   {
+    "id": "zahn2026dreaming_m3",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, GSM8K test completo (1319 ítems), exact-match con respuesta de referencia, sin juez",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Δ pp vs no_consolidation (exact-match GSM8K)",
+    "valor_a": "+14.53 ± 5.64 pp (p ≈ 0.005; IC bootstrap 95% [+9.8, +18.7]; 5/5 semillas positivas)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la exactitud absoluta de r=256 es menor que la de r=128 en ambos benchmarks (el Δ es pareado)",
+     "el corpus de consolidación (puentes de arXiv) es disjunto de GSM8K (transferencia pura)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'consolidation creates value when it juxtaposes knowledge the normal learning or retrieval process would never compare' (Sec. 5.2, 'The unified explanation')",
+    "nota": "Parser 'primer ####'; con el parser v1 el Δ es +14.40 frente a +14.80 pp. Con normalización numérica relajada, +16.0 pp."
+   },
+   {
+    "id": "zahn2026dreaming_m4",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, MMLU-Pro (subconjunto de 100 ítems, semilla 42), exact-match",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Δ pp vs no_consolidation (MMLU-Pro)",
+    "valor_a": "+3.40 ± 2.30 pp (p ≈ 0.030)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "subconjunto de solo 100 ítems"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'consolidation creates value when it juxtaposes knowledge the normal learning or retrieval process would never compare' (Sec. 5.2, 'The unified explanation')",
+    "nota": ""
+   },
+   {
+    "id": "zahn2026dreaming_m5",
+    "eje_b": "sueño",
+    "a": "dreams_r128",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, LoRA r=128, 5 semillas × 326 ítems",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "+1.17 ± 3.06 pp (p > 0.5)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1; Tabla 2 (Sec. 3.3-3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "juez LLM (con Sonnet 4.6 el Δ global de r=256 es +3.54 pp, p = 0.0086, Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "'cross-domain consolidation creates value only when the substrate has enough capacity to encode the cross-domain structure' (Sec. 1, tercer componente del patrón)",
+    "nota": "El paper lo llama 'powered null': efecto mínimo detectable ≈ ±3 pp en la rama de 8B (Sec. 3.3). Replicación con otros modelos a r=128 (Tabla 1): Qwen-2.5-72B +0.62 ± 2.96, Llama-3.3-70B −0.10 ± 1.24."
+   },
+   {
+    "id": "zahn2026dreaming_m6",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_r128",
+    "mecanismo": [
+     "sin_dimension: capacidad del aprendiz (rango LoRA 128 → 256)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, efecto de la consolidación frente a no_consolidation en cada rango",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "+5.64 ± 2.31 pp (r=256)",
+    "valor_b": "+1.17 ± 3.06 pp (r=128)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 3.4); Figura 3; Figura 9",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cada Δ se mide frente a su propio no_consolidation del mismo rango; la exactitud absoluta cae con el rango (Sec. 3.4, texto tras Tabla 3)",
+     "número de semillas igual (5), pero p = 0.0055 frente a p > 0.5"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Below capacity, the model attempts cross-domain integration but lacks parametric capacity to do so coherently; above threshold the same integration is reliable' (Sec. 3.4, 'Per-seed phase transition')",
+    "nota": "Serie de rangos: r=64 +0.61 ± 3.07; r=128 +1.17 ± 3.06; r=192 +2.09 ± 1.93 (p ≈ 0.06); r=256 +5.64 ± 2.31; r=512 +6.75 ± 5.43 (3 semillas, p ≈ 0.13) (Tabla 2). Monótono (ρ de Spearman = +1.0, p exacta = 0.0083, Sec. 3.4). A nivel de semilla, en r=64 una semilla da −4.6 pp y en r=128 dos semillas dan negativos (Figura 3, Sec. 3.4)."
+   },
+   {
+    "id": "zahn2026dreaming_m7",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_r192",
+    "mecanismo": [
+     "sin_dimension: capacidad del aprendiz (rango LoRA 192 → 256)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, efecto de la consolidación frente a no_consolidation",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "+5.64 ± 2.31 pp (r=256)",
+    "valor_b": "+2.09 ± 1.93 pp, p ≈ 0.06 (r=192)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cada Δ frente a su propio no_consolidation"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Below capacity, the model attempts cross-domain integration but lacks parametric capacity to do so coherently; above threshold the same integration is reliable' (Sec. 3.4, 'Per-seed phase transition')",
+    "nota": ""
+   },
+   {
+    "id": "zahn2026dreaming_m8",
+    "eje_b": "sueño",
+    "a": "dreams_r512",
+    "b": "dreams_r256",
+    "mecanismo": [
+     "sin_dimension: capacidad del aprendiz (rango LoRA 256 → 512)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, efecto de la consolidación frente a no_consolidation",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "+6.75 ± 5.43 pp, p ≈ 0.13 (r=512, 3 semillas)",
+    "valor_b": "+5.64 ± 2.31 pp (r=256, 5 semillas)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "3 semillas frente a 5",
+     "cada Δ frente a su propio no_consolidation"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Below capacity, the model attempts cross-domain integration but lacks parametric capacity to do so coherently; above threshold the same integration is reliable' (Sec. 3.4, 'Per-seed phase transition')",
+    "nota": "El paper lo etiqueta 'Positive (hi var)'."
+   },
+   {
+    "id": "zahn2026dreaming_m9",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_shuffled",
+    "mecanismo": [
+     "sin_dimension: estructura de puentes entre dominios (emparejamientos reales → aleatorios, mismo número de tokens)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, nulo adversarial",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "+5.64 ± 2.31 pp (n=5)",
+    "valor_b": "+1.74 ± 0.89 pp (n=3)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4; Figura 5 (Sec. 3.4, 'Adversarial null')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "3 semillas frente a 5 semillas",
+     "las deltas por semilla del control son {+1.23, +1.23, +2.76} pp (los dos primeros iguales por granularidad de 326 ítems)",
+     "juez LLM (con Sonnet 4.6 el Δ global de r=256 es +3.54 pp, p = 0.0086, Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'cross-domain replay does something random replay does not, and that something is not extra tokens' (Sec. 3.4, tras Tabla 4)",
+    "nota": "El paper atribuye la diferencia de 3.90 pp a la estructura de emparejamiento. Preregistrado como nulo adversarial."
+   },
+   {
+    "id": "zahn2026dreaming_m10",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_single_domain",
+    "mecanismo": [
+     "sin_dimension: contenido entre dominios (se elimina todo el contenido entre dominios, mismo volumen de tokens)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation",
+    "valor_a": "+5.64 ± 2.31 pp",
+    "valor_b": "+0.00 ± 0.00 pp",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5 (Sec. 3.4, 'Bridge-structure ablation tree')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el control comparte datos con no_consolidation por construcción: 'structural negative control', por eso su desviación es 0"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Cross-domain content is necessary (the single-domain control eliminates the effect)' (Sec. 3.4, tras Tabla 5)",
+    "nota": "El propio paper lo llama control negativo estructural; el 0.00 ± 0.00 es por construcción, no evidencia empírica independiente."
+   },
+   {
+    "id": "zahn2026dreaming_m11",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_shuffled_order",
+    "mecanismo": [
+     "fidelidad: orden de oraciones intacto → mezclado dentro de cada ejemplo"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation",
+    "valor_a": "+5.64 ± 2.31 pp",
+    "valor_b": "+1.84 ± 1.49 pp",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "Wilcoxon bilateral con n = 5 tiene piso p = 0.063; la significancia por brazo no es la lectura principal (Tabla 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Sequential structure matters (sentence-shuffling halves the effect)' (Sec. 3.4, tras Tabla 5)",
+    "nota": "Serie de fidelidad, no arista."
+   },
+   {
+    "id": "zahn2026dreaming_m12",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_lexical_distractors",
+    "mecanismo": [
+     "fidelidad: sin ruido léxico → 25% sustitución/borrado/inserción"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation",
+    "valor_a": "+5.64 ± 2.31 pp",
+    "valor_b": "+2.27 ± 1.94 pp",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "piso de Wilcoxon p = 0.063 con n = 5"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Word deletion matters (lexical distractors with deletion halve the effect...)' (Sec. 3.4, tras Tabla 5)",
+    "nota": "Serie de fidelidad, no arista."
+   },
+   {
+    "id": "zahn2026dreaming_m13",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "dreams_content_only",
+    "mecanismo": [
+     "fidelidad: sin ruido léxico → 50% sustitución e inserción, sin borrado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B r=256, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation",
+    "valor_a": "+5.64 ± 2.31 pp",
+    "valor_b": "+5.52 ± 4.97 pp",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 5 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una semilla negativa y desviación grande: 'direction-consistent rather than statistically indistinguishable' (Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'volume and pure word-level substitution are not' load-bearing (Sec. 3.4, tras Tabla 5)",
+    "nota": "Serie de fidelidad, no arista."
+   },
+   {
+    "id": "zahn2026dreaming_m14",
+    "eje_b": "sueño",
+    "a": "dreams_withindomain",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.1-8B, r=128, juez Qwen-72B, consolidación dentro del dominio (réplica, contrafácticos, casos límite), n = 3 × 150",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp (mayor delta negativo entre los tres tipos de consolidación)",
+    "valor_a": "−1.8 ± 4.4 pp (IC 95% cruzan cero en todas las condiciones; p > 0.30)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sec. 3.2 (texto, 'Headline result')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "potencia baja: piso de efecto ≈ ±5 pp a este n (Sec. 3.2)",
+     "a r=128, donde la consolidación entre dominios tampoco muestra efecto (m5)",
+     "juez LLM (con Sonnet 4.6 el Δ global de r=256 es +3.54 pp, p = 0.0086, Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'rehearsal of material already accessible through normal learning or retrieval adds no new information' (Sec. 5.1)",
+    "nota": "Ejecución emparejada: mismo rango (128), juez y conjunto de evaluación que las corridas entre dominios. El paper reconoce que no puede descartar un efecto positivo pequeño (Sec. 3.2)."
+   },
+   {
+    "id": "zahn2026dreaming_m15",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-3.3-70B, r=256, 3 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp vs no_consolidation (exactitud global)",
+    "valor_a": "−0.72 ± 1.38 pp (p ≈ 0.46)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Sec. 3.4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "modelo base distinto (70B); el paper lo llama 'Inconclusive' dentro de ±5 pp",
+     "mismo presupuesto fijo de 141 iteraciones: posiblemente subentrenado, pero a iter = 300 y 500 Δ = +0.51 y +0.41 pp (Sec. 3.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Below capacity, the model attempts cross-domain integration but lacks parametric capacity to do so coherently; above threshold the same integration is reliable' (Sec. 3.4, 'Per-seed phase transition')",
+    "nota": "La variante 'a' usa el mismo nombre de condición con otra base; la codificación de sueño es idéntica."
+   },
+   {
+    "id": "zahn2026dreaming_m16",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Qwen-2.5-7B-Instruct, r=256, iter ∈ {141, 200, 282}, 3 semillas por celda (9 celdas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp medio vs no_consolidation",
+    "valor_a": "+2.56 pp medio (9 de 9 celdas positivas, sign-test p = 0.004)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 3.4 ('Cross-architecture replication at r=256')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "modelo base distinto; ninguna celda individual llega a p < 0.05 con n = 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Below capacity, the model attempts cross-domain integration but lacks parametric capacity to do so coherently; above threshold the same integration is reliable' (Sec. 3.4, 'Per-seed phase transition')",
+    "nota": ""
+   },
+   {
+    "id": "zahn2026dreaming_m17",
+    "eje_b": "sueño",
+    "a": "dreams_r256",
+    "b": "no_consolidation",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Mistral-7B-Instruct-v0.3, r=256, iter ∈ {141, 200, 282}, 3 semillas por celda (9 celdas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Δ pp medio vs no_consolidation",
+    "valor_a": "−4.29 pp medio (0 de 9 celdas positivas, sign-test p = 0.004)",
+    "valor_b": "0 (referencia no_consolidation)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 3.4 ('Cross-architecture replication at r=256')",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "modelo base distinto"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "El paper dice que Mistral 'reliably harms' (efecto invertido)."
+   },
+   {
+    "id": "zahn2026dreaming_m18",
+    "eje_b": "sueño",
+    "a": "sapience_consolidation",
+    "b": "retrieval_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "texto"
+    },
+    "tarea": "Banco sintético de síntesis multisesión (3 dominios, 30 plantillas), top-k = 12, lector débil, respuesta por exact-match determinista",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud (%)",
+    "valor_a": "52.2%",
+    "valor_b": "34.4%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.3 ('Functional synthesis test', McNemar 18 frente a 2, p = 0.0004; a nivel de plantilla 7 frente a 0, p = 0.016)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "corpus sintético",
+     "lector deliberadamente débil",
+     "un experimento complementario con corpus reales y un lector fuerte encontró paridad (McNemar p = 1.00, Sec. 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'consolidation is a distinct capability beyond single-record retrieval over the same store when the reader is bounded' (Sec. 4.3)",
+    "nota": "Mejoras por tipo: conteo de distintos 81% frente a 56%; dirección de tendencia 37% frente a 19% (Sec. 4.3). || verificación Fase 5 (bajar_a_sugerido, condición 4): La pasada de consolidación añade cómputo offline sobre la línea base de recuperación y el paper no dice que se iguale; el efecto no replica con corpus reales y lector fuerte."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera (el corpus decía lo mismo): aunque el paper habla de 'sueño' y 'dreaming', no declara una fase de vigilia separada y no queda claro si el sueño de Dreams usa datos reales guardados o generados (D1 y D2 = ? con la razón en dudas). Importante: el paper retira explícitamente varios resultados anteriores (régimen histórico de semilla única, +26.8%, +16.9 pp, +7.2%, 85.7/64.3; Sec. 3.5, Tabla 6 de proveniencia y Apéndice C); solo registro cifras del régimen emparejado. Las filas de rango LoRA son 'sin_dimension: capacidad del aprendiz'; las de puentes son 'sin_dimension: estructura entre dominios' y las de ruido/orden son fidelidad (serie); ninguna entra como arista de D0-D8 salvo las de D0 (m1-m5, m14-m18). m1-m5 y m18 son 'establecido' por ser ablaciones de D0 con control descrito y presupuesto emparejado de iteraciones (141); la dependencia del juez LLM se anota como confusor. Los valores 'Δ' son deltas pareadas agregadas; el paper no da exactitud absoluta en las tablas citadas (solo ∼58%/∼73% según juez en Sec. 3.3), por eso valor_b = 0 como referencia. No registré: Tabla 1 con otros modelos base a r=128 salvo cita en nota de m5; la comparación en contexto con DeepSeek-V4-Pro (Δ = −9.2 pp, Sec. 5.3; compara modelos distintos y la replicación con Kimi-K2.6 no reprodujo la dirección); resultados de la cosmología real (+0.04 sobre replay aleatorio, Sec. 4.3) ni el contraste de 'context reinstatement' (+9.02 pp, Sec. 4.2) por no ser sueño. Cifras de Sapience con puentes históricos (ρ de Spearman = 0.54, n = 32; 35 de 35 puentes en el percentil 99.8, Resumen) son afirmaciones sobre qué conexiones se encuentran, no contrastes de dimensiones del sueño."
+}

@@ -1,0 +1,567 @@
+{
+ "paper_id": "fachechi2019dream",
+ "titulo": "Dreaming neural networks: forgetting spurious memories and reinforcing pure ones",
+ "enlace": "https://arxiv.org/abs/1810.12217 (Neural Networks 112, doi 10.1016/j.neunet.2019.01.006)",
+ "version_leida": "arXiv v1 (29 Oct 2018)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "fachechi2019dream_hopfield",
+   "descripcion": "Red de Hopfield estándar (t = 0): acoplamientos hebbianos J(0), neuronas σ_i=±1.",
+   "locus": "estado",
+   "bits": "?00??0",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? K=2 por neurona (σ=±1); el paper varía α=P/N (patrones por neurona) como capacidad de almacenamiento, no como límite de información del locus; no se presenta el número de unidades como control de capacidad del código.",
+    "2": "0: el estado σ∈{-1,+1} entra a la red siguiente como escalar ±1 a través de J; con K=2 la geometría no se distingue (rúbrica SV, latentes Bernoulli).",
+    "3": "na: el locus no se predice con una pérdida; hay un hamiltoniano (2.1) y dinámica de Glauber, sin entrenamiento con CE.",
+    "4": "? la teoría usa temperatura finita (muestreo de Glauber, Monte Carlo) pero las Figuras 9-10 usan Glauber en β→∞ (sign, ec. 2.17); no hay predictor que entregue una distribución.",
+    "5": "? σ es binario por construcción y se actualiza con sign[h_i] (ec. 2.17); no hay estado continuo que se redondee, así que no se puede decidir si es 'redondeo'.",
+    "6": "0: no hay igualdad exacta en el algoritmo; la recuperación se mide con la magnetización de Mattis (evaluador)."
+   }
+  },
+  {
+   "id": "fachechi2019dream_dream",
+   "descripcion": "Hopfield tras la fase de sueño (t>0): núcleo (1+t)(I+tC)^-1 que refuerza patrones puros y elimina mezclas (ec. 2.1, 3.1); mismas neuronas ±1. Se codifica igual que t=0: el sueño cambia J, no el locus.",
+   "locus": "estado",
+   "bits": "?00??0",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? K=2 por neurona (σ=±1); el paper varía α=P/N (patrones por neurona) como capacidad de almacenamiento, no como límite de información del locus; no se presenta el número de unidades como control de capacidad del código.",
+    "2": "0: el estado σ∈{-1,+1} entra a la red siguiente como escalar ±1 a través de J; con K=2 la geometría no se distingue (rúbrica SV, latentes Bernoulli).",
+    "3": "na: el locus no se predice con una pérdida; hay un hamiltoniano (2.1) y dinámica de Glauber, sin entrenamiento con CE.",
+    "4": "? la teoría usa temperatura finita (muestreo de Glauber, Monte Carlo) pero las Figuras 9-10 usan Glauber en β→∞ (sign, ec. 2.17); no hay predictor que entregue una distribución.",
+    "5": "? σ es binario por construcción y se actualiza con sign[h_i] (ec. 2.17); no hay estado continuo que se redondee, así que no se puede decidir si es 'redondeo'.",
+    "6": "0: no hay igualdad exacta en el algoritmo; la recuperación se mide con la magnetización de Mattis (evaluador)."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "No hay datos de sueño: los patrones guardados ξ entran por la matriz de correlación C en un núcleo analítico (ec. 2.1, 3.1); no se muestrean estados espurios ni ejemplos (Sec. 2 y 3).",
+   "sueño": "No hay dato soñado; el 'sueño' es el parámetro t (extensión del sueño) o el número de sesiones k del algoritmo discreto (ec. 3.5-3.6).",
+   "aprendiz": [
+    "matriz de acoplamientos sinápticos J (Sec. 3)"
+   ],
+   "vigilia": "Aprendizaje hebbiano en línea de los patrones externos, J(0) = (1/N) Σ ξξ (Intro, Sec. 1; Abstract).",
+   "ciclo": "Vigilia hebbiana seguida de una fase de sueño fuera de línea de t o k sesiones; no se alternan varias veces (Abstract; Sec. 3.1)."
+  },
+  "variantes": [
+   {
+    "id": "hopfield_t0",
+    "descripcion": "Hopfield estándar, t = 0 (sin sueño).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sueno_t1",
+    "descripcion": "Con sueño, t = 1.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "desaprendizaje y consolidación analíticos",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t = 1",
+       "frecuencia": "un sueño; t continuo, k sesiones con ε en el algoritmo discreto (ec. 3.5-3.6)"
+      },
+      "dudas": {
+       "D1": "No se repiten ni se generan ejemplos: el sueño es un núcleo analítico (I+tC)^-1 calculado con la matriz de correlación C de los patrones guardados (ec. 2.1, 3.1). Los estados espurios no se muestrean. Se codifica real_guardada porque la fase depende solo de los patrones guardados, y el paper la presenta explícitamente como sueño (Abstract; Sec. 4).",
+       "D4": "No hay pérdida ni señal contra la que comparar; los pesos cambian por una ecuación determinista J' = (J - J^2)/(1+t) (ec. 3.4), la cual el propio paper dice que no es local (nota 7). Ni 'regla_local' ni otro valor encaja.",
+       "D6": "na: el sueño no despliega nada en el tiempo; es una iteración matricial (ec. 3.6) o un límite continuo (3.4)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sueno_t5",
+    "descripcion": "Con sueño, t = 5.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "desaprendizaje y consolidación analíticos",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t = 5",
+       "frecuencia": "un sueño; t continuo (ec. 3.5-3.6)"
+      },
+      "dudas": {
+       "D1": "No se repiten ni se generan ejemplos: el sueño es un núcleo analítico (I+tC)^-1 calculado con la matriz de correlación C de los patrones guardados (ec. 2.1, 3.1). Los estados espurios no se muestrean. Se codifica real_guardada porque la fase depende solo de los patrones guardados, y el paper la presenta explícitamente como sueño (Abstract; Sec. 4).",
+       "D4": "No hay pérdida ni señal contra la que comparar; los pesos cambian por una ecuación determinista J' = (J - J^2)/(1+t) (ec. 3.4), la cual el propio paper dice que no es local (nota 7). Ni 'regla_local' ni otro valor encaja.",
+       "D6": "na: el sueño no despliega nada en el tiempo; es una iteración matricial (ec. 3.6) o un límite continuo (3.4)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sueno_tinf",
+    "descripcion": "Con sueño, t → ∞ (matriz pseudo-inversa); simulaciones con t = 1000.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "desaprendizaje y consolidación analíticos",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t → ∞ (Monte Carlo con t = 1000)",
+       "frecuencia": "un sueño; t continuo"
+      },
+      "dudas": {
+       "D1": "No se repiten ni se generan ejemplos: el sueño es un núcleo analítico (I+tC)^-1 calculado con la matriz de correlación C de los patrones guardados (ec. 2.1, 3.1). Los estados espurios no se muestrean. Se codifica real_guardada porque la fase depende solo de los patrones guardados, y el paper la presenta explícitamente como sueño (Abstract; Sec. 4).",
+       "D4": "No hay pérdida ni señal contra la que comparar; los pesos cambian por una ecuación determinista J' = (J - J^2)/(1+t) (ec. 3.4), la cual el propio paper dice que no es local (nota 7). Ni 'regla_local' ni otro valor encaja.",
+       "D6": "na: el sueño no despliega nada en el tiempo; es una iteración matricial (ec. 3.6) o un límite continuo (3.4)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "solo_refuerzo",
+    "descripcion": "Solo el numerador (1+t): H^(1) de la ec. 2.11a, equivale a Hopfield con ruido reescalado β̃ = β(1+t).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "desaprendizaje y consolidación analíticos",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t (extensión del sueño)",
+       "frecuencia": "t continuo"
+      },
+      "dudas": {
+       "D1": "No se repiten ni se generan ejemplos: el sueño es un núcleo analítico (I+tC)^-1 calculado con la matriz de correlación C de los patrones guardados (ec. 2.1, 3.1). Los estados espurios no se muestrean. Se codifica real_guardada porque la fase depende solo de los patrones guardados, y el paper la presenta explícitamente como sueño (Abstract; Sec. 4).",
+       "D4": "No hay pérdida ni señal contra la que comparar; los pesos cambian por una ecuación determinista J' = (J - J^2)/(1+t) (ec. 3.4), la cual el propio paper dice que no es local (nota 7). Ni 'regla_local' ni otro valor encaja.",
+       "D6": "na: el sueño no despliega nada en el tiempo; es una iteración matricial (ec. 3.6) o un límite continuo (3.4)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "solo_remocion",
+    "descripcion": "Solo el denominador (I+tC)^-1: H^(2) de la ec. 2.11b, el modelo de Dotsenko et al. [27].",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "desaprendizaje y consolidación analíticos",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t (extensión del sueño)",
+       "frecuencia": "t continuo"
+      },
+      "dudas": {
+       "D1": "No se repiten ni se generan ejemplos: el sueño es un núcleo analítico (I+tC)^-1 calculado con la matriz de correlación C de los patrones guardados (ec. 2.1, 3.1). Los estados espurios no se muestrean. Se codifica real_guardada porque la fase depende solo de los patrones guardados, y el paper la presenta explícitamente como sueño (Abstract; Sec. 4).",
+       "D4": "No hay pérdida ni señal contra la que comparar; los pesos cambian por una ecuación determinista J' = (J - J^2)/(1+t) (ec. 3.4), la cual el propio paper dice que no es local (nota 7). Ni 'regla_local' ni otro valor encaja.",
+       "D6": "na: el sueño no despliega nada en el tiempo; es una iteración matricial (ec. 3.6) o un límite continuo (3.4)."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "fachechi2019dream_m1",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "sueno_tinf",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopfield de N→∞ neuronas con patrones aleatorios ±1, solución replica-simétrica a T=0",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "capacidad crítica α_c",
+    "valor_a": "α_c(t=0) ∼ 0.138",
+    "valor_b": "α_c(t→∞) ∼ 1.07",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.3, p. 12 (texto tras Figura 3, panel derecho; Figura 4)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "resultado analítico bajo simetría de réplicas; el paper atribuye el exceso sobre la cota de Gardner (1.00) a la ruptura de simetría de réplicas, Sec. 2.3, p. 12",
+     "dosis t no igualada: t=0 frente al límite t→∞"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Cifras copiadas del texto. Teoría, no experimento; el Monte Carlo (m4) la corrobora. Sin actualizaciones de gradiente: no aplica actualizaciones_no_igualadas."
+   },
+   {
+    "id": "fachechi2019dream_m2",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "sueno_t1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Igual que m1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "capacidad crítica α_c",
+    "valor_a": "α_c(t=0) ∼ 0.138",
+    "valor_b": "α_c(t=1) ≈ 0.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.3, p. 12 (texto tras Figura 3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "resultado analítico bajo simetría de réplicas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "El 0.4 es una aproximación escrita en el texto, no una tabla."
+   },
+   {
+    "id": "fachechi2019dream_m3",
+    "eje_b": "sueño",
+    "a": "sueno_t1",
+    "b": "sueno_t5",
+    "mecanismo": [
+     "D8: dosis t = 1 → t = 5"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Igual que m1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "capacidad crítica α_c",
+    "valor_a": "α_c(t=1) ≈ 0.4",
+    "valor_b": "α_c(t=5) ≈ 0.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.3, p. 12 (texto tras Figura 3); ajuste de la Figura 3 (derecha): y = x/(x + a), a = 2.84 ± 0.01 sobre datos normalizados",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "resultado analítico bajo simetría de réplicas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Serie de dosis (D8), no genera arista. El paper dice que el flexo está en t ≈ 1 (retorno máximo por t) y que la forma es log-sigmoidal."
+   },
+   {
+    "id": "fachechi2019dream_m4",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "sueno_tinf",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Monte Carlo (Glauber de un espín), N = 5000, M = 10 realizaciones de patrones; P/N = 0.02, 0.08, 0.32; T de 0 a 1.2; t = 0, 0.1, 1, 10, 100, 1000",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "magnetización de Mattis m1 frente a T",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.5.1, p. 14; Figura 7, p. 15",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "finitud (N = 5000)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Texto: al crecer t, m1 se anula a T y α mayores, de forma cuantitativamente consistente con la Figura 4. No se copian cifras porque la figura no las imprime."
+   },
+   {
+    "id": "fachechi2019dream_m5",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "sueno_tinf",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cuencas de atracción, N = 1000, P = 50; estado inicial = patrón 1 con cada espín invertido con probabilidad p; Glauber a T=0; t = 0, 0.1, 1, 1000",
+    "resultado_tipo": "generalizacion",
+    "metrica": "frecuencia de recuperación del patrón frente a p",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.5.3, p. 16-17; Figura 10, p. 17",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "finitud (N = 1000)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Texto: las cuencas de los atractores puros se vuelven más estables con el sueño. 200 evoluciones estocásticas por cada una de 200 realizaciones de patrones (pie de la Figura 10)."
+   },
+   {
+    "id": "fachechi2019dream_m6",
+    "eje_b": "sueño",
+    "a": "hopfield_t0",
+    "b": "sueno_t1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Campos internos h_i en estados recuperados, N = 1000, P = 50; t = 0, 1, 2 (histogramas)",
+    "resultado_tipo": "otro",
+    "metrica": "dispersión de la distribución de campos internos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.5.2, p. 16; Figura 9 (histogramas y desviación típica frente a t)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "finitud"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Texto: σ(t) ∼ 0.224·t^-0.998 (ajuste de potencia, pie de la Figura 9; 'σ ∼ 1/t'). Los números son del ajuste, no valores medidos por t; el sentido 'más estrecho con más sueño' lo dice el texto. Se interpreta como mejor recuperación; el paper dice que el sueño actúa como regularizador de campos."
+   },
+   {
+    "id": "fachechi2019dream_m7",
+    "eje_b": "sueño",
+    "a": "solo_remocion",
+    "b": "sueno_tinf",
+    "mecanismo": [
+     "sin_dimension: quitar el término de refuerzo (1+t) del núcleo, dejando solo la remoción (I+tC)^-1"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Retrieval en el plano (α, T) a t grande, solución replica-simétrica",
+    "resultado_tipo": "generalizacion",
+    "metrica": "temperatura crítica a capacidad cero T_c(α=0) y región de recuperación",
+    "valor_a": "T_c = (1 + t)^-1 → 0 (región aplastada sobre el eje α)",
+    "valor_b": "T_c(α=0) estable en 1",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.2, p. 9-10 (Figura 2, derecha); Sec. 2.4, p. 12-13 y nota 12; Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "resultado analítico bajo simetría de réplicas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "El refuerzo compensa el aplastamiento por remoción mediante el reescalado del ruido térmico (Sec. 2.2, p. 10).",
+    "nota": "Modelo de Dotsenko et al. [27] reanalizado aquí. α_c ∼ 1.07 en ambos al t → ∞ (nota 12, p. 12), así que la diferencia está en la robustez al ruido, no en la capacidad."
+   },
+   {
+    "id": "fachechi2019dream_m8",
+    "eje_b": "sueño",
+    "a": "solo_refuerzo",
+    "b": "sueno_tinf",
+    "mecanismo": [
+     "sin_dimension: quitar el término de remoción (I+tC)^-1 del núcleo, dejando solo el refuerzo (1+t)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Retrieval en el plano (α, T), solución replica-simétrica",
+    "resultado_tipo": "eficiencia",
+    "metrica": "temperatura crítica a capacidad cero T_c(α=0) y capacidad",
+    "valor_a": "T_c = (1 + t); 'efecto neto: estirar el paisaje de mínimos', sin ganancia de capacidad (modelo equivalente a Hopfield con β̃ = β(1+t))",
+    "valor_b": "T_c(α=0) estable en 1; α_c ∼ 1.07 en t → ∞",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 2.2, p. 9-10 (Figura 2, izquierda)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "resultado analítico bajo simetría de réplicas",
+     "la comparación de capacidad es cualitativa: el paper no da α_c numérico para H^(1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Quitar los estados mezcla (denominador) y reforzar los puros (numerador) trabajan juntos; aislados ninguno basta (Sec. 2.2, p. 9-10); la remoción eleva la capacidad hacia α_c ~ 1 y el refuerzo da robustez al ruido rápido (Sec. 4, p. 20-21).",
+    "nota": "Figura 2 (izquierda) muestra t = 0, 0.1, 0.2, 0.5, 1 solo para el modelo de refuerzo. El valor de α_c de H^(1) no se da en cifras; lo que se copia es la afirmación del paper."
+   },
+   {
+    "id": "fachechi2019dream_m9",
+    "eje_b": "sistema",
+    "a": "sueno_tinf",
+    "b": "solo_remocion",
+    "mecanismo": [
+     "sin_dimension: diferencia de algoritmo de desaprendizaje (iterativo con refuerzo frente a Plakhov-Semenov)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Fuerza crítica de desaprendizaje ε_c frente a N y P, 50 realizaciones de patrones",
+    "resultado_tipo": "computo",
+    "metrica": "ε_c (fuerza crítica de la actualización)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Sec. 3.2, p. 19-20; Figura 12, ec. 3.9 y 3.10",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: ec. 3.6 frente al desaprendizaje de [55]"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Texto: la ε_c del método propio 'es mayor que la usual por muchos órdenes de magnitud' y casi independiente de N con P ≪ N (p. 20).",
+    "nota": "Registrado como vigilia/sistema; las variantes son aproximaciones (b = proxy del algoritmo de [55]). Dirección 'mixto' porque ε_c mayor no es mejor ni peor por sí sola; el paper la lee como más estable frente a N."
+   }
+  ]
+ },
+ "notas_generales": "Nivel frontera: el paper presenta explícitamente un 'sueño' (Abstract, Keywords 'Sleep&Dream', Sec. 4), pero no hay datos soñados: el desaprendizaje clásico muestrea estados al azar y promedia <h_i h_j> (ec. 1.11, Intro); este paper sustituye esa muestra por el núcleo cerrado (1+t)(I+tC)^-1 (ec. 2.1) y su versión iterativa ec. 3.6, que no usa estados. Tarea A: comparaciones = [] porque el sueño no cambia ningún bit del locus (neuronas ±1 en ambos casos); las dos condiciones se anotan igual. Hay que decidir en el cruce si 'frontera' sin sueño muestreado entra al mapa. Datos principales analíticos (simetría de réplicas); el Monte Carlo es corroboración. α_c ∼ 1.07 > 1 se atribuye a ruptura de simetría de réplicas (Sec. 2.3, p. 12). Pista del corpus: 'Figura 4 y texto de la Figura 4; Figuras 7-10 (Monte Carlo)'; las cifras de α_c están en el texto de la Sec. 2.3, no impresas en la Figura 4."
+}

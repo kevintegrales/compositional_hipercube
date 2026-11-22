@@ -1,0 +1,1044 @@
+{
+ "paper_id": "peng2018deepdynaq",
+ "titulo": "Deep Dyna-Q: Integrating Planning for Task-Completion Dialogue Policy Learning",
+ "enlace": "https://arxiv.org/abs/1801.06176",
+ "version_leida": "arXiv:1801.06176v3 (23 May 2018)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "peng2018deepdynaq_world_model",
+   "descripcion": "Modelo del mundo M(s,a;θM): MLP multitarea que, dado el estado de diálogo y la última acción del agente (one-hot), predice la respuesta del usuario a^u (softmax), la recompensa r (regresión) y la terminación t (sigmoide) (Sec. 2.3, Fig. 3). Locus: respuesta discreta del usuario (acto de diálogo) en el diálogo simulado. Es el único elemento relevante para las piezas; el paper no compara vértices.",
+   "locus": "respuesta_usuario",
+   "bits": "0???10",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: hay un conjunto finito de actos de diálogo y slots (Tabla 4) pero no es un límite de información deliberado; se codifica 0",
+    "2": "el paper no dice cómo entra a^u al estado siguiente (el estado se actualiza por el seguimiento de estado, Sec. 2.1)",
+    "3": "la salida de a^u es un softmax y el paper habla de «classification tasks» (Sec. 2.3), pero no nombra la pérdida (se infiere entropía cruzada, sin declarar)",
+    "4": "no se dice si a^u se muestrea o se toma el argmax",
+    "5": "a^u es un acto de diálogo discreto que se propaga a la simulación (discreto por construcción)",
+    "6": "sin igualdad exacta sobre el locus"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo del mundo M (MLP multitarea) que simula la respuesta del usuario, la recompensa y la terminación; las transiciones simuladas se guardan en el buffer Ds (Sec. 2.2-2.3, Alg. 1)",
+   "sueño": "transiciones simuladas (s, a, r, s') de diálogos de hasta L = 40 turnos, muestreadas del buffer Ds en minibatches",
+   "aprendiz": [
+    "red Q(s,a;θQ) (política de diálogo), actualizada con DQN sobre Ds"
+   ],
+   "vigilia": "Q con experiencia real del buffer Du (aprendizaje directo, líneas 5-18) y el modelo del mundo M con experiencia real (líneas 19-22). Ambas parten de preentrenamiento con datos humanos y RBS.",
+   "ciclo": "En cada iteración: un diálogo con usuario real o simulado, actualización Q real, actualización de M, y K diálogos simulados con actualización Q cada uno; copia a la red objetivo cada C pasos (Alg. 1)."
+  },
+  "variantes": [
+   {
+    "id": "peng2018deepdynaq_dqn",
+    "descripcion": "DQN: solo aprendizaje directo con experiencia real, equivale a DDQ con K = 0 (Sec. 3.2; pie de Fig. 4)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "peng2018deepdynaq_ddq5",
+    "descripcion": "DDQ(5): K = 5, modelo del mundo preentrenado con datos humanos y actualizado con experiencia real",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preentrenado y actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq10",
+    "descripcion": "DDQ(10): K = 10, modelo preentrenado y actualizado (variante principal)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preentrenado y actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq2",
+    "descripcion": "DDQ(2): K = 2 (solo Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preentrenado y actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq20",
+    "descripcion": "DDQ(20): K = 20 (solo Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preentrenado y actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq5_rand",
+    "descripcion": "DDQ(5, rand-init θM): modelo del mundo con inicialización aleatoria, actualizado con experiencia real",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo con inicialización aleatoria, actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq10_rand",
+    "descripcion": "DDQ(10, rand-init θM)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo con inicialización aleatoria, actualizado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_ddq10_fixed",
+    "descripcion": "DDQ(10, fixed θM): modelo preentrenado y congelado (sin líneas 19-22 del Algoritmo 1); solo simulación",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preentrenado y congelado",
+    "sueños": [
+     {
+      "nombre": "planificación con el modelo del mundo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "diálogo simulado de hasta L = 40 turnos (Sec. 3.3, Detalles de implementación)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K pasos de planificación (K diálogos simulados, cada uno con una actualización Q de minibatch de 16, Z = 1) por paso de aprendizaje directo; K = 2, 5, 10, 20 (Fig. 4); el paper reduce K en la etapa tardía con una heurística no reportada (valor no reportado, nota al pie 5)",
+       "frecuencia": "en cada iteración del bucle, tras el aprendizaje directo y el aprendizaje del modelo del mundo (Algoritmo 1, líneas 23-41); un epoch = un diálogo real"
+      },
+      "dudas": {
+       "D2": "cada diálogo simulado parte de una meta de usuario G muestreada uniformemente (Sec. 2.2) y no de un diálogo real concreto; se codifica condicionado (tarea sin ejemplo real). Podría leerse anclado_real porque las metas salen del corpus humano.",
+       "D4": "la recompensa y la terminación simuladas vienen del modelo del mundo M (cabezas r y t, Sec. 2.3); no hay otra señal. El objetivo del Q es TD con red objetivo (Ec. 1).",
+       "D6.cierre": "DQN bootstrapea con Q' (Ec. 1), así que un valor aprendido cierra el horizonte; el paper no lo llama así."
+      }
+     }
+    ]
+   },
+   {
+    "id": "peng2018deepdynaq_dqn10",
+    "descripcion": "DQN(10): DQN con 10 veces más experiencia real que DQN; cota superior de DDQ(10) si el modelo fuera perfecto (Sec. 3.2); solo simulación",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "equivale a un modelo del mundo perfecto, según el paper",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "peng2018deepdynaq_m1",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".4260",
+    "valor_b": ".6056",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Media de 5 corridas, cada una probada en 2000 diálogos; p < 0.01 (pie de Tabla 1). DDQ(K) con K = 0 es idéntico a DQN (Sec. 3.3)."
+   },
+   {
+    "id": "peng2018deepdynaq_m2",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".4260",
+    "valor_b": ".6624",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Misma tabla; p < 0.01 salvo el par DQN vs DDQ(10, fixed θM) en epoch 300."
+   },
+   {
+    "id": "peng2018deepdynaq_m3",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": ".6480",
+    "valor_b": ".7372",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Media de 5 corridas, cada una probada en 2000 diálogos; p < 0.01 (pie de Tabla 1). DDQ(K) con K = 0 es idéntico a DQN (Sec. 3.3)."
+   },
+   {
+    "id": "peng2018deepdynaq_m4",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": ".6480",
+    "valor_b": ".7840",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Misma tabla; p < 0.01 salvo el par DQN vs DDQ(10, fixed θM) en epoch 300."
+   },
+   {
+    "id": "peng2018deepdynaq_m5",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "epochs (diálogos reales) para alcanzar 50 % de éxito",
+    "valor_a": "unos 180 epochs",
+    "valor_b": "50 epochs",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 3.3, texto bajo «Results» (p. 5)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "El paper dice «about 180 epochs» para DQN y «only 50 epochs» para DDQ(10); no da el valor para DDQ(5) en el texto."
+   },
+   {
+    "id": "peng2018deepdynaq_m6",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq5",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D8.dosis: K = 5 → K = 10"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": "0.6056",
+    "valor_b": "0.6624",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«A larger K leads to more aggressive planning and better results» (Sec. 3.4, lista de conclusiones).",
+    "nota": "Serie de dosis, no genera arista (B5.2)."
+   },
+   {
+    "id": "peng2018deepdynaq_m7",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq5",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D8.dosis: K = 5 → K = 10"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": "0.7372",
+    "valor_b": "0.7840",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«A larger K leads to more aggressive planning and better results» (Sec. 3.4, lista de conclusiones).",
+    "nota": "Serie de dosis, no genera arista (B5.2)."
+   },
+   {
+    "id": "peng2018deepdynaq_m8",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq2",
+    "b": "peng2018deepdynaq_ddq20",
+    "mecanismo": [
+     "D8.dosis: K = 2, 5, 10, 20 (curvas)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "curvas de aprendizaje, tasa de éxito frente a epoch",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4; texto Sec. 3.3 («much more rapidly for larger values»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«optimal value of K needs to be determined by seeking the best trade-off between the quality of the world model and the amount of simulated experience» (Sec. 3.3, p. 5).",
+    "nota": "Se registran los extremos de la serie; el texto dice que la mejora es más rápida con K mayor. Los valores de K = 2 y 20 solo aparecen en la Figura 4. El paper reduce K tras ~150 epochs porque la experiencia simulada de baja calidad puede dañar al final (Sec. 3.3)."
+   },
+   {
+    "id": "peng2018deepdynaq_m9",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_rand",
+    "mecanismo": [
+     "fidelidad: modelo preentrenado → inicialización aleatoria"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".6624",
+    "valor_b": ".6132",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«Pre-training world model with human conversational data improves the learning efficiency and the agent's performance» (Sec. 3.4, lista de conclusiones; Sec. 3.3, párrafo sobre la Figura 5).",
+    "nota": "a = DDQ(10), b = DDQ(10, rand-init θM). A epoch 300 ambos llegan casi al mismo éxito («eventually ... reach the same success rate after many epochs», Sec. 3.3); el modelo se actualiza en ambos."
+   },
+   {
+    "id": "peng2018deepdynaq_m10",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_rand",
+    "mecanismo": [
+     "fidelidad: modelo preentrenado → inicialización aleatoria"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": ".7840",
+    "valor_b": ".7628",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«Pre-training world model with human conversational data improves the learning efficiency and the agent's performance» (Sec. 3.4, lista de conclusiones; Sec. 3.3, párrafo sobre la Figura 5).",
+    "nota": "a = DDQ(10), b = DDQ(10, rand-init θM). A epoch 300 ambos llegan casi al mismo éxito («eventually ... reach the same success rate after many epochs», Sec. 3.3); el modelo se actualiza en ambos."
+   },
+   {
+    "id": "peng2018deepdynaq_m11",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq5",
+    "b": "peng2018deepdynaq_ddq5_rand",
+    "mecanismo": [
+     "fidelidad: modelo preentrenado → inicialización aleatoria"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": "0.6056",
+    "valor_b": "0.5904",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«Pre-training world model with human conversational data improves the learning efficiency and the agent's performance» (Sec. 3.4).",
+    "nota": "a = DDQ(5), b = DDQ(5, rand-init θM). Diferencia pequeña."
+   },
+   {
+    "id": "peng2018deepdynaq_m12",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_fixed",
+    "mecanismo": [
+     "fidelidad: modelo actualizado con experiencia real → modelo congelado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".6624",
+    "valor_b": ".5884",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«The world model learning process is crucial to both the efficiency of dialogue policy learning and the final performance of the agent» (Sec. 3.3, párrafo sobre la Figura 5).",
+    "nota": "a = DDQ(10), b = DDQ(10, fixed θM). Cambia solo si el modelo del mundo se actualiza con experiencia real (la actualización del generador con datos externos es de vigilia); se registra como contraste de fidelidad del sueño. A epoch 300 el par DQN vs DDQ(10, fixed θM) no es significativo (pie de Tabla 1)."
+   },
+   {
+    "id": "peng2018deepdynaq_m13",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_fixed",
+    "mecanismo": [
+     "fidelidad: modelo actualizado con experiencia real → modelo congelado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": ".7840",
+    "valor_b": ".6412",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«The world model learning process is crucial to both the efficiency of dialogue policy learning and the final performance of the agent» (Sec. 3.3, párrafo sobre la Figura 5).",
+    "nota": "a = DDQ(10), b = DDQ(10, fixed θM). Cambia solo si el modelo del mundo se actualiza con experiencia real (la actualización del generador con datos externos es de vigilia); se registra como contraste de fidelidad del sueño. A epoch 300 el par DQN vs DDQ(10, fixed θM) no es significativo (pie de Tabla 1)."
+   },
+   {
+    "id": "peng2018deepdynaq_m14",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_fixed",
+    "mecanismo": [
+     "fidelidad: modelo actualizado → modelo congelado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ventaja de éxito de DDQ sobre DDQ(fixed θM) tras 400 epochs",
+    "valor_a": "«almost 10% better»",
+    "valor_b": "",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 3.3, párrafo sobre la Figura 5 (p. 6, «after 400 epochs»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«The world model learning process is crucial...» (Sec. 3.3).",
+    "nota": "Afirmación del texto sin tabla; el valor_b queda vacío porque el paper no da la cifra de DDQ(fixed). Antes de 60 epochs ambos son casi iguales."
+   },
+   {
+    "id": "peng2018deepdynaq_m15",
+    "eje_b": "sistema",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_dqn10",
+    "mecanismo": [
+     "fidelidad: modelo aprendido → modelo perfecto (DQN(10) usa 10 veces más experiencia real)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".6624",
+    "valor_b": ".7944",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "DQN(10) consume 10 veces más interacciones reales que DDQ(10)",
+     "fuente de datos: reales nuevos en lugar de simulados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Its performance can be viewed as the upper bound of its DDQ(K) counterpart, assuming that the world model in DDQ(K) perfectly matches real users» (Sec. 3.2, viñeta DQN(K)).",
+    "nota": "Cota superior según el paper; excluidos DQN(5) y DQN(10) de las pruebas de significancia (pie de Tabla 1)."
+   },
+   {
+    "id": "peng2018deepdynaq_m16",
+    "eje_b": "sistema",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_dqn10",
+    "mecanismo": [
+     "fidelidad: modelo aprendido → modelo perfecto (DQN(10) usa 10 veces más experiencia real)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine, usuario simulado",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 300",
+    "valor_a": ".7840",
+    "valor_b": ".8356",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Epoch = 300",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "DQN(10) consume 10 veces más interacciones reales que DDQ(10)",
+     "fuente de datos: reales nuevos en lugar de simulados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Its performance can be viewed as the upper bound of its DDQ(K) counterpart, assuming that the world model in DDQ(K) perfectly matches real users» (Sec. 3.2, viñeta DQN(K)).",
+    "nota": "Cota superior según el paper; excluidos DQN(5) y DQN(10) de las pruebas de significancia (pie de Tabla 1)."
+   },
+   {
+    "id": "peng2018deepdynaq_m17",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine con usuarios humanos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".0000",
+    "valor_b": ".4620",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Humano en el bucle; p < 0.01 entre todos los pares (pie de Tabla 2). Éxito juzgado por el propio usuario al final de cada sesión (Sec. 3.4)."
+   },
+   {
+    "id": "peng2018deepdynaq_m18",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine con usuarios humanos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": ".0000",
+    "valor_b": ".5555",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Humano en el bucle; p < 0.01 entre todos los pares (pie de Tabla 2)."
+   },
+   {
+    "id": "peng2018deepdynaq_m19",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine con usuarios humanos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 200",
+    "valor_a": ".4545",
+    "valor_b": ".6000",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Epoch = 200",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Humano en el bucle; p < 0.01 entre todos los pares (pie de Tabla 2). Éxito juzgado por el propio usuario al final de cada sesión (Sec. 3.4)."
+   },
+   {
+    "id": "peng2018deepdynaq_m20",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_dqn",
+    "b": "peng2018deepdynaq_ddq10",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine con usuarios humanos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 200",
+    "valor_a": ".4545",
+    "valor_b": ".7332",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Epoch = 200",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cada paso de planificación añade una actualización Q con diálogos simulados; el DQN no recibe ese cómputo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con un modelo del mundo que imita a los usuarios, la política mejora con experiencia simulada además de la real (Sec. 1, p. 1-2; Sec. 2.2); K grande acelera el aprendizaje si el modelo es preciso (Sec. 2.2).",
+    "nota": "Humano en el bucle; p < 0.01 entre todos los pares (pie de Tabla 2)."
+   },
+   {
+    "id": "peng2018deepdynaq_m21",
+    "eje_b": "sueño",
+    "a": "peng2018deepdynaq_ddq10",
+    "b": "peng2018deepdynaq_ddq10_rand",
+    "mecanismo": [
+     "fidelidad: modelo preentrenado → inicialización aleatoria"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Reserva de entradas de cine con usuarios humanos",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito en epoch 100",
+    "valor_a": "0.5555",
+    "valor_b": "0.5010",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Epoch = 100",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«Pre-training world model with human conversational data improves the learning efficiency and the agent's performance» (Sec. 3.4).",
+    "nota": "Humano en el bucle; p < 0.01 (pie de Tabla 2)."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A sin comparaciones: el paper no varía ninguna pieza de los 6 bits; el modelo del mundo se registra solo para describir el diseño. Todas las filas de K y fidelidad (preentrenado, congelado) son series de D8 y fidelidad, no aristas. Las filas D0 (DQN vs DDQ) llevan actualizaciones_no_igualadas porque el paper no iguala cómputo. Las cifras de K = 2 y 20 solo están en la Figura 4. La Tabla 1 promedia 5 corridas de 2000 diálogos; la Tabla 2 usa 2 corridas de 150 diálogos por agente."
+}

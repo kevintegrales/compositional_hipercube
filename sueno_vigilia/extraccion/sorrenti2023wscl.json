@@ -1,0 +1,1044 @@
+{
+ "paper_id": "sorrenti2023wscl",
+ "titulo": "Wake-Sleep Consolidated Learning",
+ "enlace": "https://arxiv.org/abs/2401.08623",
+ "version_leida": "v1 (6 Dec 2023)",
+ "nivel": "replay_real",
+ "condiciones": [
+  {
+   "id": "sorrenti2023wscl_clasificador",
+   "descripcion": "Clasificador ResNet-18 de clases con entropía cruzada (L genérica; ER, DER++ o ER-ACE) usado en vigilia, NREM y REM. Los experimentos no manipulan ninguna pieza de la discretización.",
+   "locus": "objetivo",
+   "bits": "0?1000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "2": "Las etiquetas se entregan como clases con CE; con logits continuos no hay entrega de un código al siguiente módulo (na); no permite decidir.",
+    "3": "Ec. 2 y Ec. 13: L genérica «e.g., cross-entropy»; en ER-ACE es CE asimétrica sobre clases.",
+    "4": "na: el predictor se usa por argmax en evaluación (decisión 0 con reducción argmax).",
+    "5": "na: el redondeo ocurre solo en evaluación.",
+    "6": "na: el algoritmo no compara valores del locus por igualdad (la exactitud la mide el evaluador)."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria de corto plazo Ms (5000 muestras de la tarea actual), memoria de largo plazo Mi con muestreo de reservorio (200–1000) y un dataset auxiliar real sin solape de clases (dreaming dataset) usado en REM; puede sustituirse por GAN (Sec. 3.2)",
+   "sueño": "NREM: lote de Ms y de Mi-1 con sus etiquetas. REM: lote (x, y) del dreaming dataset con clases Ydream disjuntas de las de CL.",
+   "aprendiz": [
+    "ResNet-18 completo (parámetros no congelados por la máscara m_i)"
+   ],
+   "vigilia": "Una época sobre la tarea actual y 10% de la memoria de largo plazo, con congelamiento adaptativo de capas (máscara m_i, varios modelos probados, Ec. 7-9, Sec. 3.1 y 4.2).",
+   "ciclo": "Por tarea: vigilia (1 época, llena Ms), luego sueño de 10 épocas alternando lotes NREM y REM; en NREM se actualiza la memoria de largo plazo por reservorio (Sec. 3.2, 4.2)."
+  },
+  "variantes": [
+   {
+    "id": "er_ace",
+    "descripcion": "ER-ACE sin WSCL (línea base con replay normal, sin vigilia con congelamiento ni fases de sueño)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "wscl_only_wake",
+    "descripcion": "Only Wake: solo la fase de vigilia de WSCL (congelamiento adaptativo)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "wscl_wake_rem",
+    "descripcion": "Wake + REM, sin NREM y sin buffer (también llamada Ours Wake+REM en Tabla 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Dataset de sueño externo: 50 clases de CIFAR-100 (CIFAR-10), 100 clases extra de ImageNet (FG-ImageNet), últimas 100 clases de Tiny-ImageNet (Sec. 4.1); lotes REM alternados con lotes NREM; proporción NREM:REM por lote no reportada",
+       "frecuencia": "Fase de sueño tras cada tarea: 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "La señal es entropía cruzada con las etiquetas reales Ydream del dataset auxiliar (Ec. 13); ninguno de los valores de D4 cubre 'etiqueta real de un dataset externo'. Se deja ? en vez de adivinar.",
+       "D1_nota": "El dataset de sueño es real y externo a las tareas, no se produce internamente ni se guarda de la vigilia; el paper lo presenta como sustituto del proceso generativo del sueño (Sec. 3). Se codifica real_guardada por cercanía (camino b de la rúbrica); el paper dice que puede sustituirse por GAN o difusión (Sec. 3.2)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_wake_nrem",
+    "descripcion": "Wake + NREM, sin REM",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_full",
+    "descripcion": "WSCL completo: Wake + NREM + REM, ER-ACE como pérdida L",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Dataset de sueño externo: 50 clases de CIFAR-100 (CIFAR-10), 100 clases extra de ImageNet (FG-ImageNet), últimas 100 clases de Tiny-ImageNet (Sec. 4.1); lotes REM alternados con lotes NREM; proporción NREM:REM por lote no reportada",
+       "frecuencia": "Fase de sueño tras cada tarea: 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "La señal es entropía cruzada con las etiquetas reales Ydream del dataset auxiliar (Ec. 13); ninguno de los valores de D4 cubre 'etiqueta real de un dataset externo'. Se deja ? en vez de adivinar.",
+       "D1_nota": "El dataset de sueño es real y externo a las tareas, no se produce internamente ni se guarda de la vigilia; el paper lo presenta como sustituto del proceso generativo del sueño (Sec. 3). Se codifica real_guardada por cercanía (camino b de la rúbrica); el paper dice que puede sustituirse por GAN o difusión (Sec. 3.2)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_noisy30",
+    "descripcion": "WSCL con ruido gaussiano de hasta 30% en las imágenes de sueño",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruido gaussiano en imágenes de sueño: 0 → hasta 30% (Figura 2, izquierda)",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Dataset de sueño externo: 50 clases de CIFAR-100 (CIFAR-10), 100 clases extra de ImageNet (FG-ImageNet), últimas 100 clases de Tiny-ImageNet (Sec. 4.1); lotes REM alternados con lotes NREM; proporción NREM:REM por lote no reportada",
+       "frecuencia": "Fase de sueño tras cada tarea: 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "La señal es entropía cruzada con las etiquetas reales Ydream del dataset auxiliar (Ec. 13); ninguno de los valores de D4 cubre 'etiqueta real de un dataset externo'. Se deja ? en vez de adivinar.",
+       "D1_nota": "El dataset de sueño es real y externo a las tareas, no se produce internamente ni se guarda de la vigilia; el paper lo presenta como sustituto del proceso generativo del sueño (Sec. 3). Se codifica real_guardada por cercanía (camino b de la rúbrica); el paper dice que puede sustituirse por GAN o difusión (Sec. 3.2)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_lowres6x",
+    "descripcion": "WSCL con imágenes de sueño reducidas 6x en resolución espacial",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "resolución de las imágenes de sueño reducida hasta 6x (Figura 2, derecha)",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Dataset de sueño externo: 50 clases de CIFAR-100 (CIFAR-10), 100 clases extra de ImageNet (FG-ImageNet), últimas 100 clases de Tiny-ImageNet (Sec. 4.1); lotes REM alternados con lotes NREM; proporción NREM:REM por lote no reportada",
+       "frecuencia": "Fase de sueño tras cada tarea: 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "La señal es entropía cruzada con las etiquetas reales Ydream del dataset auxiliar (Ec. 13); ninguno de los valores de D4 cubre 'etiqueta real de un dataset externo'. Se deja ? en vez de adivinar.",
+       "D1_nota": "El dataset de sueño es real y externo a las tareas, no se produce internamente ni se guarda de la vigilia; el paper lo presenta como sustituto del proceso generativo del sueño (Sec. 3). Se codifica real_guardada por cercanía (camino b de la rúbrica); el paper dice que puede sustituirse por GAN o difusión (Sec. 3.2)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_dream30pct",
+    "descripcion": "WSCL con el dataset de sueño reducido en ~70%",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "dataset de sueño reducido en aproximadamente 70% (Figura 3)",
+       "frecuencia": "igual que WSCL completo"
+      },
+      "dudas": {
+       "D4": "La señal es entropía cruzada con las etiquetas reales Ydream del dataset auxiliar (Ec. 13); ninguno de los valores de D4 cubre 'etiqueta real de un dataset externo'. Se deja ? en vez de adivinar.",
+       "D1_nota": "El dataset de sueño es real y externo a las tareas, no se produce internamente ni se guarda de la vigilia; el paper lo presenta como sustituto del proceso generativo del sueño (Sec. 3). Se codifica real_guardada por cercanía (camino b de la rúbrica); el paper dice que puede sustituirse por GAN o difusión (Sec. 3.2)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wscl_gan",
+    "descripcion": "WSCL con el dataset de sueño reemplazado por una GAN entrenada sobre él (BigGAN o difusión mencionadas)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Memoria de corto plazo Ns = 5000 muestras de la tarea actual; memoria de largo plazo de 200/500 (CIFAR-10, Tiny-ImageNet1/2) o 200/1000 (FG-ImageNet) muestras, 90% de ella usada en NREM y 10% en la fase de vigilia; alpha = 1 (Sec. 4.2)",
+       "frecuencia": "Tras cada tarea, 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D4": "Pérdida del clasificador base (CE en ER-ACE) sobre etiquetas reales guardadas (Ec. 11); ningún valor de D4 aplica.",
+       "D3": "Ms (tarea reciente) sirve para incorporar y Mi-1 (tareas pasadas) para recordar."
+      }
+     },
+     {
+      "nombre": "REM",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Dataset de sueño externo: 50 clases de CIFAR-100 (CIFAR-10), 100 clases extra de ImageNet (FG-ImageNet), últimas 100 clases de Tiny-ImageNet (Sec. 4.1); lotes REM alternados con lotes NREM; proporción NREM:REM por lote no reportada",
+       "frecuencia": "Fase de sueño tras cada tarea: 10 épocas con lotes alternados NREM/REM (Sec. 4.2)"
+      },
+      "dudas": {
+       "D2": "El paper solo dice que no hubo cambio significativo al usar una GAN entrenada en el dataset (Sec. 3.2); no describe condicionamiento ni ruido de entrada.",
+       "D4": "Igual que REM base: CE con etiquetas del dataset auxiliar."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "sorrenti2023wscl_m1",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_wake_nrem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "35.68",
+    "valor_b": "27.61",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, fila Wake + REM + NREM vs Wake + NREM",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM prepara las sinapsis para conocimiento futuro y da transferencia hacia adelante positiva (Sección 4.4, párrafo sobre Tabla 4)",
+    "nota": "Buffer de 200 inferido de que 35.68 coincide con Tabla 1 (ER-ACE+WSCL, buffer 200); la Tabla 4 no dice el buffer."
+   },
+   {
+    "id": "sorrenti2023wscl_m2",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_wake_nrem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "FWT (forward transfer); mayor es mejor",
+    "valor_a": "8.60",
+    "valor_b": "-0.67",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, fila Wake + REM + NREM vs Wake + NREM",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM prepara las sinapsis para conocimiento futuro y da transferencia hacia adelante positiva (Sección 4.4, párrafo sobre Tabla 4)",
+    "nota": "Texto: REM es responsable del FWT positivo (Sec. 4.4)."
+   },
+   {
+    "id": "sorrenti2023wscl_m3",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_wake_rem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "35.68",
+    "valor_b": "25.68",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, fila Wake + REM + NREM vs Wake + REM",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "buffer: sin NREM no se usa la memoria de largo plazo en el sueño (Sec. 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM consolida en el modelo lo aprendido en vigilia reforzando plasticidad y reteniendo lo previo gracias a la memoria de largo plazo (Sección 3.2, NREM stage)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m4",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_wake_rem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "FWT (forward transfer); mayor es mejor",
+    "valor_a": "8.60",
+    "valor_b": "11.89",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, fila Wake + REM + NREM vs Wake + REM",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM consolida en el modelo lo aprendido en vigilia reforzando plasticidad y reteniendo lo previo gracias a la memoria de largo plazo (Sección 3.2, NREM stage)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m5",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_only_wake",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "35.68",
+    "valor_b": "4.70",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, fila Only Wake",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Todas las etapas son necesarias: vigilia da eficiencia y plasticidad a NREM, REM reduce el olvido (Sec. 1, Introducción)",
+    "nota": "Only Wake (4.70) queda muy por debajo del ER-ACE sin WSCL (27.81, Tabla 1) y el paper no explica cómo se entrena (¿sin buffer?); control no descrito."
+   },
+   {
+    "id": "sorrenti2023wscl_m6",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_only_wake",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "FWT (forward transfer); mayor es mejor",
+    "valor_a": "8.60",
+    "valor_b": "-0.93",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, fila Only Wake",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Todas las etapas son necesarias (Sec. 1)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m7",
+    "eje_b": "sueño",
+    "a": "wscl_wake_rem",
+    "b": "wscl_only_wake",
+    "mecanismo": [
+     "D0[REM]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "25.68",
+    "valor_b": "4.70",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, filas Wake + REM y Only Wake",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "REM prepara las sinapsis para conocimiento futuro y da transferencia hacia adelante positiva (Sección 4.4, párrafo sobre Tabla 4)",
+    "nota": "Control Only Wake sin describir."
+   },
+   {
+    "id": "sorrenti2023wscl_m8",
+    "eje_b": "sueño",
+    "a": "wscl_wake_nrem",
+    "b": "wscl_only_wake",
+    "mecanismo": [
+     "D0[NREM]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE sobre Tiny-ImageNet1/2, clasificación class-incremental (5 tareas de 20 clases)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "27.61",
+    "valor_b": "4.70",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, filas Wake + NREM y Only Wake",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "NREM consolida en el modelo lo aprendido en vigilia reforzando plasticidad y reteniendo lo previo gracias a la memoria de largo plazo (Sección 3.2, NREM stage)",
+    "nota": "Control Only Wake sin describir."
+   },
+   {
+    "id": "sorrenti2023wscl_m9",
+    "eje_b": "sistema",
+    "a": "wscl_full",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: WSCL agrega además vigilia con congelamiento adaptativo de capas"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con y sin WSCL, CIFAR-10, buffer 200, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "71.15",
+    "valor_b": "59.98",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila ER-ACE y ,→WSCL",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia: congelamiento adaptativo de capas",
+     "buffer: memoria de largo plazo repartida 10%/90% entre vigilia y NREM"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WSCL mejora porque imita el aprendizaje humano con vigilia, NREM y REM (Sec. 4.3)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m10",
+    "eje_b": "sistema",
+    "a": "wscl_full",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: WSCL agrega además vigilia con congelamiento adaptativo de capas"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con y sin WSCL, Tiny-ImageNet1/2, buffer 200, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "35.68",
+    "valor_b": "27.81",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila ER-ACE y ,→WSCL",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia: congelamiento adaptativo de capas",
+     "buffer: memoria de largo plazo repartida 10%/90% entre vigilia y NREM"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WSCL mejora porque imita el aprendizaje humano con vigilia, NREM y REM (Sec. 4.3)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m11",
+    "eje_b": "sistema",
+    "a": "wscl_full",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: WSCL agrega además vigilia con congelamiento adaptativo de capas"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con y sin WSCL, FG-ImageNet, buffer 200, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "12.51",
+    "valor_b": "9.42",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila ER-ACE y ,→WSCL",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia: congelamiento adaptativo de capas",
+     "buffer: memoria de largo plazo repartida 10%/90% entre vigilia y NREM"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WSCL mejora porque imita el aprendizaje humano con vigilia, NREM y REM (Sec. 4.3)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m12",
+    "eje_b": "sistema",
+    "a": "wscl_full",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con y sin WSCL, Tiny-ImageNet1/2, buffer 200",
+    "resultado_tipo": "generalizacion",
+    "metrica": "FWT (forward transfer); mayor es mejor",
+    "valor_a": "8.60",
+    "valor_b": "-0.73",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila ER-ACE y ,→WSCL",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia con congelamiento adaptativo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El REM prepara sinapsis para conocimiento futuro (Sec. 4.4)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m13",
+    "eje_b": "sistema",
+    "a": "wscl_full",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con y sin WSCL, Tiny-ImageNet1/2, buffer 200",
+    "resultado_tipo": "olvido",
+    "metrica": "Forgetting Class-IL; menor es mejor",
+    "valor_a": "28.23",
+    "valor_b": "34.41",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, fila ER-ACE y ,→WSCL",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia con congelamiento adaptativo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "WSCL reduce el olvido (Sec. 4.3, párrafo de la Tabla 2)",
+    "nota": ""
+   },
+   {
+    "id": "sorrenti2023wscl_m14",
+    "eje_b": "sistema",
+    "a": "wscl_noisy30",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con/sin WSCL, Tiny-ImageNet1/2 (Figuras 2-3 usan ER-ACE y DER++)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2, izquierda (ruido)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia con congelamiento adaptativo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El rol de REM es en gran parte independiente del detalle visual de las imágenes de sueño, que solo aportan rasgos reutilizables (Sec. 4.4)",
+    "nota": "ER-ACE+WSCL con ruido en las imágenes de sueño de hasta 30% sigue por encima de ER-ACE sin WSCL, según el texto de la Sección 4.4. Valores solo en la figura; nunca leídos a ojo. La comparación contra la versión sin degradar no se reporta con cifra."
+   },
+   {
+    "id": "sorrenti2023wscl_m15",
+    "eje_b": "sistema",
+    "a": "wscl_lowres6x",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con/sin WSCL, Tiny-ImageNet1/2 (Figuras 2-3 usan ER-ACE y DER++)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2, derecha (resolución)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia con congelamiento adaptativo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que la anterior (Sec. 4.4)",
+    "nota": "ER-ACE+WSCL con imágenes de sueño reducidas hasta 6x sigue por encima de ER-ACE sin WSCL, según el texto de la Sección 4.4. Valores solo en la figura; nunca leídos a ojo. La comparación contra la versión sin degradar no se reporta con cifra."
+   },
+   {
+    "id": "sorrenti2023wscl_m16",
+    "eje_b": "sistema",
+    "a": "wscl_dream30pct",
+    "b": "er_ace",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "ER-ACE con/sin WSCL, Tiny-ImageNet1/2 (Figuras 2-3 usan ER-ACE y DER++)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "FAA (final average accuracy, %); mayor es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (tamaño del dataset de sueño)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "vigilia con congelamiento adaptativo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El dataset de sueño aporta rasgos reutilizables y no depende de su tamaño completo (Sec. 4.4, interpretación del texto; no declarado literal para el tamaño)",
+    "nota": "Con el dataset de sueño reducido en ~70% WSCL sigue mejorando sobre la línea base, según el texto de la Sección 4.4. Valores solo en la figura; nunca leídos a ojo. La comparación contra la versión sin degradar no se reporta con cifra."
+   },
+   {
+    "id": "sorrenti2023wscl_m17",
+    "eje_b": "sueño",
+    "a": "wscl_full",
+    "b": "wscl_gan",
+    "mecanismo": [
+     "D1: real_guardada → generada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "WSCL con dataset de sueño frente a GAN entrenada sobre él",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "rendimiento (no reportado)",
+    "valor_a": "no reportado",
+    "valor_b": "no reportado",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sección 3.2, párrafo REM stage",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El REM depende de rasgos reutilizables, no del origen de las imágenes; se cita Bellitto et al. (2022) (Sec. 3.2)",
+    "nota": "Afirmación sin tabla ni figura: «we did not note any significant performance change»."
+   }
+  ]
+ },
+ "notas_generales": "No hay comparaciones de bits: el paper no manipula ninguna pieza de la discretización, por eso comparaciones es []. Nivel replay_real: el sueño es replay de buffers reales (NREM) y un dataset auxiliar externo (REM) presentado como sustituto de un proceso generativo. Tabla 4 no declara el buffer ni cómo se entrena Only Wake. D4 queda en ? para NREM y REM. Revisado solo el texto de la v1; el suplemento con resultados task-incremental no está en el PDF. || orquestador (Fase 3): D4 «?» → «etiqueta_real» (valor v2.1) en los sueños con datos reales guardados."
+}

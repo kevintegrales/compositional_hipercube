@@ -1,0 +1,356 @@
+{
+ "paper_id": "benedetti2022unlearn",
+ "titulo": "Supervised perceptron learning vs unsupervised Hebbian unlearning: approaching optimal memory retrieval in Hopfield-like networks",
+ "enlace": "https://arxiv.org/abs/2201.00032",
+ "version_leida": "arXiv v2 (7 mar 2022); texto en papers/benedetti2022unlearn.txt (pdftotext -layout, columnas mezcladas); para el orden de lectura se usó pdftotext sin -layout en /tmp",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "benedetti2022unlearn_hopfield",
+   "descripcion": "Hopfield con J por regla de Hebb (Ec. 3), sin sueños; carga alpha = P/N > 0.14 no recupera.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; el paper no usa el número de unidades como control de capacidad del locus (alpha = P/N es carga de memorias)",
+    "2": "K = 2: se codifica según la entrega (escalar ±1); con K = 2 no se distingue",
+    "3": "na: no se predice el locus con una pérdida sobre él (HU sin pérdida; SP minimiza una pérdida sobre las estabilidades, no sobre el estado)",
+    "4": "na: dinámica Monte Carlo a temperatura cero, asíncrona y determinista (Ec. 2); un solo estado final",
+    "5": "1: el estado propagado es ±1 y la recuperación converge a un punto fijo (Sección I)",
+    "6": "sin comparación exacta de estados en el algoritmo; el solapamiento m se usa para medir"
+   }
+  },
+  {
+   "id": "benedetti2022unlearn_hu",
+   "descripcion": "Hopfield con Hebb seguido de D iteraciones de desaprendizaje hebbiano (Sección II B), D = Din, Dtop o Dfin.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; el paper no usa el número de unidades como control de capacidad del locus (alpha = P/N es carga de memorias)",
+    "2": "K = 2: se codifica según la entrega (escalar ±1); con K = 2 no se distingue",
+    "3": "na: no se predice el locus con una pérdida sobre él (HU sin pérdida; SP minimiza una pérdida sobre las estabilidades, no sobre el estado)",
+    "4": "na: dinámica Monte Carlo a temperatura cero, asíncrona y determinista (Ec. 2); un solo estado final",
+    "5": "1: el estado propagado es ±1 y la recuperación converge a un punto fijo (Sección I)",
+    "6": "sin comparación exacta de estados en el algoritmo; el solapamiento m se usa para medir"
+   }
+  },
+  {
+   "id": "benedetti2022unlearn_sp",
+   "descripcion": "Perceptrón simétrico lineal entrenado con supervisión sobre las estabilidades Delta (Sección II A): acceso a las memorias en cada paso, sin sueño.",
+   "locus": "estado (neuronas binarias)",
+   "bits": "?00010",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? neuronas binarias K = 2; el paper no usa el número de unidades como control de capacidad del locus (alpha = P/N es carga de memorias)",
+    "2": "K = 2: se codifica según la entrega (escalar ±1); con K = 2 no se distingue",
+    "3": "na: no se predice el locus con una pérdida sobre él (HU sin pérdida; SP minimiza una pérdida sobre las estabilidades, no sobre el estado)",
+    "4": "na: dinámica Monte Carlo a temperatura cero, asíncrona y determinista (Ec. 2); un solo estado final",
+    "5": "1: el estado propagado es ±1 y la recuperación converge a un punto fijo (Sección I)",
+    "6": "sin comparación exacta de estados en el algoritmo; el solapamiento m se usa para medir"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red con J hebbiana: el estado inicial aleatorio converge a un punto fijo (espurio o memoria) que sirve de sueño (Sección II B).",
+   "sueño": "Un punto fijo sigma* alcanzado desde ruido; una actualización por sueño (Ec. 9).",
+   "aprendiz": [
+    "matriz de acoplamientos J (misma red; fuente y aprendiz coinciden)"
+   ],
+   "vigilia": "Regla de Hebb sobre las P memorias (Ec. 3); inicializa J antes de soñar.",
+   "ciclo": "Hebb una vez, luego D iteraciones de sueño (D ∝ N/eps, con eps = 1e-2 en las figuras) hasta Din, Dtop o Dfin (Sección II B)."
+  },
+  "variantes": [
+   {
+    "id": "hopfield",
+    "descripcion": "Hopfield con regla de Hebb sin sueños.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "hu_Din",
+    "descripcion": "Hebbian unlearning detenido en D = Din (primer D en que toda memoria es punto fijo).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño HU",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na (cada 'dream' relaja a un punto fijo y hace una sola actualización de J)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D = Din (D/N medido en unidades de 1/eps; Figura 3)",
+       "frecuencia": "no aplica: D sueños seguidos tras fijar J con la regla de Hebb (Sección II B)"
+      },
+      "dudas": {
+       "D1": "Cada sueño inicializa las neuronas en un estado aleatorio y sigue la dinámica hasta un punto fijo sigma* (Sección II B); el estado soñado es un atractor de la red propia desde ruido uniforme sin estadísticas de datos. Podría leerse como generada (el modelo produce el atractor); se codifica ruido por coherencia con SRC. Nivel frontera.",
+       "D2": "libre: ruido puro (estado inicial aleatorio), sin estadísticas de los datos",
+       "D3": "recordar: el desaprendizaje desestabiliza atractores espurios y 'memories become real fixed points' (Sección II B); el sueño no incorpora memorias nuevas pero mejora cómo se recuperan las guardadas. Duda: podría ser percibir o ?",
+       "D4": "regla_local: J_ij -> J_ij - (eps/N) sigma_i* sigma_j* (Ec. 9), sin pérdida",
+       "D7": "ninguna: todos los puntos fijos se desaprenden"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hu_Dtop",
+    "descripcion": "Hebbian unlearning en D = Dtop (máxima estabilidad mínima).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño HU",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na (cada 'dream' relaja a un punto fijo y hace una sola actualización de J)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D = Dtop (Dtop = N/eps (a alpha + b), a = 1.02 ± 0.02, b = -0.05 ± 0.01, Ec. 10)",
+       "frecuencia": "no aplica: D sueños seguidos tras fijar J con la regla de Hebb (Sección II B)"
+      },
+      "dudas": {
+       "D1": "Cada sueño inicializa las neuronas en un estado aleatorio y sigue la dinámica hasta un punto fijo sigma* (Sección II B); el estado soñado es un atractor de la red propia desde ruido uniforme sin estadísticas de datos. Podría leerse como generada (el modelo produce el atractor); se codifica ruido por coherencia con SRC. Nivel frontera.",
+       "D2": "libre: ruido puro (estado inicial aleatorio), sin estadísticas de los datos",
+       "D3": "recordar: el desaprendizaje desestabiliza atractores espurios y 'memories become real fixed points' (Sección II B); el sueño no incorpora memorias nuevas pero mejora cómo se recuperan las guardadas. Duda: podría ser percibir o ?",
+       "D4": "regla_local: J_ij -> J_ij - (eps/N) sigma_i* sigma_j* (Ec. 9), sin pérdida",
+       "D7": "ninguna: todos los puntos fijos se desaprenden"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hu_Dfin",
+    "descripcion": "Hebbian unlearning en D = Dfin (fin del régimen de clasificación perfecta).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño HU",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na (cada 'dream' relaja a un punto fijo y hace una sola actualización de J)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "D = Dfin (Ec. 12)",
+       "frecuencia": "no aplica: D sueños seguidos tras fijar J con la regla de Hebb (Sección II B)"
+      },
+      "dudas": {
+       "D1": "Cada sueño inicializa las neuronas en un estado aleatorio y sigue la dinámica hasta un punto fijo sigma* (Sección II B); el estado soñado es un atractor de la red propia desde ruido uniforme sin estadísticas de datos. Podría leerse como generada (el modelo produce el atractor); se codifica ruido por coherencia con SRC. Nivel frontera.",
+       "D2": "libre: ruido puro (estado inicial aleatorio), sin estadísticas de los datos",
+       "D3": "recordar: el desaprendizaje desestabiliza atractores espurios y 'memories become real fixed points' (Sección II B); el sueño no incorpora memorias nuevas pero mejora cómo se recuperan las guardadas. Duda: podría ser percibir o ?",
+       "D4": "regla_local: J_ij -> J_ij - (eps/N) sigma_i* sigma_j* (Ec. 9), sin pérdida",
+       "D7": "ninguna: todos los puntos fijos se desaprenden"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sp",
+    "descripcion": "Perceptrón simétrico supervisado (sin sueño).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "benedetti2022unlearn_m1",
+    "eje_b": "sueño",
+    "a": "hopfield",
+    "b": "hu_Din",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Hopfield binario, N = 300-800, carga alpha = P/N; capacidad crítica de recuperación",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "carga crítica alpha_c",
+    "valor_a": "alpha_c ~ 0.14 (Hopfield)",
+    "valor_b": "alpha_c^HU = 0.589 ± 0.003 (ajuste; el texto resume como alpha_c^HU ~ 0.6)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección I (alpha_c ~ 0.14) y Sección II B (alpha_c^HU = 0.589 ± 0.003, ajuste con N = 300-800 y varios eps)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el valor 0.14 se cita de la literatura (ref. [5]), no se mide aquí",
+     "alpha_c^HU es un ajuste y depende de eps y de la elección de D",
+     "no se dice que se iguale el cómputo (D dreams extra)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El desaprendizaje suaviza el paisaje de energía alrededor de los atractores correlacionados con las memorias al desestabilizar los espurios: 'overall effect is a smoothing of the energy landscape around the attractors correlated to the memories' (Sección II B).",
+    "nota": "El valor 0.589 ± 0.003 aparece como resultado de ajuste, junto a las Ec. 10-12, en la Sección II B (cifra impresa en el texto). Certeza sugerido por el 0.14 externo y por actualizaciones_no_igualadas."
+   },
+   {
+    "id": "benedetti2022unlearn_m2",
+    "eje_b": "sueño",
+    "a": "hopfield",
+    "b": "hu_Din",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "alpha = 0.4, N = 800: tamaño medio de la cuenca de atracción, overlap final mf frente a overlap inicial mi (Figura 4)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "overlap final medio mf con la memoria dada mi inicial (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (curva gris punteada frente a HU en D = Din) y Sección III, 2.º-3.º párrafo",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "a alpha > 0.14 el Hopfield 'does not learn' (texto), así que el control es degenerado en esa carga"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El desaprendizaje mejora el rendimiento de la red: 'It is clear how dreaming improves the performance of the network' (Sección III).",
+    "nota": "Sin cifras impresas. Con la v2, actualizaciones_no_igualadas baja la certeza a sugerido."
+   },
+   {
+    "id": "benedetti2022unlearn_m3",
+    "eje_b": "sueño",
+    "a": "hu_Dtop",
+    "b": "hu_Din",
+    "mecanismo": [
+     "D8: dosis D = Dtop → Din"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "alpha = 0.4, N = 800, eps = 1e-2: tamaño de las cuencas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "overlap final medio mf (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (curvas HU Din, Dtop, Dfin); Figura 5 (radio medio de la cuenca, extrapolado a N → infinito, alpha = 0.3, 0.4, 0.5); Sección III",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "dosis (D) como serie: no genera arista (Regla B5.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "No se maximiza en D = Dtop 'como podría esperarse', sino en D = Din, donde el requisito de recuperación perfecta se cumple con margen cero (Sección III).",
+    "nota": "Contraste de dosis D8. Dfin también aparece en la figura, sin ordenar en el texto."
+   },
+   {
+    "id": "benedetti2022unlearn_m4",
+    "eje_b": "sistema",
+    "a": "hu_Din",
+    "b": "sp",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "alpha = 0.4, N = 800: tamaño de las cuencas de atracción; Figura 5 en el límite N → infinito",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "overlap final medio mf y radio medio de la cuenca",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4 (HU en D = Din frente a SP con k ≃ kmax); Figura 5; Sección III, 4.º párrafo",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "HU no supervisado frente a SP supervisado: algoritmos distintos",
+     "SP corre hasta k ≃ kmax con lambda = 1"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "HU 'only exploits the topology of the spurious states generated by Hebb's prescription' y alcanza la misma región de soluciones que el perceptrón supervisado cuando ambos operan en su régimen óptimo (Sección III y IV A).",
+    "nota": "Texto: 'indistinguishable within our numerical resolution'. Fig. 6 (overlap q entre las matrices finales) apoya que ambos convergen a la misma región pero no se registró aparte."
+   }
+  ]
+ },
+ "notas_generales": "Paper numérico en Hopfield (N = 300-800). El sueño es el desaprendizaje hebbiano: cada iteración ('dream') parte de un estado aleatorio, converge a un punto fijo y se resta con la regla J -> J - (eps/N) sigma sigma^T (Ec. 9). Nivel frontera: sueño sobre ruido sin generador aprendido (como SRC), D1 = ruido puro (alternativa: generada). Tarea A: comparaciones = [] porque los contrastes cambian el algoritmo o la dosis, no una pieza del locus. La comparación de memorias de los acoplamientos q (Fig. 6) y las trayectorias (Fig. 7-9, geometría) no cambian ninguna dimensión del sueño y no se registraron. La Figura 1 (diagrama de fases del perceptrón) y la Figura 2 (estabilidades del perceptrón) no tienen contraste de sueño."
+}

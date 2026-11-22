@@ -1,0 +1,509 @@
+{
+ "paper_id": "schrittwieser2020muzero",
+ "titulo": "Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model (MuZero)",
+ "enlace": "https://arxiv.org/abs/1911.08265",
+ "version_leida": "arXiv:1911.08265v2 (21 feb 2020)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "schrittwieser2020muzero_estado_oculto",
+   "descripcion": "Estado oculto s_k del modelo aprendido (representación y dinámica con bloques residuales); continuo; el modelo se despliega K = 5 pasos y la búsqueda guarda tablas S(s,a), R(s,a) por nodo del árbol (Sec. 3; Apéndice A)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello declarado",
+    "2": "vector continuo",
+    "3": "el estado oculto no se predice con pérdida propia: se entrena solo a través de las pérdidas de recompensa, valor y política (valor equivalente)",
+    "4": "dinámica determinista",
+    "5": "sin redondeo a retícula",
+    "6": "las tablas de la búsqueda se indexan por nodo del árbol, no por igualdad de estados; el paper no deduplica estados"
+   }
+  },
+  {
+   "id": "schrittwieser2020muzero_valor_recompensa",
+   "descripcion": "Objetivos de valor y recompensa en Atari: transformación invertible h(x), representación categórica en un soporte de 601 enteros y salida softmax de 601; se usa la esperanza para recuperar el escalar (Apéndice F, 'Network Architecture'); pérdida de entropía cruzada en Atari (nota al pie 1)",
+   "locus": "objetivo",
+   "bits": "001000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "los 601 soportes son un soporte de la pérdida; lo que se entrega es la esperanza",
+    "2": "na: la salida no entra a otra red como código",
+    "4": "se usa la esperanza de la softmax, no se muestrea",
+    "5": "se calcula la esperanza, sin elegir un soporte",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo aprendido (representación, dinámica, predicción) con MCTS sobre él; replay de las trayectorias reales más recientes (1 millón de juegos en mesa; 125 mil secuencias de 200 pasos en Atari) (Apéndice A, D)",
+   "sueño": "objetivo de política (visitas de MCTS) y de valor producidos por la búsqueda en el modelo, alineados con secuencias reales guardadas desplegadas K = 5 pasos (Sec. 3; Apéndice G; Reanalyze: Apéndice H)",
+   "aprendiz": [
+    "red completa (representación, dinámica y predicción de política, valor y recompensa), entrenada de extremo a extremo; la búsqueda no entrena nada por sí sola"
+   ],
+   "vigilia": "el actor juega con MCTS usando el último checkpoint y envía trayectorias reales al replay; la red también aprende de las recompensas reales (Apéndice D)",
+   "ciclo": "actores y entrenador asíncronos: checkpoint actualizado cada 1000 pasos; secuencias de 200 jugadas enviadas al replay; en Reanalyze se vuelve a buscar sobre trayectorias pasadas (Apéndice D, H)"
+  },
+  "variantes": [
+   {
+    "id": "muzero",
+    "descripcion": "MuZero en Atari: búsqueda MCTS con 50 simulaciones sobre el modelo aprendido para actuar y para fijar el objetivo de política; entrena el modelo desplegado K = 5 pasos con trayectorias del replay (Sec. 3-4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS sobre el modelo aprendido, desde estados reales, que fija el objetivo de política (y valor)",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50 simulaciones por búsqueda en Atari, 800 en juegos de mesa (Sec. 4); lotes de 1024 en Atari y 2048 en juegos de mesa; 0.1 muestras por estado (Apéndice H)",
+       "frecuencia": "datos generados con el último checkpoint, actualizado cada 1000 pasos de entrenamiento; 1 millón de mini-lotes de entrenamiento (Sec. 4; Apéndice D)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones, acciones y recompensas de la secuencia entrenada son reales guardadas; el objetivo de política sale de la búsqueda en el modelo aprendido (generada). El paper no habla de sueño ni imaginación: es la frontera pedida",
+       "D2": "cada búsqueda parte de un estado real de la trayectoria (Apéndice A y H)",
+       "D4": "el objetivo de política es la distribución de visitas de MCTS y el valor usa el valor aprendido en las hojas; el objetivo de valor es el retorno a n pasos con valor bootstrapped (Apéndice H). Se registra critico",
+       "D6": "el cierre usa el valor aprendido en las hojas del árbol (Apéndice A, Expansión)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "muzero_reanalyze",
+    "descripcion": "MuZero Reanalyze: re-ejecuta la búsqueda sobre trayectorias pasadas con los últimos parámetros; objetivo de política fresco en 80% de las actualizaciones, red objetivo para el valor con retorno a n = 5 pasos; 2.0 muestras por estado (Apéndice H)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS sobre el modelo aprendido, desde estados reales, que fija el objetivo de política (y valor)",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "política fresca en el 80% de las actualizaciones; 2.0 muestras por estado en lugar de 0.1; peso del valor 0.25; n = 5 en lugar de 10; 50 simulaciones por búsqueda (Apéndice H; Sec. 4)",
+       "frecuencia": "revisita pasos pasados con parámetros recientes en cada actualización; 1 millón de mini-lotes, 200M frames (Apéndice H; Tabla 1)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones, acciones y recompensas de la secuencia entrenada son reales guardadas; el objetivo de política sale de la búsqueda en el modelo aprendido (generada). El paper no habla de sueño ni imaginación: es la frontera pedida",
+       "D2": "cada búsqueda parte de un estado real de la trayectoria (Apéndice A y H)",
+       "D4": "el valor usa una red objetivo (parámetros recientes), una copia anterior del modelo; no se declara como destilación",
+       "D6": "el cierre usa el valor aprendido en las hojas del árbol (Apéndice A, Expansión)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "muzero_q",
+    "descripcion": "MuZero con objetivo de Q-learning libre de modelo (como R2D2), una sola cabeza Q(·|s_t) y sin búsqueda; mismo tamaño de red y entrenamiento (Sec. 4, Figura 3C)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": []
+   },
+   {
+    "id": "r2d2",
+    "descripcion": "R2D2 (modelo-libre), Tabla 1",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": []
+   },
+   {
+    "id": "rainbow",
+    "descripcion": "Rainbow (modelo-libre), 200M frames, Tabla 1",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": []
+   },
+   {
+    "id": "laser",
+    "descripcion": "LASER (modelo-libre), 200M frames, Tabla 1",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": []
+   },
+   {
+    "id": "muzero_sim6",
+    "descripcion": "MuZero entrenado con 6 simulaciones por jugada en Ms. Pacman (Figura 3D); se evalúa con 50",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS sobre el modelo aprendido, desde estados reales, que fija el objetivo de política (y valor)",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "6 simulaciones por jugada en el entrenamiento, menos que las 8 acciones de Ms. Pacman (Sec. 4, Figura 3D)",
+       "frecuencia": "datos generados con el último checkpoint, actualizado cada 1000 pasos de entrenamiento; 1 millón de mini-lotes de entrenamiento (Sec. 4; Apéndice D)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones, acciones y recompensas de la secuencia entrenada son reales guardadas; el objetivo de política sale de la búsqueda en el modelo aprendido (generada). El paper no habla de sueño ni imaginación: es la frontera pedida",
+       "D2": "cada búsqueda parte de un estado real de la trayectoria (Apéndice A y H)",
+       "D4": "el objetivo de política es la distribución de visitas de MCTS y el valor usa el valor aprendido en las hojas; el objetivo de valor es el retorno a n pasos con valor bootstrapped (Apéndice H). Se registra critico",
+       "D6": "el cierre usa el valor aprendido en las hojas del árbol (Apéndice A, Expansión)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "muzero_sim_mas",
+    "descripcion": "MuZero entrenado con más simulaciones por jugada en Ms. Pacman (Figura 3D); los valores no se listan en el texto; se evalúa con 50",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper atribuye la menor mejora por búsqueda en Atari frente a Go a 'greater model inaccuracy' (Sec. 4, Figura 3B), sin medirla",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS sobre el modelo aprendido, desde estados reales, que fija el objetivo de política (y valor)",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "más de 6 simulaciones por jugada en el entrenamiento; valores no reportados en el texto (Figura 3D)",
+       "frecuencia": "datos generados con el último checkpoint, actualizado cada 1000 pasos de entrenamiento; 1 millón de mini-lotes de entrenamiento (Sec. 4; Apéndice D)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones, acciones y recompensas de la secuencia entrenada son reales guardadas; el objetivo de política sale de la búsqueda en el modelo aprendido (generada). El paper no habla de sueño ni imaginación: es la frontera pedida",
+       "D2": "cada búsqueda parte de un estado real de la trayectoria (Apéndice A y H)",
+       "D4": "el objetivo de política es la distribución de visitas de MCTS y el valor usa el valor aprendido en las hojas; el objetivo de valor es el retorno a n pasos con valor bootstrapped (Apéndice H). Se registra critico",
+       "D6": "el cierre usa el valor aprendido en las hojas del árbol (Apéndice A, Expansión)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "schrittwieser2020muzero_m1",
+    "eje_b": "sueño",
+    "a": "muzero",
+    "b": "muzero_q",
+    "mecanismo": [
+     "D0: sí → no (se quita la búsqueda sobre el modelo)",
+     "D4: critico → na",
+     "sin_dimension: el objetivo cambia de política y valor de MCTS a Q-learning con una sola cabeza"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ms. Pacman",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje de Ms. Pacman a lo largo del entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3C y Sección 4, texto",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el objetivo de entrenamiento también cambia (Q-learning frente a política y valor)",
+     "cabeza única en lugar de dos",
+     "la figura solo muestra curvas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La mejora de política basada en búsqueda da una señal de aprendizaje más fuerte que los objetivos de Q-learning, de alto sesgo y alta varianza (Sec. 4; conjetura de los autores)",
+    "nota": "Texto: 'learned significantly slower than MuZero and converged to a much lower final score'. Con el mismo tamaño de red y entrenamiento."
+   },
+   {
+    "id": "schrittwieser2020muzero_m2",
+    "eje_b": "sueño",
+    "a": "muzero_sim6",
+    "b": "muzero_sim_mas",
+    "mecanismo": [
+     "D8: dosis, 6 → más simulaciones por jugada en el entrenamiento"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Ms. Pacman",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje de Ms. Pacman a lo largo del entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3D y Sección 4, texto",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "los valores de las demás curvas no están en el texto",
+     "evaluadas todas con 50 simulaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con más simulaciones por jugada la mejora de política por iteración es mayor (leyenda de la Figura 3D, 'consistent with ablation (B)')",
+    "nota": "Texto: con 6 simulaciones 'MuZero learned an effective policy and improved rapidly. With more simulations performance jumped significantly higher'. Cambio de dosis: serie, no arista."
+   },
+   {
+    "id": "schrittwieser2020muzero_m3",
+    "eje_b": "sistema",
+    "a": "muzero",
+    "b": "r2d2",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 57 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "mediana de puntaje normalizado por humanos (más es mejor)",
+    "valor_a": "2041.1%",
+    "valor_b": "1920.6%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos y arquitecturas distintos",
+     "frames: 20.0B frente a 37.5B; pasos de entrenamiento 1M frente a 2.16M"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila 1",
+    "nota": "Mediana de puntaje normalizado frente a humanos. El paper no compara con el mismo número de frames."
+   },
+   {
+    "id": "schrittwieser2020muzero_m4",
+    "eje_b": "sistema",
+    "a": "muzero",
+    "b": "r2d2",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 57 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "media de puntaje normalizado por humanos (más es mejor)",
+    "valor_a": "4999.2%",
+    "valor_b": "4024.9%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos y arquitecturas distintos",
+     "frames: 20.0B frente a 37.5B"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila 1",
+    "nota": "Media de puntaje normalizado frente a humanos."
+   },
+   {
+    "id": "schrittwieser2020muzero_m5",
+    "eje_b": "sistema",
+    "a": "muzero",
+    "b": "r2d2",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 57 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "juegos ganados de 57 (más es mejor)",
+    "valor_a": "MuZero supera a R2D2 en 42 de 57 juegos",
+    "valor_b": "R2D2 supera a MuZero en 15 de 57 juegos (complemento calculado)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 4, texto",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila 1",
+    "nota": "El valor de b es el complemento de la cifra del paper (42 de 57)."
+   },
+   {
+    "id": "schrittwieser2020muzero_m6",
+    "eje_b": "sistema",
+    "a": "muzero_reanalyze",
+    "b": "rainbow",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 57 juegos, 200M frames",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "mediana de puntaje normalizado por humanos (más es mejor)",
+    "valor_a": "731.1%",
+    "valor_b": "231.1%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos y arquitecturas distintos",
+     "cifra de Rainbow tomada de otro trabajo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila 1",
+    "nota": "Mediana de puntaje normalizado; ambos con 200M frames (régimen de pocos datos según la leyenda de la Tabla 1)."
+   },
+   {
+    "id": "schrittwieser2020muzero_m7",
+    "eje_b": "sistema",
+    "a": "muzero_reanalyze",
+    "b": "laser",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 57 juegos, 200M frames",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "mediana de puntaje normalizado por humanos (más es mejor)",
+    "valor_a": "731.1%",
+    "valor_b": "431%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 4)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmos distintos",
+     "cifra de LASER tomada de otro trabajo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila 1",
+    "nota": "Mediana de puntaje normalizado."
+   }
+  ]
+ },
+ "notas_generales": "Sin extracción previa. Nivel frontera, como indica la tarea: la búsqueda MCTS sobre el modelo se usa a la vez para actuar y para fijar el objetivo de política sobre estados reales; el entrenamiento solo desplegado K = 5 pasos con acciones reales guardadas. El paper no habla de sueño. Sin Reanalyze no hay fase offline separada de la vigilia, así que D0 = sí en MuZero base es una lectura de frontera. Hay Reanalyze solo comparado contra otros sistemas (Tabla 1); no hay contraste MuZero frente a MuZero Reanalyze con las mismas condiciones. Se omiten: Figura 3A (búsqueda en Go al evaluar con tiempos distintos, planificación al actuar sin entrenar nada con lo imaginado), Figura 3B (número de simulaciones solo en evaluación), Figura S3, y la comparación con SimPLe (sin cifra en el texto, 'all games' en la Tabla S1 no leída). Tarea A vacía: ningún contraste cambia un bit sobre el mismo locus; el valor categórico no se compara con regresión."
+}

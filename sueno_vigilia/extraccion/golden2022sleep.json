@@ -1,0 +1,709 @@
+{
+ "paper_id": "golden2022sleep",
+ "titulo": "Sleep prevents catastrophic forgetting in spiking neural networks by forming a joint synaptic weight representation",
+ "enlace": "https://doi.org/10.1371/journal.pcbi.1010628 (PMC9674146; PLOS Comput Biol 18(11): e1010628, 2022)",
+ "version_leida": "Texto completo vía Europe PMC (fullTextXML de PMC9674146), convertido a papers/golden2022sleep.txt; sin PDF; figuras no leídas, solo texto y leyendas (incluidas las de S1-S6 Fig)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "golden2022sleep_spikes",
+   "descripcion": "Actividad de espigas de la capa oculta H (28x28 neuronas de modelo map-based) que impulsa la STDP H-O: en vigilia por la entrada sensorial; en el sueño por ruido de Poisson. El locus es discreto (espiga 0/1) en ambas fases, así que una sola condición.",
+   "locus": "estado (espigas de la capa oculta)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? la espiga es binaria (K=2) por paso, pero el paper no la usa como control de capacidad ni varía el número de unidades con ese fin",
+    "2": "K=2: se codifica según la entrega (espiga escalar 0/1, no one-hot); anotado",
+    "3": "na: no se predice el locus ni hay pérdida; el aprendizaje es STDP (con recompensa en H-O durante la vigilia, no supervisada durante el sueño)",
+    "4": "na: no hay predictor categórico; el ruido de Poisson del sueño es entrada, no salida de un predictor",
+    "5": "el umbral de la neurona produce espigas 0/1 y eso es lo que se propaga (Methods, Map-based neuron model)",
+    "6": "sin comparaciones exactas de estado"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red: neuronas de la capa H excitadas con trenes de Poisson con la tasa media de cada neurona (o de toda la capa, en la variante US), con la entrada sensorial silenciada (Methods, Simulated sleep; Results, S4). Sin generador aprendido ni memoria de datos.",
+   "sueño": "Actividad espontánea de espigas H->O con STDP no supervisada, sin movimiento del agente ni partículas (Methods, Simulated sleep).",
+   "aprendiz": [
+    "pesos sinápticos H->O (STDP), único sitio que el sueño modifica según el paper; las sinapsis I->H están congeladas durante el aprendizaje por refuerzo (Results, «Complementary…», párrafo 3). Dudoso: Methods dice que en el sueño las sinapsis H-O cambian a STDP no supervisada, sin decir expresamente que I->H quede congelada"
+   ],
+   "vigilia": "STDP no supervisada I->H (periodo de desarrollo) y STDP con recompensa H->O durante el entrenamiento de cada tarea (Results; Methods, Synaptic plasticity).",
+   "ciclo": "Task 1; luego Task 2 intercalada con sueño: bloques alternados de 100 movement cycles de Task 2 y de sueño (Results; Methods, Simulated sleep). Sin fases offline que no sean sueño."
+  },
+  "variantes": [
+   {
+    "id": "secuencial",
+    "descripcion": "Entrenamiento secuencial Task 1 -> Task 2 sin sueño (control).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sueno_poisson_neurona",
+    "descripcion": "InterleavedS,T2: tras Task 1, alternan 100 ciclos de Task 2 y 100 de sueño con ruido de Poisson con la tasa de cada neurona de H (variante principal; Fig 3E-F).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruido con tasa por neurona de H (Results, S4)",
+    "sueños": [
+     {
+      "nombre": "sueño REM-like con ruido de Poisson",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "intervalos de sueño de 100 movement cycles (Methods, Simulated sleep); cada ciclo dura 600 timesteps (Methods, Policy)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sueño y entrenamiento de Task 2 alternan en bloques de 100 movement cycles, misma duración cada uno (Results; Methods, Simulated sleep); tasas de Poisson ajustadas a las de vigilia",
+       "frecuencia": "un bloque de sueño tras cada 100 movement cycles de Task 2 (Results)"
+      },
+      "dudas": {
+       "D1": "Actividad de la capa H excitada con trenes de Poisson calibrados con tasas de disparo por neurona; sin generador aprendido ni datos guardados. Nivel frontera, igual que SRC.",
+       "D2": "Las tasas salen de estadísticas agregadas de entrenamientos previos. Inconsistencia del paper: Results (S4) dice «mean rate of that neuron firing across all the preceding training sessions», pero Methods (Simulated sleep) dice que se promedian las tasas de Task 1 y Task 2, lo que filtraría Task 2 antes de entrenarla. El control S4A-B (tasas de Task 2 sin entrenarla, Task 2 queda en 0.49 ± 0.05) busca descartar esa filtración.",
+       "D3": "recordar: el sueño protege la Task 1 mientras se aprende Task 2 (Abstract; Results). El paper dice que el sueño no entrena por sí mismo (Results, «Sleep can protect synaptic configuration…»).",
+       "D4": "STDP no supervisada sin pérdida (Methods, Simulated sleep). Nota: Methods (Synaptic plasticity) también dice que durante el sueño hay una recompensa constante Srp = 0.5 por ciclo; se codifica regla_local porque no hay evaluación de la tarea (Methods: «no way to evaluate decision-making»).",
+       "D6": "La duración total de la fase InterleavedS,T2 solo aparece en los ejes de tiempo de las figuras (aeones); no hay cifra en el texto."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sueno_poisson_uniforme",
+    "descripcion": "InterleavedUS,T2 (Uniform-Noise Sleep): igual, pero todas las neuronas de H reciben la misma tasa, la media de la capa (S4E-F).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruido con tasa uniforme (media de toda la capa H)",
+    "sueños": [
+     {
+      "nombre": "sueño con ruido de Poisson uniforme",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "intervalos de sueño de 100 movement cycles (Methods, Simulated sleep); cada ciclo dura 600 timesteps (Methods, Policy)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sueño y entrenamiento de Task 2 alternan en bloques de 100 movement cycles, misma duración cada uno (Results; Methods, Simulated sleep); tasas de Poisson ajustadas a las de vigilia",
+       "frecuencia": "un bloque de sueño tras cada 100 movement cycles de Task 2 (Results)"
+      },
+      "dudas": {
+       "D1": "Actividad de la capa H excitada con trenes de Poisson calibrados con tasas de disparo por neurona; sin generador aprendido ni datos guardados. Nivel frontera, igual que SRC.",
+       "D2": "Tasa única para todas las neuronas de H, igual a la media de toda la población H (Results, S4): sigue siendo una estadística agregada de entrenamientos previos, menos fina que la por-neurona; se codifica estadistico. Se registra como diferencia de fidelidad.",
+       "D3": "recordar: el sueño protege la Task 1 mientras se aprende Task 2 (Abstract; Results). El paper dice que el sueño no entrena por sí mismo (Results, «Sleep can protect synaptic configuration…»).",
+       "D4": "STDP no supervisada sin pérdida (Methods, Simulated sleep). Nota: Methods (Synaptic plasticity) también dice que durante el sueño hay una recompensa constante Srp = 0.5 por ciclo; se codifica regla_local porque no hay evaluación de la tarea (Methods: «no way to evaluate decision-making»).",
+       "D6": "La duración total de la fase InterleavedS,T2 solo aparece en los ejes de tiempo de las figuras (aeones); no hay cifra en el texto."
+      }
+     }
+    ]
+   },
+   {
+    "id": "intercalado_T1T2",
+    "descripcion": "InterleavedT1,T2: tras Task 1, alternan bloques de 100 ciclos de Task 1 y de Task 2 con acceso explícito al entorno de Task 1 (control de entrenamiento intercalado; Fig 3C-D). No es sueño: Task 1 llega del entorno externo en vigilia.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sueno_T1_tras_T1",
+    "descripcion": "InterleavedS,T1 aplicado tras Task 1 (Task 2 nunca se entrena): control de que el sueño no enseña Task 2 por sí mismo (S4C-D).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruido con tasa por neurona de H (S4)",
+    "sueños": [
+     {
+      "nombre": "sueño REM-like con ruido de Poisson",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "intervalos de sueño de 100 movement cycles (Methods, Simulated sleep); cada ciclo dura 600 timesteps (Methods, Policy)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sueño y Task 1 alternan en bloques de 100 movement cycles (Methods, Simulated sleep)",
+       "frecuencia": "un bloque de sueño tras cada 100 movement cycles de Task 1"
+      },
+      "dudas": {
+       "D1": "Actividad de la capa H excitada con trenes de Poisson calibrados con tasas de disparo por neurona; sin generador aprendido ni datos guardados. Nivel frontera, igual que SRC.",
+       "D2": "Las tasas salen de estadísticas agregadas de entrenamientos previos. Inconsistencia del paper: Results (S4) dice «mean rate of that neuron firing across all the preceding training sessions», pero Methods (Simulated sleep) dice que se promedian las tasas de Task 1 y Task 2, lo que filtraría Task 2 antes de entrenarla. El control S4A-B (tasas de Task 2 sin entrenarla, Task 2 queda en 0.49 ± 0.05) busca descartar esa filtración.",
+       "D3": "recordar: el sueño protege la Task 1 mientras se aprende Task 2 (Abstract; Results). El paper dice que el sueño no entrena por sí mismo (Results, «Sleep can protect synaptic configuration…»).",
+       "D4": "STDP no supervisada sin pérdida (Methods, Simulated sleep). Nota: Methods (Synaptic plasticity) también dice que durante el sueño hay una recompensa constante Srp = 0.5 por ciclo; se codifica regla_local porque no hay evaluación de la tarea (Methods: «no way to evaluate decision-making»).",
+       "D6": "La duración total de la fase InterleavedS,T2 solo aparece en los ejes de tiempo de las figuras (aeones); no hay cifra en el texto."
+      }
+     }
+    ]
+   },
+   {
+    "id": "congelar_1",
+    "descripcion": "Entrenamiento secuencial de Task 2 congelando el 1% de las sinapsis H-O más relevantes de Task 1 (S6A). Sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "congelar_5",
+    "descripcion": "Igual, congelando el 5% (S6B). Sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "congelar_10",
+    "descripcion": "Igual, congelando el 10% (S6C). Sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "golden2022sleep_m1",
+    "eje_b": "sueño",
+    "a": "secuencial",
+    "b": "sueno_poisson_neurona",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; Task 1 tras entrenar Task 1 y luego Task 2 (o sueño intercalado)",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (razón de partículas premiadas vs castigadas; azar = 0.5), media ± DE, 10 ensayos",
+    "valor_a": "0.52 ± 0.02",
+    "valor_b": "0.70 ± 0.03",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 5 (cifras en el texto); Figura 3A-B y 3E-F",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "regla de aprendizaje distinta en el sueño (STDP no supervisada)",
+     "Task 2 se entrena en bloques de 100 ciclos en lugar de continuo; el paper no dice si iguala el total de ciclos de Task 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Repetición espontánea hacia adelante H->O durante el sueño que beneficia a las sinapsis más fuertes (las de la tarea vieja); mantiene los pesos cerca de la variedad de la tarea vieja mientras convergen a la intersección de las variedades (Results, párrafo final de «Sleep prevents catastrophic forgetting…»; Figura 7H-I; Discussion).",
+    "nota": "Control descrito (entrenamiento secuencial, Fig 3A-B). Todas las cifras son de al menos 10 ensayos con inicialización distinta (Results, «Complementary complex foraging tasks…»)."
+   },
+   {
+    "id": "golden2022sleep_m2",
+    "eje_b": "sueño",
+    "a": "secuencial",
+    "b": "sueno_poisson_neurona",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en la tarea nueva (Task 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.69 ± 0.03",
+    "valor_b": "0.68 ± 0.05",
+    "direccion": "a ≈ b",
+    "ubicacion": "Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 5 (cifras en el texto); Figura 3A-B y 3E-F",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "regla de aprendizaje distinta en el sueño (STDP no supervisada)",
+     "Task 2 se entrena en bloques de 100 ciclos en lugar de continuo; el paper no dice si iguala el total de ciclos de Task 2"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Repetición espontánea hacia adelante H->O durante el sueño que beneficia a las sinapsis más fuertes (las de la tarea vieja); mantiene los pesos cerca de la variedad de la tarea vieja mientras convergen a la intersección de las variedades (Results, párrafo final de «Sleep prevents catastrophic forgetting…»; Figura 7H-I; Discussion).",
+    "nota": "El sueño no cuesta aprendizaje de Task 2 dentro del error."
+   },
+   {
+    "id": "golden2022sleep_m3",
+    "eje_b": "sistema",
+    "a": "intercalado_T1T2",
+    "b": "sueno_poisson_neurona",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: se reemplaza el reentrenamiento de Task 1 con el entorno real (vigilia) por sueño con ruido; no hay Task 1 guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras Task 2 nueva",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.03",
+    "valor_b": "0.70 ± 0.03",
+    "direccion": "a ≈ b",
+    "ubicacion": "Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "el control usa los datos reales de Task 1 (entorno de Task 1 almacenado); el sueño no usa ninguno",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Repetición espontánea hacia adelante H->O durante el sueño que beneficia a las sinapsis más fuertes (las de la tarea vieja); mantiene los pesos cerca de la variedad de la tarea vieja mientras convergen a la intersección de las variedades (Results, párrafo final de «Sleep prevents catastrophic forgetting…»; Figura 7H-I; Discussion).",
+    "nota": "Diferencia dentro del error; el paper escribe que el sueño excede al intercalado («exceeding those achieved through InterleavedT1,T2»). S5 Fig reporta otra corrida del intercalado: Task 1 0.65 ± 0.03, Task 2 0.67 ± 0.04."
+   },
+   {
+    "id": "golden2022sleep_m4",
+    "eje_b": "sistema",
+    "a": "intercalado_T1T2",
+    "b": "sueno_poisson_neurona",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: se reemplaza el reentrenamiento de Task 1 con el entorno real (vigilia) por sueño con ruido; no hay Task 1 guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en la tarea nueva (Task 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.65 ± 0.04",
+    "valor_b": "0.68 ± 0.05",
+    "direccion": "a ≈ b",
+    "ubicacion": "Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "el control usa los datos reales de Task 1; el sueño no usa ninguno",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Repetición espontánea hacia adelante H->O durante el sueño que beneficia a las sinapsis más fuertes (las de la tarea vieja); mantiene los pesos cerca de la variedad de la tarea vieja mientras convergen a la intersección de las variedades (Results, párrafo final de «Sleep prevents catastrophic forgetting…»; Figura 7H-I; Discussion).",
+    "nota": "Diferencia dentro del error."
+   },
+   {
+    "id": "golden2022sleep_m5",
+    "eje_b": "sistema",
+    "a": "secuencial",
+    "b": "intercalado_T1T2",
+    "mecanismo": [
+     "sin_dimension: reentrenamiento intercalado con el entorno real de Task 1 en vigilia, sin fase de sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras Task 2",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.52 ± 0.02",
+    "valor_b": "0.68 ± 0.03",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 2 (cifras en el texto); Figura 3A-B y 3C-D",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "el intercalado exige guardar o acceder a los datos de Task 1",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper presenta el intercalado como aproximación a lo que el cerebro haría en el sueño, pero con la restricción de guardar los datos originales (Introduction; Results, párrafo 2).",
+    "nota": "Control, no variante de sueño: documenta que el intercalado explícito también evita el olvido. Entra al informe como referencia, no como arista."
+   },
+   {
+    "id": "golden2022sleep_m6",
+    "eje_b": "sueño",
+    "a": "sueno_poisson_neurona",
+    "b": "sueno_poisson_uniforme",
+    "mecanismo": [
+     "fidelidad: tasa por neurona de H → tasa uniforme (media de la capa)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras sueño intercalado con Task 2",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.70 ± 0.03",
+    "valor_b": "0.67 ± 0.05",
+    "direccion": "a ≈ b",
+    "ubicacion": "S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "tasas por neurona frente a tasa uniforme implican distinto número de eventos STDP (el paper no lo iguala)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper concluye que las propiedades de la entrada que impulsa el disparo durante el sueño no son esenciales: basta actividad aleatoria similar a la de vigilia en H y O (Results, «Sleep can protect synaptic configuration…», último párrafo).",
+    "nota": "El texto de Results escribe «InterleavedUS,T1» donde la leyenda de S4 dice InterleavedUS,T2: se toma la leyenda (Task 2 es la tarea entrenada en esa secuencia). No es arista de D0-D7: es una serie de fidelidad. || verificación Fase 5 (bajar_a_sugerido, condición 4): El paper no iguala eventos STDP/duración entre tasa por neurona y uniforme (S4 Fig solo dice «similar»)."
+   },
+   {
+    "id": "golden2022sleep_m7",
+    "eje_b": "sueño",
+    "a": "sueno_poisson_neurona",
+    "b": "sueno_poisson_uniforme",
+    "mecanismo": [
+     "fidelidad: tasa por neurona de H → tasa uniforme (media de la capa)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 2",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.05",
+    "valor_b": "0.69 ± 0.03",
+    "direccion": "a ≈ b",
+    "ubicacion": "S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "tasas por neurona frente a tasa uniforme implican distinto número de eventos STDP (el paper no lo iguala)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper concluye que las propiedades de la entrada que impulsa el disparo durante el sueño no son esenciales: basta actividad aleatoria similar a la de vigilia en H y O (Results, «Sleep can protect synaptic configuration…», último párrafo).",
+    "nota": "Serie de fidelidad; no es arista. || verificación Fase 5 (bajar_a_sugerido, condición 4): El paper no iguala eventos STDP/duración entre tasa por neurona y uniforme (S4 Fig solo dice «similar»)."
+   },
+   {
+    "id": "golden2022sleep_m8",
+    "eje_b": "vigilia",
+    "a": "sueno_poisson_neurona",
+    "b": "sueno_T1_tras_T1",
+    "mecanismo": [
+     "vigilia: tarea entrenada durante la fase intercalada Task 2 → Task 1 (el sueño es el mismo)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 2 tras sueño intercalado con Task 1 (Task 2 nunca entrenada)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.05",
+    "valor_b": "0.51 ± 0.02",
+    "direccion": "a mejor que b",
+    "ubicacion": "S4 Fig, leyenda (C-D); Results, «Sleep can protect synaptic configuration…», párrafo 1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia la tarea de la vigilia y la tarea evaluada deja de entrenarse",
+     "la corrida S4C-D parte de Task 1 sin Task 2 previa, a diferencia de Fig 3E-F"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper concluye que el sueño protege la configuración sináptica previa pero no aporta entrenamiento por sí mismo (título de la sección «Sleep can protect synaptic configuration…»; S4 Fig).",
+    "nota": "Muestra que el sueño por sí solo no enseña Task 2 (51 vs 53 antes del sueño: Task 2 era 0.53 ± 0.02 tras Task 1). Con una red ingenua (S4A-B): Task 1 0.60 ± 0.03, Task 2 0.49 ± 0.05."
+   },
+   {
+    "id": "golden2022sleep_m9",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_1",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras Task 2 con 1% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.70 ± 0.03",
+    "valor_b": "0.54 ± 0.02",
+    "direccion": "a mejor que b",
+    "ubicacion": "S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "Intercambio entre olvido y aprendizaje nuevo según la fracción congelada."
+   },
+   {
+    "id": "golden2022sleep_m10",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_1",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 2 tras Task 2 con 1% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.05",
+    "valor_b": "0.68 ± 0.03",
+    "direccion": "a ≈ b",
+    "ubicacion": "S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "Intercambio entre olvido y aprendizaje nuevo según la fracción congelada."
+   },
+   {
+    "id": "golden2022sleep_m11",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_5",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras Task 2 con 5% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.70 ± 0.03",
+    "valor_b": "0.65 ± 0.02",
+    "direccion": "a mejor que b",
+    "ubicacion": "S6 Fig, leyenda (B); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "El paper dice que con 5% el desempeño en ambas tareas es «significantly below» el de InterleavedS,T2 (Fig 3F); con 1% no preserva Task 1; con 10% preserva Task 1 pero impide aprender Task 2."
+   },
+   {
+    "id": "golden2022sleep_m12",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_5",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 2 tras Task 2 con 5% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.05",
+    "valor_b": "0.61 ± 0.01",
+    "direccion": "a mejor que b",
+    "ubicacion": "S6 Fig, leyenda (B); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "Intercambio entre olvido y aprendizaje nuevo según la fracción congelada."
+   },
+   {
+    "id": "golden2022sleep_m13",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_10",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 1 tras Task 2 con 10% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "olvido",
+    "metrica": "desempeño en Task 1 (azar = 0.5), media ± DE",
+    "valor_a": "0.70 ± 0.03",
+    "valor_b": "0.70 ± 0.03",
+    "direccion": "a ≈ b",
+    "ubicacion": "S6 Fig, leyenda (C); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "Intercambio entre olvido y aprendizaje nuevo según la fracción congelada."
+   },
+   {
+    "id": "golden2022sleep_m14",
+    "eje_b": "sistema",
+    "a": "sueno_poisson_neurona",
+    "b": "congelar_10",
+    "mecanismo": [
+     "sin_dimension: mecanismo distinto (congelar una fracción de sinapsis en lugar de sueño)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Foraging con SNN; desempeño en Task 2 tras Task 2 con 10% de sinapsis de Task 1 congeladas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "desempeño en Task 2 (azar = 0.5), media ± DE",
+    "valor_a": "0.68 ± 0.05",
+    "valor_b": "0.53 ± 0.03",
+    "direccion": "a mejor que b",
+    "ubicacion": "S6 Fig, leyenda (C); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (congelamiento de pesos sin sueño)",
+     "el paper no iguala presupuesto de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper dice que el sueño hace una modificación más sofisticada que congelar o amplificar sinapsis relevantes: mantiene algunas fuertes y fortalece débiles, renormalizando en torno a un valor intermedio (Results, «Periods of sleep allow for integration…», párrafos 4-5).",
+    "nota": "Intercambio entre olvido y aprendizaje nuevo según la fracción congelada."
+   }
+  ]
+ },
+ "notas_generales": "No existía extraccion/golden2022sleep.json del corpus general (el corpus SV marca incluido_a = no), así que comparaciones (Tarea A) queda vacía: ninguna comparación cambia bits sobre el mismo locus; el único locus es discreto en todas las condiciones. Paper fronterizo: el sueño parte de ruido de Poisson calibrado con tasas de disparo (como SRC en bazhenov2026src). Contradicciones del paper anotadas en dudas de D2 y D4 (Methods vs Results sobre la calibración de las tasas y sobre la recompensa en el sueño) y en m3/m6. Cifras Fig 3 tomadas del texto de Results; S4 y S6 de las leyendas. No se leyeron valores de los gráficos. Las diferencias entre sueño y control son pocas décimas dentro de 1-2 DE salvo el olvido secuencial."
+}

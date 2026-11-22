@@ -1,0 +1,826 @@
+{
+ "paper_id": "sleephomeo2026",
+ "titulo": "Sleep-Based Homeostatic Regularization for Stabilizing Spike-Timing-Dependent Plasticity in Recurrent Spiking Neural Networks",
+ "enlace": "https://arxiv.org/abs/2601.08447",
+ "version_leida": "arXiv v1 (13 Jan 2026, fechado 14 Jan 2026), texto en sueno_vigilia/corpus/papers/sleephomeo2026.txt; codificado con rúbrica SV v2",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "sleephomeo2026_stdp",
+   "descripcion": "Espigas de la capa excitatoria recurrente del STDP-SNN (LIF con umbral adaptativo, Ec. 1; STDP/iSTDP). La misma red genera la actividad espontánea del sueño y aprende con ella, y aprende en vigilia con entrada Poisson.",
+   "locus": "estado (espigas de la capa excitatoria)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "dudas": {
+    "1": "? la espiga es binaria (K=2) y el paper no la presenta como control de capacidad",
+    "2": "K=2: se codifica según la entrega (espiga 0/1 escalar, no one-hot); anotado",
+    "3": "na: el locus no se predice ni hay pérdida; solo STDP (Ecs. 2-3)",
+    "4": "na: umbral determinista sobre potencial con ruido gaussiano; unimodal",
+    "5": "el umbral reemplaza el potencial por un 0/1 que se propaga (Sección 2.2.2)",
+    "6": "sin comparaciones exactas de estados dentro del algoritmo (el PCA y la regresión logística son del evaluador, Sección 2.2.5)"
+   }
+  },
+  {
+   "id": "sleephomeo2026_sg",
+   "descripcion": "Espigas de la capa oculta del SG-SNN (snntorch, LIF, Heaviside en directo y arcotangente en retropropagación, Ecs. 6-7).",
+   "locus": "estado (espigas de la capa oculta)",
+   "bits": "?00010",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "? la espiga es binaria (K=2) y el paper no la presenta como control de capacidad",
+    "2": "K=2: se codifica según la entrega (espiga 0/1 escalar); anotado",
+    "3": "na: la entropía cruzada (Ec. 9) es sobre el vector de espigas de salida, no sobre el locus oculto",
+    "4": "na",
+    "5": "el Heaviside reemplaza el potencial por 0/1 que se propaga hacia la capa de salida (Sección 2.4.3)",
+    "6": "el argmax del conteo de espigas (Ec. 10) es de decodificación sobre la salida, no sobre el locus"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "STDP-SNN: la propia red, con la entrada externa suprimida y activada solo por ruido gaussiano de membrana (Sección 2.2.4). SG-SNN: ruido de membrana sin entrada (Sección 2.4.4).",
+   "sueño": "Actividad espontánea de espigas de la red, sin entrada (Sección 2.2.4).",
+   "aprendiz": [
+    "pesos sinápticos excitatorios e inhibitorios del STDP-SNN, por STDP/iSTDP activa durante el sueño (Sección 2.2.4); SG-SNN: no está claro si algún componente aprende durante el sueño (ver dudas)"
+   ],
+   "vigilia": "STDP-SNN: STDP/iSTDP no supervisada con entrada Poisson (Sección 2.2.3). SG-SNN: retropropagación con sustituto del gradiente y Adam (Sección 2.4.3).",
+   "ciclo": "Intervalos periódicos que empiezan con una pausa dura de sueño de Tsleep iteraciones virtuales sin avanzar el tiempo real; el sueño incluye decaimiento de pesos power-law hacia w_tgt y termina si la suma de pesos baja a w_min (Ecs. 4-5; Sección 2.2.4). El decaimiento es una fase de renormalización que no es un sueño de datos."
+  },
+  "variantes": [
+   {
+    "id": "stdp_toy_sin_sueno",
+    "descripcion": "STDP-SNN, experimento de juguete (4 formas geométricas), sin fases de sueño; sign-clamping activo.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "stdp_toy_con_sueno",
+    "descripcion": "STDP-SNN, experimento de juguete, con protocolo de sueño; sign-clamping activo. Fracción de sueño no dicha en la Sección 2.3; Tabla 2 da 'Sleep percentage 10%' para todos los experimentos STDP.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño espontáneo con STDP",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Tsleep = max(1, ⌊sleep-ratio · sleep interval⌉) iteraciones virtuales de sueño (Sección 2.2.4); longitud del sleep interval no reportada",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sleep-ratio 10% según Tabla 2 (no confirmado en el experimento de juguete)",
+       "frecuencia": "al inicio de cada intervalo (sleep interval), pausa dura sin avanzar el tiempo real de simulación (Sección 2.2.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D1": "Entrada externa suprimida; la actividad sale solo del ruido de membrana intrínseco (Sección 2.2.4; Sección 4, párrafo 3). No se calibra con estadísticas de los datos. Nivel frontera.",
+       "D3": "recordar: el paper habla de 'memory consolidation' y 'implicit replay' (Resumen; Sección 4), pero no mide olvido ni reactivación; lo medido es exactitud y estabilidad de pesos. La función principal declarada es la homeostasis, que no es una dimensión D3.",
+       "D4": "STDP sigue activa durante el sueño, sin pérdida (Sección 2.2.4).",
+       "D7": "El sueño termina cuando la suma de pesos baja a w_min (Ec. 5) o se agota el intervalo: es un criterio de parada, no un filtro de sueños."
+      }
+     }
+    ]
+   },
+   {
+    "id": "stdp_sin_sueno",
+    "descripcion": "STDP-SNN, familia MNIST, 0% de sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "stdp_sueno10",
+    "descripcion": "STDP-SNN, familia MNIST, 10% de sueño.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño espontáneo con STDP",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Tsleep = max(1, ⌊sleep-ratio · sleep interval⌉) iteraciones virtuales de sueño (Sección 2.2.4); longitud del sleep interval no reportada",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sleep-ratio 10% (Sección 2.5.1; Tabla 1)",
+       "frecuencia": "al inicio de cada intervalo (sleep interval), pausa dura sin avanzar el tiempo real de simulación (Sección 2.2.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D1": "Entrada externa suprimida; la actividad sale solo del ruido de membrana intrínseco (Sección 2.2.4; Sección 4, párrafo 3). No se calibra con estadísticas de los datos. Nivel frontera.",
+       "D3": "recordar: el paper habla de 'memory consolidation' y 'implicit replay' (Resumen; Sección 4), pero no mide olvido ni reactivación; lo medido es exactitud y estabilidad de pesos. La función principal declarada es la homeostasis, que no es una dimensión D3.",
+       "D4": "STDP sigue activa durante el sueño, sin pérdida (Sección 2.2.4).",
+       "D7": "El sueño termina cuando la suma de pesos baja a w_min (Ec. 5) o se agota el intervalo: es un criterio de parada, no un filtro de sueños."
+      }
+     }
+    ]
+   },
+   {
+    "id": "stdp_sueno20",
+    "descripcion": "STDP-SNN, familia MNIST, 20% de sueño.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño espontáneo con STDP",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Tsleep = max(1, ⌊sleep-ratio · sleep interval⌉) iteraciones virtuales de sueño (Sección 2.2.4); longitud del sleep interval no reportada",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sleep-ratio 20%",
+       "frecuencia": "al inicio de cada intervalo (sleep interval), pausa dura sin avanzar el tiempo real de simulación (Sección 2.2.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D1": "Entrada externa suprimida; la actividad sale solo del ruido de membrana intrínseco (Sección 2.2.4; Sección 4, párrafo 3). No se calibra con estadísticas de los datos. Nivel frontera.",
+       "D3": "recordar: el paper habla de 'memory consolidation' y 'implicit replay' (Resumen; Sección 4), pero no mide olvido ni reactivación; lo medido es exactitud y estabilidad de pesos. La función principal declarada es la homeostasis, que no es una dimensión D3.",
+       "D4": "STDP sigue activa durante el sueño, sin pérdida (Sección 2.2.4).",
+       "D7": "El sueño termina cuando la suma de pesos baja a w_min (Ec. 5) o se agota el intervalo: es un criterio de parada, no un filtro de sueños."
+      }
+     }
+    ]
+   },
+   {
+    "id": "stdp_sueno50",
+    "descripcion": "STDP-SNN, familia MNIST, 50% de sueño.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño espontáneo con STDP",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Tsleep = max(1, ⌊sleep-ratio · sleep interval⌉) iteraciones virtuales de sueño (Sección 2.2.4); longitud del sleep interval no reportada",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sleep-ratio 50%",
+       "frecuencia": "al inicio de cada intervalo (sleep interval), pausa dura sin avanzar el tiempo real de simulación (Sección 2.2.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D1": "Entrada externa suprimida; la actividad sale solo del ruido de membrana intrínseco (Sección 2.2.4; Sección 4, párrafo 3). No se calibra con estadísticas de los datos. Nivel frontera.",
+       "D3": "recordar: el paper habla de 'memory consolidation' y 'implicit replay' (Resumen; Sección 4), pero no mide olvido ni reactivación; lo medido es exactitud y estabilidad de pesos. La función principal declarada es la homeostasis, que no es una dimensión D3.",
+       "D4": "STDP sigue activa durante el sueño, sin pérdida (Sección 2.2.4).",
+       "D7": "El sueño termina cuando la suma de pesos baja a w_min (Ec. 5) o se agota el intervalo: es un criterio de parada, no un filtro de sueños."
+      }
+     }
+    ]
+   },
+   {
+    "id": "stdp_sueno100",
+    "descripcion": "STDP-SNN, familia MNIST, 100% de sueño.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño espontáneo con STDP",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Tsleep = max(1, ⌊sleep-ratio · sleep interval⌉) iteraciones virtuales de sueño (Sección 2.2.4); longitud del sleep interval no reportada",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "sleep-ratio 100%",
+       "frecuencia": "al inicio de cada intervalo (sleep interval), pausa dura sin avanzar el tiempo real de simulación (Sección 2.2.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D1": "Entrada externa suprimida; la actividad sale solo del ruido de membrana intrínseco (Sección 2.2.4; Sección 4, párrafo 3). No se calibra con estadísticas de los datos. Nivel frontera.",
+       "D3": "recordar: el paper habla de 'memory consolidation' y 'implicit replay' (Resumen; Sección 4), pero no mide olvido ni reactivación; lo medido es exactitud y estabilidad de pesos. La función principal declarada es la homeostasis, que no es una dimensión D3.",
+       "D4": "STDP sigue activa durante el sueño, sin pérdida (Sección 2.2.4).",
+       "D7": "El sueño termina cuando la suma de pesos baja a w_min (Ec. 5) o se agota el intervalo: es un criterio de parada, no un filtro de sueños."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sg_sin_sueno",
+    "descripcion": "SG-SNN (snntorch, 225-1000-10, retropropagación con Adam), 0% de sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [],
+    "dudas": {}
+   },
+   {
+    "id": "sg_sueno10",
+    "descripcion": "SG-SNN con 10% de sueño (decaimiento y ruido de membrana, sin STDP según Sección 2.4.4).",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Fase de sueño del SG-SNN",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado para el SG-SNN",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fracción de sueño 0% a 100% (pasos de 10%) (Sección 2.5.1)",
+       "frecuencia": "mismo protocolo periódico que el STDP-SNN (Sección 2.4.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D3": "? Sección 2.1 dice que el sueño actúa 'solely as a stochastic regularizer' y Sección 2.4.4 que STDP está desactivada y que el decaimiento 'disrupts' las actualizaciones; la Sección 4.1 menciona 'auxiliary trace-based updates' y la Tabla 3 lista parámetros STDP para el SG-SNN. No permite decidir si algún aprendiz se entrena con datos soñados.",
+       "D4": "? por lo mismo: sin STDP no hay regla local ni pérdida durante el sueño."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "? Si el sueño del SG-SNN no entrena ningún componente (solo decaimiento y ruido), por la rúbrica no sería un sueño (B1, regla de varios sueños). El paper se contradice (ver sueño)."
+    }
+   },
+   {
+    "id": "sg_sueno20",
+    "descripcion": "SG-SNN con 20% de sueño.",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Fase de sueño del SG-SNN",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado para el SG-SNN",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fracción de sueño 0% a 100% (pasos de 10%) (Sección 2.5.1)",
+       "frecuencia": "mismo protocolo periódico que el STDP-SNN (Sección 2.4.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D3": "? Sección 2.1 dice que el sueño actúa 'solely as a stochastic regularizer' y Sección 2.4.4 que STDP está desactivada y que el decaimiento 'disrupts' las actualizaciones; la Sección 4.1 menciona 'auxiliary trace-based updates' y la Tabla 3 lista parámetros STDP para el SG-SNN. No permite decidir si algún aprendiz se entrena con datos soñados.",
+       "D4": "? por lo mismo: sin STDP no hay regla local ni pérdida durante el sueño."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "? Si el sueño del SG-SNN no entrena ningún componente (solo decaimiento y ruido), por la rúbrica no sería un sueño (B1, regla de varios sueños). El paper se contradice (ver sueño)."
+    }
+   },
+   {
+    "id": "sg_sueno100",
+    "descripcion": "SG-SNN con 100% de sueño.",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Fase de sueño del SG-SNN",
+      "D1": "ruido",
+      "D2": "libre",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado para el SG-SNN",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fracción de sueño 0% a 100% (pasos de 10%) (Sección 2.5.1)",
+       "frecuencia": "mismo protocolo periódico que el STDP-SNN (Sección 2.4.4); longitud del intervalo no reportada"
+      },
+      "dudas": {
+       "D3": "? Sección 2.1 dice que el sueño actúa 'solely as a stochastic regularizer' y Sección 2.4.4 que STDP está desactivada y que el decaimiento 'disrupts' las actualizaciones; la Sección 4.1 menciona 'auxiliary trace-based updates' y la Tabla 3 lista parámetros STDP para el SG-SNN. No permite decidir si algún aprendiz se entrena con datos soñados.",
+       "D4": "? por lo mismo: sin STDP no hay regla local ni pérdida durante el sueño."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "? Si el sueño del SG-SNN no entrena ningún componente (solo decaimiento y ruido), por la rúbrica no sería un sueño (B1, regla de varios sueños). El paper se contradice (ver sueño)."
+    }
+   }
+  ],
+  "cmo": [
+   {
+    "id": "sleephomeo2026_m1",
+    "eje_b": "sueño",
+    "a": "stdp_toy_sin_sueno",
+    "b": "stdp_toy_con_sueno",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Cuatro formas geométricas (triángulo, círculo, cuadrado, cruz) 15x15 con ruido N(0, 0.02), 6000/100/1000 entrenamiento/validación/prueba, 15 lotes; STDP-SNN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud (la figura 4b usa escala 0-1; el texto da cifras en %)",
+    "valor_a": "mean = 43.20, min = 24.67, max = 54.67 (sin sueño)",
+    "valor_b": "mean = 94.93, min = 82.67, max = 100.00 (con sueño)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 2.3.3, 1er párrafo; Figura 4b (solo gráfico)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea",
+     "no se dice sobre qué se calculan mean/min/max (réplicas o lotes) ni cuántas",
+     "escala de la métrica no declarada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Because the sleep protocol restrains weight growth while preserving variability, it yields more stable performance and provides a clear class separation' (Sección 2.3.3, último párrafo).",
+    "nota": "El sueño de esta comparación se cuenta con sign-clamping en ambas variantes. Figuras 5 y 6 muestran pesos y t-SNE, sin cifras."
+   },
+   {
+    "id": "sleephomeo2026_m2",
+    "eje_b": "sueño",
+    "a": "stdp_toy_sin_sueno",
+    "b": "stdp_toy_con_sueno",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Mismo experimento de juguete: trayectoria de pesos excitatorios e inhibitorios por época",
+    "resultado_tipo": "otro",
+    "metrica": "magnitud y rango de los pesos (estabilidad)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5a-d; texto en Sección 2.3.3, párrafos 1 y 2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin sueño 'weights quickly explode without proper regularization' (Sección 2.3.3, 2º párrafo).",
+    "nota": "Sin cifras: solo se afirma la dirección (pesos acotados con sueño, divergentes sin él). Las escalas de los ejes difieren entre paneles."
+   },
+   {
+    "id": "sleephomeo2026_m3",
+    "eje_b": "sueño",
+    "a": "stdp_sin_sueno",
+    "b": "stdp_sueno10",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15, 6000 imágenes, una época, 5 semillas); STDP-SNN, 0% frente a 10% de sueño; estimación agregada sobre los cuatro conjuntos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud de prueba frente a 0% de sueño (regresión beta mixta), coeficiente βj=10",
+    "valor_a": "0% de sueño: referencia (coeficiente 0 por construcción)",
+    "valor_b": "βj=10 = 1.563 (error estándar .156; z = 10.026; p < .001)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila 'Main effect of sleep duration', βj=10; texto en Sección 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea",
+     "escala logit de un modelo ajustado, no exactitud cruda",
+     "no se reporta si las actualizaciones STDP o el cómputo se igualan"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño frena el crecimiento de pesos y evita interferencia catastrófica; además el ruido reactiva ensambles aprendidos y STDP los refuerza ('implicit replay') (Sección 4, párrafos 2 y 3).",
+    "nota": "Coeficientes de un modelo beta mixto con efectos aleatorios de conjunto y semilla (Ecs. 12-13). Intercepto = −1.098 (EE .295; p = .192). El texto (Sección 4) dice que la exactitud 'decreases monotonically' tras 10-20%, pero los coeficientes de la Tabla 1 no son monótonos (βj=70 = .787; βj=80 = .833)."
+   },
+   {
+    "id": "sleephomeo2026_m4",
+    "eje_b": "sueño",
+    "a": "stdp_sin_sueno",
+    "b": "stdp_sueno20",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15, 6000 imágenes, una época, 5 semillas); STDP-SNN, 0% frente a 20% de sueño; estimación agregada sobre los cuatro conjuntos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud de prueba frente a 0% de sueño (regresión beta mixta), coeficiente βj=20",
+    "valor_a": "0% de sueño: referencia (coeficiente 0 por construcción)",
+    "valor_b": "βj=20 = 1.592 (error estándar .156; z = 10.212; p < .001)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila 'Main effect of sleep duration', βj=20; texto en Sección 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea",
+     "escala logit de un modelo ajustado, no exactitud cruda",
+     "no se reporta si las actualizaciones STDP o el cómputo se igualan"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño frena el crecimiento de pesos y evita interferencia catastrófica; además el ruido reactiva ensambles aprendidos y STDP los refuerza ('implicit replay') (Sección 4, párrafos 2 y 3).",
+    "nota": "Coeficientes de un modelo beta mixto con efectos aleatorios de conjunto y semilla (Ecs. 12-13). Intercepto = −1.098 (EE .295; p = .192). El texto (Sección 4) dice que la exactitud 'decreases monotonically' tras 10-20%, pero los coeficientes de la Tabla 1 no son monótonos (βj=70 = .787; βj=80 = .833)."
+   },
+   {
+    "id": "sleephomeo2026_m5",
+    "eje_b": "sueño",
+    "a": "stdp_sin_sueno",
+    "b": "stdp_sueno50",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15, 6000 imágenes, una época, 5 semillas); STDP-SNN, 0% frente a 50% de sueño; estimación agregada sobre los cuatro conjuntos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud de prueba frente a 0% de sueño (regresión beta mixta), coeficiente βj=50",
+    "valor_a": "0% de sueño: referencia (coeficiente 0 por construcción)",
+    "valor_b": "βj=50 = .827 (error estándar .152; z = 5.444; p < .001)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila 'Main effect of sleep duration', βj=50; texto en Sección 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea",
+     "escala logit de un modelo ajustado, no exactitud cruda",
+     "no se reporta si las actualizaciones STDP o el cómputo se igualan"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño frena el crecimiento de pesos y evita interferencia catastrófica; además el ruido reactiva ensambles aprendidos y STDP los refuerza ('implicit replay') (Sección 4, párrafos 2 y 3).",
+    "nota": "Coeficientes de un modelo beta mixto con efectos aleatorios de conjunto y semilla (Ecs. 12-13). Intercepto = −1.098 (EE .295; p = .192). El texto (Sección 4) dice que la exactitud 'decreases monotonically' tras 10-20%, pero los coeficientes de la Tabla 1 no son monótonos (βj=70 = .787; βj=80 = .833)."
+   },
+   {
+    "id": "sleephomeo2026_m6",
+    "eje_b": "sueño",
+    "a": "stdp_sin_sueno",
+    "b": "stdp_sueno100",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15, 6000 imágenes, una época, 5 semillas); STDP-SNN, 0% frente a 100% de sueño; estimación agregada sobre los cuatro conjuntos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud de prueba frente a 0% de sueño (regresión beta mixta), coeficiente βj=100",
+    "valor_a": "0% de sueño: referencia (coeficiente 0 por construcción)",
+    "valor_b": "βj=100 = .778 (error estándar .152; z = 5.118; p < .001)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila 'Main effect of sleep duration', βj=100; texto en Sección 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea",
+     "escala logit de un modelo ajustado, no exactitud cruda",
+     "no se reporta si las actualizaciones STDP o el cómputo se igualan"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño frena el crecimiento de pesos y evita interferencia catastrófica; además el ruido reactiva ensambles aprendidos y STDP los refuerza ('implicit replay') (Sección 4, párrafos 2 y 3).",
+    "nota": "Coeficientes de un modelo beta mixto con efectos aleatorios de conjunto y semilla (Ecs. 12-13). Intercepto = −1.098 (EE .295; p = .192). El texto (Sección 4) dice que la exactitud 'decreases monotonically' tras 10-20%, pero los coeficientes de la Tabla 1 no son monótonos (βj=70 = .787; βj=80 = .833)."
+   },
+   {
+    "id": "sleephomeo2026_m7",
+    "eje_b": "sueño",
+    "a": "stdp_sin_sueno",
+    "b": "stdp_sueno10",
+    "mecanismo": [
+     "D0: no → sí",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Exactitud media prevista y observada frente a duración del sueño (0-100%), STDP-SNN, por conjunto (MNIST, KMNIST, Fashion-MNIST, NotMNIST)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud de prueba (media predicha ±IC 95%)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 9 (cuatro paneles); texto en Sección 3 ('peaking at moderate sleep (10%–20%) and declining at higher rates ... consistent across all four datasets')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sign-clamping presente en ambas variantes",
+     "decaimiento homeostático acoplado al sueño, no separado de la actividad espontánea"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño frena el crecimiento de pesos y evita interferencia catastrófica; además el ruido reactiva ensambles aprendidos y STDP los refuerza ('implicit replay') (Sección 4, párrafos 2 y 3).",
+    "nota": "Respalda la dosis como serie (D8): máximo en 10-20%, descenso después. Sin cifras impresas en la figura."
+   },
+   {
+    "id": "sleephomeo2026_m8",
+    "eje_b": "sueño",
+    "a": "sg_sin_sueno",
+    "b": "sg_sueno10",
+    "mecanismo": [
+     "D0: no → ?",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15); SG-SNN, 0% frente a 10% de sueño; estimación agregada",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud frente a 0% de sueño: efecto principal de sueño (referencia STDP-SNN) más interacción sleep×model",
+    "valor_a": "0% de sueño: referencia (efecto 0 por construcción)",
+    "valor_b": "βj=10 = 1.563 (efecto de sueño, STDP-SNN) y sleep×model βj=10 = −1.566 (Tabla 1); suma −.003 calculada con las cifras copiadas",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=10; texto en Sección 3 ('near-zero net effect')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "decaimiento y ruido de membrana juntos",
+     "D0 incierto: no está claro que el sueño del SG-SNN entrene algo",
+     "escala logit de un modelo ajustado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "En el SG-SNN el sueño actúa solo como regularizador estocástico y los efectos de ruido y decaimiento 'largely cancel out' (Sección 2.4.4; Sección 4, penúltimo párrafo).",
+    "nota": "El paper no da el error estándar del efecto neto en SG-SNN; solo los de cada término. Contradicción interna sobre si hay actualizaciones STDP/trazas en el sueño del SG-SNN (Sección 2.4.4 frente a Sección 4.1 y Tabla 3)."
+   },
+   {
+    "id": "sleephomeo2026_m9",
+    "eje_b": "sueño",
+    "a": "sg_sin_sueno",
+    "b": "sg_sueno20",
+    "mecanismo": [
+     "D0: no → ?",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15); SG-SNN, 0% frente a 20% de sueño; estimación agregada",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud frente a 0% de sueño: efecto principal de sueño (referencia STDP-SNN) más interacción sleep×model",
+    "valor_a": "0% de sueño: referencia (efecto 0 por construcción)",
+    "valor_b": "βj=20 = 1.592 (efecto de sueño, STDP-SNN) y sleep×model βj=20 = −1.599 (Tabla 1); suma −.007 calculada con las cifras copiadas",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=20; texto en Sección 3 ('near-zero net effect')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "decaimiento y ruido de membrana juntos",
+     "D0 incierto: no está claro que el sueño del SG-SNN entrene algo",
+     "escala logit de un modelo ajustado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "En el SG-SNN el sueño actúa solo como regularizador estocástico y los efectos de ruido y decaimiento 'largely cancel out' (Sección 2.4.4; Sección 4, penúltimo párrafo).",
+    "nota": "El paper no da el error estándar del efecto neto en SG-SNN; solo los de cada término. Contradicción interna sobre si hay actualizaciones STDP/trazas en el sueño del SG-SNN (Sección 2.4.4 frente a Sección 4.1 y Tabla 3)."
+   },
+   {
+    "id": "sleephomeo2026_m10",
+    "eje_b": "sueño",
+    "a": "sg_sin_sueno",
+    "b": "sg_sueno100",
+    "mecanismo": [
+     "D0: no → ?",
+     "sin_dimension: decaimiento de pesos power-law hacia w_tgt (Ec. 4) y renormalización, encendido junto con el sueño; no se separa de la actividad espontánea con STDP"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, KMNIST, Fashion-MNIST y NotMNIST (15x15); SG-SNN, 0% frente a 100% de sueño; estimación agregada",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud frente a 0% de sueño: efecto principal de sueño (referencia STDP-SNN) más interacción sleep×model",
+    "valor_a": "0% de sueño: referencia (efecto 0 por construcción)",
+    "valor_b": "βj=100 = .778 (efecto de sueño, STDP-SNN) y sleep×model βj=100 = −.793 (Tabla 1); suma −.015 calculada con las cifras copiadas",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=100; texto en Sección 3 ('near-zero net effect')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "decaimiento y ruido de membrana juntos",
+     "D0 incierto: no está claro que el sueño del SG-SNN entrene algo",
+     "escala logit de un modelo ajustado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "En el SG-SNN el sueño actúa solo como regularizador estocástico y los efectos de ruido y decaimiento 'largely cancel out' (Sección 2.4.4; Sección 4, penúltimo párrafo).",
+    "nota": "El paper no da el error estándar del efecto neto en SG-SNN; solo los de cada término. Contradicción interna sobre si hay actualizaciones STDP/trazas en el sueño del SG-SNN (Sección 2.4.4 frente a Sección 4.1 y Tabla 3)."
+   },
+   {
+    "id": "sleephomeo2026_m11",
+    "eje_b": "sistema",
+    "a": "stdp_sin_sueno",
+    "b": "sg_sin_sueno",
+    "mecanismo": [
+     "sistema: STDP-SNN recurrente excitatorio-inhibitorio → SG-SNN prealimentado (regla de aprendizaje, arquitectura, codificación de entrada, decodificación)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Familia MNIST (15x15), 0% de sueño, STDP-SNN frente a SG-SNN",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "cambio en logit de exactitud: efecto principal del modelo (referencia = STDP-SNN)",
+    "valor_a": "STDP-SNN: referencia (0 por construcción)",
+    "valor_b": "Model: SG-SNN = 2.614 (error estándar .167; z = 15.657; p < .001)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, fila 'Main effect of model'; Sección 3, último párrafo ('retains higher absolute accuracy')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "regla de aprendizaje",
+     "arquitectura",
+     "entrada (espigas frente a corrientes continuas)",
+     "decodificación y estimación de exactitud distintas (Sección 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "El propio paper advierte que las diferencias no se atribuyen solo al sueño (Sección 4.1, 2º párrafo). Se registra como contexto del eje sistema."
+   }
+  ]
+ },
+ "notas_generales": "El paper_id 'sleephomeo2026' no corresponde al primer autor (Massey et al., 2026); se conserva. Nivel frontera: el sueño es actividad espontánea sin entrada (D1 ruido, D2 libre), acoplado a un decaimiento homeostático de pesos que no cabe en ninguna dimensión (sin_dimension) y que nunca se separa de la actividad espontánea con STDP, así que ninguna fila CMO aísla un solo factor. Sin comparaciones de bits (comparaciones vacío). Cifras de la Tabla 1 son coeficientes logit de un modelo beta mixto, no exactitudes; la Figura 9 no trae números. Inconsistencias del paper: (1) texto de 'caída monótona' frente a coeficientes no monótonos (βj=80 > βj=70); (2) probabilidades de conexión Pin→exc y Pexc→exc intercambiadas entre Sección 2.2.1 (10% y 15%) y Tabla 2 (15% y 10%); (3) SG-SNN sin STDP en Sección 2.4.4 pero con 'auxiliary trace-based updates' en Sección 4.1 y parámetros STDP en Tabla 3; (4) el Resumen habla de 'estabilidad' pero la medida reportada es exactitud (y pesos solo en figura); (5) fracción de sueño del experimento de juguete no dicha (Tabla 2 da 10%). Núm. de réplicas del juguete no reportado."
+}

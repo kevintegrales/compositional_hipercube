@@ -1,0 +1,717 @@
+{
+ "paper_id": "hewitt2020mws",
+ "titulo": "Learning to learn generative programs with Memoised Wake-Sleep",
+ "enlace": "https://arxiv.org/abs/2007.03132",
+ "version_leida": "v2 (22 Jul 2020)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "hewitt2020mws_mws",
+   "descripcion": "MWS (MWS-replay, el algoritmo principal): memoria Q_i de los M mejores programas distintos por observación; sleep:replay entrena p y r con z_Q ~ Q_i (Alg. 1, Sec. 3)",
+   "locus": "programa",
+   "bits": "?01111",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Tres dominios con z distinto: regex (tokens, Fig. 7), trazos (vocabulario de 64 y z de máx. 10 trazos, Sec. 4.2), regla de CA (vector binario de 8 o 32, Sec. 4.4). El paper no ajusta el límite de información como control de capacidad; el vocabulario de 64 y el máximo de 10 trazos lo presenta como sesgo inductivo. No se decide.",
+    "2": "na: el programa z va al evaluador simbólico pφ(x|z) y a las LSTM como secuencia de tokens; el paper no dice cómo entran a las LSTM (Sec. 4.2-4.3), así que no se decide",
+    "3": "r_ψ(z|x) se entrena con log r(z|x) sobre secuencias de tokens discretos (Alg. 1; Sec. 3): CE sobre un conjunto finito.",
+    "4": "Q_i conserva M programas y se muestrea z_Q ∝ p(z,x_i), no argmax (Sec. 3). Se codifica 1.",
+    "5": "Locus discreto por construcción (programa simbólico).",
+    "6": "El paso 'unique(...)' y la memoria Z_i de programas DISTINTOS por observación exigen identidad exacta entre programas (Alg. 1, Sec. 3). Lectura nuestra de 'deduplicación' de la rúbrica; el paper no usa el término."
+   }
+  },
+  {
+   "id": "hewitt2020mws_mws_fantasy",
+   "descripcion": "MWS-fantasy: memoria igual, p se entrena con z_Q de la memoria y r solo con fantasías (zp,xp) ~ p (Alg. 1, variante *; Apéndice B)",
+   "locus": "programa",
+   "bits": "?01111",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Tres dominios con z distinto: regex (tokens, Fig. 7), trazos (vocabulario de 64 y z de máx. 10 trazos, Sec. 4.2), regla de CA (vector binario de 8 o 32, Sec. 4.4). El paper no ajusta el límite de información como control de capacidad; el vocabulario de 64 y el máximo de 10 trazos lo presenta como sesgo inductivo. No se decide.",
+    "2": "na: el programa z va al evaluador simbólico pφ(x|z) y a las LSTM como secuencia de tokens; el paper no dice cómo entran a las LSTM (Sec. 4.2-4.3), así que no se decide",
+    "3": "r_ψ(z|x) se entrena con log r(z|x) sobre secuencias de tokens discretos (Alg. 1; Sec. 3): CE sobre un conjunto finito.",
+    "4": "Se conservan varias alternativas aguas abajo (memoria de M programas con Q ∝ p(z,x), Sec. 3).",
+    "5": "Locus discreto por construcción (programa simbólico).",
+    "6": "Igual que MWS: memoria con programas distintos (Alg. 1)."
+   }
+  },
+  {
+   "id": "hewitt2020mws_rws",
+   "descripcion": "RWS (RWS-wake, línea base): r entrenada con z ~ r(z|x) ponderado por importancia, K muestras; sin memoria ni fantasías (Sec. 2)",
+   "locus": "programa",
+   "bits": "?01110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Tres dominios con z distinto: regex (tokens, Fig. 7), trazos (vocabulario de 64 y z de máx. 10 trazos, Sec. 4.2), regla de CA (vector binario de 8 o 32, Sec. 4.4). El paper no ajusta el límite de información como control de capacidad; el vocabulario de 64 y el máximo de 10 trazos lo presenta como sesgo inductivo. No se decide.",
+    "2": "na: el programa z va al evaluador simbólico pφ(x|z) y a las LSTM como secuencia de tokens; el paper no dice cómo entran a las LSTM (Sec. 4.2-4.3), así que no se decide",
+    "3": "r se entrena con la verosimilitud log r(z|x) de las muestras ponderadas (Sec. 2): CE sobre tokens.",
+    "4": "K muestras de r con pesos de importancia (Sec. 2).",
+    "5": "Locus discreto por construcción (programa simbólico).",
+    "6": "El paper no describe deduplicación ni caché de programas en RWS (Sec. 2). Se codifica 0 por ausencia de descripción, no por una afirmación del paper."
+   }
+  },
+  {
+   "id": "hewitt2020mws_rws_sleep",
+   "descripcion": "RWS-sleep: r entrenada solo con fantasías (z,x) ~ p; p con muestras ponderadas de r (Sec. 2; Apéndice B)",
+   "locus": "programa",
+   "bits": "?01110",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Tres dominios con z distinto: regex (tokens, Fig. 7), trazos (vocabulario de 64 y z de máx. 10 trazos, Sec. 4.2), regla de CA (vector binario de 8 o 32, Sec. 4.4). El paper no ajusta el límite de información como control de capacidad; el vocabulario de 64 y el máximo de 10 trazos lo presenta como sesgo inductivo. No se decide.",
+    "2": "na: el programa z va al evaluador simbólico pφ(x|z) y a las LSTM como secuencia de tokens; el paper no dice cómo entran a las LSTM (Sec. 4.2-4.3), así que no se decide",
+    "3": "r se entrena con log r(z|x) de las fantasías (Sec. 2).",
+    "4": "K muestras de r con pesos de importancia para entrenar p (Sec. 2).",
+    "5": "Locus discreto por construcción (programa simbólico).",
+    "6": "Igual que RWS: no se describe deduplicación."
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "hewitt2020mws_c1",
+   "eje": "piezas",
+   "a": "hewitt2020mws_mws",
+   "b": "hewitt2020mws_rws",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "String-Concepts (1500 conceptos), regex, K=2,3,5,10",
+   "dominio": "modelos generativos neuro-simbólicos",
+   "metrica": "Marginal NLL (nats, promedio de 3 ejecuciones; menos es mejor)",
+   "valor_a": "K=2: 84.1; K=3: 83.1; K=5: 82.8; K=10: 82.5",
+   "valor_b": "K=2: 87.1; K=3: 86.5; K=5: 85.2; K=10: 85.0",
+   "resultado": "a mejor que b",
+   "magnitud": "Diferencia de 3.0, 3.4, 2.4 y 2.5 nats (K=2,3,5,10)",
+   "ubicacion": "Tabla 3, Sec. 4.3 (p. 8); mismas cifras en Tabla 4, Apéndice B.1 (p. 11)",
+   "solo_figura": false,
+   "confusores": [
+    "memoria Q_i por observación (no es una pieza)",
+    "MWS usa R = K/2 muestras de r por iteración (Sec. 3, 'M = R, K = M + R')",
+    "p se entrena con un programa de la memoria, no con muestras ponderadas",
+    "actualización de r: replay de memoria frente a wake ponderado",
+    "sin intervalos: promedio de 3 ejecuciones"
+   ],
+   "certeza": "sugerido",
+   "nota": "La atribución al bit 6 (memoria de programas distintos frente a ninguna) es nuestra lectura; el paper no presenta esta comparación como ablación de una pieza. Distancia no exacta por el '?' del bit 1. La Tabla 3 trae también VIMCO (97.5, 89.1, 84.8, 83.5)."
+  },
+  {
+   "id": "hewitt2020mws_c2",
+   "eje": "piezas",
+   "a": "hewitt2020mws_mws",
+   "b": "hewitt2020mws_rws",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Omniglot, modelo de trazos, K=3,5,10,20,40",
+   "dominio": "modelos generativos neuro-simbólicos",
+   "metrica": "Marginal NLL (bits/pixel, promedio de 3 ejecuciones; menos es mejor)",
+   "valor_a": "K=3: 0.311; K=5: 0.305; K=10: 0.321; K=20: 0.310; K=40: 0.316",
+   "valor_b": "K=3: 0.363; K=5: 0.348; K=10: 0.333; K=20: 0.324; K=40: 0.322",
+   "resultado": "a mejor que b",
+   "magnitud": "Diferencia de 0.052, 0.043, 0.012, 0.014 y 0.006 bits/pixel (K=3,5,10,20,40)",
+   "ubicacion": "Tabla 1, Sec. 4.2 (p. 6)",
+   "solo_figura": false,
+   "confusores": [
+    "memoria Q_i por observación (no es una pieza)",
+    "MWS usa R = K/2 muestras de r por iteración (Sec. 3, 'M = R, K = M + R')",
+    "p se entrena con un programa de la memoria, no con muestras ponderadas",
+    "actualización de r: replay de memoria frente a wake ponderado",
+    "sin intervalos: promedio de 3 ejecuciones",
+    "el NLL se estima refinando r 20k iteraciones con K=200 y 'RWS, VIMCO and Sleep-fantasy training', reportando el mejor log p(x) (Apéndice F); no se dice qué se usó para MWS"
+   ],
+   "certeza": "sugerido",
+   "nota": "La atribución al bit 6 (memoria de programas distintos frente a ninguna) es nuestra lectura; el paper no presenta esta comparación como ablación de una pieza. Distancia no exacta por el '?' del bit 1. La Tabla 1 trae también VIMCO (0.361, 0.333, 0.326, 0.318, 0.319)."
+  },
+  {
+   "id": "hewitt2020mws_c3",
+   "eje": "piezas",
+   "a": "hewitt2020mws_mws",
+   "b": "hewitt2020mws_rws",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Autómatas celulares con ruido, tarea fácil (d=3), K=2,3,5,10",
+   "dominio": "modelos generativos neuro-simbólicos",
+   "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+   "valor_a": "K=2: 0.01; K=3: 0.01; K=5: 0.02; K=10: 0.02",
+   "valor_b": "K=2: 0.74; K=3: 0.51; K=5: 0.17; K=10: 0.09",
+   "resultado": "a mejor que b",
+   "magnitud": "Cociente RWS/MWS de 74, 51, 8.5 y 4.5",
+   "ubicacion": "Figura 9 (tabla impresa 'easy task'), Sec. 4.4 (p. 9); mismas cifras en Tabla 5, Apéndice B.2 (p. 11)",
+   "solo_figura": false,
+   "confusores": [
+    "memoria Q_i por observación (no es una pieza)",
+    "MWS usa R = K/2 muestras de r por iteración (Sec. 3, 'M = R, K = M + R')",
+    "p se entrena con un programa de la memoria, no con muestras ponderadas",
+    "actualización de r: replay de memoria frente a wake ponderado",
+    "sin intervalos: promedio de 3 ejecuciones"
+   ],
+   "certeza": "sugerido",
+   "nota": "La atribución al bit 6 (memoria de programas distintos frente a ninguna) es nuestra lectura; el paper no presenta esta comparación como ablación de una pieza. Distancia no exacta por el '?' del bit 1. La Figura 9 trae también VIMCO (1.31, 1.05, 0.66, 0.37)."
+  },
+  {
+   "id": "hewitt2020mws_c4",
+   "eje": "piezas",
+   "a": "hewitt2020mws_mws",
+   "b": "hewitt2020mws_rws",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Autómatas celulares con ruido, tarea difícil (d=5), K=2,3,5,10",
+   "dominio": "modelos generativos neuro-simbólicos",
+   "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+   "valor_a": "K=2: 1.24; K=3: 1.15; K=5: 0.90; K=10: 0.75",
+   "valor_b": "K=2: 10.27; K=3: 5.55; K=5: 3.44; K=10: 2.43",
+   "resultado": "a mejor que b",
+   "magnitud": "Diferencia de 9.03, 4.40, 2.54 y 1.68",
+   "ubicacion": "Figura 9 (tabla impresa 'hard task'), Sec. 4.4 (p. 9); mismas cifras en Tabla 5, Apéndice B.2 (p. 11)",
+   "solo_figura": false,
+   "confusores": [
+    "memoria Q_i por observación (no es una pieza)",
+    "MWS usa R = K/2 muestras de r por iteración (Sec. 3, 'M = R, K = M + R')",
+    "p se entrena con un programa de la memoria, no con muestras ponderadas",
+    "actualización de r: replay de memoria frente a wake ponderado",
+    "sin intervalos: promedio de 3 ejecuciones"
+   ],
+   "certeza": "sugerido",
+   "nota": "La atribución al bit 6 (memoria de programas distintos frente a ninguna) es nuestra lectura; el paper no presenta esta comparación como ablación de una pieza. Distancia no exacta por el '?' del bit 1. La Figura 9 trae también VIMCO (5.98, 3.39, 2.15, 1.26)."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria Q_i de los M mejores programas distintos por observación (real_guardada: z hallados por r sobre x_i reales). En las variantes fantasy, además el generativo p(z)p(x|z).",
+   "aprendiz": [
+    "r_ψ(z|x), red de reconocimiento (LSTM/RobustFill)",
+    "p_θ(z) prior LSTM y p_φ(x|z) evaluador simbólico con parámetros continuos (con z_Q de la memoria)"
+   ],
+   "vigilia": "r propone R programas para x_i real y se actualiza la memoria Q_i con los M mejores distintos según p(z,x_i) (Alg. 1). En RWS, además, las actualizaciones ponderadas por importancia de r y p.",
+   "ciclo": "Cada iteración: wake (proponer y memorizar), sleep:replay (z_Q ~ Q_i entrena p y r) y, opcional, sleep:fantasy (r con (z,x) ~ p) (Alg. 1, Fig. 3)."
+  },
+  "variantes": [
+   {
+    "id": "mws",
+    "descripcion": "MWS (replay): r y p se entrenan con programas guardados en la memoria Q_i",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep:replay",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "percibir",
+       "?"
+      ],
+      "D4": [
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "un programa z_Q ~ Q_i por iteración (Alg. 1); memoria de M programas por observación, con M = R y K = M + R; K = 2, 3, 5, 10 (Tablas 3-5) y 3, 5, 10, 20, 40 (Tabla 1)",
+       "frecuencia": "cada iteración de entrenamiento (Alg. 1)"
+      },
+      "dudas": {
+       "D1": "Los programas los propuso r en la vigilia sobre x_i reales y se guardan junto a x_i: como las soluciones de DreamCoder, se codifican real_guardada. Se puede argumentar generada, porque z sale de un modelo.",
+       "D3": "r es percibir. Para p y φ (prior y evaluador) ninguna etiqueta de D3 encaja bien: se entrenan con (z_Q, x_i) con x_i real, no con sus propias muestras, así que 'generar' no aplica; queda ? para ese aprendiz.",
+       "D4": "La señal es el programa que mejor puntúa en p(z,x_i) entre los propuestos, no la aceptación exacta de un verificador: lectura nuestra de busqueda_verificada. Alternativa: autosupervisada.",
+       "D7": "La memoria conserva solo los M mejores programas distintos según p(z,x_i) (Alg. 1, 'best M values'): se codifica filtro.",
+       "vigilia_o_sueno": "Con la regla de la v2, z_Q recuperado de memoria con x_i presente cuenta como sueño; el paper lo rotula 'sleep: replay' (Alg. 1, Fig. 3)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mws_fantasy",
+    "descripcion": "MWS-fantasy: p con replay de memoria (igual que MWS), r solo con fantasías de p",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep:replay (solo p)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "busqueda_verificada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "un programa z_Q ~ Q_i por iteración (Alg. 1)",
+       "frecuencia": "cada iteración"
+      },
+      "dudas": {
+       "D3": "Aprendiz solo p y φ; ver duda de D3 en la variante mws."
+      }
+     },
+     {
+      "nombre": "sleep:fantasy (r)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra (zp,xp) ~ p por iteración según el Alg. 1; tamaño de lote no reportado",
+       "frecuencia": "cada iteración (Alg. 1, paso marcado *)"
+      },
+      "dudas": {
+       "D8": "El Algoritmo 1 muestra una sola fantasía por iteración 'batching omitted'; no da número."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rws",
+    "descripcion": "RWS (wake): r y p se entrenan en la vigilia con muestras de r ponderadas por importancia; sin sueño",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "rws_sleep",
+    "descripcion": "RWS-sleep: r se entrena solo con fantasías de p; p con muestras de r ponderadas",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep:fantasy (r)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "cada iteración (Sec. 2)"
+      },
+      "dudas": {
+       "D8": "El paper no cuantifica las fantasías de RWS-sleep."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "hewitt2020mws_m1",
+    "eje_b": "sueño",
+    "a": "mws",
+    "b": "mws_fantasy",
+    "mecanismo": [
+     "D1 (aprendiz r): real_guardada → generada",
+     "D2 (aprendiz r): na → libre",
+     "D4 (aprendiz r): busqueda_verificada → causa_conocida",
+     "D7 (aprendiz r): filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "String-Concepts, K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Marginal NLL (nats, promedio de 3 ejecuciones; menos es mejor)",
+    "valor_a": "K=2: 84.1; K=3: 83.1; K=5: 82.8; K=10: 82.5",
+    "valor_b": "K=2: 82.5; K=3: 82.7; K=5: 82.8; K=10: 82.8",
+    "direccion": "mixto",
+    "ubicacion": "Tabla 4, Apéndice B.1 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "MWS-fantasy y MWS comparten memoria y entrenamiento de p; difiere solo lo que entrena a r",
+     "no se dice si se igualan actualizaciones de r: MWS actualiza r una vez con z_Q; MWS-fantasy lo hace con una fantasía (Alg. 1)",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'In practice we find that the latter [MWS-replay] performs well, and is significantly faster as it requires no additional sampling' (Sec. 3, p. 4). Apéndice D: en MWS-fantasy r 'necessarily converges to the true posterior p(z|x)' (solo teoría).",
+    "nota": "Por K: gana MWS-fantasy en K=2 y K=3, empatan en K=5, gana MWS en K=10."
+   },
+   {
+    "id": "hewitt2020mws_m2",
+    "eje_b": "sueño",
+    "a": "mws",
+    "b": "mws_fantasy",
+    "mecanismo": [
+     "D1 (aprendiz r): real_guardada → generada",
+     "D2 (aprendiz r): na → libre",
+     "D4 (aprendiz r): busqueda_verificada → causa_conocida",
+     "D7 (aprendiz r): filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea fácil (d=3), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 0.01; K=3: 0.01; K=5: 0.02; K=10: 0.02",
+    "valor_b": "K=2: 0.01; K=3: 0.01; K=5: 0.01; K=10: 0.01",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 5, Apéndice B.2 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "MWS-fantasy y MWS comparten memoria y entrenamiento de p; difiere solo lo que entrena a r",
+     "no se dice si se igualan actualizaciones de r: MWS actualiza r una vez con z_Q; MWS-fantasy lo hace con una fantasía (Alg. 1)",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'In practice we find that the latter [MWS-replay] performs well, and is significantly faster as it requires no additional sampling' (Sec. 3, p. 4). Apéndice D: en MWS-fantasy r 'necessarily converges to the true posterior p(z|x)' (solo teoría).",
+    "nota": "Diferencias de 0.01 en K=5 y 10, con redondeo a dos decimales."
+   },
+   {
+    "id": "hewitt2020mws_m3",
+    "eje_b": "sueño",
+    "a": "mws",
+    "b": "mws_fantasy",
+    "mecanismo": [
+     "D1 (aprendiz r): real_guardada → generada",
+     "D2 (aprendiz r): na → libre",
+     "D4 (aprendiz r): busqueda_verificada → causa_conocida",
+     "D7 (aprendiz r): filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea difícil (d=5), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 1.24; K=3: 1.15; K=5: 0.90; K=10: 0.75",
+    "valor_b": "K=2: 5.98; K=3: 5.12; K=5: 4.80; K=10: 4.24",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice B.2 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "MWS-fantasy y MWS comparten memoria y entrenamiento de p; difiere solo lo que entrena a r",
+     "no se dice si se igualan actualizaciones de r: MWS actualiza r una vez con z_Q; MWS-fantasy lo hace con una fantasía (Alg. 1)",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'In practice we find that the latter [MWS-replay] performs well, and is significantly faster as it requires no additional sampling' (Sec. 3, p. 4). Apéndice D: en MWS-fantasy r 'necessarily converges to the true posterior p(z|x)' (solo teoría).",
+    "nota": ""
+   },
+   {
+    "id": "hewitt2020mws_m4",
+    "eje_b": "sueño",
+    "a": "rws",
+    "b": "rws_sleep",
+    "mecanismo": [
+     "D0: no → sí (el sueño sustituye a la actualización wake de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "String-Concepts, K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Marginal NLL (nats, promedio de 3 ejecuciones; menos es mejor)",
+    "valor_a": "K=2: 87.1; K=3: 86.5; K=5: 85.2; K=10: 85.0",
+    "valor_b": "K=2: 88.9; K=3: 87.5; K=5: 86.7; K=10: 85.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, Apéndice B.1 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "RWS-sleep quita además la actualización de r con muestras ponderadas de la vigilia (r solo recibe fantasías): cambia la vigilia y no solo el sueño",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado: el Apéndice B solo dice 'We present additional results for both MWS and RWS, when the recognition model is trained using prior samples' (p. 11).",
+    "nota": "RWS mejor en los cuatro K."
+   },
+   {
+    "id": "hewitt2020mws_m5",
+    "eje_b": "sueño",
+    "a": "rws",
+    "b": "rws_sleep",
+    "mecanismo": [
+     "D0: no → sí (el sueño sustituye a la actualización wake de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea fácil (d=3), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 0.74; K=3: 0.51; K=5: 0.17; K=10: 0.09",
+    "valor_b": "K=2: 3.39; K=3: 3.64; K=5: 2.84; K=10: 3.12",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice B.2 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "RWS-sleep quita además la actualización de r con muestras ponderadas de la vigilia (r solo recibe fantasías): cambia la vigilia y no solo el sueño",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado: el Apéndice B solo dice 'We present additional results for both MWS and RWS, when the recognition model is trained using prior samples' (p. 11).",
+    "nota": "RWS mejor en los cuatro K."
+   },
+   {
+    "id": "hewitt2020mws_m6",
+    "eje_b": "sueño",
+    "a": "rws",
+    "b": "rws_sleep",
+    "mecanismo": [
+     "D0: no → sí (el sueño sustituye a la actualización wake de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea difícil (d=5), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 10.27; K=3: 5.55; K=5: 3.44; K=10: 2.43",
+    "valor_b": "K=2: 23.07; K=3: 20.54; K=5: 18.05; K=10: 15.53",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, Apéndice B.2 (p. 11)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "RWS-sleep quita además la actualización de r con muestras ponderadas de la vigilia (r solo recibe fantasías): cambia la vigilia y no solo el sueño",
+     "actualizaciones_no_igualadas",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado: el Apéndice B solo dice 'We present additional results for both MWS and RWS, when the recognition model is trained using prior samples' (p. 11).",
+    "nota": "RWS mejor en los cuatro K."
+   },
+   {
+    "id": "hewitt2020mws_m7",
+    "eje_b": "sistema",
+    "a": "mws",
+    "b": "rws",
+    "mecanismo": [
+     "D0: no → sí (replay de memoria frente a vigilia sola); además cambia el origen del programa que entrena a p (memoria frente a muestras de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "String-Concepts, K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Marginal NLL (nats, promedio de 3 ejecuciones; menos es mejor)",
+    "valor_a": "K=2: 84.1; K=3: 83.1; K=5: 82.8; K=10: 82.5",
+    "valor_b": "K=2: 87.1; K=3: 86.5; K=5: 85.2; K=10: 85.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 4.3 (p. 8)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: memoria Q_i de programas, entrenamiento de p con un programa de memoria y no con muestras ponderadas",
+     "MWS usa R = K/2 muestras de r por iteración, igualado en evaluaciones de p(z,x) (Sec. 3)",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'MWS builds upon existing Helmholtz machine algorithms by maintaining a memory of programs seen so far during training, which reduces the need for effective amortized inference' (Sec. 5, p. 9); RWS/VIMCO 're-solv[e] the same hard search problems repeatedly' (Sec. 3, p. 4).",
+    "nota": "La Tabla 3 trae VIMCO (97.5, 89.1, 84.8, 83.5), que tampoco sueña."
+   },
+   {
+    "id": "hewitt2020mws_m8",
+    "eje_b": "sistema",
+    "a": "mws",
+    "b": "rws",
+    "mecanismo": [
+     "D0: no → sí (replay de memoria frente a vigilia sola); además cambia el origen del programa que entrena a p (memoria frente a muestras de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Omniglot, modelo de trazos, K=3,5,10,20,40",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Marginal NLL (bits/pixel, promedio de 3 ejecuciones; menos es mejor)",
+    "valor_a": "K=3: 0.311; K=5: 0.305; K=10: 0.321; K=20: 0.310; K=40: 0.316",
+    "valor_b": "K=3: 0.363; K=5: 0.348; K=10: 0.333; K=20: 0.324; K=40: 0.322",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 4.2 (p. 6)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: memoria Q_i de programas, entrenamiento de p con un programa de memoria y no con muestras ponderadas",
+     "MWS usa R = K/2 muestras de r por iteración, igualado en evaluaciones de p(z,x) (Sec. 3)",
+     "sin intervalos: promedio de 3 ejecuciones",
+     "el NLL se estima refinando r con 'RWS, VIMCO and Sleep-fantasy training' y reportando el mejor log p(x) (Apéndice F); no se dice qué se usó para MWS"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'MWS builds upon existing Helmholtz machine algorithms by maintaining a memory of programs seen so far during training, which reduces the need for effective amortized inference' (Sec. 5, p. 9); RWS/VIMCO 're-solv[e] the same hard search problems repeatedly' (Sec. 3, p. 4).",
+    "nota": "La Tabla 1 trae VIMCO (0.361, 0.333, 0.326, 0.318, 0.319)."
+   },
+   {
+    "id": "hewitt2020mws_m9",
+    "eje_b": "sistema",
+    "a": "mws",
+    "b": "rws",
+    "mecanismo": [
+     "D0: no → sí (replay de memoria frente a vigilia sola); además cambia el origen del programa que entrena a p (memoria frente a muestras de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea fácil (d=3), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 0.01; K=3: 0.01; K=5: 0.02; K=10: 0.02",
+    "valor_b": "K=2: 0.74; K=3: 0.51; K=5: 0.17; K=10: 0.09",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 9 (tabla impresa 'easy task'), Sec. 4.4 (p. 9)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: memoria Q_i de programas, entrenamiento de p con un programa de memoria y no con muestras ponderadas",
+     "MWS usa R = K/2 muestras de r por iteración, igualado en evaluaciones de p(z,x) (Sec. 3)",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'MWS builds upon existing Helmholtz machine algorithms by maintaining a memory of programs seen so far during training, which reduces the need for effective amortized inference' (Sec. 5, p. 9); RWS/VIMCO 're-solv[e] the same hard search problems repeatedly' (Sec. 3, p. 4).",
+    "nota": "Las mismas cifras en la Tabla 5 (p. 11)."
+   },
+   {
+    "id": "hewitt2020mws_m10",
+    "eje_b": "sistema",
+    "a": "mws",
+    "b": "rws",
+    "mecanismo": [
+     "D0: no → sí (replay de memoria frente a vigilia sola); además cambia el origen del programa que entrena a p (memoria frente a muestras de r)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Autómatas celulares, tarea difícil (d=5), K=2,3,5,10",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Distancia de φ al modelo verdadero (menos es mejor)",
+    "valor_a": "K=2: 1.24; K=3: 1.15; K=5: 0.90; K=10: 0.75",
+    "valor_b": "K=2: 10.27; K=3: 5.55; K=5: 3.44; K=10: 2.43",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 9 (tabla impresa 'hard task'), Sec. 4.4 (p. 9)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: memoria Q_i de programas, entrenamiento de p con un programa de memoria y no con muestras ponderadas",
+     "MWS usa R = K/2 muestras de r por iteración, igualado en evaluaciones de p(z,x) (Sec. 3)",
+     "sin intervalos: promedio de 3 ejecuciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'MWS builds upon existing Helmholtz machine algorithms by maintaining a memory of programs seen so far during training, which reduces the need for effective amortized inference' (Sec. 5, p. 9); RWS/VIMCO 're-solv[e] the same hard search problems repeatedly' (Sec. 3, p. 4).",
+    "nota": "Las mismas cifras en la Tabla 5 (p. 11)."
+   }
+  ]
+ },
+ "notas_generales": "No existía extracción de Tarea A del corpus general ni de calibración. Se codificó el locus 'programa' (z) para los tres dominios a la vez, con bit 1 en '?'. Las comparaciones de Tarea A son MWS frente a RWS, único par donde cambia un bit (6, nuestra lectura de la memoria de programas distintos como identidad exacta) y con distancia no exacta; MWS frente a MWS-fantasy y RWS frente a RWS-sleep cambian lo que entrena a r y no un bit, por eso van solo en la Tarea B. El nivel 'nucleo' sigue al corpus: la variante principal repite programas guardados (replay_real por D1), y las variantes fantasy sueñan con datos generados. Tablas 4 y 5 del Apéndice B no traen el MWS de VIMCO; VIMCO no se codifica como variante y solo aparece en las notas. No se leyó el efecto de K como serie: K y M son dosis (D8)."
+}

@@ -1,0 +1,401 @@
+{
+ "paper_id": "krishnan2019sleep",
+ "titulo": "Biologically inspired sleep algorithm for artificial neural networks",
+ "enlace": "https://arxiv.org/abs/1908.02240",
+ "version_leida": "arXiv v1 (1 ago 2019), texto en papers/krishnan2019sleep.txt (pdftotext -layout)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "krishnan2019sleep_ann",
+   "descripcion": "Red completamente conectada con ReLU y sin sesgo entrenada por retropropagación (parches: [100, 4]; MNIST: [784, 1200, 1200, 10]; CUB200: [2048, 350, 300, 200] sobre embeddings Resnet); activaciones continuas.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "na: la CE es sobre la clase de salida, no sobre el locus oculto",
+    "4": "na",
+    "5": "na"
+   }
+  },
+  {
+   "id": "krishnan2019sleep_snn",
+   "descripcion": "Durante el sueño la red se convierte en SNN de neuronas con fuga (pesos escalados por la activación máxima por capa, umbral por capa, entrada de Poisson) y se aplica STDP; luego se reconvierte a ANN. Mismo locus que _ann pero binario en el sueño: dos condiciones por fase, sin contraste entre sí.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "?00010",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "? la activación es binaria (K = 2) por paso, pero se despliega en el tiempo con tasas de disparo; el paper no la presenta como control de capacidad",
+    "2": "K = 2: se codifica según la entrega (espiga 0/1 escalar, no one-hot); anotado",
+    "3": "na: no hay predicción ni pérdida, solo regla local",
+    "4": "0 por coherencia con bazhenov2026src y tadros2022src: las espigas salen por umbral determinista sobre el potencial de membrana; solo la entrada de Poisson es aleatoria, y no es el locus",
+    "5": "1: el umbral reemplaza la activación por 0/1 y eso se propaga (Methods)",
+    "6": "sin comparación exacta de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red convertida en SNN, excitada con trenes de Poisson cuya tasa es la activación media por unidad sobre las tareas vistas (Methods); sin generador aprendido ni memoria de ejemplos.",
+   "sueño": "Actividad de espigas inducida por ruido de Poisson propagada por la red (Methods).",
+   "aprendiz": [
+    "pesos de la misma red por STDP (se reconvierten al ANN tras el sueño)"
+   ],
+   "vigilia": "Retropropagación con SGD sobre cada tarea en secuencia (Methods).",
+   "ciclo": "Entrenar una tarea, dormir, entrenar la siguiente (incremental); variante con un único sueño al final del entrenamiento (Methods; Figura 1B-C)."
+  },
+  "variantes": [
+   {
+    "id": "sin_sueno",
+    "descripcion": "FCN entrenada de forma incremental sin fase de sueño (control).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sueno_tras_cada_tarea",
+    "descripcion": "Una fase de sueño tras cada tarea.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño STDP (SNN)",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar",
+       "anticipar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "pasos de simulación de espigas no reportados en el texto (Methods; 'we ran one time step of the network propagating activity' por aplicación de STDP)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una fase de STDP no supervisada con entrada de Poisson; duración no reportada (parámetros en Tabla 1: tasa de entrada 64, 130 Hz o 32 según conjunto; factores de aumento 0.0035/0.0197/0.01)",
+       "frecuencia": "tras cada tarea entrenada (Methods; Figura 2A: T/S alternados)"
+      },
+      "dudas": {
+       "D1": "La capa de entrada del SNN recibe trenes de Poisson con tasa igual al valor medio de activación de cada unidad en todas las tareas vistas, o porciones aleatorias de la imagen media o todas las regiones activas (Methods). Ruido calibrado con estadísticas agregadas, sin ejemplos ni generador aprendido; nivel frontera.",
+       "D2": "estadistico: la imagen media de las tareas vistas hasta el momento (Methods); incluye tareas antiguas, así que hay información agregada de los datos viejos",
+       "D3": "recordar (recupera tareas olvidadas) y anticipar (forward transfer: 'sleep improves performance on tasks that the network has not been trained on', Sección 3.1; Discusión); además se reporta mejora de generalización a entradas ruidosas, que no tiene valor propio",
+       "D4": "regla_local: STDP sigmoidal dependiente del peso, sin pérdida (Methods)",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sueno_unico_final",
+    "descripcion": "Un solo sueño al final del entrenamiento de todas las tareas.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "Sueño STDP (SNN)",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar",
+       "anticipar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "pasos de simulación de espigas no reportados en el texto (Methods; 'we ran one time step of the network propagating activity' por aplicación de STDP)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una fase de STDP no supervisada con entrada de Poisson; duración no reportada (parámetros en Tabla 1: tasa de entrada 64, 130 Hz o 32 según conjunto; factores de aumento 0.0035/0.0197/0.01)",
+       "frecuencia": "una sola vez, al final de las tareas (Figura 1C)"
+      },
+      "dudas": {
+       "D1": "La capa de entrada del SNN recibe trenes de Poisson con tasa igual al valor medio de activación de cada unidad en todas las tareas vistas, o porciones aleatorias de la imagen media o todas las regiones activas (Methods). Ruido calibrado con estadísticas agregadas, sin ejemplos ni generador aprendido; nivel frontera.",
+       "D2": "estadistico: la imagen media de las tareas vistas hasta el momento (Methods); incluye tareas antiguas, así que hay información agregada de los datos viejos",
+       "D3": "recordar (recupera tareas olvidadas) y anticipar (forward transfer: 'sleep improves performance on tasks that the network has not been trained on', Sección 3.1; Discusión); además se reporta mejora de generalización a entradas ruidosas, que no tiene valor propio",
+       "D4": "regla_local: STDP sigmoidal dependiente del peso, sin pérdida (Methods)",
+       "D7": "ninguna"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "krishnan2019sleep_m1",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 5 tareas de 2 dígitos (FCN [784, 1200, 1200, 10]); rendimiento incremental, promedio sobre órdenes de tareas",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud global (promedio sobre todas las tareas)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2D (promedio de varios órdenes de tareas); texto de la Sección 3.3, primer párrafo",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la fase de sueño incluye conversión ANN → SNN, reescalado de pesos por la activación máxima y ajuste de umbrales (genético para MNIST, Methods)",
+     "no se reportan repeticiones ni barras de error en el texto"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reduce el solapamiento de la actividad entre clases y reactiva pesos olvidados vía STDP: 'sleep algorithm reduces catastrophic forgetting by reducing overlap between network activity for distinct classes' (Sección 3.3, y Figura 3).",
+    "nota": "Texto: 'A baseline network trained incrementally without sleep performed poorly (Fig. 2D, black bar)... significant improvement ... (Fig. 2D, red bar)'. Sin números impresos; a = barra negra y b = barra roja de la Figura 2D."
+   },
+   {
+    "id": "krishnan2019sleep_m2",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 5 tareas; exactitud sobre todas las tareas tras entrenar la tarea 5 (T5) y tras el sueño final (S5), orden 1",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud redondeada sobre todas las tareas (%)",
+    "valor_a": "19 (tras T5, antes del sueño final)",
+    "valor_b": "69 (tras S5, después del sueño final)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2A, fila 'All tasks', columnas T/S de la 5.ª fase (valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el lado a ('después de T5') ya incluye los 4 sueños anteriores; no es el baseline sin ningún sueño (ese está en la Figura 2D)",
+     "un solo orden de tareas",
+     "la fase de sueño incluye conversión ANN → SNN y ajuste de umbrales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño reactiva información que sigue en los pesos tras el olvido catastrófico: 'information about old tasks remains present in the connectivity weights and offline STDP phase can resurrect this hidden information' (Sección 3.3).",
+    "nota": "Serie T/S en 'All tasks': 18/20, 20/33, 19/45, 21/62, 19/69 (T1/S1 ... T5/S5). Cifras impresas en la figura (no leídas de un gráfico). La tarea más reciente queda en 96 antes del sueño y 69 después (fila Task 5)."
+   },
+   {
+    "id": "krishnan2019sleep_m3",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "CUB200 (embeddings Resnet), 2 tareas de 100 clases: exactitud en la tarea 1 tras entrenar tarea 2, sin y con sueño",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud en la tarea 1",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2E; texto de la Sección 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "entrada del SNN: parche de la media de embeddings, no imagen",
+     "pocos detalles de repeticiones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Igual que m1: STDP reactiva los pesos de la tarea vieja ('sleep can recover task 1 performance after training on task 2, with only minimal loss to task 2 performance', Sección 3.3).",
+    "nota": "Observación: 'imagen' es embedding Resnet preentrenado; contexto.observacion = mixto."
+   },
+   {
+    "id": "krishnan2019sleep_m4",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Patches (4 imágenes binarias 10x10, 15 píxeles de solape, 100 ensayos): exactitud en tareas 1 y 2 tras entrenar la tarea 2",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud en las tareas 1 y 2",
+    "valor_a": "tarea 1 'decreased from its perfect level' tras entrenar la tarea 2 (sin cifra)",
+    "valor_b": "tareas 1 y 2 al 100% tras el sueño",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1B y texto de la Sección 3.1 (párrafo 1)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "a es un valor cualitativo del texto (sin cifra), b es 100%",
+     "conjunto de juguete con 4 imágenes"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "En el caso de juguete el sueño aumenta la separación entre pesos de píxeles encendidos y apagados: 'the sleep algorithm is acting by increasing meaningful weights and decreasing potentially irrelevant or incorrect weights' (Sección 3.1, Figura 1D).",
+    "nota": "La Sección 3.2 da una cifra de olvido ('78% of times', red de 3 capas con 10 entradas), pero es sin sueño y no contrasta."
+   },
+   {
+    "id": "krishnan2019sleep_m5",
+    "eje_b": "sueño",
+    "a": "sueno_unico_final",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D8: frecuencia, un sueño al final → tras cada tarea"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Patches: exactitud frente al solape de píxeles (0-25), 5 ensayos, sueño tras cada tarea frente a un único sueño final",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud en función del número de píxeles solapados",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1E (sueño tras cada tarea) frente a Figura 1F (un único sueño final); texto de la Sección 3.1, último párrafo",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "frecuencia como serie: no genera arista (Regla B5.2)",
+     "actualizaciones_no_igualadas (más sueños = más actualizaciones)",
+     "5 ensayos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Un sueño intermedio entre la tarea 1 y la 2 crea una representación que favorece la transferencia hacia delante a tareas similares (Sección 3.1, último párrafo).",
+    "nota": "Texto: 'an intermediate sleep phase between task one and task two actually increases performance and reduces forgetting after normal awake training on task two'. El pie de la Figura 1 describe el panel F como 'Same as D' (parece errata por 'Same as E')."
+   },
+   {
+    "id": "krishnan2019sleep_m6",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 2,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Patches: exactitud en la tarea 2, no entrenada, tras el primer sueño (transferencia hacia delante), con 15 píxeles de solape",
+    "resultado_tipo": "generalizacion",
+    "metrica": "porcentaje de imágenes de la tarea 2 clasificadas correctamente tras sueño sobre la tarea 1",
+    "valor_a": "'no performance improvement on task 2' tras entrenar la tarea 1 (sin cifra)",
+    "valor_b": "'about 50% of the time' tras el primer sueño",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 3.1 (párrafo 1 y 2.º sobre Figura 1E); Figura 1B y E",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "a es cualitativo (sin cifra)",
+     "'about 50%' es lectura del texto, no valor tabulado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La estocasticidad de la dinámica de sueño permite reforzar rasgos compartidos entre tareas, que luego usa la fase de retropropagación (Discusión, párrafo sobre forward transfer).",
+    "nota": "El paper llama 'forward transfer' a esta mejora en tareas no vistas."
+   },
+   {
+    "id": "krishnan2019sleep_m7",
+    "eje_b": "sueño",
+    "a": "sin_sueno",
+    "b": "sueno_tras_cada_tarea",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y Patches con ruido gaussiano y desenfoque; exactitud en función del nivel de degradación, 5 ensayos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "exactitud en función del nivel de ruido o de desenfoque",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4A-B (curvas azul antes del sueño, rojo después); texto de la Sección 3.5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "red 'sub-óptima' para la prueba MNIST (Figura 4A): no se dice cómo se eligió",
+     "5 ensayos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño genera una representación más generalizada del estímulo: la red tras el sueño clasifica mejor imágenes degradadas, tanto en MNIST como en Patches (Sección 3.5; Discusión).",
+    "nota": "Texto: 'sleep can substantially increase the network's ability to classify degraded images'. Matrices de confusión en Figura 4C-D (conteos impresos, no registrados). Prueba de generalización sobre una red entrenada con todo el conjunto (no incremental)."
+   }
+  ]
+ },
+ "notas_generales": "Precursor de SRC (Tadros et al. 2022; Bazhenov 2026): ANN → SNN con fase de sueño STDP con entrada de Poisson y vuelta a ANN. Coherente con bazhenov2026src.json y tadros2022src.json: D1 = ruido, D2 = estadistico, D3 = recordar (más anticipar por el forward transfer del paper), D4 = regla_local; bit 4 = 0 y bit 5 = 1 en la condición de espigas. Tarea A: dos condiciones por fase, comparaciones = [] porque ANN frente a SNN cambia fase y algoritmo, no una pieza. Todas las filas son 'sugerido' por actualizaciones_no_igualadas (el sueño añade actualizaciones STDP sin igualar) y por la conversión ANN-SNN con ajuste de umbrales. Cifras impresas solo en la Figura 2A (m2) y en el texto (100%, 'about 50%'); el resto son figuras sin números. Hiperparámetros por conjunto en Tabla 1 (tasa de entrada, factores de aumento y disminución). Se omiten la Figura 3 (correlaciones de activación, mecanismo), las figuras suplementarias 1-5 y el análisis de 3 capas (Sección 3.2, teoría)."
+}

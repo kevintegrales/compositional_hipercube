@@ -1,0 +1,915 @@
+{
+ "paper_id": "kemker2018fearnet",
+ "titulo": "FearNet: Brain-Inspired Model for Incremental Learning",
+ "enlace": "https://arxiv.org/abs/1711.10563",
+ "version_leida": "arXiv v2 (23 feb 2018), versión ICLR 2018, con el suplemento (Apéndice A)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "kemker2018fearnet_generador",
+   "descripcion": "Generador de pseudo-ejemplos de mPFC: Gaussiana por clase (μc, Σc) sobre las features del encoder, pasada por el decoder del autoencoder (entrenado con MSE por capa) (Sec. 4.1-4.2, Ec. 3-4). Se usa en la fase de sueño.",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: features continuas sin cuello de bits declarado",
+    "2": "na: el decoder recibe un vector continuo",
+    "3": "el locus se reconstruye con MSE (Ec. 4); la CE softmax es del clasificador de etiquetas, no del locus",
+    "4": "Gaussiana por clase muestreada: unimodal, bit 4 = 0 por la rúbrica",
+    "5": "na: no hay proyección a un conjunto finito",
+    "6": "HC usa distancia mínima (Ec. 2), tolerancia, no igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "decoder del autoencoder de mPFC alimentado con muestras de una Gaussiana por clase (μc, Σc) calculada con el encoder (Sec. 4.2), más los ejemplos reales de clases recientes guardados en HC (Sec. 4.1)",
+   "sueño": "lote mixto de ejemplos reales de HC y ⌈m⌉ pseudo-ejemplos por clase ya aprendida (Sec. 4.2); en BLA, datos de HC más pseudo-ejemplos de mPFC (Sec. 4.3)",
+   "aprendiz": [
+    "mPFC (encoder, decoder y clasificador; D3 incorporar y recordar)",
+    "BLA (clasificador binario HC/mPFC; D3 percibir)"
+   ],
+   "vigilia": "HC guarda los ejemplos de la clase nueva sin gradiente (PNN, Ec. 1-2); mPFC se entrena con el conocimiento base (1000 épocas); BLA se actualiza tras cada sesión (Sec. 4.1, 4.3, 5; Alg. 1)",
+   "ciclo": "una clase por sesión; cada K = 10 sesiones se hace el sueño: ajuste fino de mPFC con HC + pseudo-ejemplos, actualización de μc y Σc para todas las clases vistas y vaciado de HC (Alg. 1, Sec. 4.2)"
+  },
+  "variantes": [
+   {
+    "id": "FearNet",
+    "descripcion": "FearNet principal: HC (PNN con ejemplos guardados) y mPFC (autoencoder + clasificador softmax); duerme cada 10 sesiones con covarianza completa (Sec. 4, 6; Tabla S1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "covarianza completa Σc por clase; sin medida de calidad de los pseudo-ejemplos",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "cada 10 sesiones de estudio (Sec. 6; Tabla S1; Alg. 1 con K = 10)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FearNet_dormir_1",
+    "descripcion": "FearNet duerme tras 1 sesión de estudio (extremo inferior de la Figura 5, CUB-200).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "tras 1 sesión de estudio (Sec. 6.2, Figura 5)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FearNet_dormir_15",
+    "descripcion": "FearNet duerme tras 15 sesiones de estudio (extremo superior de la Figura 5, CUB-200).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "tras 15 sesiones de estudio (Sec. 6.2, Figura 5)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FearNet_cov_completa",
+    "descripcion": "FearNet con covarianza completa Σc (referencia de la Tabla 6, CIFAR-100).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "covarianza completa Σc (10.7 MB)",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "cada 10 sesiones de estudio (Tabla S1)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FearNet_cov_diagonal",
+    "descripcion": "FearNet con covarianza diagonal Σc (Tabla 6, CIFAR-100).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "covarianza diagonal Σc (3.8 MB): estadística por clase más pobre",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "cada 10 sesiones de estudio (Tabla S1)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "FearNet_oraculo",
+    "descripcion": "FearNet con oráculo que sabe si la memoria está en HC o mPFC en lugar de BLA (Tabla 3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consolidación HC → mPFC",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida",
+       "etiqueta_real",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "⌈m⌉ pseudo-ejemplos por clase ya aprendida por mPFC, con m = promedio de ejemplos por clase en HC, mezclados con los datos de HC; 60 épocas de consolidación (Sec. 4.2; Tabla S1)",
+       "frecuencia": "cada 10 sesiones de estudio (Tabla S1)"
+      },
+      "dudas": {
+       "D1": "el lote de consolidación mezcla los ejemplos reales guardados en HC (clases recientes, real_guardada) con pseudo-ejemplos generados por el decoder de mPFC (clases antiguas) (Sec. 4.2); proporción: ⌈m⌉ pseudo-ejemplos por clase aprendida frente a m ejemplos medios por clase en HC",
+       "D2": "los pseudo-ejemplos salen de una Gaussiana con media μc y covarianza Σc por clase, calculadas con el encoder sobre datos reales (Sec. 4.1-4.2): condicionado por clase y a la vez estadística agregada de los datos; se codifica estadistico por analogía con SRC, con duda frente a condicionado",
+       "D4": "los pseudo-ejemplos llevan la etiqueta de la clase c de la que se muestreó la Gaussiana (causa conocida) y mPFC se entrena además con reconstrucción (L_recon, Ec. 3-4); los ejemplos de HC traen su etiqueta original"
+      }
+     },
+     {
+      "nombre": "entrenamiento de BLA",
+      "D1": "mezcla",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "datos de HC más pseudo-ejemplos generados con mPFC «using the same procedure described in Sec. 4.2»; 20 épocas (Sec. 4.3; Tabla S1); cantidad no especificada",
+       "frecuencia": "tras cada sesión de estudio (Sec. 4.3; Alg. 1: «Update BLA» en las sesiones sin sueño)"
+      },
+      "dudas": {
+       "D3": "BLA es un clasificador binario que decide si la memoria está en HC o en mPFC (Sec. 4.3); se codifica percibir (reconocimiento de la procedencia), con duda frente a actuar",
+       "D4": "la etiqueta es la procedencia conocida del ejemplo (HC real o pseudo-ejemplo de mPFC)",
+       "D1": "mezcla de datos reales de HC y pseudo-ejemplos"
+      }
+     }
+    ]
+   },
+   {
+    "id": "iCaRL",
+    "descripcion": "iCaRL adaptado a features (red totalmente conectada) con 20 ejemplos reales guardados por clase (EPC = 20), seleccionados por herding (Sec. 2; Tabla S2). El paper no lo presenta como sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "iCaRL_100EPC",
+    "descripcion": "iCaRL con 100 ejemplos por clase (Tabla S5).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "1-NN",
+    "descripcion": "Vecino más cercano sobre todos los datos guardados; sin sueño (Sec. 5).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "kemker2018fearnet_m1",
+    "eje_b": "sueño",
+    "nota": "Dirección tomada del texto: dormir tras más clases «is better able to retain its base-knowledge». El texto dice 1-15 sesiones; el eje de la Figura 5 va de 0 a 14 aprox. Sin cifras impresas: no se leen valores del gráfico.",
+    "mecanismo_declarado": "Sec. 6.2 (p. 8): «Each time FearNet sleeps, the mPFC weights are perturbed which can cause it to gradually forget older memories. Sleeping less causes HC's recall performance to deteriorate.»",
+    "solo_figura": true,
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "HC acumula más ejemplos antes de dormir (inherente a cambiar la frecuencia)",
+     "una sola corrida, sin intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet_dormir_1",
+    "b": "FearNet_dormir_15",
+    "mecanismo": [
+     "D8.frecuencia: tras 1 sesión → tras 15 sesiones (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "101 sesiones (base 100 clases + 100 de una clase; Sec. 6, Tabla 1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CUB-200, frecuencia de sueño de 1 a 15 sesiones",
+    "resultado_tipo": "olvido",
+    "metrica": "Ωbase frente al número de clases almacenadas antes de dormir",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5; texto Sec. 6.2 «When should the model sleep?» (p. 8)",
+    "tipo": "ablacion"
+   },
+   {
+    "id": "kemker2018fearnet_m2",
+    "eje_b": "sueño",
+    "nota": "Texto: dormir menos «reduces its ability to recall new information» (el deterioro de HC). Ωall también se grafica en la Figura 5 sin cifras ni dirección explícita en el texto.",
+    "mecanismo_declarado": "Sec. 6.2 (p. 8): «Each time FearNet sleeps, the mPFC weights are perturbed which can cause it to gradually forget older memories. Sleeping less causes HC's recall performance to deteriorate.»",
+    "solo_figura": true,
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "HC acumula más ejemplos antes de dormir (inherente a cambiar la frecuencia)",
+     "una sola corrida, sin intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet_dormir_1",
+    "b": "FearNet_dormir_15",
+    "mecanismo": [
+     "D8.frecuencia: tras 1 sesión → tras 15 sesiones (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "101 sesiones (base 100 clases + 100 de una clase; Sec. 6, Tabla 1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CUB-200, frecuencia de sueño de 1 a 15 sesiones",
+    "resultado_tipo": "otro",
+    "metrica": "Ωnew (recuerdo inmediato de la clase nueva) frente al número de clases almacenadas antes de dormir",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5; texto Sec. 6.2 (p. 8)",
+    "tipo": "ablacion"
+   },
+   {
+    "id": "kemker2018fearnet_m3",
+    "eje_b": "sueño",
+    "nota": "Cambia la fidelidad del generador de pseudo-ejemplos (estadística por clase más pobre).",
+    "mecanismo_declarado": "Sec. 7 (p. 9): la covarianza Σc almacenada es lo que más pesa en el tamaño del modelo; con Σc diagonal «performance degrades, but FearNet still works».",
+    "solo_figura": false,
+    "confusores": [
+     "tamaño del modelo almacenado: 10.7 MB frente a 3.8 MB (Tabla 6), consecuencia directa del cambio",
+     "los valores de la covarianza completa de la Tabla 6 (Ωbase 0.942, Ωnew 0.805, Ωall 0.959) no coinciden con los de FearNet en CIFAR-100 de la Tabla 2 (0.927, 0.824, 0.947)",
+     "una sola corrida, sin intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet_cov_completa",
+    "b": "FearNet_cov_diagonal",
+    "mecanismo": [
+     "fidelidad: covarianza completa Σc → diagonal Σc (serie)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100",
+    "resultado_tipo": "olvido",
+    "metrica": "Ωbase (retención del conocimiento base; mayor es mejor)",
+    "valor_a": "0.942",
+    "valor_b": "0.781",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, Sec. 7 (p. 9)",
+    "tipo": "ablacion"
+   },
+   {
+    "id": "kemker2018fearnet_m4",
+    "eje_b": "sueño",
+    "nota": "Cambia la fidelidad del generador de pseudo-ejemplos (estadística por clase más pobre).",
+    "mecanismo_declarado": "Sec. 7 (p. 9): la covarianza Σc almacenada es lo que más pesa en el tamaño del modelo; con Σc diagonal «performance degrades, but FearNet still works».",
+    "solo_figura": false,
+    "confusores": [
+     "tamaño del modelo almacenado: 10.7 MB frente a 3.8 MB (Tabla 6), consecuencia directa del cambio",
+     "los valores de la covarianza completa de la Tabla 6 (Ωbase 0.942, Ωnew 0.805, Ωall 0.959) no coinciden con los de FearNet en CIFAR-100 de la Tabla 2 (0.927, 0.824, 0.947)",
+     "una sola corrida, sin intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet_cov_completa",
+    "b": "FearNet_cov_diagonal",
+    "mecanismo": [
+     "fidelidad: covarianza completa Σc → diagonal Σc (serie)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100",
+    "resultado_tipo": "otro",
+    "metrica": "Ωnew (recuerdo de la clase nueva; mayor es mejor)",
+    "valor_a": "0.805",
+    "valor_b": "0.877",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6, Sec. 7 (p. 9)",
+    "tipo": "ablacion"
+   },
+   {
+    "id": "kemker2018fearnet_m5",
+    "eje_b": "sueño",
+    "nota": "Cambia la fidelidad del generador de pseudo-ejemplos (estadística por clase más pobre).",
+    "mecanismo_declarado": "Sec. 7 (p. 9): la covarianza Σc almacenada es lo que más pesa en el tamaño del modelo; con Σc diagonal «performance degrades, but FearNet still works».",
+    "solo_figura": false,
+    "confusores": [
+     "tamaño del modelo almacenado: 10.7 MB frente a 3.8 MB (Tabla 6), consecuencia directa del cambio",
+     "los valores de la covarianza completa de la Tabla 6 (Ωbase 0.942, Ωnew 0.805, Ωall 0.959) no coinciden con los de FearNet en CIFAR-100 de la Tabla 2 (0.927, 0.824, 0.947)",
+     "una sola corrida, sin intervalos reportados"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet_cov_completa",
+    "b": "FearNet_cov_diagonal",
+    "mecanismo": [
+     "fidelidad: covarianza completa Σc → diagonal Σc (serie)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (todos los datos vistos; mayor es mejor)",
+    "valor_a": "0.959",
+    "valor_b": "0.800",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, Sec. 7 (p. 9)",
+    "tipo": "ablacion"
+   },
+   {
+    "id": "kemker2018fearnet_m6",
+    "eje_b": "vigilia",
+    "nota": "Mismo patrón en CUB-200 (Ωall 0.936 oráculo frente a 0.891 con BLA) y AudioSet (0.972 frente a 0.932), Tabla 3. a = FearNet con BLA; b = oráculo.",
+    "mecanismo_declarado": "Sec. 6.2 (p. 8): BLA «does a good job at predicting which network to use»; la caída de Ωnew «suggests BLA is sometimes using mPFC when it should be using HC».",
+    "solo_figura": false,
+    "confusores": [
+     "el oráculo conoce dónde está la memoria; no es un algoritmo implementable",
+     "BLA se entrena con datos de HC y pseudo-ejemplos de mPFC, así que el oráculo también elimina ese entrenamiento de sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "FearNet_oraculo",
+    "mecanismo": [
+     "sin_dimension: enrutamiento HC/mPFC con oráculo en lugar de BLA aprendida (afecta la predicción, no el sueño)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.947",
+    "valor_b": "1.002",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, Sec. 6.2 «Novelty Detection with BLA» (p. 8)",
+    "tipo": "ablacion_multiple"
+   },
+   {
+    "id": "kemker2018fearnet_m7",
+    "eje_b": "sistema",
+    "nota": "Columna «Mean» de Ωall. iCaRL repite 20 ejemplos reales guardados por clase (EPC = 20); el paper no lo presenta como sueño, se codifica D0 = no como control.",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "iCaRL",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 (CIFAR-100, AudioSet) y 101 (CUB-200) sesiones",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "media (Ωall medio de los tres datasets)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.923",
+    "valor_b": "0.782",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.1 (p. 8)",
+    "tipo": "entre_sistemas"
+   },
+   {
+    "id": "kemker2018fearnet_m8",
+    "eje_b": "sistema",
+    "nota": " iCaRL repite 20 ejemplos reales guardados por clase (EPC = 20); el paper no lo presenta como sueño, se codifica D0 = no como control.",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "iCaRL",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.947",
+    "valor_b": "0.749",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.1 (p. 8)",
+    "tipo": "entre_sistemas"
+   },
+   {
+    "id": "kemker2018fearnet_m9",
+    "eje_b": "sistema",
+    "nota": " iCaRL repite 20 ejemplos reales guardados por clase (EPC = 20); el paper no lo presenta como sueño, se codifica D0 = no como control.",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "iCaRL",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "101 sesiones (base 100 clases + 100 de una clase; Sec. 6, Tabla 1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CUB-200",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.891",
+    "valor_b": "0.864",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.1 (p. 8)",
+    "tipo": "entre_sistemas"
+   },
+   {
+    "id": "kemker2018fearnet_m10",
+    "eje_b": "sistema",
+    "nota": " iCaRL repite 20 ejemplos reales guardados por clase (EPC = 20); el paper no lo presenta como sueño, se codifica D0 = no como control.",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "iCaRL",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 sesiones (base 50 clases + 50 de una clase; Sec. 6)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "AudioSet",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.932",
+    "valor_b": "0.733",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.1 (p. 8)",
+    "tipo": "entre_sistemas"
+   },
+   {
+    "id": "kemker2018fearnet_m11",
+    "eje_b": "sistema",
+    "nota": "iCaRL con 100 ejemplos por clase en lugar de 20; en CUB-200 almacena todo el conjunto de entrenamiento. Por dataset: CIFAR-100 0.822, CUB-200 0.882, AudioSet 0.771 (Ωall).",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "iCaRL_100EPC",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 (CIFAR-100, AudioSet) y 101 (CUB-200) sesiones",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "media (Ωall medio de los tres datasets)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.923",
+    "valor_b": "0.825",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla S5, Apéndice A.2 (p. 14)",
+    "tipo": "entre_sistemas"
+   },
+   {
+    "id": "kemker2018fearnet_m12",
+    "eje_b": "sistema",
+    "nota": "1-NN guarda todos los datos de entrenamiento y se parece al módulo HC de FearNet; se codifica D0 = no.",
+    "mecanismo_declarado": "Sec. 1 (p. 2): la consolidación por pseudoensayo «allows the network to revisit previous memories during incremental training without the need to store previous training examples»; Sec. 7 (p. 9): el generador se aprende como tarea de reconstrucción no supervisada, lo que «could explain why FearNet is slow to forget old information» (hipótesis del paper, sin prueba).",
+    "solo_figura": false,
+    "confusores": [
+     "sistema distinto: arquitectura, entrenamiento e hiperparámetros propios de cada método (búsqueda de hiperparámetros por modelo/dataset, Sec. 5)",
+     "actualizaciones_no_igualadas",
+     "una sola corrida, sin intervalos reportados",
+     "iCaRL modificado: su CNN se reemplazó por una red totalmente conectada (Sec. 5)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "a": "FearNet",
+    "b": "1-NN",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "51 (CIFAR-100, AudioSet) y 101 (CUB-200) sesiones",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "media (Ωall medio de los tres datasets)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Ωall (mayor es mejor)",
+    "valor_a": "0.923",
+    "valor_b": "0.729",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.1 (p. 8)",
+    "tipo": "entre_sistemas"
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits (Tarea A): ninguna ablación cambia la codificación del generador (continuo, MSE, Gaussiana unimodal). El paper no apaga el sueño (no hay FearNet sin consolidación ni con replay real); la evidencia sobre D0 es solo entre sistemas (iCaRL, 1-NN), con muchos confusores. La frecuencia de sueño (Figura 5) es una serie sin cifras impresas. Inconsistencias del paper: (1) la covarianza completa de la Tabla 6 (0.942/0.805/0.959) no coincide con FearNet en CIFAR-100 de la Tabla 2 (0.927/0.824/0.947); (2) la fila «Binary MLP» de la Tabla S6 (CUB-200 según el texto) repite Ωbase y Ωall de FearNet en CIFAR-100 (0.927, 0.947) con Ωnew = 0.924, que es el Ωbase de CUB-200 en la Tabla 2; (3) el texto de la Figura 5 habla de 1-15 sesiones y el eje llega a unas 14. Las filas de BLA oráculo (Tabla 3) y las de diagonal frente a completa quedan fuera del eje D0-D8 salvo la fidelidad."
+}

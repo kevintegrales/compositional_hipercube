@@ -33,3 +33,7 @@ y **mandan sobre cualquier intuición**; si hace falta una decisión de criterio
 `rubrica/` (rúbrica y 64 vértices) · `corpus/corpus.csv` · `extraccion/<paper_id>.json` ·
 `hipercubo/construir.py` (determinista, sin LLM) · `fichas/<bits>.md` · `verificacion/verificacion.csv` ·
 `logs/busquedas.md` · `informe.md` · `resumen.md`.
+
+## Extensión «Sueño-Vigilia» (en curso)
+Estado, cómo reconstruir y qué falta: **`sueno_vigilia/ESTADO.md`** (leer primero). Rúbrica: `sueno_vigilia/rubrica_sv.md`.
+Los textos de los papers no van en git: `python3 sueno_vigilia/bajar_textos.py` los vuelve a bajar a `papers/`.

@@ -1,0 +1,426 @@
+{
+ "paper_id": "zhang2026dreamprover",
+ "titulo": "DreamProver: Evolving Transferable Lemma Libraries via a Wake-Sleep Theorem-Proving Agent",
+ "enlace": "https://arxiv.org/abs/2604.26311",
+ "version_leida": "v1 (arXiv:2604.26311v1 [cs.AI], 29 Apr 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "zhang2026dreamprover_full",
+   "descripcion": "DreamProver completo: ciclos wake-sleep que producen una biblioteca compacta de lemas en Lean 4, verificados formalmente; en inferencia el LLM usa la biblioteca como contexto",
+   "locus": "programa",
+   "bits": "000?11",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "2": "na: el lema es salida de un LLM y entra a otro paso del mismo LLM como texto en el contexto; no se codifica geometría",
+    "3": "na: el LLM no se entrena en este paper",
+    "4": "el LLM muestrea varios intentos de sketch y de prueba directa (4 por problema en inferencia, Apéndice A) y se queda con los que Lean acepta, pero el paper no describe esa selección como mezcla sobre alternativas; no se puede decidir",
+    "6": "Lean verifica cada prueba y cada lema nuevo de forma exacta (Sec. 3.2, 'formally verifying the new lemmas'). La deduplicación de lemas usa distancia de edición de árboles, que es tolerancia; la verificación exacta decide el bit (regla de la rúbrica sobre verificación exacta)"
+   }
+  },
+  {
+   "id": "zhang2026dreamprover_no_library",
+   "descripcion": "Mismo pipeline de inferencia sin biblioteca de lemas",
+   "locus": "programa",
+   "bits": "000?11",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "2": "na: igual que en la condición completa",
+    "3": "na",
+    "4": "igual que en la condición completa: no se puede decidir",
+    "6": "Lean verifica las pruebas con o sin biblioteca"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "na: por la regla B1 de la rúbrica no hay sueño (ver notas_generales). La fase offline reescribe una biblioteca de lemas a partir de los teoremas intermedios que la vigilia descubrió.",
+   "sueño": "na",
+   "aprendiz": [
+    "ninguno entrenado: el LLM está congelado; lo que cambia con la fase 'sleep' es la biblioteca de lemas, que no es paramétrica"
+   ],
+   "vigilia": "Intentar probar los teoremas de entrenamiento (100 por dominio) con la biblioteca actual y descubrir teoremas intermedios por descomposición recursiva del sketch (Sec. 3.1).",
+   "ciclo": "5 ciclos wake-sleep por dominio, con profundidad máxima de descomposición 3, 1 intento de sketch, 4 de prueba directa y 6 de corrección de errores (Apéndice A). Cada 'sleep': agrupar teoremas por similitud semántica (K-Means sobre embeddings de descripciones, método del codo para K), proponer lemas por clúster con un LLM, filtrar por similitud estructural, olvidar los menos usados (LRU), quitar duplicados por distancia de edición de árboles y verificar los lemas nuevos con Lean (Sec. 3.2)."
+  },
+  "variantes": [
+   {
+    "id": "dreamprover",
+    "descripcion": "DreamProver completo: 5 ciclos wake-sleep sobre 100 problemas de entrenamiento; la fase 'sleep' agrupa semánticamente los teoremas intermedios, propone lemas abstractos con un LLM, olvida los menos usados (LRU, biblioteca de menos de 100 lemas), elimina duplicados por distancia de edición de árboles y verifica los lemas nuevos probándolos en Lean",
+    "D0": "no",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "dreamprover_single_pass",
+    "descripcion": "'- library optimization': evolución de lemas en una sola pasada, sin refinamiento iterativo wake-sleep (Tabla 3)",
+    "D0": "no",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "dreamprover_no_cluster",
+    "descripcion": "'- cluster evolving': además sin agrupamiento semántico de los teoremas (los trata de forma independiente); la fila es acumulativa sobre la anterior según el texto (Tabla 3, Sec. 4.3)",
+    "D0": "no",
+    "D5": {
+     "valor": "?",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "no_library",
+    "descripcion": "'No library': mismo pipeline de inferencia sin biblioteca de lemas (Tabla 3; 'vanilla inference pipeline without a library', Sec. 4.3)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lego_retrieval",
+    "descripcion": "'+ retrieval (LEGO-Prover)': evolución de lemas en una sola pasada con recuperación semántica, 'similar to LEGO-Prover' (Tabla 3, Sec. 4.3)",
+    "D0": "no",
+    "D5": {
+     "valor": "?",
+     "objeto": "generador"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "hilbert_gemini31",
+    "descripcion": "Hilbert (Gemini 3.1 Pro): sistema agéntico de descomposición recursiva, profundidad máxima 2, sin biblioteca aprendida (Tabla 1, Apéndice A)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "gemini31_passk",
+    "descripcion": "Gemini 3.1 Pro con pass@32, una sola generación de prueba, con axiomas y teoremas relevantes como contexto en la Tabla 4 (Tablas 1 y 4)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "zhang2026dreamprover_m1",
+    "eje_b": "sueño",
+    "a": "dreamprover",
+    "b": "no_library",
+    "mecanismo": [
+     "D5: refactoriza → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Desigualdades (Lean 4), conjuntos de prueba 567NEQ, ChenNEQ y MO-INT; biblioteca aprendida con 100 problemas de AIPS",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos en 567NEQ + ChenNEQ + MO-INT (154 problemas en total)",
+    "valor_a": "104 (55 + 33 + 16)",
+    "valor_b": "55 (23 + 24 + 8)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sistema con biblioteca gasta presupuesto de entrenamiento (5 ciclos, 100 problemas; fichas de tokens en Tabla 7) que la variante sin biblioteca no gasta",
+     "una sola corrida; sin semillas ni intervalos reportados",
+     "el modelo base de la Tabla 3 no se declara; la fila 'DreamProver' (55, 33, 16) coincide con la de GPT-5.3-Codex de la Tabla 1"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'maintaining a compact library of reusable, abstract lemmas is more effective than retrieving from a large, low-level library' (Sec. 4.3, tras Tabla 3)",
+    "nota": "Quitar la biblioteca quita a la vez la fase 'sleep', la exploración 'wake' de entrenamiento y los lemas. Por el criterio B1 de la rúbrica (fase offline que no entrena ningún aprendiz) las variantes tienen D0 = no; el contraste cambia D5."
+   },
+   {
+    "id": "zhang2026dreamprover_m2",
+    "eje_b": "sueño",
+    "a": "dreamprover",
+    "b": "dreamprover_single_pass",
+    "mecanismo": [
+     "sin_dimension: refinamiento iterativo wake-sleep (varios ciclos que acumulan y podan la biblioteca) → una sola pasada de evolución de lemas"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Desigualdades, 567NEQ + ChenNEQ + MO-INT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos en 567NEQ + ChenNEQ + MO-INT (154 problemas en total)",
+    "valor_a": "104 (55 + 33 + 16)",
+    "valor_b": "76 (31 + 30 + 15)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sistema con biblioteca gasta presupuesto de entrenamiento (5 ciclos, 100 problemas; fichas de tokens en Tabla 7) que la variante sin biblioteca no gasta",
+     "una sola corrida; sin semillas ni intervalos reportados",
+     "el modelo base de la Tabla 3 no se declara; la fila 'DreamProver' (55, 33, 16) coincide con la de GPT-5.3-Codex de la Tabla 1",
+     "el texto no dice si la variante conserva el olvido LRU de la biblioteca"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Without iterative refinement, lemma evolution is performed in a single pass, causing the library to capture only low-level decomposed theorems... allowing non-reusable lemmas to persist' (Sec. 4.3)",
+    "nota": "El paper llama 'library optimization' a 'iterative wake-sleep refinement'."
+   },
+   {
+    "id": "zhang2026dreamprover_m3",
+    "eje_b": "sueño",
+    "a": "dreamprover_single_pass",
+    "b": "dreamprover_no_cluster",
+    "mecanismo": [
+     "sin_dimension: agrupamiento semántico de teoremas (K-Means sobre embeddings de descripciones) → tratar los teoremas de forma independiente"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Desigualdades, 567NEQ + ChenNEQ + MO-INT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos en 567NEQ + ChenNEQ + MO-INT (154 problemas en total)",
+    "valor_a": "76 (31 + 30 + 15)",
+    "valor_b": "53 (21 + 23 + 9)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sistema con biblioteca gasta presupuesto de entrenamiento (5 ciclos, 100 problemas; fichas de tokens en Tabla 7) que la variante sin biblioteca no gasta",
+     "una sola corrida; sin semillas ni intervalos reportados",
+     "el modelo base de la Tabla 3 no se declara; la fila 'DreamProver' (55, 33, 16) coincide con la de GPT-5.3-Codex de la Tabla 1",
+     "la fila '- cluster evolving' es acumulativa (sin refinamiento ni agrupamiento) según Sec. 4.3; el texto lo dice con 'further reduces performance from 76 to 53'"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Without semantic clustering, the system fails to capture relationships among decomposed theorems... resulting in an oversized lemma library from which useful lemmas are difficult to retrieve' (Sec. 4.3)",
+    "nota": "53 queda por debajo de 'No library' (55), lo que el paper atribuye al tamaño excesivo de la biblioteca."
+   },
+   {
+    "id": "zhang2026dreamprover_m4",
+    "eje_b": "sistema",
+    "a": "dreamprover",
+    "b": "lego_retrieval",
+    "mecanismo": [
+     "sin_dimension: biblioteca compacta de lemas abstractos con refinamiento iterativo → biblioteca grande de nivel bajo con recuperación semántica (estilo LEGO-Prover)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "Desigualdades, 567NEQ + ChenNEQ + MO-INT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos en 567NEQ + ChenNEQ + MO-INT (154 problemas en total)",
+    "valor_a": "104 (55 + 33 + 16)",
+    "valor_b": "61 (27 + 25 + 9)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sistema con biblioteca gasta presupuesto de entrenamiento (5 ciclos, 100 problemas; fichas de tokens en Tabla 7) que la variante sin biblioteca no gasta",
+     "una sola corrida; sin semillas ni intervalos reportados",
+     "el modelo base de la Tabla 3 no se declara; la fila 'DreamProver' (55, 33, 16) coincide con la de GPT-5.3-Codex de la Tabla 1",
+     "variante 'similar to LEGO-Prover', no el sistema original"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'maintaining a compact library of reusable, abstract lemmas is more effective than retrieving from a large, low-level library' (Sec. 4.3)",
+    "nota": ""
+   },
+   {
+    "id": "zhang2026dreamprover_m5",
+    "eje_b": "sistema",
+    "a": "dreamprover",
+    "b": "hilbert_gemini31",
+    "mecanismo": [
+     "sistema: biblioteca de lemas aprendida frente a descomposición recursiva sin biblioteca"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "567NEQ (92 problemas), Gemini 3.1 Pro como base",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos (exactitud)",
+    "valor_a": "57 (62.0%)",
+    "valor_b": "51 (55.4%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sec. 4.1, 'RQ1')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "presupuestos distintos: Hilbert con profundidad máxima de descomposición 2 y DreamProver con un solo paso de descomposición en inferencia (Sec. 4.1, Apéndice A)",
+     "DreamProver añade el entrenamiento de la biblioteca (Tabla 7)",
+     "una sola corrida"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper atribuye la ventaja a lemas reutilizables que 'effectively reuses lemmas' en teoremas no vistos (Sec. 4.3)",
+    "nota": ""
+   },
+   {
+    "id": "zhang2026dreamprover_m6",
+    "eje_b": "sistema",
+    "a": "dreamprover",
+    "b": "hilbert_gemini31",
+    "mecanismo": [
+     "sistema: biblioteca de lemas aprendida frente a descomposición recursiva sin biblioteca"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "PutnamBench, teoría de números (66 problemas), Gemini 3.1 Pro como base",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos (exactitud)",
+    "valor_a": "19 (28.8%)",
+    "valor_b": "8 (12.1%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sec. 4.1, 'RQ1')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "presupuestos distintos: Hilbert profundidad 2, DreamProver un paso de descomposición",
+     "DreamProver añade el entrenamiento de la biblioteca (Tabla 7)",
+     "una sola corrida"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": ""
+   },
+   {
+    "id": "zhang2026dreamprover_m7",
+    "eje_b": "sistema",
+    "a": "dreamprover",
+    "b": "hilbert_gemini31",
+    "mecanismo": [
+     "sistema: biblioteca de lemas aprendida frente a descomposición recursiva sin biblioteca"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "CombiBench, combinatoria (43 problemas), Gemini 3.1 Pro como base",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos (exactitud)",
+    "valor_a": "27 (62.8%)",
+    "valor_b": "17 (39.5%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sec. 4.1, 'RQ1')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "presupuestos distintos: Hilbert profundidad 2, DreamProver un paso de descomposición",
+     "DreamProver añade el entrenamiento de la biblioteca (Tabla 7)",
+     "una sola corrida"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": ""
+   },
+   {
+    "id": "zhang2026dreamprover_m8",
+    "eje_b": "sistema",
+    "a": "dreamprover",
+    "b": "gemini31_passk",
+    "mecanismo": [
+     "sistema: biblioteca de lemas aprendida más descomposición frente a generación directa de una prueba (pass@32)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "",
+     "observacion": "simbolica"
+    },
+    "tarea": "FormalML-Hard (122 problemas), nivel 3 de FormalML; biblioteca evolucionada en el nivel 2, Gemini 3.1 Pro como base",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "problemas resueltos (exactitud)",
+    "valor_a": "93 (76.2%)",
+    "valor_b": "33 (27.0%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, 'RQ4')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "presupuestos distintos: pass@32 en una sola generación frente al pipeline completo",
+     "DreamProver añade el entrenamiento de la biblioteca (Tabla 7)",
+     "una sola corrida"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper atribuye el resultado a la biblioteca de lemas aprendida en dominios fuera del conocimiento del LLM (Sec. 4.4)",
+    "nota": "Dominio subrepresentado en el entrenamiento del LLM; los baselines reciben axiomas y teoremas como contexto (Sec. 4.4)."
+   }
+  ]
+ },
+ "notas_generales": "Duda principal: ¿hay sueño? Por la regla B1 de la rúbrica SV (la fase offline que reescribe una biblioteca a partir de datos de la vigilia y no entrena ningún aprendiz va en el ciclo y en D5; caso DreamCoder) codifico D0 = no, sueños: [] y roles del sueño 'na'. Si el orquestador decide lo contrario (la biblioteca como aprendiz y los lemas propuestos como 'sueño' generado), habría que recodificar D0 y las filas de la Tabla 3 pasarían de D5/sin_dimension a D0. D5 = refactoriza (objeto generador) es juicio mío: la fase crea lemas abstractos y además olvida (LRU, que sería poda) y deduplica; el paper no separa. Bit 6 revisado como pidió el orquestador: sí hay verificación exacta, Lean acepta o rechaza cada prueba y cada lema (Sec. 3.2), y la tolerancia (distancia de edición de árboles) solo se usa para duplicados; bit 6 = 1. Bit 4 queda '?'. No hay comparaciones de bits (comparaciones: []): las condiciones tienen el mismo vértice. Todas las filas CMO son 'sugerido': no hay ablación limpia, el modelo base de la Tabla 3 no se declara (inferido de los valores de la Tabla 1: 55/33/16 coinciden con la fila DreamProver (GPT-5.3-Codex)), una sola corrida sin intervalos. Las filas 5-8 son entre sistemas (Hilbert y Gemini 3.1 Pro con pass@32 como baselines), eje_b = sistema, y no entran al mapa. No registré las tablas de tokens (Tablas 5-7) ni de longitud de prueba (Tablas 8-9), ni la Figura 2 (solo figura); no verifiqué si las reducciones de tokens del texto (Sec. 4.2) cuadran con las tablas."
+}

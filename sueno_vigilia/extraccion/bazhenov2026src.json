@@ -1,0 +1,364 @@
+{
+ "paper_id": "bazhenov2026src",
+ "titulo": "Not Just After One: Sleep-Inspired Replay Prevents Catastrophic Forgetting After Sequential Tasks",
+ "enlace": "https://arxiv.org/abs/2606.08447",
+ "version_leida": "arXiv v1 (7 Jun 2026), 4 páginas, texto en papers/bazhenov2026src.txt; recodificado con rúbrica SV v2",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "bazhenov2026src_ann",
+   "descripcion": "Red entrenada por retropropagación con ReLU (MLP 2x1200 para MNIST/FMNIST; CNN para CIFAR-10); activaciones continuas.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "na: no se predice el locus",
+    "4": "na",
+    "5": "na"
+   }
+  },
+  {
+   "id": "bazhenov2026src_snn",
+   "descripcion": "Durante SRC la red se convierte en SNN: activación Heaviside, pesos escalados por la activación máxima, entrada de trenes de Poisson según promedios de píxeles; actualización Hebbiana local. Mismo locus que _ann pero binario en el sueño: dos condiciones por fase, sin contraste entre sí.",
+   "locus": "estado (activaciones ocultas)",
+   "bits": "?00010",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "? la activación es binaria (K=2) por paso, pero se despliega en el tiempo con tasas de disparo; el paper no la presenta como control de capacidad",
+    "2": "K=2: se codifica según la entrega (espiga 0/1 escalar, no one-hot); anotado",
+    "3": "na: no hay predicción ni pérdida, solo regla local",
+    "4": "na",
+    "5": "Heaviside reemplaza la activación por 0/1 y eso se propaga",
+    "6": "sin comparación exacta de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red convertida en SNN, excitada con trenes de Poisson cuyas tasas siguen los promedios de píxeles de entrada (Algorithm); sin generador aprendido ni memoria de datos.",
+   "sueño": "Actividad de espigas inducida por ruido de Poisson, propagada por la red (Algorithm).",
+   "aprendiz": [
+    "pesos de la misma red (sobre todo capas ocultas, Results); rol compartido con la fuente"
+   ],
+   "vigilia": "Retropropagación con SGD sobre cada tarea secuencial (Algorithm).",
+   "ciclo": "N tareas seguidas de vigilia y un único episodio SRC al final, N = 2..5; no hay sueño tras cada tarea (Algorithm; Figura 2)."
+  },
+  "variantes": [
+   {
+    "id": "ann_tras_5",
+    "descripcion": "Red tras 5 tareas secuenciales, sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "src_tras_5",
+    "descripcion": "SRC una vez tras N=5 tareas.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "'multiple steps' de espigas, número no reportado (remite a Tadros et al. 2022)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "multiple steps of unsupervised learning, valor no reportado; un solo episodio SRC",
+       "frecuencia": "una sola vez, tras N = 5 tareas entrenadas en secuencia (sin sueño entre tareas)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson 'reflective of input pixel averages' (Algorithm): ruido calibrado con estadísticas agregadas, sin ejemplos ni generador aprendido. Nivel frontera.",
+       "D2": "El paper no dice de qué tareas se calculan los promedios de píxeles (si incluyera las viejas, filtración); se codifica estadistico.",
+       "D3": "recordar: el sueño busca recuperar tareas viejas olvidadas (Abstract; Results).",
+       "D4": "Regla Hebbiana local sin pérdida (Algorithm). Los pesos bajan en su mayoría (Figura 3) pero no se crean piezas reutilizables.",
+       "D6": "Pasos y duración de SRC no reportados en este paper."
+      }
+     }
+    ]
+   },
+   {
+    "id": "src_tras_3",
+    "descripcion": "SRC una vez tras N=3 tareas.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "'multiple steps' de espigas, número no reportado (remite a Tadros et al. 2022)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "multiple steps of unsupervised learning, valor no reportado; un solo episodio SRC",
+       "frecuencia": "una sola vez, tras N = 3 tareas entrenadas en secuencia (sin sueño entre tareas)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson 'reflective of input pixel averages' (Algorithm): ruido calibrado con estadísticas agregadas, sin ejemplos ni generador aprendido. Nivel frontera.",
+       "D2": "El paper no dice de qué tareas se calculan los promedios de píxeles (si incluyera las viejas, filtración); se codifica estadistico.",
+       "D3": "recordar: el sueño busca recuperar tareas viejas olvidadas (Abstract; Results).",
+       "D4": "Regla Hebbiana local sin pérdida (Algorithm). Los pesos bajan en su mayoría (Figura 3) pero no se crean piezas reutilizables.",
+       "D6": "Pasos y duración de SRC no reportados en este paper."
+      }
+     }
+    ]
+   },
+   {
+    "id": "src_tras_2",
+    "descripcion": "SRC una vez tras N=2 tareas.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SRC",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "'multiple steps' de espigas, número no reportado (remite a Tadros et al. 2022)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "multiple steps of unsupervised learning, valor no reportado; un solo episodio SRC",
+       "frecuencia": "una sola vez, tras N = 2 tareas entrenadas en secuencia (sin sueño entre tareas)"
+      },
+      "dudas": {
+       "D1": "Trenes de Poisson 'reflective of input pixel averages' (Algorithm): ruido calibrado con estadísticas agregadas, sin ejemplos ni generador aprendido. Nivel frontera.",
+       "D2": "El paper no dice de qué tareas se calculan los promedios de píxeles (si incluyera las viejas, filtración); se codifica estadistico.",
+       "D3": "recordar: el sueño busca recuperar tareas viejas olvidadas (Abstract; Results).",
+       "D4": "Regla Hebbiana local sin pérdida (Algorithm). Los pesos bajan en su mayoría (Figura 3) pero no se crean piezas reutilizables.",
+       "D6": "Pasos y duración de SRC no reportados en este paper."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "bazhenov2026src_m1",
+    "a": "ann_tras_5",
+    "b": "src_tras_5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 5 tareas secuenciales, orden 1 (Figura 1, panel superior)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media sobre las 5 tareas (fila inferior de la matriz)",
+    "valor_a": "0.20 (columna T5)",
+    "valor_b": "0.53 (columna SRC); por tarea T1..T5 tras SRC: 0.53, 0.39, 0.67, 0.75, 0.33 (tras T5: 0.00, 0.00, 0.00, 0.00, 0.96)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (panel superior), cifras impresas en la matriz; texto: Results, 1er párrafo",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima en el set de entrenamiento (Algorithm)",
+     "hiperparámetros y pasos de SRC no reportados (remite a Tadros et al. 2022)",
+     "no se dice si Figura 1 es una corrida o un promedio"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "SRC mejora las representaciones al volver las neuronas ocultas menos sensibles a rasgos solapados: la mayoría de las sinapsis se debilita y unas pocas se refuerzan, reduciendo el solapamiento entre tareas (Results, párrafo sobre Figura 3; Conclusions).",
+    "nota": "Control = misma red tras la tarea 5 sin sueño (columna T5). Cifras impresas en la figura, no leídas de un gráfico. Sin repeticiones declaradas. Con la v2, 'actualizaciones_no_igualadas' baja la certeza a sugerido.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bazhenov2026src_m2",
+    "a": "ann_tras_5",
+    "b": "src_tras_5",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 5 tareas, orden cambiado (Figura 1, panel inferior)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media sobre las 5 tareas",
+    "valor_a": "0.19 (columna T5)",
+    "valor_b": "0.43 (columna SRC); por tarea tras SRC: 0.47, 0.75, 0.64, 0.20, 0.10",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (panel inferior); texto: Results, 1er párrafo",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "SRC incluye conversión ANN→SNN (Heaviside) y reescalado de pesos por la activación máxima en el set de entrenamiento (Algorithm)",
+     "hiperparámetros y pasos de SRC no reportados (remite a Tadros et al. 2022)",
+     "no se dice si Figura 1 es una corrida o un promedio"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "SRC mejora las representaciones al volver las neuronas ocultas menos sensibles a rasgos solapados: la mayoría de las sinapsis se debilita y unas pocas se refuerzan, reduciendo el solapamiento entre tareas (Results, párrafo sobre Figura 3; Conclusions).",
+    "nota": "El texto dice que cambiar el orden afecta la exactitud por tarea 'but not the mean performance' (Results, 1er párrafo de resultados); las cifras impresas dan 0.53 (Fig. 1 arriba) frente a 0.43 (Fig. 1 abajo). Discrepancia señalada, sin resolver. Certeza sugerido por actualizaciones_no_igualadas (v2).",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bazhenov2026src_m3",
+    "a": "src_tras_2",
+    "b": "src_tras_5",
+    "mecanismo": [
+     "D8.frecuencia: tras N=2 tareas → tras N=5 tareas (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "2 → 5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST y Fashion-MNIST, SRC una sola vez tras N=2,3,4,5 tareas, media de 10 corridas ± SD (Figura 2, paneles superior y medio)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media sobre las tareas de la secuencia",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2; texto: Results, 2º párrafo",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "al subir N cambia también el número de tareas promediadas y la dificultad de la secuencia (contexto n_tareas, no solo frecuencia)",
+     "actualizaciones_no_igualadas",
+     "sin control sin-SRC en la Figura 2"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar más tareas antes de SRC aumenta progresivamente la interferencia con las tareas anteriores (Results, 2º párrafo tras Figura 1).",
+    "nota": "Media de 10 corridas ± SD (Figura 2, paneles MNIST y fMNIST, sin cifras impresas). No se leen valores del gráfico. N varía 2..5; se comparan los extremos. Dirección según el texto: más tareas antes de SRC, menor desempeño promedio, descenso gradual.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bazhenov2026src_m4",
+    "a": "src_tras_2",
+    "b": "src_tras_3",
+    "mecanismo": [
+     "D8.frecuencia: tras N=2 tareas → tras N=3 tareas (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "2 → 3",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-10, CNN, SRC una sola vez tras N tareas (Figura 2, panel inferior)",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud media sobre las tareas de la secuencia",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (panel inferior); texto: Results, 2º párrafo",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia el número de tareas promediadas",
+     "actualizaciones_no_igualadas",
+     "sin control sin-SRC en la Figura 2"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Panel CIFAR-10 (CNN). El texto destaca una caída sustancial de 2 a 3 tareas y luego saturación; no se interpreta. Sin cifras. Dirección según el texto.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bazhenov2026src_m5",
+    "a": "src_tras_5",
+    "b": "src_tras_5",
+    "mecanismo": [
+     "ninguna (afirmación)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "2..5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST/Fashion-MNIST/CIFAR-10, tareas secuenciales",
+    "resultado_tipo": "olvido",
+    "metrica": "recuperación por tarea frente a posición en la secuencia",
+    "valor_a": "na",
+    "valor_b": "na",
+    "direccion": "na",
+    "ubicacion": "Conclusions, párrafo 1: 'damage to earlier tasks was not cumulative ... tasks with less overlap show better recovery regardless of their position'",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El daño depende de la interferencia entre tareas más que de la posición en la secuencia (Conclusions, citando Saxena et al. 2022).",
+    "nota": "Sin experimento que aísle la superposición entre tareas; solo afirmación.",
+    "eje_b": "sueño",
+    "control_descrito": "no"
+   }
+  ]
+ },
+ "notas_generales": "Algoritmo SRC original: Tadros et al. 2022, Nature Communications 13(1):7742 (según referencias del paper, sin DOI en el texto). Pista: Kubo, Delanois, Bazhenov 2025, arXiv:2508.14081. Paper corto; hiperparámetros de SRC no reportados. Recodificación v2: D1 ruido, D2 estadistico, D3 recordar, D4 regla_local, D5 no, D7 ninguna; N de tareas antes del sueño en D8.frecuencia y contexto n_tareas. Tarea A: dos condiciones por fase (ANN continuo en vigilia, SNN de espigas en sueño); comparaciones = [] porque ANN vs SRC cambia fase y algoritmo, no una pieza del locus."
+}

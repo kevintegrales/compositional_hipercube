@@ -1,0 +1,874 @@
+{
+ "paper_id": "li2026dreamersac",
+ "titulo": "Dreamer-SAC: Off-Policy Learning in Latent World Models for Sample-Efficient Autonomous Driving",
+ "enlace": "https://arxiv.org/abs/2608.10386",
+ "version_leida": "v1 (11 Aug 2026)",
+ "condiciones": [
+  {
+   "id": "li2026dreamersac_categorico",
+   "descripcion": "Dreamer-SAC por defecto (A3): RSSM con estado estocastico discreto de 32 variables categoricas x 32 clases; prior muestreada en los rollouts latentes, posterior con observaciones reales; KL posterior-prior; SAC sobre los rasgos latentes (dim 1280 = 256 + 32x32)",
+   "locus": "estado",
+   "bits": "111110",
+   "dudas": {
+    "1": "32 clases por variable = 5 bits por unidad (<=16) -> 1.",
+    "2": "El paper no dice 'one-hot' ni 'straight-through'; se infiere del tamano del rasgo latente (1280 = 256 + 32*32) y de que es el RSSM de DreamerV3 (ref. [16]); inferencia, no dato explicito.",
+    "3": "L_KL = D_KL(q || p) entre posterior y prior (Sec. 3.2, Ec. 13); por la rubrica, KL entre categoricas -> CE (1). El paper no dice explicitamente que q y p sean categoricas, pero el estado es categorico.",
+    "4": "Sec. 3.2: z_t se muestrea de la prior durante los rollouts latentes (modelo de DreamerV3), y la categorica se conserva aguas abajo (se muestrea) -> 1.",
+    "5": "Muestrear un codigo categorico cuenta como redondeo segun la rubrica (el estado propagado es un codigo valido).",
+    "6": "Sin tablas, conteos ni comparaciones exactas sobre el estado latente."
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  },
+  {
+   "id": "li2026dreamersac_gaussiano",
+   "descripcion": "A8: igual que A3 pero con estado estocastico gaussiano continuo (Tabla 2, nota)",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "1": "Gaussiana con KL estandar; el paper no la presenta como control de capacidad (no se menciona beta ni tasa objetivo). Dimension del latente gaussiano no reportada.",
+    "2": "Vector continuo.",
+    "3": "El paper no detalla la perdida de A8; se asume KL gaussiano (regresion) por defecto, no esta dicho.",
+    "4": "Gaussiana muestreada: estocastica pero unimodal -> 0 (rubrica).",
+    "5": "Sin proyeccion a un conjunto finito.",
+    "6": "Sin igualdad exacta."
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "li2026dreamersac_c1",
+   "eje": "piezas",
+   "a": "li2026dreamersac_categorico",
+   "b": "li2026dreamersac_gaussiano",
+   "contexto_a": "A3: H=5, datos reales, cabezas decoder+reward+cont, objetivo TD n-step, latente discreto",
+   "contexto_b": "A8: misma configuracion que A3 con latente gaussiano continuo",
+   "tarea": "MetaDrive, conduccion autonoma con observaciones multimodales (imagen + LiDAR/estado), 40 000 pasos de interaccion",
+   "dominio": "RL basado en modelo (conduccion autonoma)",
+   "metrica": "retorno medio de 50 trayectorias (mas es mejor)",
+   "valor_a": "371.4",
+   "valor_b": "303.4",
+   "resultado": "a mejor que b",
+   "magnitud": "+68.0 de retorno (371.4 - 303.4), +22.4 % relativo a b",
+   "ubicacion": "Tabla 2 (A3 vs A8), seccion 4.4 (parrafo 'Effect of stochastic latent representation')",
+   "solo_figura": false,
+   "confusores": [
+    "distancia de Hamming 5: cambian a la vez capacidad, geometria, perdida, modos y redondeo; no aisla ninguna pieza",
+    "dimension, parametrizacion y perdida del latente gaussiano no reportadas",
+    "una sola cifra por condicion, sin desviacion ni numero de semillas; no hay intervalo para juzgar la diferencia",
+    "hiperparametros (p. ej. escala de KL) no reportados para A8; no se dice si se reajustaron"
+   ],
+   "certeza": "sugerido",
+   "nota": "Las demas ablaciones de la Tabla 2 (A1-A7) no cambian ningun bit del locus estado: datos reales, cabezas con gradiente, objetivo TD. El texto atribuye la diferencia a que el latente discreto es 'mas expresivo y estable' y cita captura de futuros multimodales, pero el experimento no separa piezas."
+  },
+  {
+   "id": "li2026dreamersac_c2",
+   "eje": "horizonte",
+   "a": "li2026dreamersac_categorico",
+   "b": "li2026dreamersac_categorico",
+   "contexto_a": "primer paso de rollout latente",
+   "contexto_b": "quinto paso de rollout latente",
+   "tarea": "512 trayectorias del replay buffer, rollouts desde estados reales con las mismas acciones ejecutadas en el entorno real",
+   "dominio": "RL basado en modelo (conduccion autonoma)",
+   "metrica": "similitud coseno entre estados ocultos reales y predichos (mas es mejor)",
+   "valor_a": "0.438",
+   "valor_b": "0.371",
+   "resultado": "a mejor que b",
+   "magnitud": "-0.067 de similitud coseno (0.438 -> 0.371) en 5 pasos",
+   "ubicacion": "Seccion 4.5, texto; Figura 6",
+   "solo_figura": false,
+   "confusores": [
+    "solo se mide con latente discreto; no hay contraparte gaussiana",
+    "la similitud coseno se calcula sobre los estados ocultos (h_t), no sobre z_t; es una medida indirecta del locus"
+   ],
+   "certeza": "sugerido",
+   "nota": "Firma de acumulacion de error del horizonte (pieza 5), horizonte de solo 5 pasos. Tambien: error absoluto medio de recompensa 0.855 (paso 1) -> 3.698 (paso 5), misma ubicacion. No es la 'rollout horizon H' de la Sec. 4.3 (esa varia cuantas muestras sinteticas recibe SAC)."
+  }
+ ],
+ "notas_generales": "Fase = ambas: el mismo z_t es posterior con observaciones reales (vigilia) y prior en los rollouts (sueño), Sec. 3.2 Ec. 12. Tareas A copiadas de extraccion/li2026dreamersac.json (c1 y c2 sin cambios); se agregó fase y rol_locus. Duda principal de la Tarea B: la parte real del lote de SAC se trató como parte de la dosis (rúbrica D8 «proporción real:soñado en el lote») y no como D1 = mezcla; si se leyera como vigilia del aprendiz, m3 y m4 pasarían a eje vigilia. Los barridos de H (Figura 4) solo tienen cifras en texto para H = 0, 5 y 20; el resto no se leyó de la figura.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: RSSM que despliega estados latentes desde estados posteriores de transiciones reales muestreadas del buffer, usando la política actual (Sec. 3.4.1; Algoritmo 1)",
+   "sueño": "transiciones latentes (s, a, r, c, s') de H pasos con recompensas y continuación predichas; se descartan tras cada actualización (Sec. 3.4.1)",
+   "aprendiz": [
+    "actor SAC",
+    "críticos Q gemelos y coeficiente de entropía (Algoritmo 1, líneas 17-19); el RSSM no se entrena con lo soñado, solo con datos reales (Sec. 3.4.1)"
+   ],
+   "vigilia": "el RSSM se entrena con el buffer real; el aprendiz SAC se actualiza también con las transiciones reales del lote (objetivo TD 1-step) y se recolecta una transición por iteración (Algoritmo 1 líneas 4-6; Ec. 19)",
+   "ciclo": "sin fase offline separada: en cada iteración se recolecta una transición, se actualiza el RSSM, se despliegan rollouts, se actualiza SAC con real ∪ predicho y se descartan los rollouts (Algoritmo 1)"
+  },
+  "variantes": [
+   {
+    "id": "dreamersac",
+    "descripcion": "Dreamer-SAC por defecto (Tabla 2, A3): H=5, datos reales + rollouts, objetivo n-step, latente categórico",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida, no manipulada: similitud coseno de estados ocultos 0.438 (paso 1) → 0.371 (paso 5); error absoluto de recompensa 0.855 → 3.698 (Sec. 4.5, Figura 6)",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:H = 1:5 (Sec. 3.4.1); valor de H=5 en Sec. 4.1.1",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamersac_H0",
+    "descripcion": "Dreamer-SAC con H=0 (Figura 4): sin rollouts, SAC solo con datos reales",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "dreamersac_H20",
+    "descripcion": "Dreamer-SAC con H=20 (Figura 4), resto igual",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "20",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:20 (Sec. 3.4.1)",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A1",
+    "descripcion": "Tabla 2, A1: H=1, sin datos reales en la actualización de SAC, TD 1-step",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "solo predichos (sin real); H=1",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A2",
+    "descripcion": "Tabla 2, A2: H=1, con datos reales, TD 1-step",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:1",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A4",
+    "descripcion": "Tabla 2, A4: H=5, sin datos reales, n-step",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "solo predichos (sin real); H=5",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A7",
+    "descripcion": "Tabla 2, A7: H=5, con datos reales, TD 1-step en lugar de n-step",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:5",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A8",
+    "descripcion": "Tabla 2, A8: como A3 pero con latente gaussiano continuo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:5",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A5",
+    "descripcion": "Tabla 2, A5: como A3 pero el RSSM recibe gradiente solo de reward + cont (sin decoder)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:5",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "A6",
+    "descripcion": "Tabla 2, A6: como A3 pero el RSSM recibe gradiente solo del decoder (sin reward + cont)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón real:predicho = 1:5",
+       "frecuencia": "en cada iteración de entrenamiento se regeneran rollouts desde cada estado posterior muestreado y se descartan tras la actualización (Sec. 3.4.1; Algoritmo 1 líneas 7-21); no se da una frecuencia en pasos de entorno"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte."
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamerv3",
+    "descripcion": "Baseline DreamerV3: actor-crítico entrenado solo con rollouts predichos (Sec. 4.2); sus parámetros de sueño se infieren solo de la descripción de Sec. 4.2",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts latentes desde estados posteriores reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "?",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "solo trayectorias predichas (Sec. 4.2); número no reportado",
+       "frecuencia": "no reportada en este paper"
+      },
+      "dudas": {
+       "D1": "Los datos reales del lote de SAC no se codifican como sueño sino como la parte real de la dosis (D8, «proporción real:soñado en el lote»): el paper no los presenta como sueño ni como consolidación, y con H=0 son la vigilia del aprendiz.",
+       "D4": "El valor de Q (críticos gemelos) y las recompensas de las cabezas del RSSM evalúan lo soñado; no hay recompensa externa que filtre.",
+       "D6.cierre": "Objetivo n-step con arranque Q(s_{t+N}) (Ec. 20): valor aprendido cierra el horizonte.",
+       "D6": "Este paper no da el horizonte de imaginación de DreamerV3 ni dice cómo cierra el retorno más allá de «the critic predicts state values» (Sec. 4.2): H y cierre quedan en ?.",
+       "D2": "El paper dice que DreamerV3 entrena con rollouts del modelo; que partan de estados reales es el diseño estándar de DreamerV3, no se lee aquí.",
+       "D7": "No se menciona filtro."
+      }
+     }
+    ]
+   },
+   {
+    "id": "sac",
+    "descripcion": "Baseline SAC: off-policy, replay buffer real, sin modelo del mundo (Sec. 4.2)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "li2026dreamersac_m1",
+    "eje_b": "sueño",
+    "a": "dreamersac_H0",
+    "b": "dreamersac",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de entrenamiento (más es mejor)",
+    "valor_a": "−2.6",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.3, texto (H=0 y H=5); Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "con H=0 el lote de SAC solo tiene muestras reales (la razón 1:H desaparece) y no hay objetivo n-step",
+     "la política queda en un modo de fallo estacionario"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 11: sin rollouts «the initial critic receives limited and unstable decision-related information» y la política converge a quedarse parada; los rollouts dan muestras on-policy que dejan al crítico evaluar conductas nuevas",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Cifras en el texto de la Sec. 4.3; Figura 4 no se lee. Apagar el sueño cuenta como una sola dimensión."
+   },
+   {
+    "id": "li2026dreamersac_m2",
+    "eje_b": "sueño",
+    "a": "dreamersac",
+    "b": "dreamersac_H20",
+    "mecanismo": [
+     "D6.H: 5 → 20 (serie)",
+     "D8.dosis: 1:5 → 1:20 (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de entrenamiento (más es mejor)",
+    "valor_a": "371.4",
+    "valor_b": "285.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección 4.3, texto; Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "H y la proporción real:predicho no se pueden separar: «The rollout horizon H determines not only the rollout length ... but also the proportion of predicted samples» (Sec. 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 11: rollouts largos «amplify prediction errors and lead to overestimated value functions»",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Barrido de H en 0..20 con forma de U invertida; solo se copian los extremos citados en el texto. Es serie, no arista."
+   },
+   {
+    "id": "li2026dreamersac_m3",
+    "eje_b": "sueño",
+    "a": "A1",
+    "b": "A2",
+    "mecanismo": [
+     "D8.dosis: solo predichos → 1:1 real:predicho (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "167.3",
+    "valor_b": "226.2",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (A1 vs A2), Sección 4.4 «Effect of real and predicted data combination»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "con H=1 y sin datos reales el lote cambia de tamaño",
+     "si los datos reales del lote son vigilia del aprendiz y no dosis, este contraste sería eje vigilia (ver dudas de D1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 11: «real experiences provide essential grounding signals, while predicted trajectories effectively improve data efficiency»",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Una cifra por condición, sin intervalo."
+   },
+   {
+    "id": "li2026dreamersac_m4",
+    "eje_b": "sueño",
+    "a": "A4",
+    "b": "dreamersac",
+    "mecanismo": [
+     "D8.dosis: solo predichos → 1:5 real:predicho (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "347.5",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (A4 vs A3), Sección 4.4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "tamaño de lote distinto",
+     "mismo aviso que m3 sobre real = dosis o vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 11: «real experiences provide essential grounding signals, while predicted trajectories effectively improve data efficiency»",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Brecha menor que con H=1: el texto la atribuye a que H=5 genera más muestras sintéticas (Sec. 4.4)."
+   },
+   {
+    "id": "li2026dreamersac_m5",
+    "eje_b": "sueño",
+    "a": "A7",
+    "b": "dreamersac",
+    "mecanismo": [
+     "sin_dimension: objetivo de arranque sobre transiciones imaginadas, TD 1-step → n-step (Ec. 19-20)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "331.6",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (A7 vs A3), Sección 4.4 «Effect of temporal target estimation»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el n-step también suma más recompensa predicha, por lo que cambia cuánto del horizonte pesa la recompensa del modelo frente al crítico"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 11: «latent rollouts contain useful future information beyond immediate transitions»; el n-step propaga recompensa y reduce la varianza del arranque (Sec. 3.4.2)",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Ambos objetivos arrancan con Q (valor_aprendido), así que D6.cierre no cambia; lo que cambia es cuántos pasos imaginados se suman antes del arranque. Candidata a dimensión nueva."
+   },
+   {
+    "id": "li2026dreamersac_m6",
+    "eje_b": "sueño",
+    "a": "dreamersac",
+    "b": "A8",
+    "mecanismo": [
+     "sin_dimension: forma del latente del generador, categórico 32x32 → gaussiano continuo (bits 2-5 de la Tarea A)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "371.4",
+    "valor_b": "303.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (A3 vs A8) y nota; Sección 4.4 «Effect of stochastic latent representation»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "distancia de Hamming 5 en la Tarea A (c1)",
+     "dimensión, pérdida e hiperparámetros del latente gaussiano no reportados",
+     "actualizaciones_no_igualadas",
+     "cambia el generador para vigilia y sueño a la vez"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 11: el latente discreto «provides a more expressive and stable latent space»; cita que los latentes categóricos capturan futuros multimodales",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Misma cifra que la comparación c1 de la Tarea A. Se lee como cambio de generador (fidelidad no medida), no como dimensión D."
+   },
+   {
+    "id": "li2026dreamersac_m7",
+    "eje_b": "vigilia",
+    "a": "A5",
+    "b": "dreamersac",
+    "mecanismo": [
+     "sin_dimension: gradiente del RSSM solo de reward + cont, sin decoder (objetivo del modelo del mundo, entrenado con datos reales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "−5.6",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (A5 vs A3), Sección 4.4 «Effect of multi-objective world model learning»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambia la calidad del generador que alimenta el sueño (fidelidad no medida)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 11-12: la reconstrucción da «an essential regularization signal for learning meaningful latent representations»",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Eje vigilia: lo que cambia es el entrenamiento del RSSM con datos reales; el sueño no cambia de forma declarada."
+   },
+   {
+    "id": "li2026dreamersac_m8",
+    "eje_b": "vigilia",
+    "a": "A6",
+    "b": "dreamersac",
+    "mecanismo": [
+     "sin_dimension: gradiente del RSSM solo del decoder, sin reward + cont (objetivo del modelo del mundo, datos reales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, 40 000 pasos de entorno, H=5",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de 50 trayectorias (más es mejor)",
+    "valor_a": "280.8",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (A6 vs A3), Sección 4.4 «Effect of multi-objective world model learning»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambia la calidad del generador que alimenta el sueño (fidelidad no medida)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 12: los gradientes de recompensa y continuación «encourag[e] the latent dynamics to preserve decision-relevant information»",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Eje vigilia, igual que m7."
+   },
+   {
+    "id": "li2026dreamersac_m9",
+    "eje_b": "sistema",
+    "a": "dreamerv3",
+    "b": "dreamersac",
+    "mecanismo": [
+     "D8.dosis: solo predichos → 1:5 real:predicho (serie)",
+     "algoritmo distinto: SAC off-policy frente a actor-crítico on-policy con REINFORCE"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, curvas de entrenamiento",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio final (más es mejor)",
+    "valor_a": "189.2",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, texto; Figura 3",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de política y objetivo distintos (REINFORCE con ventaja frente a SAC)",
+     "crítico distinto (distribución symlog discretizada frente a críticos gemelos)",
+     "mezcla real:soñado distinta",
+     "una sola cifra, DreamerV3 con «relatively high variance»"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2.1, p. 10: entrenar solo con experiencia predicha «may amplify model bias» y la política explota las imprecisiones del modelo",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Tabla 1 (generalización) da otras cifras de DreamerV3 frente a Dreamer-SAC, no copiadas aquí."
+   },
+   {
+    "id": "li2026dreamersac_m10",
+    "eje_b": "sistema",
+    "a": "sac",
+    "b": "dreamersac",
+    "mecanismo": [
+     "D0: no → sí",
+     "algoritmo distinto: SAC sin modelo frente a SAC sobre rasgos latentes con modelo del mundo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MetaDrive BIG_BLOCK_SEQUENCE-CC, curvas de entrenamiento",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio final (más es mejor)",
+    "valor_a": "134.5",
+    "valor_b": "371.4",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, texto; Figura 3",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "SAC opera sobre rasgos latentes del RSSM en Dreamer-SAC; el paper no dice sobre qué entrada opera el baseline SAC",
+     "el baseline no tiene modelo del mundo ni representación aprendida",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 9: la integración de modelos del mundo latentes con optimización off-policy valida la mejora",
+    "nota": "Presupuesto: 40 000 pasos de entorno (Sec. 4.1.1) y título «Sample-Efficient»; observación = imagen 84x84x3 + vector de 125 dims (Sec. 4.1). Una sola cifra por condición, sin semillas ni intervalos. Con H=0 (m1) el propio Dreamer-SAC da −2.6, así que la ventaja frente a SAC no es solo de D0."
+   }
+  ]
+ }
+}

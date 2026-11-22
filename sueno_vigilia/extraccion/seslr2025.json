@@ -1,0 +1,604 @@
+{
+ "paper_id": "seslr2025",
+ "titulo": "Online Continual Learning via Spiking Neural Networks with Sleep Enhanced Latent Replay",
+ "enlace": "https://arxiv.org/abs/2507.02901",
+ "version_leida": "v2 (10 Jul 2025)",
+ "nivel": "replay_real",
+ "condiciones": [
+  {
+   "id": "seslr2025_er_raw",
+   "descripcion": "Baseline ER: el buffer guarda muestras de entrada (cuadros de eventos o imágenes) y se repiten tal cual.",
+   "locus": "tokens_entrada",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "3": "na: la entrada no se predice",
+    "4": "na: la entrada no se predice",
+    "5": "la entrada no pasa por un redondeo propuesto; los cuadros de eventos son conteos integrados, pero no se presentan como discretización"
+   }
+  },
+  {
+   "id": "seslr2025_spikes",
+   "descripcion": "Rasgos del extractor (capas conv+LIF congeladas), salida binaria 0/1 de las neuronas LIF, guardados en 1 bit por unidad en el buffer y entregados al clasificador FC de espigas; sin ruido (vigilia y sueño sin ruido).",
+   "locus": "representacion",
+   "bits": "110010",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "K = 2 por unidad (1 bit). El paper presenta la binariedad de las espigas como característica del SNN y la explota deliberadamente para guardar 1 bit por unidad; no la usa como control de capacidad variable. Se codifica 1 por 'log2K ≤ 16, explícito'. Es una decisión de criterio dudosa.",
+    "2": "K = 2: one-hot y vector no se distinguen en geometría; se codifica según la forma de entrega (vector binario, como DreamerV2)",
+    "3": "na: los rasgos no se predicen, son entrada del clasificador",
+    "4": "na: el locus no se predice",
+    "5": "discreto por construcción: el umbral Vth de la neurona LIF (Eq. 3) produce 0/1 y ese valor se propaga",
+    "6": "no hay igualdad exacta sobre los rasgos"
+   }
+  },
+  {
+   "id": "seslr2025_spikes_ruido",
+   "descripcion": "Rasgos binarios del buffer más ruido gaussiano ε ~ N(0, σ²) (ẑ = z + ε) durante la fase de sueño; el clasificador recibe un vector real.",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "el ruido regulariza y 'aumenta la dimensionalidad efectiva' (Sec. III.D); no se usa como control de capacidad, por eso 0",
+    "2": "vector real con métrica, no base de indicadores",
+    "3": "na: los rasgos no se predicen",
+    "4": "na: el locus no se predice",
+    "5": "el valor propagado z + ε ya no es binario: sin redondeo en el sueño"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Buffer de reservorio de tamaño fijo K con rasgos binarios (espigas) de muestras reales pasadas, comprimidos a 1 bit (Sec. III.C; Algorithm 1, línea 7). Sin generador aprendido.",
+   "sueño": "Un rasgo z del buffer con su etiqueta real y, en SESLR, con ruido: ẑ = z + ε, ε ~ N(0, σ²) (Sec. III.D; Eq. 9; Algorithm 1, líneas 12-15).",
+   "aprendiz": [
+    "clasificador g(·; θc), capas FC de LIF (Sec. III.C); el extractor f(·; θf) está congelado y no cambia"
+   ],
+   "vigilia": "Entrenamiento online del clasificador con la pasada única de cada tarea más replay del buffer: min Lcurr + λ Lreplay (Eq. 6-8; Algorithm 1, línea 8).",
+   "ciclo": "Vigilia sobre todas las tareas en secuencia y, solo al final, un único episodio de sueño de Esleep = 5 epochs sobre el buffer (Algorithm 1; Sec. III.D, IV.B). Antes, un preentrenamiento offline del extractor con el 50% de las muestras por clase (Sec. IV.B), que no es sueño."
+  },
+  "variantes": [
+   {
+    "id": "er_base",
+    "descripcion": "Baseline ER (Experience Replay): buffer de reservorio con muestras de entrada; entrenamiento con ER sin latent replay ni sueño (Tabla IV 'Baseline (ER)'; Tabla III 'Naive replay').",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lr_nosleep",
+    "descripcion": "ER + Latent Replay: extractor preentrenado y congelado; el buffer guarda rasgos binarios (espigas) y solo se entrena el clasificador; sin fase de sueño (Tabla IV '+ Latent Replay').",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lr_sleep",
+    "descripcion": "+ Sleep Phase: tras todas las tareas, Esleep epochs de entrenamiento solo con muestras del buffer (rasgos binarios sin ruido) (Tabla IV '+ Sleep Phase').",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "sin ruido",
+    "sueños": [
+     {
+      "nombre": "sueño sin ruido",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Esleep = 5 epochs sobre el buffer de replay (Sec. IV.B, 'same hyperparameter settings for 5 epochs during the sleep phase'); tamaño del buffer en Tabla IV no reportado",
+       "frecuencia": "una sola vez, tras completar todas las tareas (Sec. III.D, 'after completing all continual learning tasks'; Algorithm 1, líneas 10-17)"
+      },
+      "dudas": {
+       "D4": "el aprendiz (clasificador) se entrena con la etiqueta real guardada junto a la muestra (Algorithm 1, línea 15; Eq. 9). Ningún valor de D4 cubre 'etiqueta real almacenada'; no es autosupervisada ni maestro. Se deja ?."
+      }
+     }
+    ]
+   },
+   {
+    "id": "seslr",
+    "descripcion": "SESLR completo: latent replay + fase de sueño con ruido gaussiano N(0, σ²) sumado a cada rasgo del buffer (Tabla IV '+ Noise (scale=0.2)'; Eq. 9).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ruido gaussiano N(0, σ²) sobre los rasgos soñados; σ = 0.2 en Tabla IV; barrido σ en [0,1] con óptimo 0.4 en CIFAR10 (Figura 3, Sec. IV.D)",
+    "sueños": [
+     {
+      "nombre": "sueño ruidoso",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Esleep = 5 epochs sobre el buffer de replay (Sec. IV.B, 'same hyperparameter settings for 5 epochs during the sleep phase'); tamaño del buffer en Tabla IV no reportado",
+       "frecuencia": "una sola vez, tras completar todas las tareas (Sec. III.D, 'after completing all continual learning tasks'; Algorithm 1, líneas 10-17)"
+      },
+      "dudas": {
+       "D4": "el aprendiz (clasificador) se entrena con la etiqueta real guardada junto a la muestra (Algorithm 1, línea 15; Eq. 9). Ningún valor de D4 cubre 'etiqueta real almacenada'; no es autosupervisada ni maestro. Se deja ?."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "seslr2025_m1",
+    "eje_b": "sueño",
+    "a": "lr_nosleep",
+    "b": "lr_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split NMNIST, class-incremental, Tabla IV",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud final media (Acc %)",
+    "valor_a": "82.28",
+    "valor_b": "87.93",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla IV (Ablation study), columnas NMNIST Acc(%)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "buffer y número de corridas no reportados en Tabla IV (sin ±)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D).",
+    "nota": "Memoria idéntica (200 KB en ambas filas). El paper no dice si iguala el cómputo; el sueño agrega 5 epochs de actualizaciones. Tabla IV no indica el tamaño del buffer."
+   },
+   {
+    "id": "seslr2025_m2",
+    "eje_b": "sueño",
+    "a": "lr_nosleep",
+    "b": "lr_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR10-DVS, 5 tareas, Tabla IV",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud final media (Acc %)",
+    "valor_a": "41.50",
+    "valor_b": "54.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "buffer y número de corridas no reportados en Tabla IV (sin ±)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D).",
+    "nota": "Misma salvedad: sin ± ni buffer reportado."
+   },
+   {
+    "id": "seslr2025_m3",
+    "eje_b": "sueño",
+    "a": "lr_sleep",
+    "b": "seslr",
+    "mecanismo": [
+     "fidelidad: sin ruido → N(0, σ²), σ = 0.2 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split NMNIST, Tabla IV",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud final media (Acc %)",
+    "valor_a": "87.93",
+    "valor_b": "93.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla IV (Ablation study), columnas NMNIST Acc(%)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "buffer y número de corridas no reportados en Tabla IV (sin ±)",
+     "σ = 0.2 elegido sin que se diga con qué datos (en CIFAR10 se barre σ en el test, Figura 3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Mismos Esleep = 5 epochs con y sin ruido (Sec. IV.B), por eso no se marca actualizaciones_no_igualadas. El ruido es manipulación de calidad del sueño (v2.1): serie, no arista. || verificación Fase 5 (bajar_a_sugerido, condición 4): σ=0.2 elegido sin decir con qué datos (barrido en test en Fig. 3) y Tabla IV sin corridas ni ±."
+   },
+   {
+    "id": "seslr2025_m4",
+    "eje_b": "sueño",
+    "a": "lr_sleep",
+    "b": "seslr",
+    "mecanismo": [
+     "fidelidad: sin ruido → N(0, σ²), σ = 0.2 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR10-DVS, Tabla IV",
+    "resultado_tipo": "olvido",
+    "metrica": "exactitud final media (Acc %)",
+    "valor_a": "54.60",
+    "valor_b": "57.60",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "buffer y número de corridas no reportados en Tabla IV (sin ±)",
+     "σ = 0.2 elegido sin que se diga con qué datos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Igual que m3. || verificación Fase 5 (bajar_a_sugerido, condición 4): σ=0.2 elegido sin decir con qué datos (barrido en test en Fig. 3) y Tabla IV sin corridas ni ±."
+   },
+   {
+    "id": "seslr2025_m5",
+    "eje_b": "vigilia",
+    "a": "er_base",
+    "b": "lr_nosleep",
+    "mecanismo": [
+     "sin_dimension: el buffer guarda rasgos de un extractor congelado y preentrenado en vez de la entrada; no cambia ninguna dimensión D0-D8 (no hay sueño en ninguno)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split NMNIST, Tabla IV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media (Acc %); memoria 1225 KB → 200 KB",
+    "valor_a": "83.61",
+    "valor_b": "82.28",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla IV (Ablation study), columnas NMNIST Acc(%) y Mem(KB)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "extractor preentrenado con 50% de las muestras de cada clase (Sec. IV.B) y congelado; solo se entrena el clasificador",
+     "formato del buffer (rasgos vs. entrada)",
+     "buffer no reportado en Tabla IV"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Guardar rasgos intermedios (en lugar de la entrada) y congelar el extractor reduce memoria y cómputo del replay (Sec. I; Sec. III.C). No se da explicación de por qué cambia la exactitud.",
+    "nota": "Cambia la vigilia (qué se almacena y qué se actualiza), no el sueño; se guarda aparte. La exactitud baja 1.33 puntos con memoria menor."
+   },
+   {
+    "id": "seslr2025_m6",
+    "eje_b": "vigilia",
+    "a": "er_base",
+    "b": "lr_nosleep",
+    "mecanismo": [
+     "sin_dimension: el buffer guarda rasgos de un extractor congelado y preentrenado en vez de la entrada; no cambia ninguna dimensión D0-D8"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR10-DVS, Tabla IV",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media (Acc %); memoria 100 MB → 3,125 MB",
+    "valor_a": "42.10",
+    "valor_b": "41.50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%) y Mem(MB)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "extractor preentrenado y congelado (Sec. IV.B)",
+     "formato del buffer",
+     "buffer no reportado en Tabla IV"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Guardar rasgos intermedios (en lugar de la entrada) y congelar el extractor reduce memoria y cómputo del replay (Sec. I; Sec. III.C). No se da explicación de por qué cambia la exactitud.",
+    "nota": "Inconsistencia del paper: en Tabla IV la memoria de latent replay en CIFAR10-DVS (3,125 MB) es mayor que la del baseline (100 MB), mientras que en Tabla III (buffer 1024) latent replay usa 128 MB frente a 512 MB del replay ingenuo. No se resuelve."
+   },
+   {
+    "id": "seslr2025_m7",
+    "eje_b": "sueño",
+    "a": "er_base",
+    "b": "seslr",
+    "mecanismo": [
+     "D0: no → sí",
+     "fidelidad: sin ruido → N(0, σ²) (serie)",
+     "sin_dimension: además cambia el formato del buffer (rasgos binarios) y se congela un extractor preentrenado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split MNIST, buffer 50 muestras, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media FAA (%) ± desviación estándar sobre 5 corridas",
+    "valor_a": "82.00 ± 2.10",
+    "valor_b": "91.50 ± 1.35",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna MNIST, buffer 50",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "extractor preentrenado y congelado con 50% de las muestras por clase (Sec. IV.B)",
+     "latent replay con buffer de bits (SESLR) frente a replay de entrada (ER)",
+     "ER+SESLR hace Esleep = 5 epochs extra"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D). El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Se registra el buffer menor de dos (4 de las 8 columnas de Tabla I); DER y DER++ con +SESLR muestran el mismo patrón y no se registran."
+   },
+   {
+    "id": "seslr2025_m8",
+    "eje_b": "sueño",
+    "a": "er_base",
+    "b": "seslr",
+    "mecanismo": [
+     "D0: no → sí",
+     "fidelidad: sin ruido → N(0, σ²) (serie)",
+     "sin_dimension: además cambia el formato del buffer (rasgos binarios) y se congela un extractor preentrenado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR10, buffer 200 muestras, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media FAA (%) ± desviación estándar sobre 5 corridas",
+    "valor_a": "36.00 ± 2.10",
+    "valor_b": "66.12 ± 1.56",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna CIFAR10, buffer 200",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "extractor preentrenado y congelado con 50% de las muestras por clase (Sec. IV.B)",
+     "latent replay con buffer de bits (SESLR) frente a replay de entrada (ER)",
+     "ER+SESLR hace Esleep = 5 epochs extra"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D). El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Fila agregada de dos tamaños de buffer (50/100 o 200/500); se registra el menor por dataset (MNIST, NMNIST, CIFAR10, CIFAR10-DVS: 4 de 8 columnas). DER y DER++ con +SESLR muestran el mismo patrón (Tabla I) y no se registran. Ruido σ = 0.4 en CIFAR10 (Sec. IV.D)."
+   },
+   {
+    "id": "seslr2025_m9",
+    "eje_b": "sueño",
+    "a": "er_base",
+    "b": "seslr",
+    "mecanismo": [
+     "D0: no → sí",
+     "fidelidad: sin ruido → N(0, σ²) (serie)",
+     "sin_dimension: además cambia el formato del buffer (rasgos binarios) y se congela un extractor preentrenado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split NMNIST, buffer 50 muestras, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media FAA (%) ± desviación estándar sobre 5 corridas",
+    "valor_a": "81.12 ± 2.15",
+    "valor_b": "94.55 ± 1.69",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna NMNIST, buffer 50",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "extractor preentrenado y congelado con 50% de las muestras por clase (Sec. IV.B)",
+     "latent replay con buffer de bits (SESLR) frente a replay de entrada (ER)",
+     "ER+SESLR hace Esleep = 5 epochs extra"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D). El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Se registra el buffer menor de dos (4 de las 8 columnas de Tabla I); DER y DER++ con +SESLR muestran el mismo patrón y no se registran."
+   },
+   {
+    "id": "seslr2025_m10",
+    "eje_b": "sueño",
+    "a": "er_base",
+    "b": "seslr",
+    "mecanismo": [
+     "D0: no → sí",
+     "fidelidad: sin ruido → N(0, σ²) (serie)",
+     "sin_dimension: además cambia el formato del buffer (rasgos binarios) y se congela un extractor preentrenado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR10-DVS, buffer 200 muestras, class-incremental",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exactitud final media FAA (%) ± desviación estándar sobre 5 corridas",
+    "valor_a": "43.18 ± 1.87",
+    "valor_b": "54.80 ± 0.97",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna CIFAR10-DVS, buffer 200",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "extractor preentrenado y congelado con 50% de las muestras por clase (Sec. IV.B)",
+     "latent replay con buffer de bits (SESLR) frente a replay de entrada (ER)",
+     "ER+SESLR hace Esleep = 5 epochs extra"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D). El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Se registra el buffer menor de dos (4 de las 8 columnas de Tabla I); DER y DER++ con +SESLR muestran el mismo patrón y no se registran."
+   },
+   {
+    "id": "seslr2025_m11",
+    "eje_b": "sueño",
+    "a": "lr_nosleep",
+    "b": "lr_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10 (según texto), matrices de confusión Figura 2",
+    "resultado_tipo": "olvido",
+    "metrica": "probabilidad de clasificar hacia las dos últimas clases (sesgo de recencia)",
+    "valor_a": "≈80% ('approaching 80%')",
+    "valor_b": "57%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. IV.D (Model Analysis), último bloque de texto sobre Figuras 2 y 4; Figura 2(a)-(b)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "una sola configuración, sin repeticiones declaradas",
+     "el texto dice CIFAR10 pero el pie de la Figura 4 dice CIFAR10-DVS"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Entrenar solo con el buffer balanceado de clases, sin datos nuevos, equilibra la respuesta del modelo entre clases y mitiga el sesgo hacia las clases recientes (Sec. III.D, párrafo 'Noisy Sleep Phase', y Sec. IV.D).",
+    "nota": "Cifras dadas en el texto, no leídas del gráfico; el texto usa 'approaching 80%'."
+   },
+   {
+    "id": "seslr2025_m12",
+    "eje_b": "sueño",
+    "a": "lr_sleep",
+    "b": "seslr",
+    "mecanismo": [
+     "fidelidad: sin ruido → N(0, σ²) (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": 5,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10 (según texto), matrices de confusión Figura 2",
+    "resultado_tipo": "olvido",
+    "metrica": "probabilidad de clasificar hacia las dos últimas clases (sesgo de recencia)",
+    "valor_a": "57%",
+    "valor_b": "30%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. IV.D (Model Analysis), último bloque de texto sobre Figuras 2 y 4; Figura 2(b)-(c)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "una sola configuración, sin repeticiones declaradas",
+     "el texto dice CIFAR10 pero el pie de la Figura 4 dice CIFAR10-DVS"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ruido en el espacio de rasgos obliga a extraer rasgos más discriminativos y separables y da fronteras más robustas; además, el ruido aumenta la dimensionalidad efectiva del espacio de rasgos que las espigas binarias limitan (Sec. III.D).",
+    "nota": "Cifras dadas en el texto.  Se marca sugerido por no declarar repeticiones."
+   }
+  ]
+ },
+ "notas_generales": "Nivel replay_real: el paper presenta la fase como 'sleep phase' inspirada en el ciclo vigilia-sueño y en la teoría de sistemas de aprendizaje complementarios (Sec. I; Sec. III), pero repite rasgos reales guardados con ruido gaussiano. No hay comparaciones entre vértices de bits: lo que se manipula es el sueño (D0) y la calidad del sueño (ruido), no la discretización; por eso comparaciones = []. Las tres condiciones solo describen el diseño (el vértice que ocupa el sueño). Salvedades: Tabla IV no da el tamaño del buffer ni repeticiones; hay inconsistencias de memoria entre Tabla III y Tabla IV y de dataset entre el texto y la Figura 4 (CIFAR10 frente a CIFAR10-DVS). El 'baseline' punteado de la Figura 3 (36.00 y 47.50) es el ER de la Tabla I, no un sueño sin ruido, por eso no se registra aparte. Tabla III (memoria en CIFAR10-DVS, buffer 1024: 512 MB, 128 MB, 16 MB; exactitud 55.47%, 56.41%, 56.16%) no se registra como fila CMO porque mezcla formato de almacenamiento, sueño y ruido y solo trata memoria. || orquestador (Fase 3): D4 «?» → «etiqueta_real» (valor v2.1) en los sueños con datos reales guardados."
+}

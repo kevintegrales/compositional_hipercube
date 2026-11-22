@@ -1,0 +1,572 @@
+{
+ "paper_id": "lesort2019genmodels",
+ "titulo": "Generative Models from the perspective of Continual Learning",
+ "enlace": "https://arxiv.org/abs/1812.09111",
+ "version_leida": "v1 (21 dic 2018)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "lesort2019genmodels_gan",
+   "descripcion": "GAN (original, también CGAN/WGAN/WGAN-GP) como generador de replay; las imágenes generadas salen de ruido.",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: sin cuello de información explícito",
+    "2": "na: el aprendiz recibe píxeles continuos",
+    "3": "pérdida adversaria, no CE sobre un conjunto finito",
+    "4": "muestreo de ruido, distribución multimodal por analogía con difusión (rúbrica, aclaración GAN)",
+    "5": "píxeles continuos, sin proyección",
+    "6": "sin igualdad exacta"
+   }
+  },
+  {
+   "id": "lesort2019genmodels_vae",
+   "descripcion": "VAE (también CVAE) como generador de replay; las imágenes salen de z muestreada del prior.",
+   "locus": "tokens_imagen",
+   "bits": "000?00",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "VAE gaussiano con KL estándar, sin control de capacidad",
+    "2": "na: píxeles continuos",
+    "3": "error por píxel (Sección V.A.2), regresión",
+    "4": "se muestrea z gaussiana, pero el paper no permite decidir si cuenta como multimodal; la analogía con GAN no está fijada en la rúbrica para VAE",
+    "5": "píxeles continuos",
+    "6": "sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador congelado G_{t-1} (GAN o VAE); en el control, 10 muestras reales guardadas por clase",
+   "aprendiz": [
+    "G_t (el propio generador de la tarea actual)"
+   ],
+   "vigilia": "entrenar G_t con los datos reales de la tarea actual (una clase nueva por tarea; 50 epochs por tarea en MNIST y Fashion MNIST)",
+   "ciclo": "al terminar cada tarea, G_{t-1} se reemplaza por una copia de G_t (Sección IV.B)"
+  },
+  "variantes": [
+   {
+    "id": "finetuning",
+    "descripcion": "Fine-tuning: ignora el olvido, cota inferior. Sin fase de sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ewc",
+    "descripcion": "EWC: penalización sobre los pesos del generador (Fisher acumulada). Sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "gen_replay",
+    "descripcion": "Generative replay: un generador congelado G_{t-1} muestrea las tareas previas y G_t aprende la tarea actual más esas muestras (GAN, VAE y variantes condicionales).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Se compara la familia del generador (GAN frente a VAE) y se comenta la nitidez de las muestras (Figuras 14, 15); FID y Fitting Capacity miden la calidad.",
+    "sueños": [
+     {
+      "nombre": "replay de muestras de G_{t-1}",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado (muestras de G_{t-1} para las clases previas, mezcladas con los datos de la tarea actual)",
+       "frecuencia": "en cada una de las 10 tareas (G_{t-1} se reemplaza por copia de G_t al terminar cada tarea)"
+      },
+      "dudas": {
+       "D2": "en CGAN/CVAE las muestras se condicionan a la clase (sería condicionado); en los modelos no condicionales es libre. Se codifica libre.",
+       "D4": "No hay etiqueta ni pérdida de distilación explícita: G_t aprende la distribución de G_{t-1}; se codifica maestro (copia anterior), como en Shin et al."
+      }
+     }
+    ]
+   },
+   {
+    "id": "rehearsal_real",
+    "descripcion": "Rehearsal: guarda 10 muestras reales por clase y las añade (copiadas para balancear) al entrenamiento. Control del paper, no presentado como sueño.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de muestras reales guardadas",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "10 muestras por clase (Sección IV.B)",
+       "frecuencia": "en cada tarea"
+      },
+      "dudas": {
+       "D0": "El paper no lo presenta como sueño; se codifica D0 sí solo como control de D1 al estilo de Shin et al. (rúbrica, Sección 0).",
+       "D4": "El generador se entrena con su propia pérdida (adversaria o ELBO) sobre esas muestras; no hay etiqueta (modelos no condicionales)."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lesort2019genmodels_m1",
+    "eje_b": "sueño",
+    "a": "finetuning",
+    "b": "gen_replay",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas disjuntas, GAN",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "18.43±4.85",
+    "valor_b": "95.81±0.31",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2)",
+    "nota": "Las filas con a=finetuning tienen b=sueño; a es el control sin sueño."
+   },
+   {
+    "id": "lesort2019genmodels_m2",
+    "eje_b": "sueño",
+    "a": "finetuning",
+    "b": "gen_replay",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas, VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "38.98±5.57",
+    "valor_b": "79.38±4.40",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2)",
+    "nota": "Fine-tuning de VAE inflado por el anotador experto (Sección V.A.2)."
+   },
+   {
+    "id": "lesort2019genmodels_m3",
+    "eje_b": "sueño",
+    "a": "finetuning",
+    "b": "gen_replay",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion MNIST, 10 tareas, GAN",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "20.82±4.69",
+    "valor_b": "81.52±0.87",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2)",
+    "nota": ""
+   },
+   {
+    "id": "lesort2019genmodels_m4",
+    "eje_b": "sueño",
+    "a": "finetuning",
+    "b": "gen_replay",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion MNIST, 10 tareas, VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "18.60±4.24",
+    "valor_b": "54.49±3.24",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2)",
+    "nota": ""
+   },
+   {
+    "id": "lesort2019genmodels_m5",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "rehearsal_real",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas, GAN",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "95.81±0.31",
+    "valor_b": "82.69±18.21",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 10 muestras reales por clase (copiadas para balancear) frente a muestras generadas sin cifra de dosis",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2); El rehearsal sobreajusta a las pocas muestras guardadas (Sección V.B y VI)",
+    "nota": "Dosis de D8 distinta entre a y b; no se reporta la cantidad generada."
+   },
+   {
+    "id": "lesort2019genmodels_m6",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "rehearsal_real",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas, VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "79.38±4.40",
+    "valor_b": "92.99±0.64",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 10 muestras reales por clase frente a muestras generadas sin cifra de dosis",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "VAE es estable con rehearsal porque su objetivo (error por píxel) no se perturba con poca variabilidad (Sección V.A.2)",
+    "nota": "Dirección opuesta a la de GAN: el signo de D1 depende del generador."
+   },
+   {
+    "id": "lesort2019genmodels_m7",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "rehearsal_real",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion MNIST, 10 tareas, GAN",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "81.52±0.87",
+    "valor_b": "65.34±21.3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 10 muestras reales por clase frente a muestras generadas sin cifra de dosis",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2); El rehearsal sobreajusta a las pocas muestras guardadas (Sección V.B y VI)",
+    "nota": ""
+   },
+   {
+    "id": "lesort2019genmodels_m8",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "rehearsal_real",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion MNIST, 10 tareas, VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "54.49±3.24",
+    "valor_b": "76.03±1.77",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 10 muestras reales por clase frente a muestras generadas sin cifra de dosis",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "VAE es estable con rehearsal (Sección V.A.2)",
+    "nota": ""
+   },
+   {
+    "id": "lesort2019genmodels_m9",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "rehearsal_real",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10, 10 tareas, WGAN-GP",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 5; Sección V.B",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "dosis: 10 muestras reales por clase frente a muestras generadas",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El rehearsal copia las muestras guardadas y sufre colapso de modos; generative replay acumula errores que se amplifican (Sección V.B)",
+    "nota": "Texto: ambos métodos fallan en CIFAR10 (Fitting Capacity bajo para los cuatro métodos); sin cifras en el texto."
+   },
+   {
+    "id": "lesort2019genmodels_m10",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "gen_replay",
+    "mecanismo": [
+     "fidelidad: GAN (muestras nítidas) → VAE (muestras borrosas)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, generative replay, GAN frente a VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "95.81±0.31 (GAN)",
+    "valor_b": "79.38±4.40 (VAE)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (GAN frente a VAE)",
+     "el generador es también el aprendiz",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "GAN con replay se beneficia de la calidad y estabilidad de sus muestras (Sección V.A.2)",
+    "nota": "Fidelidad no medida con una escala; solo se compara la familia de modelo."
+   },
+   {
+    "id": "lesort2019genmodels_m11",
+    "eje_b": "sueño",
+    "a": "gen_replay",
+    "b": "gen_replay",
+    "mecanismo": [
+     "fidelidad: GAN (muestras nítidas) → VAE (muestras borrosas)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion MNIST, generative replay, GAN frente a VAE",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "81.52±0.87 (GAN)",
+    "valor_b": "54.49±3.24 (VAE)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "arquitectura y pérdida del generador (GAN frente a VAE)",
+     "el generador es también el aprendiz",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "GAN con replay se beneficia de la calidad y estabilidad de sus muestras (Sección V.A.2)",
+    "nota": ""
+   },
+   {
+    "id": "lesort2019genmodels_m12",
+    "eje_b": "sistema",
+    "a": "ewc",
+    "b": "gen_replay",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, 10 tareas, GAN",
+    "resultado_tipo": "olvido",
+    "metrica": "Fitting Capacity (%), mayor es mejor",
+    "valor_a": "20.34±2.39",
+    "valor_b": "95.81±0.31",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "EWC es regularización (penalización con matriz de Fisher), no solo ausencia de sueño",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Generative replay evita el olvido catastrófico usando el generador como memoria de las tareas previas (Sección VII, Conclusión); lo atribuye a la calidad y estabilidad de las muestras de GAN (Sección V.A.2)",
+    "nota": "EWC no evita el olvido en este montaje (Sección V.A.1)."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits: GAN y VAE difieren en arquitectura y pérdida a la vez, con la misma codificación de piezas salvo el bit 4 dudoso de VAE, y no hay contrastes controlados de piezas. Los modelos condicionales y no condicionales no se separan en el paper (V.A.1). Las dos condiciones sirven para describir el diseño. Las cifras CMO salen de la Tabla I (MNIST y Fashion MNIST, últimas tareas); se registran GAN y VAE como representantes (4 de 6 generadores), y CIFAR10 (WGAN-GP) solo en la Figura 5 sin cifras. El paper no dice que se igualen las actualizaciones de gradiente; el replay añade muestras y el propio texto dice que entrenar es más costoso (Sección VI)."
+}

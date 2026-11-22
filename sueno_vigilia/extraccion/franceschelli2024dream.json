@@ -1,0 +1,714 @@
+{
+ "paper_id": "franceschelli2024dream",
+ "titulo": "Do Agents Dream of Electric Sheep?: Improving Generalization in RL through Generative Learning",
+ "enlace": "https://arxiv.org/abs/2403.07979",
+ "version_leida": "v1 (12 Mar 2024)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "franceschelli2024dream_rssm_cat",
+   "descripcion": "Latente de estado del modelo del mundo tipo DreamerV3: 32 categóricas de 32 clases (one-hot), prior y posterior categóricos con KL, muestreo en la imaginación; el mismo en todas las variantes",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "C = 32, J = 32 → 5 bits por unidad (Tabla 1, p. 14).",
+    "2": "zt se entrega como vector one-hot (§3.1, p. 4).",
+    "3": "Ldyn y Lrep son KL entre categóricas (§3.1, p. 4); se cuenta como CE.",
+    "4": "ẑ0 ~ pθ(h0) y se sigue muestreando el prior al desplegar (Ec. 2, §4.1); el paper no dice si es argmax; se toma muestreo como DreamerV3.",
+    "5": "la categórica muestreada (one-hot) es la que se propaga.",
+    "6": "na: sin comparaciones exactas en el algoritmo."
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo del mundo RSSM congelado en la noche (hθ, zθ, recompensa, continuación) más un muestreador de estados iniciales aleatorios (Ec. 2, §4.1)",
+   "aprendiz": [
+    "actor πϕ y crítico vϕ (PPO); el modelo del mundo no se actualiza en la noche («fixed world model», §5.1, p. 8)"
+   ],
+   "vigilia": "Modelo del mundo (Ec. 1) y actor-crítico con episodios reales (Algoritmo 1, §4.2)",
+   "ciclo": "Etapa diurna de 200 épocas y luego etapa nocturna de 200 épocas, en secuencia, sin alternar (Algoritmo 1; Tabla 2). El sueño es la imaginación de trayectorias de H = 16 pasos desde estados aleatorios, con transformaciones (§4)."
+  },
+  "variantes": [
+   {
+    "id": "franceschelli2024dream_day_only",
+    "descripcion": "Solo entrenamiento diurno (1M pasos reales): modelo del mundo y actor-crítico PPO con experiencia real; sin fase nocturna (curva «Day training», Figs. 3-5)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "franceschelli2024dream_dreamer_collected",
+    "descripcion": "Dreamer clásico en la noche: imaginación desde estados iniciales recogidos del entorno real (Fig. 3, p. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "sin perturbación; estados iniciales reales",
+    "sueños": [
+     {
+      "nombre": "noche_dreamer_recogidos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_dreamer_random",
+    "descripcion": "Dreamer con estados iniciales generados aleatoriamente (Ec. 2), sin transformaciones; línea base principal del paper (§5.2, p. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "sin perturbación; estados iniciales aleatorios",
+    "sueños": [
+     {
+      "nombre": "noche_dreamer_aleatorio",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D2": "el estado inicial es aleatorio (h~N(0,I), códigos uniformes, Ec. 2) y luego ẑ0 ~ p(h0); no parte de ningún dato real: libre.",
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_rnddreamer",
+    "descripcion": "RndDreamer: Dreamer aleatorio + random swing (cada categórica cambia a clase aleatoria con p = 0.5; Ec. 3), aplicado a cada estado con prob. 1/H",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "perturbación: random swing en ~1 estado por trayectoria (ε_dream = 1/H, §4.1, p. 6)",
+    "sueños": [
+     {
+      "nombre": "noche_rndswing",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_deepdreamer",
+    "descripcion": "DeepDreamer: Dreamer aleatorio + DeepDream sobre la última capa convolucional del encoder (Ec. 4; 10 pasos, tamaño 0.1, Tabla 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "perturbación: DeepDream en ~1 estado por trayectoria (ε_dream = 1/H)",
+    "sueños": [
+     {
+      "nombre": "noche_deepdream",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_valdreamer",
+    "descripcion": "ValDreamer: Dreamer aleatorio + diversificación de valor (Ec. 5; 10 pasos, tamaño 0.5, Tabla 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "perturbación: diversificación de valor en ~1 estado por trayectoria (ε_dream = 1/H)",
+    "sueños": [
+     {
+      "nombre": "noche_valdiv",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_fulldreamer",
+    "descripcion": "FullDreamer: aplica al azar con igual probabilidad las tres transformaciones (Material suplementario, Resultados adicionales, Fig. 5, p. 16)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "perturbación: mezcla uniforme de las tres, ε_dream = 1/H (supuesto: el paper no repite ε para FullDreamer)",
+    "sueños": [
+     {
+      "nombre": "noche_mezcla_transf",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H = 16 (Tabla 2, p. 15)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Ba·Ua = 12·26 estados iniciales por época nocturna, cada uno desplegado H = 16 pasos; En = 200 épocas nocturnas (Algoritmo 1; Tabla 2, p. 15); la noche dura 1M pasos de agente (§5.1, p. 8)",
+       "frecuencia": "una sola fase nocturna tras las 200 épocas diurnas (Algoritmo 1, p. 7); no se alternan"
+      },
+      "dudas": {
+       "D4": "PPO con recompensa y continuación predichas por el modelo del mundo y ventaja GAE con valor v_ϕ (Ecs. 6-9, §4.2); es crítico aprendido. La recompensa es la predicha, no la del entorno."
+      }
+     }
+    ]
+   },
+   {
+    "id": "franceschelli2024dream_offline_ppo",
+    "descripcion": "Offline PPO: sigue entrenando el actor-crítico con PPO adaptado a offline (Queeney et al. 2021) sobre la experiencia real recogida, sin modelo del mundo (§5.2, p. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "n/a: datos reales",
+    "sueños": [
+     {
+      "nombre": "noche_offline_real",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "?",
+       "H": "no reportado",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mismo presupuesto nocturno: 1M pasos (§5.1, p. 8); detalle de lotes no reportado",
+       "frecuencia": "una sola fase tras la diurna"
+      },
+      "dudas": {
+       "D4": "entrena con recompensas reales guardadas; el paper no detalla el offline PPO más allá de «offline adaptation of PPO» y hiperparámetros iguales.",
+       "D6": "el paper no describe longitud ni cierre del offline PPO.",
+       "D0": "el paper lo presenta como línea base (entrenamiento offline), no como sueño; se codifica D0 = sí solo como control de D1 (real_guardada), según la regla de la rúbrica sobre replay como control."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "franceschelli2024dream_m1",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_day_only",
+    "b": "franceschelli2024dream_dreamer_random",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3, p. 8-9 y Figura 4 (curvas Day training vs Dreamer)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la noche añade 200·26 actualizaciones del agente y 1M pasos de interacción imaginada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«dream-like imagination is well-suited to complement the scarce information provided by a sparse environment when a limited amount of real experience is available» (§5.3, p. 9); hipótesis de fondo: Overfitted Brain, los sueños corruptos evitan el sobreajuste (§1, p. 1).",
+    "nota": "El texto dice que el entrenamiento nocturno es «crucial» en estos dos entornos; curvas sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m2",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_day_only",
+    "b": "franceschelli2024dream_dreamer_random",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Chaser y Plunder (recompensas densas), ProcGen easy",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado para este caso; el paper dice que en entornos densos la imaginación ayuda poco y «can even cause catastrophic forgetting» (§5.3, p. 9).",
+    "nota": "El texto no separa Dreamer de las variantes en entornos densos; «mixto» por la frase «of little help and can even cause catastrophic forgetting». Curvas sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m3",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_collected",
+    "b": "franceschelli2024dream_dreamer_random",
+    "mecanismo": [
+     "D2: anclado_real → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer, Chaser, Coinrun y Plunder",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.2, p. 8 y Figura 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "No declarado; el paper solo constata que los estados iniciales aleatorios «helps obtain better generalization scores even without any further transformation» (§5.2, p. 8).",
+    "nota": "Ambos con los mismos hiperparámetros y las mismas actualizaciones; mismo D0 y D1. Curvas sin cifras, sin separar por entorno en el texto; Figura 3 muestra 4 paneles."
+   },
+   {
+    "id": "franceschelli2024dream_m4",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_rnddreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → random swing"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«dream-like imagination is well-suited to complement the scarce information provided by a sparse environment when a limited amount of real experience is available» (§5.3, p. 9); hipótesis de fondo: Overfitted Brain, los sueños corruptos evitan el sobreajuste (§1, p. 1). Las transformaciones imitan alucinación y corrupción de contenido del sueño (§4.1, p. 5-6).",
+    "nota": "El texto dice que las variantes superan a Dreamer aleatorio «by a very small margin»; sin cifras ni indicación de significancia. Hiperparámetros iguales (§5.2)."
+   },
+   {
+    "id": "franceschelli2024dream_m5",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_deepdreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → DeepDream"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo extra: 10 pasos de optimización del estado por transformación (Tabla 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«dream-like imagination is well-suited to complement the scarce information provided by a sparse environment when a limited amount of real experience is available» (§5.3, p. 9); hipótesis de fondo: Overfitted Brain, los sueños corruptos evitan el sobreajuste (§1, p. 1). Las transformaciones imitan alucinación y corrupción de contenido del sueño (§4.1, p. 5-6).",
+    "nota": "El texto dice que las variantes superan a Dreamer aleatorio «by a very small margin»; sin cifras ni indicación de significancia. Hiperparámetros iguales (§5.2)."
+   },
+   {
+    "id": "franceschelli2024dream_m6",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_valdreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → diversificación de valor"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo extra: 10 pasos de optimización del estado por transformación (Tabla 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«dream-like imagination is well-suited to complement the scarce information provided by a sparse environment when a limited amount of real experience is available» (§5.3, p. 9); hipótesis de fondo: Overfitted Brain, los sueños corruptos evitan el sobreajuste (§1, p. 1). Las transformaciones imitan alucinación y corrupción de contenido del sueño (§4.1, p. 5-6).",
+    "nota": "El texto dice que las variantes superan a Dreamer aleatorio «by a very small margin»; sin cifras ni indicación de significancia. Hiperparámetros iguales (§5.2)."
+   },
+   {
+    "id": "franceschelli2024dream_m7",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_rnddreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → random swing"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Chaser y Plunder (recompensas densas), ProcGen easy",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "No declarado; «our method and in general imagination are of little help and can even cause catastrophic forgetting» (§5.3, p. 9).",
+    "nota": "El texto agrupa método e imaginación en general; no da dirección separada entre Dreamer y variantes. Sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m8",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_deepdreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → DeepDream"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Chaser y Plunder (recompensas densas), ProcGen easy",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo extra: 10 pasos de optimización del estado por transformación (Tabla 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado; «our method and in general imagination are of little help and can even cause catastrophic forgetting» (§5.3, p. 9).",
+    "nota": "El texto agrupa método e imaginación en general; no da dirección separada entre Dreamer y variantes. Sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m9",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_valdreamer",
+    "mecanismo": [
+     "fidelidad: sin perturbación → diversificación de valor"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Chaser y Plunder (recompensas densas), ProcGen easy",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo extra: 10 pasos de optimización del estado por transformación (Tabla 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado; «our method and in general imagination are of little help and can even cause catastrophic forgetting» (§5.3, p. 9).",
+    "nota": "El texto agrupa método e imaginación en general; no da dirección separada entre Dreamer y variantes. Sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m10",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_dreamer_random",
+    "b": "franceschelli2024dream_offline_ppo",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D2: libre → na",
+     "D4: critico → etiqueta_real",
+     "D6: secuencia/H=16/valor_aprendido → ?"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "§5.3, p. 9 y Figura 4 (Offline PPO vs Dreamer)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "algoritmo distinto: PPO offline sin modelo del mundo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«dream-like imagination is well-suited to complement the scarce information provided by a sparse environment when a limited amount of real experience is available» (§5.3, p. 9); hipótesis de fondo: Overfitted Brain, los sueños corruptos evitan el sobreajuste (§1, p. 1).",
+    "nota": "El texto dice que Dreamer con estados aleatorios queda por debajo de las variantes por poco y que el offline da «around 50% of the improvement»; la dirección a mejor que b sale de ahí. Sin cifras."
+   },
+   {
+    "id": "franceschelli2024dream_m11",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_day_only",
+    "b": "franceschelli2024dream_offline_ppo",
+    "mecanismo": [
+     "D0: no → sí (datos reales guardados)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer y Coinrun (recompensas escasas), ProcGen easy, 1M pasos reales + 1M nocturnos",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura (mejora relativa a Day training = 0)",
+    "valor_b": "≈50 % de la mejora (texto: «around 50% of the improvement», p. 9)",
+    "direccion": "b mejor que a",
+    "ubicacion": "§5.3, p. 9 y Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "No declarado.",
+    "nota": "El «50 %» es referencia del texto a la mejora de las variantes; no se especifica contra qué tarea ni métrica exacta. solo_figura = false porque el 50 % está en el texto, pero no hay cifra absoluta."
+   },
+   {
+    "id": "franceschelli2024dream_m12",
+    "eje_b": "sueño",
+    "a": "franceschelli2024dream_rnddreamer",
+    "b": "franceschelli2024dream_fulldreamer",
+    "mecanismo": [
+     "fidelidad: random swing → mezcla uniforme de las tres transformaciones"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Caveflyer, Chaser, Coinrun y Plunder",
+    "resultado_tipo": "generalizacion",
+    "metrica": "episodic return en todos los niveles (entrenamiento 200 niveles, prueba distribución completa); media e IC en 5 semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Material suplementario, «Additional Results», Figura 5 (p. 16)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo extra de DeepDream y valor en 2/3 de las transformaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«probably due to the fact that one of them has a prominent effect on the learning performance» (Suplementario, Additional Results, p. 16)",
+    "nota": "El paper compara FullDreamer con las variantes separadas, sin decir cuál es la de referencia; se toma RndDreamer como representativa. Curvas sin cifras."
+   }
+  ]
+ },
+ "notas_generales": "Todas las comparaciones son curvas (Figuras 3, 4 y 5) sin cifras ni tablas de resultados; solo hay frases cualitativas en §5.2-5.3. Por eso todas las filas CMO son solo_figura salvo la m11 (50 % en el texto). Sin comparaciones de bits: el modelo del mundo es idéntico en todas las condiciones, por lo que comparaciones = []. El paper no reporta ablaciones de dosis ni de H. Las transformaciones se codifican como fidelidad (v2.1). Offline PPO es una línea base, no un sueño en el paper; se codifica como control de D1."
+}

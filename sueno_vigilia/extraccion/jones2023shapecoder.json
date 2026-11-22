@@ -1,0 +1,431 @@
+{
+ "paper_id": "jones2023shapecoder",
+ "titulo": "ShapeCoder: Discovering Abstractions for Visual Programs from Unstructured Primitives",
+ "enlace": "https://arxiv.org/abs/2305.05661",
+ "version_leida": "arXiv v1 (9 mayo 2023); ACM Trans. Graph. 42(4), Art. 1, doi:10.1145/3592416",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "jones2023shapecoder_red",
+   "descripcion": "Red de reconocimiento (decoder Transformer) que predice expresiones de la biblioteca L como secuencias de tokens; entrenada en el sueño con escenas compuestas y usada en la vigilia, que muestrea expresiones durante 1 s y elige la de menor costo (Sec. 4.1-4.3)",
+   "locus": "programa",
+   "bits": "0?1111",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "vocabulario de índices de funciones de L y valores reales redondeados a 2 decimales por escena; no hay límite de información deliberado (Sec. 4.1)",
+    "2": "los tokens entran a un Transformer, pero el paper no dice que haya tabla de embeddings; no se adivina",
+    "3": "máxima verosimilitud con teacher forcing sobre tokens (Sec. 4.2, B.9 para otro modelo); CE sobre vocabulario finito",
+    "4": "se muestrean muchas expresiones de las probabilidades de salida (Sec. 4.3)",
+    "5": "el programa es simbólico por construcción; la expresión muestreada es la que se evalúa y se propaga",
+    "6": "las funciones de L se reutilizan por índice como unidad de composición y el e-graph deduplica nodos equivalentes (Sec. 6); pero la verificación geométrica es con tolerancia (err con umbral 0.1 en 3D, B.2), no exacta. Se codifica 1 por la identidad de las funciones y se señala la duda"
+   }
+  },
+  {
+   "id": "jones2023shapecoder_sinred",
+   "descripcion": "Programas del mismo locus sin red de reconocimiento: programas ingenuos (una primitiva por expresión) como entrada de propuesta e integración (Sec. 7.4, «No Dream+Wake»)",
+   "locus": "programa",
+   "bits": "000011",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "no hay vocabulario predicho",
+    "2": "na: no hay red que reciba el locus",
+    "3": "na: nada se predice",
+    "4": "na: nada se predice",
+    "5": "programa simbólico por construcción",
+    "6": "mismas funciones por índice y e-graph; misma duda que en la condición con red"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "biblioteca L (funciones base más abstracciones aprendidas) instanciada al azar con distribuciones diseñadas a mano (Sec. 4.2; B.4); no hay replay de programas hallados en la vigilia",
+   "sueño": "escena compuesta de k ∈ [1,4] sueños (con 50% de primitivas distractoras reales) como entrada y las k expresiones que la generaron como objetivos (Sec. 4.2; B.4)",
+   "aprendiz": [
+    "red de reconocimiento (decoder Transformer), único componente que cambia con el sueño"
+   ],
+   "vigilia": "la red infiere programas para las formas de D y estos se combinan con los programas ya guardados en P mediante combine, que minimiza F (Sec. 4.3; B.5); la vigilia no actualiza pesos",
+   "ciclo": "sueño, vigilia, propuesta e integración, repetidos 4 rondas (Sec. 3, Figura 2; 7.2). La propuesta y la integración (e-graphs, refactor) no entrenan ningún aprendiz con datos: no son sueño, van en el ciclo y en D5 (refactoriza, objeto generador, porque cambia la biblioteca de la que se sueña)"
+  },
+  "variantes": [
+   {
+    "id": "jones2023shapecoder_full",
+    "descripcion": "ShapeCoder completo: ciclo sueño-vigilia-propuesta-integración repetido (4 rondas en PartNet) (Sec. 3-6; 7.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "no se mide ni se manipula la calidad de los sueños",
+    "sueños": [
+     {
+      "nombre": "sueño de la red de reconocimiento",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N_D = 10000 sueños por función de la biblioteca L; cada f aparece en al menos N_D secuencias objetivo; escenas compuestas de k ∈ [1,4] sueños (Sec. 4.2; Apéndice B, B.4)",
+       "frecuencia": "un sueño por ronda: 4 rondas por categoría de PartNet (Sec. 7.2), 3 en ShapeNet (Sec. 7.5); cada fase de sueño entrena la red hasta 300 épocas con parada temprana sobre 10% de sueños retenidos (B.3). No se dice si la red se reinicia en cada ronda"
+      },
+      "dudas": {
+       "D1": "los sueños salen de instanciar al azar los huecos de las funciones de L con distribuciones diseñadas a mano (tokens por tipo uniformes, flotantes como mezclas de gaussianas, B.4), no de un generador entrenado; la rúbrica cuenta la biblioteca de programas como generada. El 50% de las escenas añade primitivas distractoras tomadas de formas reales de D (B.4), pero el objetivo siempre es generado",
+       "D2": "se parte del prior sobre la biblioteca; solo los distractores vienen de datos reales y no son el ancla del sueño",
+       "D4": "el objetivo es la expresión que generó la escena; supervisión por máxima verosimilitud con teacher forcing (Sec. 4.2)",
+       "D7": "muestreo por rechazo: primitivas con dimensiones positivas, dentro del volumen de escena (10% de holgura), al menos 50% del área visible, tamaño mínimo, máximo 16 primitivas, sin operaciones redundantes (B.4; Sec. 4.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "jones2023shapecoder_nodreamwake",
+    "descripcion": "Sin sueño ni vigilia: varias rondas de propuesta e integración sobre programas ingenuos, sin red de reconocimiento (Sec. 7.4, «No Dream+Wake»)",
+    "D0": "no",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "jones2023shapecoder_noabs",
+    "descripcion": "Solo vigilia, una vez, sin fase de abstracción (Sec. 7.4, «No Abstraction»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se mide ni se manipula la calidad de los sueños",
+    "sueños": [
+     {
+      "nombre": "sueño de la red, una sola ronda",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N_D = 10000 por función de L (B); la biblioteca solo tiene la base DSL y las simetrías",
+       "frecuencia": "una sola ronda (Sec. 7.4)"
+      },
+      "dudas": {
+       "D8": "con una sola ronda el sueño ve la biblioteca base más las simetrías, sin abstracciones aprendidas (Sec. 7.4; Sec. 7.2, ShapeMOD+Wake)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "jones2023shapecoder_singleiter",
+    "descripcion": "ShapeCoder con una sola ronda (Sec. 7.4, «Single Iter»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "no se mide ni se manipula la calidad de los sueños",
+    "sueños": [
+     {
+      "nombre": "sueño de la red, una sola ronda",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N_D = 10000 por función de L (B); la biblioteca solo tiene la base DSL y las simetrías",
+       "frecuencia": "una sola ronda (Sec. 7.4)"
+      },
+      "dudas": {
+       "D8": "con una sola ronda el sueño ve la biblioteca base más las simetrías, sin abstracciones aprendidas (Sec. 7.4; Sec. 7.2, ShapeMOD+Wake)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "jones2023shapecoder_shapemodwake",
+    "descripcion": "ShapeMOD sobre la salida de la primera vigilia de ShapeCoder (Sec. 7.2, Tabla 2): un sueño y una vigilia, luego abstracción con el método de ShapeMOD (propuesta e integración enumerativas)",
+    "D0": "sí",
+    "D5": {
+     "valor": "refactoriza",
+     "objeto": "generador"
+    },
+    "fidelidad": "no se mide ni se manipula la calidad de los sueños",
+    "sueños": [
+     {
+      "nombre": "sueño de la red, una sola ronda",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N_D = 10000 por función de L (B); la biblioteca solo tiene la base DSL y las simetrías",
+       "frecuencia": "una sola ronda (Sec. 7.4)"
+      },
+      "dudas": {
+       "D8": "con una sola ronda el sueño ve la biblioteca base más las simetrías, sin abstracciones aprendidas (Sec. 7.4; Sec. 7.2, ShapeMOD+Wake)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "jones2023shapecoder_m1",
+    "eje_b": "sueño",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_nodreamwake",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Chair, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "63.6",
+    "valor_b": "99.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (izq.), Sec. 7.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "quitar el sueño quita también la vigilia guiada por la red: los programas iniciales son los ingenuos",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "la red de reconocimiento permite que la vigilia encuentre programas que usan las abstracciones descubiertas; sin ella las abstracciones se subutilizan y no se integran en todas las formas donde podrían servir (Sec. 7.4)",
+    "nota": "El paper presenta «No Dream+Wake» como una sola ablación; aquí el sueño no se puede separar de la vigilia. Es el contraste de D0 que cita la Fase 1."
+   },
+   {
+    "id": "jones2023shapecoder_m2",
+    "eje_b": "sueño",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_noabs",
+    "mecanismo": [
+     "D5: refactoriza → no",
+     "D8: frecuencia 4 rondas → 1 ronda"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Chair, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "63.6",
+    "valor_b": "104.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (izq.), Sec. 7.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "una sola ronda de sueño y vigilia",
+     "sin fases de propuesta e integración",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "sin fase de abstracción los programas de la vigilia no pueden usar funciones de orden superior (Sec. 7.4)",
+    "nota": "No aísla el sueño: lo que se quita es la abstracción. Se registra porque cambia D5."
+   },
+   {
+    "id": "jones2023shapecoder_m3",
+    "eje_b": "sueño",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_singleiter",
+    "mecanismo": [
+     "D8: frecuencia 4 rondas → 1 ronda"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Chair, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "63.6",
+    "valor_b": "81.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (izq.), Sec. 7.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "con una ronda también hay una sola fase de abstracción y una sola vigilia",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "con una sola iteración no se descubren abstracciones jerárquicas y la vigilia no aprende a aplicar más ampliamente las abstracciones descubiertas (Sec. 7.4)",
+    "nota": "El número de rondas es una serie (D8), no una arista. Se asume que la configuración por defecto de la Tabla 4 equivale a 4 rondas (Sec. 7.2); el paper no lo dice en la tabla."
+   },
+   {
+    "id": "jones2023shapecoder_m4",
+    "eje_b": "sistema",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_shapemodwake",
+    "mecanismo": [
+     "sin_dimension: método de propuesta e integración de abstracciones (e-graphs con reescritura condicional frente a ShapeMOD enumerativo)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Chair, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "63.6",
+    "valor_b": "83.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 7.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de abstracción distinto",
+     "ShapeMOD recibe órdenes de líneas aleatorios (subconjunto) por falta de orden canónico",
+     "una ronda frente a cuatro"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ShapeCoder encuentra abstracciones que mejoran F más que las de ShapeMOD; la complejidad de los programas de entrada es demasiado alta para ShapeMOD sin orden canónico ni jerarquía (Sec. 7.2)",
+    "nota": "No cambia nada del sueño: se registra como sistema."
+   },
+   {
+    "id": "jones2023shapecoder_m5",
+    "eje_b": "sistema",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_shapemodwake",
+    "mecanismo": [
+     "sin_dimension: método de propuesta e integración de abstracciones (e-graphs con reescritura condicional frente a ShapeMOD enumerativo)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Table, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "40.9",
+    "valor_b": "69.1",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 7.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de abstracción distinto",
+     "ShapeMOD recibe órdenes de líneas aleatorios (subconjunto) por falta de orden canónico",
+     "una ronda frente a cuatro"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ShapeCoder encuentra abstracciones que mejoran F más que las de ShapeMOD; la complejidad de los programas de entrada es demasiado alta para ShapeMOD sin orden canónico ni jerarquía (Sec. 7.2)",
+    "nota": "No cambia nada del sueño: se registra como sistema."
+   },
+   {
+    "id": "jones2023shapecoder_m6",
+    "eje_b": "sistema",
+    "a": "jones2023shapecoder_full",
+    "b": "jones2023shapecoder_shapemodwake",
+    "mecanismo": [
+     "sin_dimension: método de propuesta e integración de abstracciones (e-graphs con reescritura condicional frente a ShapeMOD enumerativo)"
+    ],
+    "contexto": {
+     "dominio": "composicional",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "PartNet Storage, 400 formas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F (objetivo de compresión de programas y biblioteca; menor es mejor)",
+    "valor_a": "71.3",
+    "valor_b": "103.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 7.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de abstracción distinto",
+     "ShapeMOD recibe órdenes de líneas aleatorios (subconjunto) por falta de orden canónico",
+     "una ronda frente a cuatro"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ShapeCoder encuentra abstracciones que mejoran F más que las de ShapeMOD; la complejidad de los programas de entrada es demasiado alta para ShapeMOD sin orden canónico ni jerarquía (Sec. 7.2)",
+    "nota": "No cambia nada del sueño: se registra como sistema."
+   }
+  ]
+ },
+ "notas_generales": "Fase 1 marcó incluido_a = no: ninguna comparación cambia bits del locus (Tabla 4 quita componentes, no piezas), así que comparaciones = []. Las condiciones describen el diseño. Ablaciones de la Tabla 4 sin relación con el sueño (No Semantic Rws 75.2, No Conditional Rws 100.0, No Abs Preferences 70.7; Sec. 7.4) no se registran como CMO. El paper llama «wake» a la fase de inferencia con la red y «dream» a la de entrenamiento con muestras de L, como DreamCoder (Sec. 1, 4); su descripción de DreamCoder en Sec. 2 invierte los nombres de wake y abstraction, no se usa. La comparación con DreamCoder (no converge sin currículo) está en el suplemento, no leído. Una sola corrida por celda, sin intervalos en las tablas leídas."
+}

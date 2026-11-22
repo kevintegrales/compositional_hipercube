@@ -1,0 +1,1048 @@
+{
+ "paper_id": "vandeven2020bir",
+ "titulo": "Brain-inspired replay for continual learning with artificial neural networks",
+ "enlace": "https://doi.org/10.1038/s41467-020-17866-2 (PMC7426273)",
+ "version_leida": "Nat Commun 11:4069 (2020); texto completo de PMC7426273 vía API OAI-PMH de PMC (Europe PMC fullTextXML devolvió error 500); guardado en sueno_vigilia/papers/vandeven2020bir.txt (sin tablas ni figuras, solo texto y leyendas)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "vandeven2020bir_gr_pixel",
+   "descripcion": "Muestra reproducida por GR estándar: VAE simétrico con latente gaussiano de 100 dimensiones, prior N(0,I), decodificada a píxeles (pérdida de reconstrucción BCE por píxel + KL)",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "3": "BCE por píxel sobre intensidades continuas, no CE sobre un conjunto finito de clases; se codifica 0",
+    "4": "gaussiana muestreada y unimodal; 0 (Ec. 4–6, Methods: Generator for GR)"
+   }
+  },
+  {
+   "id": "vandeven2020bir_bir_interno",
+   "descripcion": "Muestra reproducida por BI-R: representación oculta de la salida de las capas convolucionales preentrenadas, generada por el decoder (solo capas totalmente conectadas) del propio clasificador; prior mezcla gaussiana con un modo por clase; pérdida de reconstrucción MSE sobre activaciones ocultas",
+   "locus": "representacion",
+   "bits": "000?00",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "4": "se elige al azar una clase y se muestrea de su modo gaussiano: mezcla gaussiana muestreada (bit 4 = 1 según la rúbrica) o unimodal dada la clase (0); el paper no lo presenta como elegir entre modos",
+    "3": "MSE sobre activaciones ocultas, 0 (Methods: Internal replay)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Generador aprendido (VAE separado en GR estándar; el propio clasificador con conexiones de retroalimentación generativas en BI-R)",
+   "sueño": "Una muestra generada (píxeles en GR estándar; activaciones ocultas en BI-R) con etiqueta del modelo principal anterior (dura o blanda)",
+   "aprendiz": [
+    "clasificador principal (recordar)",
+    "generador (generar; en RtF es el mismo modelo)"
+   ],
+   "vigilia": "Clasificador (y generador) entrenados con los datos de la tarea actual (CE; ELBO para el generador)",
+   "ciclo": "Replay entrelazado con cada minibatch de la tarea actual; las muestras se generan al inicio de cada tarea con copias de los modelos tras la tarea previa; no hay fase offline separada"
+  },
+  "variantes": [
+   {
+    "id": "vandeven2020bir_gr",
+    "descripcion": "GR estándar: VAE simétrico separado como generador (prior N(0,I), replay a nivel de píxel), etiquetas duras (clase más probable) del modelo principal",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Calidad de muestras: Fig. 9 (IS/FID modificados, precisión y recall) solo en figuras; Fig. 4c muestra muestras de baja calidad con VAE de 10/100/1000 unidades",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_none",
+    "descripcion": "Entrenamiento secuencial estándar (baseline 'None'), sin replay",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "vandeven2020bir_gr_vae10",
+    "descripcion": "GR estándar con VAE de 10 unidades por capa oculta (muestras de baja calidad)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "VAE con 10 unidades por capa oculta frente al ancho estándar (Fig. 4b, 4c)",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_gr_dosis1",
+    "descripcion": "GR estándar con una sola muestra reproducida por minibatch de 128 muestras actuales (split MNIST)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 muestra reproducida por minibatch de 128 muestras actuales (Fig. 4a)",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_gr_reinit",
+    "descripcion": "GR estándar con la red reinicializada antes de cada tarea (tras generar el replay): control de reaprendizaje",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Control: tras reinicializar, la red debe reaprender todo desde el replay (Fig. 4a, 4b, texto)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir",
+    "descripcion": "BI-R completo: RtF + replay condicional + gating por contexto interno + replay interno + destilación",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "Mejor calidad y diversidad de muestras que GR estándar según IS/FID modificados y precisión/recall (Fig. 9, solo figuras)",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir_sin_rtf",
+    "descripcion": "BI-R sin replay-through-feedback (generador VAE separado)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir_sin_con",
+    "descripcion": "BI-R sin replay condicional (prior N(0,I); los gates se eligen al azar)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno sin condicionar",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir_sin_gat",
+    "descripcion": "BI-R sin gating por contexto interno",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir_sin_int",
+    "descripcion": "BI-R sin replay interno (replay a nivel de píxel)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_bir_sin_dis",
+    "descripcion": "BI-R sin destilación (etiquetas duras)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_birsi",
+    "descripcion": "BI-R combinado con SI",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2020bir_birsi_sin_rtf",
+    "descripcion": "BI-R + SI sin replay-through-feedback",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay interno condicionado",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "una muestra reproducida por cada muestra actual en el minibatch (128+128 en split MNIST; 256+256 en permuted MNIST y split CIFAR-100); tamaño del replay fijo, no depende del número de tareas previas",
+       "frecuencia": "replay entrelazado con el entrenamiento de la tarea nueva en cada iteración (2000 iteraciones por tarea en MNIST, 5000 en CIFAR-100); las muestras se generan con copias de los modelos tras la tarea previa. No hay fase offline separada"
+      },
+      "dudas": {
+       "D1": "",
+       "nota": "Replay a nivel oculto (capas totalmente conectadas) desde una mezcla gaussiana con un modo por clase; el generador es el propio clasificador (RtF). Las etiquetas del replay son blandas (destilación, T>1) de una copia del modelo tras la tarea previa."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "vandeven2020bir_m1",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_birsi",
+    "b": "vandeven2020bir_birsi_sin_rtf",
+    "mecanismo": [
+     "sin_dimension: generador fusionado con el clasificador (un solo modelo con retroalimentación generativa) frente a un VAE separado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "100",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Permuted MNIST, 100 permutaciones, Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las permutaciones vistas",
+    "valor_a": "0.904 ± 0.005",
+    "valor_b": "0.892 ± 0.004",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección «Lesion experiments» (texto); Fig. 8a",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros: sin RtF se añade un generador separado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "RtF «increases efficiency (i.e., removing the need for a separate generative model) without substantially hurting performance» (Lesion experiments)",
+    "nota": "BI-R+SI con y sin RtF; ± es 1 SEM por la leyenda de Fig. 8 (5 repeticiones). Sin SI la diferencia está solo en figura."
+   },
+   {
+    "id": "vandeven2020bir_m2",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_birsi",
+    "b": "vandeven2020bir_birsi_sin_rtf",
+    "mecanismo": [
+     "sin_dimension: generador fusionado con el clasificador frente a un VAE separado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las clases vistas",
+    "valor_a": "0.344 ± 0.002",
+    "valor_b": "0.334 ± 0.002",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sección «Lesion experiments» (texto); Fig. 8c",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros: sin RtF se añade un generador separado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "RtF «increases efficiency ... without substantially hurting performance» (Lesion experiments)",
+    "nota": "BI-R+SI; 10 repeticiones, ± 1 SEM."
+   },
+   {
+    "id": "vandeven2020bir_m3",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_gr",
+    "b": "vandeven2020bir_none",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split MNIST, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre los dígitos vistos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 3c; texto de «Class-incremental learning might require replay»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "generador entrenado aparte y muestras extra por iteración"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«for Class-IL ... some form of replay might be required» (Class-incremental learning might require replay)",
+    "nota": "Con a = GR y b = sin replay; solo GR evita el olvido catastrófico frente a EWC, SI y LwF (texto). Dirección tomada del texto, sin leer valores del gráfico."
+   },
+   {
+    "id": "vandeven2020bir_m4",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_gr",
+    "b": "vandeven2020bir_none",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Fig. 6b; texto de «Scaling up to more challenging problems»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "generador entrenado aparte y muestras extra por iteración"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Calidad de las muestras demasiado baja para problemas con imágenes naturales (Fig. 6d; texto de «Brain-inspired modifications to GR»)",
+    "nota": "Texto: la versión estándar de GR «failed ... even in the Task-IL scenario», peor que el baseline ingenuo (leyenda de Fig. 6)."
+   },
+   {
+    "id": "vandeven2020bir_m5",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_gr",
+    "b": "vandeven2020bir_gr_dosis1",
+    "mecanismo": [
+     "D8.dosis: 128 muestras reproducidas por minibatch → 1 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split MNIST, Task-IL y Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Fig. 4a; texto de «Efficiency and robustness of generative replay»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«one likely reason ... having to learn something new is substantially harder than not forgetting it» (Efficiency and robustness)",
+    "nota": "El texto dice que con 1 muestra reproducida GR sigue siendo competitivo en Task-IL y supera a los métodos sin replay en Class-IL; no se reporta la diferencia numérica con el replay de 128. Se barren otros valores de dosis en la figura."
+   },
+   {
+    "id": "vandeven2020bir_m6",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_gr",
+    "b": "vandeven2020bir_gr_vae10",
+    "mecanismo": [
+     "fidelidad: VAE de ancho estándar → 10 unidades por capa oculta (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split MNIST, Task-IL y Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Fig. 4b, 4c; texto de «Efficiency and robustness of generative replay»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Reducir el VAE a 10 unidades dio muestras de baja calidad pero «only moderately affected the performance of GR» (Efficiency and robustness)",
+    "nota": "El ancho estándar del VAE no se leyó del texto; la figura barre 10, 100 y 1000 unidades (Fig. 4c)."
+   },
+   {
+    "id": "vandeven2020bir_m7",
+    "eje_b": "vigilia",
+    "a": "vandeven2020bir_gr",
+    "b": "vandeven2020bir_gr_reinit",
+    "mecanismo": [
+     "vigilia: red reinicializada antes de cada tarea (control de reaprendizaje)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split MNIST, Task-IL y Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Fig. 4a, 4b (líneas marrones); texto de «Efficiency and robustness of generative replay»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Es más difícil aprender algo nuevo que no olvidarlo: con reinicialización, pocas muestras o de baja calidad no bastan (Efficiency and robustness)",
+    "nota": "Con la red reinicializada el replay con pocas muestras o de baja calidad ya no basta para igualar el rendimiento. Solo cambia la vigilia (inicialización), no el sueño."
+   },
+   {
+    "id": "vandeven2020bir_m8",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_int",
+    "mecanismo": [
+     "sin_dimension: replay a nivel oculto → replay a nivel de píxel"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8c (barra «−int»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "arquitectura: sin replay interno el decoder añade capas deconvolucionales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Replay interno: «the most influential modification» (Lesion experiments). Dirección tomada del texto."
+   },
+   {
+    "id": "vandeven2020bir_m9",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_con",
+    "mecanismo": [
+     "D2: condicionado → libre"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8c (barra «−con»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "gating: sin replay condicional los gates se eligen al azar entre tareas/clases vistas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "El beneficio del replay condicional depende de su combinación con otros componentes (texto)."
+   },
+   {
+    "id": "vandeven2020bir_m10",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_gat",
+    "mecanismo": [
+     "sin_dimension: gating de neuronas por contexto interno en el decoder"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8c (barra «−gat»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "El beneficio del gating depende de su combinación con otros componentes (texto)."
+   },
+   {
+    "id": "vandeven2020bir_m11",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_dis",
+    "mecanismo": [
+     "sin_dimension: etiquetas blandas (destilación) → etiquetas duras"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8c (barra «−dis»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Texto: todos los componentes menos RtF fueron necesarios en Class-IL."
+   },
+   {
+    "id": "vandeven2020bir_m12",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_rtf",
+    "mecanismo": [
+     "sin_dimension: generador fusionado con el clasificador frente a un VAE separado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split CIFAR-100, Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Fig. 8c (barra «−rtf»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros: sin RtF se añade un generador separado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Texto: RtF aporta eficiencia sin dañar sustancialmente el rendimiento."
+   },
+   {
+    "id": "vandeven2020bir_m13",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_con",
+    "mecanismo": [
+     "D2: condicionado → libre"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "100",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Permuted MNIST, 100 permutaciones, Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8a (barra «−con»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "gating: sin replay condicional los gates se eligen al azar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Replay interno no se usó en permuted MNIST (sin capas convolucionales)."
+   },
+   {
+    "id": "vandeven2020bir_m14",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_gat",
+    "mecanismo": [
+     "sin_dimension: gating de neuronas por contexto interno en el decoder"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "100",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Permuted MNIST, 100 permutaciones, Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8a (barra «−gat»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Replay interno no se usó en permuted MNIST."
+   },
+   {
+    "id": "vandeven2020bir_m15",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_dis",
+    "mecanismo": [
+     "sin_dimension: etiquetas blandas (destilación) → etiquetas duras"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "100",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Permuted MNIST, 100 permutaciones, Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Fig. 8a (barra «−dis»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Replay interno no se usó en permuted MNIST."
+   },
+   {
+    "id": "vandeven2020bir_m16",
+    "eje_b": "sueño",
+    "a": "vandeven2020bir_bir",
+    "b": "vandeven2020bir_bir_sin_rtf",
+    "mecanismo": [
+     "sin_dimension: generador fusionado con el clasificador frente a un VAE separado"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "100",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Permuted MNIST, 100 permutaciones, Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión media sobre las tareas o clases vistas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Fig. 8a (barra «−rtf»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "parámetros: sin RtF se añade un generador separado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los componentes son complementarios; ninguno solo basta y todos salvo RtF son necesarios (Lesion experiments, texto)",
+    "nota": "Texto: RtF aporta eficiencia sin dañar sustancialmente el rendimiento."
+   }
+  ]
+ },
+ "notas_generales": "Nivel replay_generado: el paper llama a su método replay inspirado en el cerebro, motivado en el sueño/la reactivación hipocampal, pero el entrenamiento con replay es entrelazado con la vigilia, sin fase offline separada. Comparaciones de la Tarea A: ninguna cambia bits sobre el mismo locus (los componentes ablacionados no son piezas del paquete discretizador; el prior mezcla gaussiana es continuo), por eso comparaciones = []. Las cifras del texto son solo las dos de RtF con SI; todo lo demás está solo en figuras (Fig. 3, 4, 6, 8, 9) y se registra como solo figura con la dirección del texto. Fig. 8b (Task-IL en CIFAR-100): el texto dice que ningún componente individual fue necesario; no se registra fila. Las ecuaciones del texto de PMC están en LaTeX y se leyeron como tal."
+}

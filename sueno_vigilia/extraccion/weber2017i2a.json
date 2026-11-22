@@ -1,0 +1,1044 @@
+{
+ "paper_id": "weber2017i2a",
+ "titulo": "Imagination-Augmented Agents for Deep Reinforcement Learning",
+ "enlace": "https://arxiv.org/abs/1707.06203",
+ "version_leida": "arXiv:1707.06203v2 (14 Feb 2018), NIPS 2017",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "weber2017i2a_modelo_entorno",
+   "descripcion": "Observación imaginada: modelo de entorno autorregresivo de orden 1 sobre píxeles RGB que entrega una distribución por píxel (Bernoulli) y se entrena con entropía cruzada Bernoulli; las observaciones simuladas se realimentan al modelo en el rollout y las consume el codificador (Sec. 2, Fig. 2; Apéndice B.2)",
+   "locus": "observacion_imaginada",
+   "bits": "00???0",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "píxeles continuos en [0,1], sin cuello explícito",
+    "2": "la red recibe imágenes (valores continuos) y no una base de indicadores",
+    "3": "se entrena con «Bernoulli cross-entropy between network outputs and data» (Apéndice B.2), pero los targets son intensidades de píxel y no clases de un conjunto finito: no queda claro si cuenta como CE sobre bins o es una regresión con otra pérdida",
+    "4": "no se dice si lo que se realimenta es la media del Bernoulli o una muestra",
+    "5": "depende de la duda del bit 4: si se muestrea un valor binario sería 1; si se realimenta la probabilidad, 0",
+    "6": "sin comparaciones exactas por estado"
+   }
+  },
+  {
+   "id": "weber2017i2a_copy",
+   "descripcion": "Observación «imaginada» del copy-model: el modelo de entorno es la identidad y devuelve la observación de entrada (Sec. 3.3; Apéndice B.1)",
+   "locus": "observacion_imaginada",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: no hay predictor",
+    "2": "na: no hay predictor",
+    "3": "na: sin pérdida del locus (identidad)",
+    "4": "na: no hay distribución",
+    "5": "na: no hay redondeo",
+    "6": "na: sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo de entorno autorregresivo sobre píxeles, preentrenado con trayectorias de un agente libre de modelo parcialmente entrenado y congelado dentro del I2A (Sec. 3.2); parte de la observación real actual y se despliega con una política de rollout π̂ (Sec. 2, Sec. 3.1)",
+   "sueño": "n trayectorias imaginadas de rasgos (observación, recompensa predichas) de H pasos, una por acción posible; el codificador las procesa en orden inverso y el agregador las concatena en un código de imaginación c_ia (Sec. 2, Sec. 3.1, Sec. 3.2)",
+   "aprendiz": [
+    "codificador de rollouts (CNN + LSTM)",
+    "módulo de política y valor (entrada: c_ia y ruta libre de modelo), entrenado con A3C",
+    "política de rollout π̂, destilada de la política de salida con CE auxiliar"
+   ],
+   "vigilia": "el agente actúa en el entorno real y A3C actualiza codificador y política con recompensas reales (Sec. 3.3); el modelo de entorno se preentrena aparte con datos reales y queda congelado (Sec. 3.2)",
+   "ciclo": "sin fase offline separada: la imaginación se genera en cada decisión y el gradiente del aprendiz pasa por el código de imaginación; el modelo de entorno se entrena antes y no cambia (Sec. 3.2, 3.3). Por eso nivel = frontera: cumple la condición de aprendizaje con datos generados pero no el criterio de fase de sueño separada."
+  },
+  "variantes": [
+   {
+    "id": "i2a",
+    "descripcion": "I2A canónico en Sokoban (H=5, modelo de entorno preciso preentrenado y congelado, política de rollout destilada); en MiniPacman, I2A con el mismo diseño",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preciso: en Sokoban «our learned environment models actually perform quite well when rolling out imagined trajectories» (Sec. 4.2); no se mide con una métrica",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar (rollouts de 1 por acción)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5 (canónica en Sokoban; barrido 1/3/5/15, Sec. 4.1, Fig. 4 der.); MiniPacman: no declarada",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "copy_model",
+    "descripcion": "I2A con el modelo de entorno reemplazado por la identidad («copy» model): misma arquitectura, mismos parámetros aprendibles y mismo cómputo, sin imaginación",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "standard",
+    "descripcion": "agente estándar libre de modelo (CNN + FC, estilo A3C)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "standard_large",
+    "descripcion": "agente estándar «large»: duplica mapas de rasgos y unidades ocultas; ligeramente más parámetros que I2A",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "i2a_h1",
+    "descripcion": "I2A con profundidad de rollout 1",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preciso",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar, H=1",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "i2a_h3",
+    "descripcion": "I2A con profundidad de rollout 3",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preciso",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar, H=3",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "3",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "i2a_h15",
+    "descripcion": "I2A con profundidad de rollout 15",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preciso",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar, H=15",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "i2a_poor",
+    "descripcion": "I2A con un modelo de entorno peor (menos parámetros) con artefactos acumulados en los rollouts de 5 pasos (Fig. 5 izq.)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo pobre (menos parámetros): errores acumulados con sprites faltantes o duplicados (Sec. 4.2, Fig. 5 izq.)",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar (rollouts de 1 por acción)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5 (canónica en Sokoban; barrido 1/3/5/15, Sec. 4.1, Fig. 4 der.); MiniPacman: no declarada",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "i2a_sin_recompensa",
+    "descripcion": "I2A cuyo modelo de entorno predice solo observaciones, sin recompensas",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "el sueño no contiene canal de recompensa (Sec. 4.3)",
+    "sueños": [
+     {
+      "nombre": "imaginación al actuar (rollouts de 1 por acción)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "5 (canónica en Sokoban; barrido 1/3/5/15, Sec. 4.1, Fig. 4 der.); MiniPacman: no declarada",
+       "cierre": "truncado"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D3": "tres aprendices: codificador de rollouts (LSTM+CNN), módulo de política/valor y política de rollout π̂; el generador (modelo de entorno) está congelado, así que no es aprendiz (Sec. 3.2)",
+       "D4": "lo imaginado es ENTRADA del aprendiz, no objetivo: la política/valor se entrenan con A3C sobre recompensas del entorno real (Sec. 3.3, Apéndice A) = recompensa_tarea; π̂ se entrena por destilación de π (CE auxiliar, Sec. 3.1, Apéndice A) = maestro. No es causa_conocida ni autosupervisada sobre el sueño",
+       "D0": "frontera: no hay fase offline separada; la imaginación se genera al actuar y el gradiente del aprendiz pasa por ella. Se codifica D0 = sí por la regla vigilia/sueño de la rúbrica (entrada del aprendiz con elementos generados sin dato externo nuevo)",
+       "D6": "cierre = truncado: el codificador solo ve los rasgos (observación, recompensa) imaginados; no hay valor aprendido al final del rollout"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mc_preciso",
+    "descripcion": "agente de búsqueda Monte-Carlo sin codificador de rollouts (Tesauro y Galperin) con el modelo preciso",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo preciso",
+    "sueños": [
+     {
+      "nombre": "rollouts de la búsqueda Monte-Carlo sin codificador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "óptima por modelo, entre 1 y 5 (Sec. 4.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D0": "D0 = sí por analogía con I2A (el paper lo describe como «a form of I2A with a fixed summarizer», Sec. 4.2): los retornos imaginados entran a la selección de acción y V, π̂ y δ se aprenden. Pero el paper dice que V se aprende «from states» y no aclara si V o δ reciben gradiente a través de lo imaginado, así que podría leerse como planificación pura (control_mismo_generador)",
+       "D3": "aprendices: V, π̂ y la temperatura δ (Sec. 4.2)",
+       "D4": "no especificado cómo se entrena V; π̂ por destilación de la política de salida (nota 4, Sec. 4.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mc_pobre",
+    "descripcion": "agente de búsqueda Monte-Carlo sin codificador con el modelo pobre",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo pobre (Fig. 5)",
+    "sueños": [
+     {
+      "nombre": "rollouts de la búsqueda Monte-Carlo sin codificador",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "recompensa_tarea",
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "óptima por modelo, entre 1 y 5 (Sec. 4.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un rollout por cada acción posible: la i-ésima acción inicia el i-ésimo rollout; 5 rollouts en Sokoban y MiniPacman (Sec. 3.1; Apéndice B.1: vector c_ia de 2560 = 5 x 512 en Sokoban)",
+       "frecuencia": "cada vez que el agente calcula su política sobre una observación real (Sec. 2, Fig. 1c); el paper no declara una frecuencia explícita"
+      },
+      "dudas": {
+       "D0": "D0 = sí por analogía con I2A (el paper lo describe como «a form of I2A with a fixed summarizer», Sec. 4.2): los retornos imaginados entran a la selección de acción y V, π̂ y δ se aprenden. Pero el paper dice que V se aprende «from states» y no aclara si V o δ reciben gradiente a través de lo imaginado, así que podría leerse como planificación pura (control_mismo_generador)",
+       "D3": "aprendices: V, π̂ y la temperatura δ (Sec. 4.2)",
+       "D4": "no especificado cómo se entrena V; π̂ por destilación de la política de salida (nota 4, Sec. 4.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mcts",
+    "descripcion": "MCTS con modelo de entorno perfecto, tablas de transposición y red de valor residual entrenada con 1e8 pares (frame, retorno) (Sec. 4.4, Apéndice D.3)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "weber2017i2a_m1",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban (80x80 RGB, niveles procedurales de 4 cajas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos (curvas de aprendizaje)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 izquierda (Sec. 4.1, p. 5; Sec. 4.3, p. 6)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "pretrain_del_modelo_no_contado: el modelo de entorno se preentrena con <1e8 frames de un agente libre de modelo parcialmente entrenado y esos frames no aparecen en el eje x de la Fig. 4 (Sec. 3.2, Sec. 4.1)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: «I2A with the copy model (Section 3.3) performs far worse, demonstrating that the environment model is indeed crucial»",
+    "nota": "El paper dice solo «far outperforms the copy-model» (Sec. 4.1) y «performs far worse» (Sec. 4.3); no hay cifras. Control con misma arquitectura, parámetros y cómputo (Sec. 3.3), pero el modelo de entorno preentrenado cuesta <1e8 frames no contados en el eje x. Caso frontera: apagar la imaginación no quita nada de la vigilia."
+   },
+   {
+    "id": "weber2017i2a_m2",
+    "eje_b": "sistema",
+    "a": "i2a",
+    "b": "standard",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "85% (I2A, rollouts de longitud 5)",
+    "valor_b": "máximo menor a 60% (agente estándar)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, p. 5; Figura 4 izquierda",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "pretrain_del_modelo_no_contado: el modelo de entorno se preentrena con <1e8 frames de un agente libre de modelo parcialmente entrenado y esos frames no aparecen en el eje x de la Fig. 4 (Sec. 3.2, Sec. 4.1)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)",
+     "arquitectura distinta: el I2A añade ruta con modelo, codificador LSTM y política de rollout destilada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 2, p. 3: «we use a rollout encoder E that processes the imagined rollout as a whole and learns to interpret it, i.e. by extracting any information useful for the agent’s decision, or even ignoring it when necessary»",
+    "nota": "Cifras del texto de la Sec. 4.1 («reaching a performance of 85% of levels solved vs. a maximum of under 60% for the baseline»). El estándar no puede apagar solo la imaginación: es otro sistema (eje_b sistema)."
+   },
+   {
+    "id": "weber2017i2a_m3",
+    "eje_b": "sistema",
+    "a": "i2a",
+    "b": "standard_large",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "85%",
+    "valor_b": "70%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, p. 5; Figura 4 izquierda",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "pretrain_del_modelo_no_contado: el modelo de entorno se preentrena con <1e8 frames de un agente libre de modelo parcialmente entrenado y esos frames no aparecen en el eje x de la Fig. 4 (Sec. 3.2, Sec. 4.1)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)",
+     "arquitectura distinta; el estándar grande tiene ligeramente más parámetros que I2A"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 2, p. 3: «we use a rollout encoder E that processes the imagined rollout as a whole and learns to interpret it, i.e. by extracting any information useful for the agent’s decision, or even ignoring it when necessary»",
+    "nota": "Texto: «The baseline with increased capacity reaches 70% - still significantly below I2A»."
+   },
+   {
+    "id": "weber2017i2a_m4",
+    "eje_b": "sueño",
+    "a": "i2a_h3",
+    "b": "i2a_h1",
+    "mecanismo": [
+     "D6.H (serie): 3 → 1"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos (velocidad de aprendizaje y desempeño máximo)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 derecha; texto Sec. 4.1, p. 5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo crece linealmente con la profundidad H (Sec. 7); el paper dice que no aumentan los parámetros (Sec. 4.1)",
+     "H fue uno de los hiperparámetros buscados (Sec. 4.1); curvas promedio de los 3 mejores agentes (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1, p. 5: «even such short rollouts can be highly informative. For example, they allow the agent to learn about moves it cannot recover from (such as pushing boxes against walls, in certain contexts)»",
+    "nota": "Texto: «3 unrolling steps improves speed of learning and top performance significantly over 1 unrolling step». Serie de H: no genera arista."
+   },
+   {
+    "id": "weber2017i2a_m5",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "i2a_h3",
+    "mecanismo": [
+     "D6.H (serie): 5 → 3"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 derecha; texto Sec. 4.1, p. 5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo crece linealmente con la profundidad H (Sec. 7); el paper dice que no aumentan los parámetros (Sec. 4.1)",
+     "H fue uno de los hiperparámetros buscados (Sec. 4.1); curvas promedio de los 3 mejores agentes (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1, p. 5: «even such short rollouts can be highly informative. For example, they allow the agent to learn about moves it cannot recover from (such as pushing boxes against walls, in certain contexts)»",
+    "nota": "Texto: «5 outperforms 3». Serie de H."
+   },
+   {
+    "id": "weber2017i2a_m6",
+    "eje_b": "sueño",
+    "a": "i2a_h15",
+    "b": "i2a",
+    "mecanismo": [
+     "D6.H (serie): 15 → 5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "más de 90% (H=15)",
+    "valor_b": "85% (H=5)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, p. 5; Figura 4 derecha",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo crece linealmente con la profundidad H (Sec. 7); el paper dice que no aumentan los parámetros (Sec. 4.1)",
+     "H fue uno de los hiperparámetros buscados (Sec. 4.1); curvas promedio de los 3 mejores agentes (Sec. 3.3)",
+     "I2A con H=15 es significativamente más lento (Sec. 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1, p. 5: «even such short rollouts can be highly informative. For example, they allow the agent to learn about moves it cannot recover from (such as pushing boxes against walls, in certain contexts)»",
+    "nota": "Texto: «15 outperforms 5, reaching above 90% of levels solved»; el 85% es la cifra de H=5 del mismo apartado. El paper nota rendimientos decrecientes con H mayor. Serie de H."
+   },
+   {
+    "id": "weber2017i2a_m7",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "i2a_poor",
+    "mecanismo": [
+     "fidelidad (serie): modelo preciso → modelo pobre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 5 derecha; texto Sec. 4.2, pp. 5-6",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo pobre tiene menos parámetros (otra arquitectura de modelo de entorno)",
+     "curvas de un solo agente en la figura de MC; el paper atribuye la superioridad del I2A con modelo pobre a la inicialización aleatoria sin descartar regularización por ruido (Sec. 4.2)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: «I2As can learn to ignore the latter parts of the rollout as errors accumulate, but still use initial predictions when errors are less severe»",
+    "nota": "Texto: «even with such a clearly flawed environment model, I2A performs similarly well»; el I2A con modelo pobre terminó superando al de modelo bueno («surprisingly»). Dirección a ≈ b por el texto. Manipulación de fidelidad: serie, no arista."
+   },
+   {
+    "id": "weber2017i2a_m8",
+    "eje_b": "sueño",
+    "a": "i2a_sin_recompensa",
+    "b": "i2a",
+    "mecanismo": [
+     "sin_dimension: contenido del sueño sin canal de recompensa imaginada (el modelo solo predice observaciones)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 izquierda y Sec. 4.3, p. 6; Figura 11 y Apéndice D.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "pretrain_del_modelo_no_contado: el modelo de entorno se preentrena con <1e8 frames de un agente libre de modelo parcialmente entrenado y esos frames no aparecen en el eje x de la Fig. 4 (Sec. 3.2, Sec. 4.1)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: «reward prediction is helpful but not absolutely necessary in this task, and imagined observations alone are informative enough to obtain high performance on Sokoban»",
+    "nota": "En 1e9 pasos el I2A sin recompensa rinde peor («also performed worse»); tras 3e9 pasos recupera «close to 80% of levels solved» (Apéndice D.2). El texto da 80% pero no la cifra del I2A con recompensa al mismo número de pasos, así que ambos valores van como solo figura. Candidata a dimensión nueva: qué señales contiene lo soñado (observación, recompensa)."
+   },
+   {
+    "id": "weber2017i2a_m9",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "mc_preciso",
+    "mecanismo": [
+     "sin_dimension: resumen aprendido por codificador de rollouts (LSTM) con ruta libre de modelo y cabeza de política general → resumen fijo (retorno Monte-Carlo con V al final) sin ruta libre de modelo y cabeza simple",
+     "D6.cierre: truncado → valor_aprendido"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban, modelo de entorno preciso",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 derecha; texto Sec. 4.2, p. 6",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia el resumidor, se quita la ruta libre de modelo y se simplifica la cabeza de política (Sec. 4.2)",
+     "longitud de rollout elegida como óptima para cada modelo (1 a 5)",
+     "curvas MC de un solo agente, no promedio (nota 5, Sec. 4.2)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: «Learning a rollout encoder is what enables I2As to deal with imperfect model predictions»",
+    "nota": "Texto: con el modelo preciso, el agente sin codificador rinde «similar to that of the baseline standard agent», es decir, por debajo del I2A. Sin cifras. Con la lectura estricta del paper, el control comparte el generador con I2A pero usa la imaginación en línea; D0 queda en sí por analogía (ver dudas de la variante)."
+   },
+   {
+    "id": "weber2017i2a_m10",
+    "eje_b": "sueño",
+    "a": "i2a_poor",
+    "b": "mc_pobre",
+    "mecanismo": [
+     "sin_dimension: resumen aprendido por codificador de rollouts → resumen fijo (retorno Monte-Carlo con V al final), sin ruta libre de modelo",
+     "D6.cierre: truncado → valor_aprendido"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban, modelo de entorno pobre",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 derecha; texto Sec. 4.2, p. 6",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia el resumidor, se quita la ruta libre de modelo y se simplifica la cabeza de política (Sec. 4.2)",
+     "longitud de rollout elegida como óptima para cada modelo (1 a 5)",
+     "curvas MC de un solo agente (nota 5, Sec. 4.2)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3, Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: el agente sin codificador «degrades catastrophically when using the poor model, showcasing the susceptibility to model misspecification»",
+    "nota": "Es el contraste que sostiene la afirmación central del paper (robustez ante modelos imperfectos)."
+   },
+   {
+    "id": "weber2017i2a_m11",
+    "eje_b": "sueño",
+    "a": "mc_preciso",
+    "b": "mc_pobre",
+    "mecanismo": [
+     "fidelidad (serie): modelo preciso → modelo pobre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "fracción de niveles resueltos",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 derecha; texto Sec. 4.2, p. 6",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo pobre tiene menos parámetros",
+     "longitud de rollout elegida como óptima para cada modelo (1 a 5)",
+     "curvas MC de un solo agente (nota 5, Sec. 4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: «its performance degrades catastrophically when using the poor model»",
+    "nota": "Manipulación de fidelidad sobre la variante sin codificador; contraste con la fila 7, donde el I2A no se degrada."
+   },
+   {
+    "id": "weber2017i2a_m12",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MiniPacman, tarea «Regular»",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación tras 300 millones de pasos de entorno",
+    "valor_a": "859",
+    "valor_b": "919",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo de entorno se comparte entre las 5 tareas, por lo que su costo de aprendizaje no se carga a cada tarea (Sec. 5)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: «We posit that the I2A agent can leverage its environment and reward model to explore the environment much more effectively»",
+    "nota": "Texto: I2A supera al copy-model en todas las tareas menos una (Regular). En Regular el copy-model supera a I2A. Cinco tareas con vector de recompensa distinto, todas registradas para no elegir; las de recompensa dispersa (Hunt, Ambush, Rush) concentran la brecha según el paper."
+   },
+   {
+    "id": "weber2017i2a_m13",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MiniPacman, tarea «Avoid»",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación tras 300 millones de pasos de entorno",
+    "valor_a": "23",
+    "valor_b": "3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo de entorno se comparte entre las 5 tareas, por lo que su costo de aprendizaje no se carga a cada tarea (Sec. 5)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: «We posit that the I2A agent can leverage its environment and reward model to explore the environment much more effectively»",
+    "nota": "Texto: I2A supera al copy-model en todas las tareas menos una (Regular). Cinco tareas con vector de recompensa distinto, todas registradas para no elegir; las de recompensa dispersa (Hunt, Ambush, Rush) concentran la brecha según el paper."
+   },
+   {
+    "id": "weber2017i2a_m14",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MiniPacman, tarea «Hunt»",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación tras 300 millones de pasos de entorno",
+    "valor_a": "334",
+    "valor_b": "33",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo de entorno se comparte entre las 5 tareas, por lo que su costo de aprendizaje no se carga a cada tarea (Sec. 5)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: «We posit that the I2A agent can leverage its environment and reward model to explore the environment much more effectively»",
+    "nota": "Texto: I2A supera al copy-model en todas las tareas menos una (Regular). Cinco tareas con vector de recompensa distinto, todas registradas para no elegir; las de recompensa dispersa (Hunt, Ambush, Rush) concentran la brecha según el paper."
+   },
+   {
+    "id": "weber2017i2a_m15",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MiniPacman, tarea «Ambush»",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación tras 300 millones de pasos de entorno",
+    "valor_a": "294",
+    "valor_b": "-30",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo de entorno se comparte entre las 5 tareas, por lo que su costo de aprendizaje no se carga a cada tarea (Sec. 5)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: «We posit that the I2A agent can leverage its environment and reward model to explore the environment much more effectively»",
+    "nota": "Texto: I2A supera al copy-model en todas las tareas menos una (Regular). Cinco tareas con vector de recompensa distinto, todas registradas para no elegir; las de recompensa dispersa (Hunt, Ambush, Rush) concentran la brecha según el paper."
+   },
+   {
+    "id": "weber2017i2a_m16",
+    "eje_b": "sueño",
+    "a": "i2a",
+    "b": "copy_model",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MiniPacman, tarea «Rush»",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación tras 300 millones de pasos de entorno",
+    "valor_a": "214",
+    "valor_b": "178",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "el modelo de entorno se comparte entre las 5 tareas, por lo que su costo de aprendizaje no se carga a cada tarea (Sec. 5)",
+     "hiperparámetros buscados por separado para cada agente (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5, p. 8: «We posit that the I2A agent can leverage its environment and reward model to explore the environment much more effectively»",
+    "nota": "Texto: I2A supera al copy-model en todas las tareas menos una (Regular). Cinco tareas con vector de recompensa distinto, todas registradas para no elegir; las de recompensa dispersa (Hunt, Ambush, Rush) concentran la brecha según el paper."
+   },
+   {
+    "id": "weber2017i2a_m17",
+    "eje_b": "sistema",
+    "a": "i2a",
+    "b": "mcts",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Sokoban, modelo casi perfecto",
+    "resultado_tipo": "computo",
+    "metrica": "llamadas al modelo de entorno por nivel resuelto, a igual fracción de niveles resueltos (menos es mejor)",
+    "valor_a": "I2A@87: ~1400",
+    "valor_b": "MCTS@87: ~25000",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 4.4, p. 7",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: I2A frente a MCTS con red de valor residual",
+     "el MCTS usa el modelo en línea; se asume un modelo casi perfecto (Sec. 4.4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7, p. 9: «their model rollouts are guided towards relevant parts of the state space by a learned rollout policy»",
+    "nota": "Métrica de cómputo, no de rendimiento. MCTS@95 ~100000 y MC search con I2A @95 ~4000 en la misma Tabla 1."
+   }
+  ]
+ },
+ "notas_generales": "Caso frontera. Hay datos producidos internamente que entran a lo que se aprende (el codificador y la política se entrenan con A3C sobre c_ia), pero no hay fase de sueño separada de la vigilia y la imaginación se usa al decidir. Se aplicó la regla «vigilia frente a sueño» (entrada del aprendiz con elementos generados sin dato externo nuevo) y por eso las ablaciones de la imaginación llevan eje_b = sueño; si el orquestador decide que sin fase offline no hay sueño, las filas de eje sueño (1, 4-16) pasan a eje sistema o vigilia según corresponda. No hay comparaciones de bits (Tarea A): ninguna fila cambia una pieza del locus, y el copy-model frente al I2A es un contraste de uso del modelo (distancia de bits indeterminada por los ? en el locus). Los bits 3-5 del modelo de entorno quedan en ? por falta de datos sobre pérdida (CE Bernoulli sobre intensidades de píxel) y sobre si se muestrea. Las filas de MiniPacman comparan solo con el copy-model; el I2A frente al estándar en MiniPacman (Fig. 6) no se registró. La Tabla 2 (generalización a otro número de cajas) no se registró por no tocar ninguna dimensión del sueño."
+}

@@ -1,0 +1,1213 @@
+{
+ "paper_id": "dream2learn2026",
+ "titulo": "Dream2Learn: Structured Generative Dreaming for Continual Learning",
+ "enlace": "https://arxiv.org/abs/2603.01935",
+ "version_leida": "arXiv v1 (2 mar 2026)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "dream2learn2026_clasificador_CE",
+   "descripcion": "Clasificador ResNet-18 de clases incrementales, entrenado con entropía cruzada sobre etiquetas de clase (Eq. 1–3), con clases soñadas añadidas como cabezales extra; la predicción final es el argmax (Sec. 3, 4.2).",
+   "locus": "objetivo",
+   "bits": "0010?0",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el conjunto de clases no es un cuello de bits explícito: 0",
+    "2": "na: la etiqueta de clase es la salida final, no se entrega a otra red",
+    "4": "reduccion: argmax en inferencia (Sec. 4.3, exactitud de clasificación)",
+    "5": "el argmax es un evidente paso terminal, no un valor que se propague; la rúbrica lo cuenta como vía de redondeo pero aquí la salida no se propaga: ?",
+    "6": "el mapeo de clases reales a cabezales soñados usa el cabezal de mayor verosimilitud media (Eq. 4), una comparación por similitud, no igualdad exacta: 0"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo de difusión latente congelado (Stable Diffusion con IP-Adapter, condicionado por soft prompts p_c aprendidos con el clasificador y por imágenes del buffer) (Sec. 3, 3.1)",
+   "sueño": "imagen soñada x_d = G(x, p_c) con su etiqueta de clase soñada, nunca almacenada (solo los prompts se guardan en un inventario de sueños; Sec. 3)",
+   "aprendiz": [
+    "clasificador F_θ ResNet-18 (D3 ?; el sueño ocupa cabezales extra de su salida)"
+   ],
+   "vigilia": "el clasificador se entrena con datos reales de la tarea actual y el buffer de rehearsal con L_CE + L_CL (Eq. 2, Sec. 3, 4.2)",
+   "ciclo": "por tarea t: entrenar F_θ con datos reales + buffer + sueños residuales (Eq. 2); luego optimizar prompts de las nuevas clases de la tarea con parada por oráculo y generar sueños; mapear nuevas clases soñadas a cabezales existentes reemplazando un número igual (Alg. 1, Sec. 3.1). El entrenamiento con sueños ocurre junto con la vigilia, no en una fase separada; la fase offline es la optimización y generación (Alg. 1, líneas 9–20)."
+  },
+  "variantes": [
+   {
+    "id": "ER-ACE",
+    "descripcion": "ER-ACE sin sueño (rehearsal con buffer de 2000 o 5000, Sec. 4.2)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ER-ACE+D2L",
+    "descripcion": "ER-ACE + D2L: clases soñadas con LDM congelado y soft prompts optimizados por el clasificador, parada por oráculo (Sec. 3, Alg. 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "500 imágenes por clase soñada (Apéndice B.3–B.4, caso peor, 45 clases soñadas); tantas clases soñadas como clases reales de la tarea (Sec. 3); Sopt = 100 pasos de optimización por prompt en promedio, hasta 500 (Apéndice B.6, Sec. 4.2); en la tarea 1 real y sueño se muestrean por igual (Sec. 3); proporción real:soñado en tareas posteriores no reportada",
+       "frecuencia": "tras entrenar cada tarea t se optimizan prompts nuevos y se reemplazan clases soñadas (Alg. 1, líneas 9–20); las clases soñadas vigentes entran en cada entrenamiento posterior (Sec. 3, Eq. 2)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ER",
+    "descripcion": "ER sin sueño",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "ER+D2L",
+    "descripcion": "ER + D2L: clases soñadas con LDM congelado y soft prompts optimizados por el clasificador, parada por oráculo (Sec. 3, Alg. 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "500 imágenes por clase soñada (Apéndice B.3–B.4, caso peor, 45 clases soñadas); tantas clases soñadas como clases reales de la tarea (Sec. 3); Sopt = 100 pasos de optimización por prompt en promedio, hasta 500 (Apéndice B.6, Sec. 4.2); en la tarea 1 real y sueño se muestrean por igual (Sec. 3); proporción real:soñado en tareas posteriores no reportada",
+       "frecuencia": "tras entrenar cada tarea t se optimizan prompts nuevos y se reemplazan clases soñadas (Alg. 1, líneas 9–20); las clases soñadas vigentes entran en cada entrenamiento posterior (Sec. 3, Eq. 2)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "DER++",
+    "descripcion": "DER++ sin sueño",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "DER++D2L",
+    "descripcion": "DER++ + D2L: clases soñadas con LDM congelado y soft prompts optimizados por el clasificador, parada por oráculo (Sec. 3, Alg. 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "500 imágenes por clase soñada (Apéndice B.3–B.4, caso peor, 45 clases soñadas); tantas clases soñadas como clases reales de la tarea (Sec. 3); Sopt = 100 pasos de optimización por prompt en promedio, hasta 500 (Apéndice B.6, Sec. 4.2); en la tarea 1 real y sueño se muestrean por igual (Sec. 3); proporción real:soñado en tareas posteriores no reportada",
+       "frecuencia": "tras entrenar cada tarea t se optimizan prompts nuevos y se reemplazan clases soñadas (Alg. 1, líneas 9–20); las clases soñadas vigentes entran en cada entrenamiento posterior (Sec. 3, Eq. 2)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "D2L_fixed",
+    "descripcion": "ER-ACE + D2L sin oráculo: la optimización del prompt para cuando el clasificador predice la clase objetivo en 4 pasos seguidos (regla heurística; Sec. 4.4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "500 imágenes por clase soñada (Apéndice B.3–B.4, caso peor, 45 clases soñadas); tantas clases soñadas como clases reales de la tarea (Sec. 3); Sopt = 100 pasos de optimización por prompt en promedio, hasta 500 (Apéndice B.6, Sec. 4.2); en la tarea 1 real y sueño se muestrean por igual (Sec. 3); proporción real:soñado en tareas posteriores no reportada",
+       "frecuencia": "tras entrenar cada tarea t se optimizan prompts nuevos y se reemplazan clases soñadas (Alg. 1, líneas 9–20); las clases soñadas vigentes entran en cada entrenamiento posterior (Sec. 3, Eq. 2)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "D2L_inicio",
+    "descripcion": "ER-ACE + D2L con clases soñadas generadas una sola vez tras la primera tarea y fijas después (Sec. 4.4, Tabla 5 «At beginning»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "500 imágenes por clase soñada (Apéndice B.3–B.4, caso peor, 45 clases soñadas); tantas clases soñadas como clases reales de la tarea (Sec. 3); Sopt = 100 pasos de optimización por prompt en promedio, hasta 500 (Apéndice B.6, Sec. 4.2); en la tarea 1 real y sueño se muestrean por igual (Sec. 3); proporción real:soñado en tareas posteriores no reportada",
+       "frecuencia": "una sola vez, tras la primera tarea; fijas en las tareas siguientes (Sec. 4.4)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "D2L_incremental",
+    "descripcion": "ER-ACE + D2L con clases soñadas nuevas acumuladas sin reemplazo; la capa de salida crece y las neuronas nuevas se inicializan con N(µw, σw²) de los pesos existentes (Sec. 4.4, Tabla 5 «Incremental»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "expande",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "dreaming de clases soñadas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "clases soñadas acumuladas sin reemplazo (crece con el número de tareas); valor no reportado",
+       "frecuencia": "tras entrenar cada tarea t se optimizan prompts nuevos y se reemplazan clases soñadas (Alg. 1, líneas 9–20); las clases soñadas vigentes entran en cada entrenamiento posterior (Sec. 3, Eq. 2)"
+      },
+      "dudas": {
+       "D3": "el paper la presenta como autoentrenamiento prospectivo para preparar tareas futuras (forward transfer) y a la vez como refuerzo del conocimiento pasado (Resumen; Sec. 6); no cabe limpiamente en recordar ni incorporar: ?",
+       "D4": "las muestras soñadas llevan la etiqueta de su clase soñada, conocida por construcción (prompt p_c, Eq. 2); el clasificador también evalúa los sueños al optimizar el prompt (Eq. 3), pero ahí el aprendiz es el prompt, no el clasificador; se codifica causa_conocida",
+       "D7": "el oráculo decide cuándo parar la optimización del prompt (Sec. 3.2) y el mapeo retira clases soñadas cuyo cabezal se asigna a una clase real (Sec. 3); ninguno filtra muestras soñadas individuales: ninguna, con duda frente a filtro",
+       "D2": "G se condiciona con imágenes del buffer (Sec. 3, Eq. 2) y con el prompt de la clase; se codifica anclado_real"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Mixup",
+    "descripcion": "ER-ACE + Mixup entre muestras del flujo y del buffer: transformación fija sobre datos reales, sin modelo generador (Sec. 4.4, Tabla 6); no es sueño según la rúbrica",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "SynthMixup",
+    "descripcion": "ER-ACE + Synth Mixup: interpolación directa en el espacio latente de difusión (Sec. 4.4, Tabla 6)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "interpolación en latente de difusión",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada; valor no reportado",
+       "frecuencia": "no reportada; valor no reportado"
+      },
+      "dudas": {
+       "D2": "el texto no dice desde qué parte (imágenes reales o prior) se interpola; solo «interpolating directly in the diffusion latent space» (Sec. 4.4)",
+       "D3": "no descrito",
+       "D4": "no se dice cómo se etiquetan las muestras interpoladas"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TextualMixup",
+    "descripcion": "ER-ACE + Textual Mixup: interpolación de embeddings de prompts de clase (Sec. 4.4, Tabla 6)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "interpolación de prompts",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada; valor no reportado",
+       "frecuencia": "no reportada; valor no reportado"
+      },
+      "dudas": {
+       "D2": "el texto solo dice «interpolating class prompt embeddings» (Sec. 4.4); no dice si se usan imágenes del buffer",
+       "D3": "no descrito",
+       "D4": "no descrito"
+      }
+     }
+    ]
+   },
+   {
+    "id": "WSCL",
+    "descripcion": "WSCL: usa un conjunto real auxiliar para preactivar cabezales de tareas futuras (Sec. 4.4, Tabla 6); descrito aquí solo de forma resumida",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño de WSCL sobre datos reales auxiliares",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "?",
+       "H": "?",
+       "cierre": "?"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "no reportada; valor no reportado",
+       "frecuencia": "no reportada; valor no reportado"
+      },
+      "dudas": {
+       "D7": "este paper no describe el procedimiento de WSCL (se remite a su ref. [11]); no se decide",
+       "D3": "no descrito aquí",
+       "D4": "no descrito aquí",
+       "D6": "no descrito aquí"
+      }
+     }
+    ]
+   },
+   {
+    "id": "DiffAug",
+    "descripcion": "ER-ACE + Diffusion (aumento + rehearsal): el mismo generador congelado produce la misma cantidad de muestras que en D2L, usadas para aumentar clases actuales y ensayar clases pasadas, sin clases soñadas nuevas (Sec. 4.5, Tabla 7)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "LDM congelado preentrenado (Stable Diffusion + IP-Adapter); el paper no mide FID; mide que los sueños sean OOD respecto del benchmark (Sec. 4.4, Tabla 7: 10.11% en las 100 clases de Mini-ImageNet frente a 10% de prior) y fuga de clases futuras (Sec. 5: 1.76 fugas, 3.93%)",
+    "sueños": [
+     {
+      "nombre": "aumento y rehearsal con muestras del LDM",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "la misma cantidad de muestras sintéticas que D2L (Sec. 4.5); α = 1 (Apéndice B.3); valor absoluto no reportado salvo el peor caso de D2L",
+       "frecuencia": "no reportada; valor no reportado"
+      },
+      "dudas": {
+       "D2": "no se dice si el LDM parte de imágenes del buffer o de texto (Sec. 4.5)",
+       "D4": "no se dice cómo se etiquetan; probablemente por la clase real, no decidible"
+      }
+     }
+    ]
+   },
+   {
+    "id": "DDGR",
+    "descripcion": "DDGR (ResNet): replay generativo con difusión cuyo generador se entrena o ajusta (15000 iteraciones, lote 64; Apéndice B.5), referencia [64]",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador entrenado con las tareas (Tabla 7: «Generator trained (Replay)»); calidad no medida aquí",
+    "sueños": [
+     {
+      "nombre": "replay generativo con difusión",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "20·K imágenes generadas para poblar el buffer, K = 5 en su contabilidad (Apéndice B.4)",
+       "frecuencia": "no reportada; valor no reportado"
+      },
+      "dudas": {
+       "D2": "este paper no describe el condicionamiento de DDGR",
+       "D4": "no descrito aquí; el original no se leyó"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Resumen y Sec. 4.5 (p. 11): «the improvements are not due to synthetic sample enrichment alone but to the structural effect of auxiliary dream class generation»; el sueño expande y reorganiza el espacio de representación para la transferencia hacia adelante (Resumen)",
+    "nota": "Tabla 1 tiene 18 pares base/D2L (3 métodos × 3 benchmarks × 2 buffers); se registran 4 representativos (m1–m4), D2L mejora en todos. En la Tabla 5 la fila «No dreams» de ER-ACE dice 33.36±3.51 en buffer 2000, frente a 33.26±3.51 en Tablas 1, 3, 4, 6 y 7: inconsistencia del paper (probable errata).",
+    "a": "ER-ACE",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "33.26±3.51",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1",
+    "id": "dream2learn2026_m1"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Resumen y Sec. 4.5 (p. 11): «the improvements are not due to synthetic sample enrichment alone but to the structural effect of auxiliary dream class generation»; el sueño expande y reorganiza el espacio de representación para la transferencia hacia adelante (Resumen)",
+    "nota": "",
+    "a": "ER-ACE",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 5000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "40.59±1.20",
+    "valor_b": "47.32±0.89",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1",
+    "id": "dream2learn2026_m2"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Resumen y Sec. 4.5 (p. 11): «the improvements are not due to synthetic sample enrichment alone but to the structural effect of auxiliary dream class generation»; el sueño expande y reorganiza el espacio de representación para la transferencia hacia adelante (Resumen)",
+    "nota": "mayor mejora absoluta de la Tabla 1 (10.52 puntos con las cifras copiadas)",
+    "a": "ER",
+    "b": "ER+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split FG-ImageNet, buffer 5000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "22.21±3.44",
+    "valor_b": "32.73±3.39",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1",
+    "id": "dream2learn2026_m3"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Resumen y Sec. 4.5 (p. 11): «the improvements are not due to synthetic sample enrichment alone but to the structural effect of auxiliary dream class generation»; el sueño expande y reorganiza el espacio de representación para la transferencia hacia adelante (Resumen)",
+    "nota": "exactitudes bajas en todo ImageNet-R",
+    "a": "DER++",
+    "b": "DER++D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5 tareas de 20 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split ImageNet-R, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "6.08±0.81",
+    "valor_b": "8.60±1.00",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1",
+    "id": "dream2learn2026_m4"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "generalizacion",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: la generación de sueños mejora FWT porque D2L genera los sueños con el conocimiento interno del modelo; WSCL logra FWT positivo con datos reales adicionales",
+    "nota": "sin desviaciones reportadas para FWT",
+    "a": "ER-ACE",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "transferencia hacia adelante (FWT); promedio de la diferencia entre la exactitud en τt del modelo entrenado hasta τt−1 y la de un modelo aleatorio",
+    "valor_a": "-1.99",
+    "valor_b": "+1.05",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, Sec. 4.3",
+    "id": "dream2learn2026_m5"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "generalizacion",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: «dream generation improves FWT»",
+    "nota": "FWT sigue negativo con D2L en esta celda; el texto dice que D2L logra FWT positivo solo «in some cases»; sin desviaciones reportadas",
+    "a": "ER-ACE",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 5000",
+    "metrica": "transferencia hacia adelante (FWT)",
+    "valor_a": "-2.45",
+    "valor_b": "-1.58",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2",
+    "id": "dream2learn2026_m6"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: la parada adaptativa según la dinámica de generación alinea mejor coherencia estructural, consistencia semántica y diversidad",
+    "nota": "el texto dice «Tab. 6» pero se refiere a la Tabla 4. Frente a ER-ACE sin sueño (33.26±3.51) la variante fija ya gana.",
+    "a": "D2L_fixed",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: criterio de parada de la optimización del prompt (oráculo MLP aprendido frente a regla fija de 4 aciertos seguidos)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "38.94±0.97",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, Sec. 4.4",
+    "id": "dream2learn2026_m7"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: la parada adaptativa según la dinámica de generación alinea mejor coherencia estructural, consistencia semántica y diversidad",
+    "nota": "diferencia de 0.91 puntos dentro de las desviaciones reportadas; el paper afirma que el oráculo «consistently improves performance»",
+    "a": "D2L_fixed",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: criterio de parada de la optimización del prompt (oráculo MLP aprendido frente a regla fija de 4 aciertos seguidos)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 5000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "46.41±0.55",
+    "valor_b": "47.32±0.89",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4, Sec. 4.4",
+    "id": "dream2learn2026_m8"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: «Keeping dreams fixed reduces their relevance to later tasks»",
+    "nota": "",
+    "a": "D2L_inicio",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D8.frecuencia: dormir una vez tras la primera tarea → tras cada tarea con reemplazo (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "36.93±2.09",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5, Sec. 4.4",
+    "id": "dream2learn2026_m9"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: «Keeping dreams fixed reduces their relevance to later tasks»",
+    "nota": "",
+    "a": "D2L_inicio",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D8.frecuencia: dormir una vez tras la primera tarea → tras cada tarea con reemplazo (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 5000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "41.59±2.54",
+    "valor_b": "47.32±0.89",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5, Sec. 4.4",
+    "id": "dream2learn2026_m10"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: «uncontrolled expansion increases the dimensionality of the prediction space, making optimization more challenging»",
+    "nota": "cambian a la vez la expansión de la capa, la cantidad de clases soñadas y la inicialización de neuronas nuevas",
+    "a": "D2L_incremental",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D5: expande (aprendiz) → no",
+     "D8.dosis: clases soñadas acumuladas → reemplazadas (serie)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "36.85±1.16",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5, Sec. 4.4",
+    "id": "dream2learn2026_m11"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: «uncontrolled expansion increases the dimensionality of the prediction space, making optimization more challenging»",
+    "nota": "",
+    "a": "D2L_incremental",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D5: expande (aprendiz) → no",
+     "D8.dosis: clases soñadas acumuladas → reemplazadas (serie)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 5000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "43.87±2.90",
+    "valor_b": "47.32±0.89",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5, Sec. 4.4",
+    "id": "dream2learn2026_m12"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas",
+     "Mixup sin generador: transformación fija de datos reales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: la mezcla lineal de representaciones existentes no basta para inducir la misma reestructuración consciente de la tarea",
+    "nota": "también se reportan Continual Mixup (36.05±1.22; 43.45±0.83) y Mixup con buffer 5000 (44.82±1.27), no registrados por el tope de filas",
+    "a": "Mixup",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "36.84±0.94",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6, Sec. 4.4",
+    "id": "dream2learn2026_m13"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: la mezcla lineal de representaciones existentes no basta para inducir la misma reestructuración consciente de la tarea",
+    "nota": "sin valor para buffer 5000 («–»)",
+    "a": "SynthMixup",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: interpolación en el latente de difusión frente a prompts optimizados por el clasificador"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "36.99±0.26",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6, Sec. 4.4",
+    "id": "dream2learn2026_m14"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: la mezcla lineal de representaciones existentes no basta para inducir la misma reestructuración consciente de la tarea",
+    "nota": "queda por debajo de ER-ACE sin sueño (33.26±3.51); sin valor para buffer 5000 («–»)",
+    "a": "TextualMixup",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: interpolación de embeddings de prompts frente a prompts optimizados por el clasificador"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "31.89±0.50",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6, Sec. 4.4",
+    "id": "dream2learn2026_m15"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "conjunto real auxiliar externo (supervisión externa)",
+     "algoritmo distinto, descrito aquí solo en resumen"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: WSCL logra mayor exactitud absoluta por el beneficio de supervisión externa adicional que da señales relevantes para el futuro",
+    "nota": "el paper dice que ambos logran rendimiento comparable entre buffers (buffer 5000: WSCL 48.30±2.60, D2L 47.32±0.89, no registrado como fila aparte); las condiciones de WSCL no se describen en este paper",
+    "a": "WSCL",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D1: real_guardada → generada",
+     "D2: na → anclado_real"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA), clase-incremental (%), media ± desv. sobre 5 corridas",
+    "valor_a": "42.38±1.16",
+    "valor_b": "40.90±0.95",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, Sec. 4.4",
+    "id": "dream2learn2026_m16"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "coste distinto (~7× frente a ~17×, Tabla 7)",
+     "a cambia etiquetas y clases soñadas a la vez",
+     "no se describe el muestreo ni el condicionamiento del LDM en el aumento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: las mejoras no se deben solo al enriquecimiento con muestras sintéticas sino al efecto estructural de generar clases soñadas auxiliares",
+    "nota": "control construido por los autores con el mismo número de muestras sintéticas y el mismo generador",
+    "a": "DiffAug",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: muestras del LDM con etiquetas de clases reales existentes frente a clases soñadas nuevas con cabezales propios y soft prompts"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA, %), media ± desv.",
+    "valor_a": "36.69±0.42",
+    "valor_b": "40.90±0.95",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, Sec. 4.5",
+    "id": "dream2learn2026_m17"
+   },
+   {
+    "eje_b": "sistema",
+    "resultado_tipo": "rendimiento_final",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "coste ~489× frente a ~17× (Tabla 7)",
+     "DDGR es otro algoritmo con generador entrenado"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: D2L evita entrenar el generador y por eso cuesta ~17× en lugar de ~489×, con menos de 3 puntos porcentuales menos de exactitud",
+    "nota": "la Tabla 7 aparece en Mini-ImageNet; el paper no indica el tamaño de buffer de la fila DDGR, se asume 2000 por coincidir con ER-ACE y D2L (33.26, 40.90): asunción nuestra",
+    "a": "DDGR",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "sin_dimension: generador entrenado para reproducir datos pasados (replay) frente a generador congelado con clases soñadas"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, buffer 2000",
+    "metrica": "precisión final media (FAA, %), media ± desv.",
+    "valor_a": "43.46±0.25",
+    "valor_b": "40.90±0.95",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Sec. 4.5",
+    "id": "dream2learn2026_m18"
+   },
+   {
+    "eje_b": "sueño",
+    "resultado_tipo": "computo",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "generador preentrenado externo (Stable Diffusion) aporta conocimiento que el clasificador entrenado desde cero no tiene",
+     "coste de entrenamiento distinto (~17× frente a 1×, Tabla 7)",
+     "más cabezales de salida ocupados por clases soñadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5: el sobrecosto refleja la optimización discriminativa adicional por la capa de etiquetas expandida y la etapa de optimización de prompts",
+    "nota": "17× es una cota superior (peor caso, tareas tempranas con más clases soñadas); ∼10× en tareas posteriores según los autores. Total: 273.61 TFLOPs frente a 4664.93 TFLOPs (Tabla 8).",
+    "a": "ER-ACE",
+    "b": "ER-ACE+D2L",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10 tareas de 5 clases tras una primera con la mitad de las clases (Sec. 4.1)",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Split Mini-ImageNet, SeqMiniImageNet, costo por tarea",
+    "metrica": "costo de entrenamiento relativo por tarea (normalizado a ER-ACE = 1×; menor es mejor)",
+    "valor_a": "1×",
+    "valor_b": "∼17×",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Tabla 8 (Apéndice B), Sec. 4.5",
+    "id": "dream2learn2026_m19"
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits (el paper no varía las 6 piezas); las condiciones describen el vértice del clasificador. Dudas de fondo: (1) D3 queda en ? porque el sueño es prospectivo (forward transfer), sin valor claro entre recordar e incorporar; (2) el sueño usa un LDM preentrenado externo congelado, lo que confunde cualquier D0 no → sí con conocimiento externo; (3) la fase de sueño no es separada de la vigilia en el entrenamiento; (4) en Tabla 5 «No dreams» de ER-ACE con buffer 2000 dice 33.36 y en el resto 33.26; (5) el texto de Sec. 4.4 cita «Tab. 6» para la ablación del oráculo, que es la Tabla 4. Filas CMO: Tabla 1 resumida en 4 pares representativos de 18; Tablas 5 y 6 parciales por el tope de ~20 filas. || orquestador (Fase 3): D3 «?» → «anticipar» (valor v2.1) en las variantes con sueño prospectivo."
+}

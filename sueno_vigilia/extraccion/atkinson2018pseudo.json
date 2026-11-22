@@ -1,0 +1,1545 @@
+{
+ "paper_id": "atkinson2018pseudo",
+ "titulo": "Pseudo-Rehearsal: Achieving Deep Reinforcement Learning without Catastrophic Forgetting",
+ "enlace": "https://arxiv.org/abs/1812.02464",
+ "version_leida": "v6 (16-dic-2020); Neurocomputing, DOI 10.1016/j.neucom.2020.11.050",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "atkinson2018pseudo_gan",
+   "descripcion": "GAN WGAN-GP (con término de deriva) que genera secuencias de 4 frames 84×84 de las tareas previas, muestreado de z ~ U(−1,1) de 100 variables; sus muestras alimentan el pseudo-rehearsal del DQN y del propio GAN (Sec. 3.1.3, Apéndice B.2).",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: latente y salida continuos, sin cuello de información declarado",
+    "2": "na: el DQN recibe la imagen generada como tensor continuo",
+    "3": "la pérdida es adversaria (WGAN-GP), no CE sobre un conjunto finito (rúbrica, aclaración del GAN de replay)",
+    "4": "bit 4 = 1 por la regla de la rúbrica (muestreo de ruido, distribución multimodal por analogía con difusión); el paper no dice que los modos importen",
+    "5": "na: la salida tanh es continua, sin proyección a código",
+    "6": "na: no hay igualdad exacta sobre el locus"
+   }
+  },
+  {
+   "id": "atkinson2018pseudo_real",
+   "descripcion": "Estados reales guardados (experience replay o rehearsal) entregados como tensores continuos (Tabla 1, rehearsal 'reh').",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "na: píxeles continuos",
+    "2": "na",
+    "3": "na: el locus no se predice",
+    "4": "na",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "atkinson2018pseudo_objQ",
+   "descripcion": "Objetivo retenido y transferido: Q-valores de las 18 acciones, con pérdida MSE (Eq. 5-6).",
+   "locus": "objetivo",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na",
+    "2": "na: es la salida, no se entrega a otra red",
+    "3": "MSE sobre Q (Eq. 5-6)",
+    "4": "na",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "atkinson2018pseudo_objPolitica",
+   "descripcion": "Objetivo retenido y transferido: política con entropía cruzada; la transferencia usa la acción con mayor Q codificada one-hot y la retención usa los softmax de la red anterior (Apéndice B.4, Eq. B.8-B.9).",
+   "locus": "objetivo",
+   "bits": "001??0",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: 18 acciones sin límite de información declarado",
+    "2": "na: es la salida, no se entrega a otra red",
+    "3": "CE sobre las 18 acciones",
+    "4": "la transferencia reduce a argmax (0) pero la retención con CE conserva el softmax completo de la red anterior (podría ser 1): no decidible",
+    "5": "el argmax one-hot del STM es un objetivo discretizado, pero lo que se propaga en la retención es el softmax: no decidible",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "atkinson2018pseudo_c1",
+   "eje": "piezas",
+   "a": "atkinson2018pseudo_objQ",
+   "b": "atkinson2018pseudo_objPolitica",
+   "contexto_a": "RePR-extend (Q-valores, MSE)",
+   "contexto_b": "RePR-extend-policy (política, CE)",
+   "tarea": "secuencia extendida de 6 juegos de Atari, una semilla",
+   "dominio": "RL continuo",
+   "metrica": "puntaje de test de las tareas previas durante el entrenamiento",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Figura 5; Sec. 6.4 (p. 23) y Sec. 7.2 (p. 26)",
+   "solo_figura": true,
+   "confusores": [
+    "cambia también la información retenida (valor frente a política)",
+    "RePR-extend estandariza las Q",
+    "una sola semilla"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto: RePR-extend «underperformed»; con solo política hay «a modest amount of forgetting»."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "GAN de largo plazo del paso anterior (WGAN-GP), copia congelada (Sec. 3.1.3); en reh, memoria de estados reales (Tabla 1)",
+   "sueño": "estado generado de 4 frames s̃ con su objetivo, las Q de la red LTM anterior sobre s̃ (Eq. 6, Fig. 2); en el GAN, un estado generado por el GAN anterior mezclado con prob. 1/T con estados reales (Eq. 7)",
+   "aprendiz": [
+    "DQN de largo plazo (D3 recordar)",
+    "GAN de largo plazo (D3 generar)"
+   ],
+   "vigilia": "el DQN corto plazo se reinicia y aprende cada tarea nueva por Q-learning con el entorno y su experience replay (Sec. 3.1.1); el LTM aprende la tarea nueva por destilación con estados reales del replay (Eq. 5)",
+   "ciclo": "por tarea: STM aprende 20m frames; luego el LTM se entrena 20m frames con destilación + pseudo-rehearsal; luego el GAN se reentrena (Sec. 3.1, Sec. 5). La tarea 1 se copia del STM al LTM sin sueño. Sin ninguna fase offline que no sea esta."
+  },
+  "variantes": [
+   {
+    "id": "RePR",
+    "descripcion": "Memoria dual: DQN corto plazo (RL, experience replay de la tarea actual) y LTM (DQN + GAN WGAN-GP). El LTM aprende la tarea nueva por destilación con estados reales del replay y retiene las anteriores con estados generados por su GAN (Sec. 3, Eq. 4-7).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN imperfecto: diferencias visibles con estados reales (Figura 4, Sec. 6.2); estudiante con ítems del GAN en 3 tareas: RR 747 (±739) frente a 23660 (±5112) con reales (Tabla 2, Sec. 6.2)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal del DQN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.55 pesa la destilación (reales) frente al pseudo-rehearsal (generados) en la pérdida L_LTM (Eq. 4, Sec. 5); pseudo-ítems tomados de un arreglo temporal de 250,000 estados generados por el GAN anterior (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN se entrena con estados de todas las tareas sin condicionar por tarea y se muestrea de z ~ U(−1,1) (Apéndice B.2): libre",
+       "D4": "las etiquetas son las Q de la red LTM anterior sobre el estado generado (Eq. 6): maestro. La red anterior no es el generador"
+      }
+     },
+     {
+      "nombre": "pseudo-rehearsal del GAN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "los estados del GAN se toman de la experiencia actual con prob. 1/T y del GAN anterior en otro caso, T = tareas aprendidas (Eq. 7, Sec. 3.1.3); GAN entrenado 200,000 pasos (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva, GAN reinicializado y reentrenado (Sec. 3.1.3)"
+      },
+      "dudas": {
+       "D4": "el GAN nuevo aprende de muestras del GAN anterior con WGAN-GP (Eq. 7, Apéndice B.2); no hay etiqueta, la copia anterior solo provee los datos. Se codifica maestro como en la calibración de Shin et al.; podría leerse autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "no_reh",
+    "descripcion": "Como RePR pero sin retención: el LTM solo destila la tarea nueva (Tabla 1, Sec. 5). Sin GAN.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "reh",
+    "descripcion": "Como RePR pero los ítems de rehearsal son estados reales guardados de las tareas previas; los objetivos los da la red LTM anterior, no los originales (Tabla 1; nota 7, Sec. 6.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales (fidelidad perfecta): «upper baseline» (Sec. 6.1)",
+    "sueños": [
+     {
+      "nombre": "rehearsal real del DQN largo plazo",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.55 (Sec. 5); memoria de largo plazo de 7.063 GB para guardar los ítems reales (Tabla 3)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D4": "objetivos de la red LTM anterior (nota 7, Sec. 6.1): maestro. En esta variante no hay GAN, así que no existe el sueño del GAN"
+      }
+     }
+    ]
+   },
+   {
+    "id": "PR",
+    "descripcion": "Como RePR sin memoria dual: una sola DQN aprende la tarea nueva con Q-learning y retiene las previas con pseudo-rehearsal (Tabla 1, Sec. 6.4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN imperfecto: diferencias visibles con estados reales (Figura 4, Sec. 6.2); estudiante con ítems del GAN en 3 tareas: RR 747 (±739) frente a 23660 (±5112) con reales (Tabla 2, Sec. 6.2)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal de la DQN única",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α pondera Q-learning frente a pseudo-rehearsal (Apéndice D); valor del experimento principal no dado para PR en el texto leído",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN se entrena con estados de todas las tareas sin condicionar por tarea y se muestrea de z ~ U(−1,1) (Apéndice B.2): libre",
+       "D4": "las etiquetas son las Q de la red LTM anterior sobre el estado generado (Eq. 6): maestro. La red anterior no es el generador",
+       "D8": "el texto dice que α es la importancia de aprender con DQL frente a pseudo-rehearsal (Apéndice D), sin dar el α de la Tabla 3"
+      }
+     },
+     {
+      "nombre": "pseudo-rehearsal del GAN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "los estados del GAN se toman de la experiencia actual con prob. 1/T y del GAN anterior en otro caso, T = tareas aprendidas (Eq. 7, Sec. 3.1.3); GAN entrenado 200,000 pasos (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva, GAN reinicializado y reentrenado (Sec. 3.1.3)"
+      },
+      "dudas": {
+       "D4": "el GAN nuevo aprende de muestras del GAN anterior con WGAN-GP (Eq. 7, Apéndice B.2); no hay etiqueta, la copia anterior solo provee los datos. Se codifica maestro como en la calibración de Shin et al.; podría leerse autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "DGDMN",
+    "descripcion": "Como RePR, pero el STM tiene su propio GAN y la tarea nueva se transfiere al LTM con estados generados por ese GAN en vez de reales (Tabla 1, Sec. 6.4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN de corto plazo imperfecto: el LTM no logra aprender del todo Boxing y James Bond con sus ítems (Sec. 6.4)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal del DQN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.55 pesa la destilación (reales) frente al pseudo-rehearsal (generados) en la pérdida L_LTM (Eq. 4, Sec. 5); pseudo-ítems tomados de un arreglo temporal de 250,000 estados generados por el GAN anterior (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN se entrena con estados de todas las tareas sin condicionar por tarea y se muestrea de z ~ U(−1,1) (Apéndice B.2): libre",
+       "D4": "las etiquetas son las Q de la red LTM anterior sobre el estado generado (Eq. 6): maestro. La red anterior no es el generador"
+      }
+     },
+     {
+      "nombre": "pseudo-rehearsal del GAN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "los estados del GAN se toman de la experiencia actual con prob. 1/T y del GAN anterior en otro caso, T = tareas aprendidas (Eq. 7, Sec. 3.1.3); GAN entrenado 200,000 pasos (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva, GAN reinicializado y reentrenado (Sec. 3.1.3)"
+      },
+      "dudas": {
+       "D4": "el GAN nuevo aprende de muestras del GAN anterior con WGAN-GP (Eq. 7, Apéndice B.2); no hay etiqueta, la copia anterior solo provee los datos. Se codifica maestro como en la calibración de Shin et al.; podría leerse autosupervisada"
+      }
+     },
+     {
+      "nombre": "transferencia STM→LTM con ítems generados",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "los ítems de la tarea nueva son todos generados por el GAN de corto plazo (Tabla 1); proporción respecto de α igual que en RePR (α = 0.55)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN de corto plazo se entrena solo con la tarea actual y se muestrea de ruido: libre",
+       "D3": "fija en el LTM el conocimiento de la tarea nueva (incorporar)",
+       "D4": "etiqueta el DQN corto plazo (STM)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "reh_limit",
+    "descripcion": "Como reh pero limitado a 600 ítems reales sin comprimir (misma asignación de memoria que el GAN de RePR) (Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales, pocos",
+    "sueños": [
+     {
+      "nombre": "rehearsal real limitado",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "600 ítems reales sin comprimir (Tabla 1); α = 0.55 (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "reh_limit_comp",
+    "descripcion": "Como reh pero limitado a 17000 ítems reales comprimidos (misma asignación de memoria) (Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales comprimidos",
+    "sueños": [
+     {
+      "nombre": "rehearsal real comprimido limitado",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "17000 ítems reales comprimidos (Tabla 1); α = 0.55 (Sec. 5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "student_real_3T",
+    "descripcion": "DQN estudiante nuevo que aprende las 3 tareas por destilación (Eq. 5) con ítems reales de las 3 tareas (Tabla 2, Sec. 6.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales",
+    "sueños": [
+     {
+      "nombre": "destilación con ítems reales guardados",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada en el texto leído",
+       "frecuencia": "una sola destilación"
+      },
+      "dudas": {
+       "D8": "valor no reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "student_gan_3T",
+    "descripcion": "Mismo estudiante pero con ítems del GAN enseñado en las 3 tareas (Tabla 2, Sec. 6.2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN de 3 tareas; calidad «severely lower than real items» (Sec. 6.2)",
+    "sueños": [
+     {
+      "nombre": "destilación con ítems del GAN",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada en el texto leído",
+       "frecuencia": "una sola destilación"
+      },
+      "dudas": {
+       "D8": "valor no reportado"
+      }
+     }
+    ]
+   },
+   {
+    "id": "RePR_extend",
+    "descripcion": "RePR con la secuencia extendida (6 juegos), redes mayores, Q estandarizadas (Apéndice B.5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN imperfecto: diferencias visibles con estados reales (Figura 4, Sec. 6.2); estudiante con ítems del GAN en 3 tareas: RR 747 (±739) frente a 23660 (±5112) con reales (Tabla 2, Sec. 6.2)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal del DQN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN se entrena con estados de todas las tareas sin condicionar por tarea y se muestrea de z ~ U(−1,1) (Apéndice B.2): libre",
+       "D4": "las etiquetas son las Q de la red LTM anterior sobre el estado generado (Eq. 6): maestro. La red anterior no es el generador"
+      }
+     },
+     {
+      "nombre": "pseudo-rehearsal del GAN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva, GAN reinicializado y reentrenado (Sec. 3.1.3)"
+      },
+      "dudas": {
+       "D4": "el GAN nuevo aprende de muestras del GAN anterior con WGAN-GP (Eq. 7, Apéndice B.2); no hay etiqueta, la copia anterior solo provee los datos. Se codifica maestro como en la calibración de Shin et al.; podría leerse autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "reh_extend",
+    "descripcion": "reh con la secuencia extendida (6 juegos) (Apéndice B.5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales (fidelidad perfecta): «upper baseline» (Sec. 6.1)",
+    "sueños": [
+     {
+      "nombre": "rehearsal real del DQN largo plazo",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D4": "objetivos de la red LTM anterior (nota 7, Sec. 6.1): maestro. En esta variante no hay GAN, así que no existe el sueño del GAN"
+      }
+     }
+    ]
+   },
+   {
+    "id": "RePR_extend_policy",
+    "descripcion": "RePR extendido reteniendo solo la política con entropía cruzada (Apéndice B.4-B.5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "GAN imperfecto: diferencias visibles con estados reales (Figura 4, Sec. 6.2); estudiante con ítems del GAN en 3 tareas: RR 747 (±739) frente a 23660 (±5112) con reales (Tabla 2, Sec. 6.2)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal del DQN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D2": "el GAN se entrena con estados de todas las tareas sin condicionar por tarea y se muestrea de z ~ U(−1,1) (Apéndice B.2): libre",
+       "D4": "las etiquetas son las Q de la red LTM anterior sobre el estado generado (Eq. 6): maestro. La red anterior no es el generador"
+      }
+     },
+     {
+      "nombre": "pseudo-rehearsal del GAN largo plazo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva, GAN reinicializado y reentrenado (Sec. 3.1.3)"
+      },
+      "dudas": {
+       "D4": "el GAN nuevo aprende de muestras del GAN anterior con WGAN-GP (Eq. 7, Apéndice B.2); no hay etiqueta, la copia anterior solo provee los datos. Se codifica maestro como en la calibración de Shin et al.; podría leerse autosupervisada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "reh_extend_policy",
+    "descripcion": "reh extendido reteniendo solo la política con entropía cruzada (Apéndice B.4-B.5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "ítems reales (fidelidad perfecta): «upper baseline» (Sec. 6.1)",
+    "sueños": [
+     {
+      "nombre": "rehearsal real del DQN largo plazo",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "α = 0.05 y 0.01 tras la cuarta tarea; LTM 40m frames; GAN 400,000 pasos; redes duplicadas (Apéndice B.5)",
+       "frecuencia": "tras cada tarea nueva: el LTM se entrena 20m de frames; la primera tarea no sueña (se copian los pesos del STM al LTM) (Sec. 5)"
+      },
+      "dudas": {
+       "D4": "objetivos de la red LTM anterior (nota 7, Sec. 6.1): maestro. En esta variante no hay GAN, así que no existe el sueño del GAN"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "atkinson2018pseudo_m1",
+    "eje_b": "sueño",
+    "a": "no_reh",
+    "b": "RePR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "0 (±0)",
+    "valor_b": "22042 (±5375)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una GAN extra entrenada solo en RePR (200,000 pasos); el LTM recibe los mismos 20m de frames en ambas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): «RePR can prevent CF without any need for extra task specific parameters or directly storing examples from previously learnt tasks».",
+    "nota": "no-reh es la cota inferior del paper (Sec. 6.1): olvida Road Runner por completo"
+   },
+   {
+    "id": "atkinson2018pseudo_m2",
+    "eje_b": "sueño",
+    "a": "no_reh",
+    "b": "RePR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "−13 (±9)",
+    "valor_b": "82 (±12)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una GAN extra entrenada solo en RePR (200,000 pasos); el LTM recibe los mismos 20m de frames en ambas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): «RePR can prevent CF without any need for extra task specific parameters or directly storing examples from previously learnt tasks».",
+    "nota": "olvido de Boxing al terminar James Bond"
+   },
+   {
+    "id": "atkinson2018pseudo_m3",
+    "eje_b": "sueño",
+    "a": "no_reh",
+    "b": "RePR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "619 (±165)",
+    "valor_b": "468 (±155)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una GAN extra entrenada solo en RePR (200,000 pasos); el LTM recibe los mismos 20m de frames en ambas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): «RePR can prevent CF without any need for extra task specific parameters or directly storing examples from previously learnt tasks».",
+    "nota": "James Bond es la tarea nueva, sin nada que olvidar: la diferencia (619 frente a 468) cae dentro de la DE; el paper no la comenta"
+   },
+   {
+    "id": "atkinson2018pseudo_m4",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "22042 (±5375)",
+    "valor_b": "26486 (±6245)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "reh guarda 7.063 GB de datos reales frente a 0.023 GB de RePR (Tabla 3)",
+     "reh no tiene GAN, así que no existe el sueño del GAN"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): reh muestra cómo rendiría RePR «if its GAN could perfectly generate states from previous tasks»; la caída en Road Runner se atribuye a que el GAN hace pseudo-rehearsal de esos estados.",
+    "nota": "el paper: «a slight degradation of performance on Road Runner» (Sec. 6.1); la diferencia 22042 frente a 26486 está dentro de la DE, se codifica la dirección que afirma el paper"
+   },
+   {
+    "id": "atkinson2018pseudo_m5",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "82 (±12)",
+    "valor_b": "85 (±10)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "reh guarda 7.063 GB de datos reales frente a 0.023 GB de RePR (Tabla 3)",
+     "reh no tiene GAN, así que no existe el sueño del GAN"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): reh muestra cómo rendiría RePR «if its GAN could perfectly generate states from previous tasks»; la caída en Road Runner se atribuye a que el GAN hace pseudo-rehearsal de esos estados.",
+    "nota": "82 frente a 85, dentro de la DE"
+   },
+   {
+    "id": "atkinson2018pseudo_m6",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "468 (±155)",
+    "valor_b": "548 (±156)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "reh guarda 7.063 GB de datos reales frente a 0.023 GB de RePR (Tabla 3)",
+     "reh no tiene GAN, así que no existe el sueño del GAN"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.1 (p. 17): reh muestra cómo rendiría RePR «if its GAN could perfectly generate states from previous tasks»; la caída en Road Runner se atribuye a que el GAN hace pseudo-rehearsal de esos estados.",
+    "nota": "468 frente a 548, dentro de la DE"
+   },
+   {
+    "id": "atkinson2018pseudo_m7",
+    "eje_b": "vigilia",
+    "a": "PR",
+    "b": "RePR",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "21804 (±6042)",
+    "valor_b": "22042 (±5375)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
+     "α de PR en la Tabla 3 no reportado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): omitir la memoria dual «increases the interference between new knowledge and knowledge of previous tasks».",
+    "nota": "Road Runner: diferencia dentro de la DE"
+   },
+   {
+    "id": "atkinson2018pseudo_m8",
+    "eje_b": "vigilia",
+    "a": "PR",
+    "b": "RePR",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "33 (±17)",
+    "valor_b": "82 (±12)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
+     "α de PR en la Tabla 3 no reportado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): omitir la memoria dual «increases the interference between new knowledge and knowledge of previous tasks».",
+    "nota": "Boxing es la tarea nueva en el segundo turno: PR la aprende mucho peor (33 frente a 82); Apéndice D, Tabla D.8 muestra que PR necesita α = 0.95 para llegar a ~80 con olvido fuerte de Road Runner (una semilla)"
+   },
+   {
+    "id": "atkinson2018pseudo_m9",
+    "eje_b": "vigilia",
+    "a": "PR",
+    "b": "RePR",
+    "mecanismo": [],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "342 (±99)",
+    "valor_b": "468 (±155)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "quita la memoria dual: la DQN única aprende con Q-learning y retiene a la vez; cambia la vigilia, no el sueño",
+     "α de PR en la Tabla 3 no reportado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): omitir la memoria dual «increases the interference between new knowledge and knowledge of previous tasks».",
+    "nota": "James Bond: 342 frente a 468, dentro de la DE; el paper concluye «poorer results» en general (Sec. 6.4)"
+   },
+   {
+    "id": "atkinson2018pseudo_m10",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "DGDMN",
+    "mecanismo": [
+     "D0[transferencia STM→LTM con ítems generados]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "22042 (±5375)",
+    "valor_b": "22841 (±4211)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DGDMN agrega un GAN en el STM",
+     "el GAN del LTM se entrena con ítems generados de la tarea nueva en vez de reales (Tabla 1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): DGDMN «relies on short-term generative networks to provide the data to teach the LTM system. When these tasks are difficult for the generative network to learn, this data is not accurate enough».",
+    "nota": "Road Runner se aprende primero con datos reales (pesos copiados, Sec. 6.4), por eso no hay diferencia"
+   },
+   {
+    "id": "atkinson2018pseudo_m11",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "DGDMN",
+    "mecanismo": [
+     "D0[transferencia STM→LTM con ítems generados]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "82 (±12)",
+    "valor_b": "36 (±24)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DGDMN agrega un GAN en el STM",
+     "el GAN del LTM se entrena con ítems generados de la tarea nueva en vez de reales (Tabla 1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): DGDMN «relies on short-term generative networks to provide the data to teach the LTM system. When these tasks are difficult for the generative network to learn, this data is not accurate enough».",
+    "nota": "Boxing 36 frente a 82: tarea nueva transferida con ítems generados"
+   },
+   {
+    "id": "atkinson2018pseudo_m12",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "DGDMN",
+    "mecanismo": [
+     "D0[transferencia STM→LTM con ítems generados]: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "468 (±155)",
+    "valor_b": "184 (±108)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DGDMN agrega un GAN en el STM",
+     "el GAN del LTM se entrena con ítems generados de la tarea nueva en vez de reales (Tabla 1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.1 (p. 25): DGDMN «relies on short-term generative networks to provide the data to teach the LTM system. When these tasks are difficult for the generative network to learn, this data is not accurate enough».",
+    "nota": "James Bond 184 frente a 468: tarea nueva transferida con ítems generados"
+   },
+   {
+    "id": "atkinson2018pseudo_m13",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "22042 (±5375)",
+    "valor_b": "151 (±329)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 600 ítems reales (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": "la comparación está a memoria igualada, no a ítems igualados; el paper: reh-limit olvida Road Runner por completo y la mitad de Boxing (Sec. 6.4)"
+   },
+   {
+    "id": "atkinson2018pseudo_m14",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "82 (±12)",
+    "valor_b": "29 (±26)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 600 ítems reales (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": ""
+   },
+   {
+    "id": "atkinson2018pseudo_m15",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "468 (±155)",
+    "valor_b": "598 (±246)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 600 ítems reales (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": "James Bond: tarea nueva, diferencia dentro de la DE"
+   },
+   {
+    "id": "atkinson2018pseudo_m16",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit_comp",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "22042 (±5375)",
+    "valor_b": "16348 (±6980)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 17000 ítems reales comprimidos (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": "la comparación está a memoria igualada, no a ítems igualados; el paper: reh-limit-comp solo olvida Road Runner (Sec. 6.4); 16348 frente a 22042 queda dentro de la DE, se codifica la dirección que afirma el paper"
+   },
+   {
+    "id": "atkinson2018pseudo_m17",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit_comp",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "82 (±12)",
+    "valor_b": "80 (±14)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 17000 ítems reales comprimidos (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": ""
+   },
+   {
+    "id": "atkinson2018pseudo_m18",
+    "eje_b": "sueño",
+    "a": "RePR",
+    "b": "reh_limit_comp",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond (secuencia Road Runner, Boxing, James Bond)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del agente de largo plazo (media de 3 semillas; DE sobre 30 episodios)",
+    "valor_a": "468 (±155)",
+    "valor_b": "511 (±178)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3, Sec. 6.4 (p. 22)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "D8.dosis: 250,000 estados generados frente a 17000 ítems reales comprimidos (serie, no arista)",
+     "memoria de largo plazo igualada por diseño (~0.024 GB)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «RePR can also prevent CF more effectively than rehearsal when memory is limited».",
+    "nota": "James Bond: tarea nueva, diferencia dentro de la DE"
+   },
+   {
+    "id": "atkinson2018pseudo_m19",
+    "eje_b": "sueño",
+    "a": "student_real_3T",
+    "b": "student_gan_3T",
+    "mecanismo": [
+     "D1: real_guardada → generada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Road Runner, estudiante entrenado en las 3 tareas a la vez (3T)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del estudiante (una semilla; DE sobre 30 episodios)",
+    "valor_a": "23660 (±5112)",
+    "valor_b": "747 (±739)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.2 (p. 20)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla",
+     "número de ítems y pasos de destilación no reportados en el texto leído"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2 (p. 20): «the quality of generated items is severely lower than real items and cannot be used to learn all three tasks to a reasonable standard».",
+    "nota": "Es el contraste de fidelidad del generador (mediador), no una ablación del algoritmo."
+   },
+   {
+    "id": "atkinson2018pseudo_m20",
+    "eje_b": "sueño",
+    "a": "student_real_3T",
+    "b": "student_gan_3T",
+    "mecanismo": [
+     "D1: real_guardada → generada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari Boxing, estudiante entrenado en las 3 tareas a la vez (3T)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del estudiante (una semilla; DE sobre 30 episodios)",
+    "valor_a": "79 (±20)",
+    "valor_b": "−6 (±12)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.2 (p. 20)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla",
+     "número de ítems y pasos de destilación no reportados en el texto leído"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2 (p. 20): «the quality of generated items is severely lower than real items and cannot be used to learn all three tasks to a reasonable standard».",
+    "nota": "Es el contraste de fidelidad del generador (mediador), no una ablación del algoritmo."
+   },
+   {
+    "id": "atkinson2018pseudo_m21",
+    "eje_b": "sueño",
+    "a": "student_real_3T",
+    "b": "student_gan_3T",
+    "mecanismo": [
+     "D1: real_guardada → generada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari James Bond, estudiante entrenado en las 3 tareas a la vez (3T)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje final del estudiante (una semilla; DE sobre 30 episodios)",
+    "valor_a": "342 (±178)",
+    "valor_b": "142 (±100)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Sec. 6.2 (p. 20)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla",
+     "número de ítems y pasos de destilación no reportados en el texto leído"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2 (p. 20): «the quality of generated items is severely lower than real items and cannot be used to learn all three tasks to a reasonable standard».",
+    "nota": "Es el contraste de fidelidad del generador (mediador), no una ablación del algoritmo. James Bond: 342 (±178) frente a 142 (±100) se solapa en DE; se codifica la dirección que afirma el paper."
+   },
+   {
+    "id": "atkinson2018pseudo_m22",
+    "eje_b": "sueño",
+    "a": "RePR_extend",
+    "b": "reh_extend",
+    "mecanismo": [
+     "D1: generada → real_guardada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 6,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "secuencia extendida: Road Runner, Boxing, James Bond, Pong, Atlantis, Qbert",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje de test de los agentes previos a lo largo del entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5 (curvas sin valores impresos); Sec. 6.4 (p. 23) y Sec. 7.2 (p. 26)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla",
+     "redes mayores en ambas",
+     "solo figura"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.2 (p. 26): «it is the GAN which is struggling to learn the extended sequence of tasks, resulting in the observed forgetting».",
+    "nota": "Texto: RePR-extend muestra «a gradual decline» y «underperformed compared to the other conditions»; reh-extend no sufre ese olvido gradual (Sec. 6.4, Sec. 7.2). Sin cifras."
+   },
+   {
+    "id": "atkinson2018pseudo_m23",
+    "eje_b": "sueño",
+    "a": "RePR_extend",
+    "b": "RePR_extend_policy",
+    "mecanismo": [
+     "sin_dimension: qué se retiene en el LTM: Q-valores con MSE frente a política con entropía cruzada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 6,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "secuencia extendida (6 juegos)",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje de test de los agentes previos a lo largo del entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5 (curvas sin valores impresos); Sec. 7.2 (p. 26)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia la pérdida (MSE frente a CE) y la información retenida (valor frente a política)",
+     "RePR-extend estandariza las Q, la variante de política no",
+     "una sola semilla",
+     "solo figura"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 7.3 (p. 27): «our research suggests that it is easier for the LTM system to retain solely the policy».",
+    "nota": "Texto, Sec. 7.2: «RePR demonstrated a modest amount of forgetting when required to retain only the policy»; con Q-valores «substantial forgetting». Sin cifras."
+   },
+   {
+    "id": "atkinson2018pseudo_m24",
+    "eje_b": "sueño",
+    "a": "reh_extend",
+    "b": "reh_extend_policy",
+    "mecanismo": [
+     "sin_dimension: qué se retiene en el LTM: Q-valores con MSE frente a política con entropía cruzada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 6,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "secuencia extendida, Road Runner",
+    "resultado_tipo": "olvido",
+    "metrica": "puntaje de test de Road Runner a lo largo del entrenamiento",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5 (curvas sin valores impresos); Sec. 6.4 (p. 23)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia la pérdida y la información retenida",
+     "una sola semilla",
+     "solo figura"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Texto (Sec. 6.4): «reh-extend-policy retaining noticeably more knowledge of Road Runner». Solo Road Runner. Sin cifras."
+   }
+  ]
+ },
+ "notas_generales": "Decisión de criterio: el sueño es solo el pseudo-rehearsal (estados generados por el GAN, Eq. 4 término 2 y Eq. 7). La destilación de la tarea nueva con estados reales del replay de corto plazo se codifica como vigilia (datos reales de la tarea actual), por analogía con Shin et al. 2017; el paper la llama «consolidation» y la enlaza con el replay hipocampal durante el sueño (Sec. 2.2, Sec. 3), así que otra lectura la trataría como un sueño real_guardada con D3 incorporar, y entonces no-reh sería D0 = sí. El vínculo con el sueño es en el paper motivacional (Sec. 2.2). Tarea A: no hay comparación de bits controlada; solo c1 (Q con MSE frente a política con CE), solo figura. Omitidas por el tope de filas: EWC y online-EWC frente a RePR (Tabla 3, Sec. 6.3; entre sistemas, sin sueño), Tabla D.8 (barrido de α, una semilla, PR frente a RePR) y la Figura B.6 (EWC, online-EWC y RePR con política en esquema corto, una semilla). Las DE de las tablas son sobre 30 episodios por semilla, no entre semillas; las direcciones 'a ≈ b' se asignan cuando la diferencia cae dentro de la DE reportada, salvo donde el paper afirma una dirección en el texto. Ninguna fila iguala las actualizaciones de gradiente de forma explícita para las ablaciones con GAN; el LTM sí recibe los mismos 20m de frames en todas las condiciones (Sec. 5)."
+}

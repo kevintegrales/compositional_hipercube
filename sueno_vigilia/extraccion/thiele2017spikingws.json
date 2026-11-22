@@ -1,0 +1,269 @@
+{
+ "paper_id": "thiele2017spikingws",
+ "titulo": "A wake-sleep algorithm for recurrent, spiking neural networks",
+ "enlace": "https://arxiv.org/abs/1703.06290",
+ "version_leida": "v1 (18 Mar 2017)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "thiele2017spikingws_espigas",
+   "descripcion": "Red recurrente de neuronas LIF (Diehl y Cook 2016) con entrada de trenes de Poisson con perfil gaussiano de tasa; la salida se decodifica con un código poblacional. El mismo locus (actividad de espigas con código de tasa poblacional) se usa en vigilia y en sueño, con y sin sueño.",
+   "locus": "actividad_espigas",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "no hay presupuesto de bits explícito; las espigas son binarias pero la información va en tasas de poblaciones de 2000 neuronas (Fig. 1)",
+    "2": "código poblacional con perfil gaussiano y valores en [0,1) con fronteras periódicas: hay métrica impuesta, no base de indicadores (Fig. 1b)",
+    "3": "na: no hay pérdida de predicción; los pesos cambian con STDP (Sec. 2.1)",
+    "4": "na: la red no entrega una categórica ni una mezcla de alternativas; el valor inferido sale del vector poblacional (Fig. 1b)",
+    "5": "los atractores aparecen como patología (Sec. 2.2) y no como proyección buscada; el estado propagado son tasas de espigas, no un código de una retícula. Se codifica 0, no es seguro que no cuente como convergencia a atractor",
+    "6": "na: no hay comparaciones exactas de valores del locus"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "La propia red: su dinámica recurrente excitada con entrada aleatoria (tasas uniformes en [0,1] escaladas a la actividad total observada en vigilia, a una población periférica a la vez) (Sec. 2.3). El paper llama a esto muestras del modelo generativo de la red.",
+   "aprendiz": [
+    "Sinapsis excitadoras plásticas (exc→exc, y las inh→exc con su regla propia) de toda la red recurrente; los pesos de las poblaciones periféricas e hidden cambian por STDP con signo invertido"
+   ],
+   "vigilia": "STDP normal (regla de tripletes exc→exc, plasticidad inhibitoria de Vogels et al. inh→exc) con entradas externas de patrones de tasa que codifican relaciones A+B=C; r_sleep ejemplos por fase de vigilia (Sec. 2.3; Fig. 1a)",
+   "ciclo": "Alterna r_sleep ejemplos de vigilia con una fase de sueño de t_sleep por población periférica, en orden aleatorio; en el sueño se invierte el signo de las tasas excitadoras y se aplica normalización de pesos cada 0.25 s (Sec. 2.3). r_sleep = 50 (Fig. 4, 6) o 100 (Fig. 3, 5)."
+  },
+  "variantes": [
+   {
+    "id": "thiele2017spikingws_sin_sueno",
+    "descripcion": "Entrenamiento sin fase de sueño (t_sleep = 0)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "thiele2017spikingws_wsa",
+    "descripcion": "Algoritmo wake-sleep (WSA): sueño con entrada aleatoria y STDP anti-Hebb",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño anti-Hebb",
+      "D1": "ruido",
+      "D2": "estadistico",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "t_sleep = 5 s por población (Fig. 3, 6); otros valores de t_sleep en Fig. 4 sin cifra en el texto",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "t_sleep por población periférica: 5 s (Fig. 3 y 6); Fig. 4 compara varios t_sleep (valores no reportados en el texto)",
+       "frecuencia": "cada r_sleep ejemplos de vigilia: r_sleep = 50 (Fig. 4, 6) y 100 (Fig. 3, 5)"
+      },
+      "dudas": {
+       "D3": "el objetivo declarado es desaprender atractores (regularización de la dinámica recurrente) para mejorar la inferencia; se codifica percibir porque la métrica es el error de inferencia, pero no encaja limpiamente en ningún valor",
+       "D1": "D1 = ruido porque la entrada es aleatoria, calibrada solo con la actividad total de la vigilia; el paper dice que los sueños los produce el modelo generativo de la red (Sec. 2.3)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "thiele2017spikingws_m1",
+    "eje_b": "sueño",
+    "a": "thiele2017spikingws_sin_sueno",
+    "b": "thiele2017spikingws_wsa",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Relación A+B=C, tasa de aprendizaje excitadora x10, desde pesos aleatorios, r_sleep = 50",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "error de inferencia frente a número de ejemplos (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4a (caption), Sec. 3.2; texto de Sec. 3.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño añade tiempo simulado y pasos de plasticidad que no se cuentan en el eje de ejemplos",
+     "el sueño invierte el signo de la tasa de aprendizaje excitadora y aplica normalización de pesos (parte del paquete del sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño activa los atractores de la red con entrada aleatoria y la regla anti-Hebb los desaprende (Sec. 2.3; Sec. 4).",
+    "nota": "Sin sueño (t_sleep = 0) el error baja y luego sube (inicio de los clusters); con WSA y t_sleep suficientemente alto sigue bajando (caption Fig. 4a). Solo curvas, sin cifras. t_sleep suficiente no se cuantifica."
+   },
+   {
+    "id": "thiele2017spikingws_m2",
+    "eje_b": "sueño",
+    "a": "thiele2017spikingws_sin_sueno",
+    "b": "thiele2017spikingws_wsa",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Relación A+B=C, tasa x10, inicio con matrices de pesos ya agrupadas, r_sleep = 50",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "error de inferencia frente a número de ejemplos (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4b (caption), Sec. 3.2 y 3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño añade tiempo simulado y pasos de plasticidad que no se cuentan en el eje de ejemplos",
+     "el sueño invierte el signo de la tasa de aprendizaje excitadora y aplica normalización de pesos (parte del paquete del sueño)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño activa los atractores de la red con entrada aleatoria y la regla anti-Hebb los desaprende (Sec. 2.3; Sec. 4).",
+    "nota": "El caption no dice explícitamente que t_sleep = 0 sea una de las curvas de 4b; la lectura como control sin sueño es inferida de 4a y 4c."
+   },
+   {
+    "id": "thiele2017spikingws_m3",
+    "eje_b": "sueño",
+    "a": "thiele2017spikingws_sin_sueno",
+    "b": "thiele2017spikingws_wsa",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Relación A+B=C, tasa de aprendizaje estándar, r_sleep = 50",
+    "resultado_tipo": "eficiencia",
+    "metrica": "error de inferencia frente a número de ejemplos (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4c (caption), Sec. 3.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño añade tiempo simulado y pasos de plasticidad que no se cuentan en el eje de ejemplos",
+     "el sueño invierte el signo de la tasa de aprendizaje excitadora y aplica normalización de pesos (parte del paquete del sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño activa los atractores de la red con entrada aleatoria y la regla anti-Hebb los desaprende (Sec. 2.3; Sec. 4).",
+    "nota": "El paper dice que el WSA mejora la velocidad de convergencia y el error final (caption Fig. 4c; Sec. 3.2); sin cifras."
+   },
+   {
+    "id": "thiele2017spikingws_m4",
+    "eje_b": "sueño",
+    "a": "thiele2017spikingws_sin_sueno",
+    "b": "thiele2017spikingws_wsa",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Relación A+B=C, tasa x10, 15000 ejemplos; WSA con r_sleep = 100 y t_sleep = 5 s",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "aparición de clusters en las matrices de pesos y gráfica de inferencia (cualitativa)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3a (caption), Sec. 3.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño añade tiempo simulado y pasos de plasticidad que no se cuentan en el eje de ejemplos",
+     "el sueño invierte el signo de la tasa de aprendizaje excitadora y aplica normalización de pesos (parte del paquete del sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño activa los atractores de la red con entrada aleatoria y la regla anti-Hebb los desaprende (Sec. 2.3; Sec. 4).",
+    "nota": "Sin WSA todas las matrices colapsan en clusters; con WSA no aparecen y la inferencia no muestra discretización (caption Fig. 3a). Evidencia cualitativa de imágenes."
+   },
+   {
+    "id": "thiele2017spikingws_m5",
+    "eje_b": "sueño",
+    "a": "thiele2017spikingws_sin_sueno",
+    "b": "thiele2017spikingws_wsa",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "?"
+    },
+    "tarea": "Relación A+B=C, tasa estándar, 25000 ejemplos; WSA con r_sleep = 100 y t_sleep = 5 s según Fig. 3 (la configuración de 3b no se indica aparte)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "distribución de neuronas en el plano y nitidez de la gráfica de inferencia (cualitativa)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3b (caption), Sec. 3.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño añade tiempo simulado y pasos de plasticidad que no se cuentan en el eje de ejemplos",
+     "el sueño invierte el signo de la tasa de aprendizaje excitadora y aplica normalización de pesos (parte del paquete del sueño)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El sueño activa los atractores de la red con entrada aleatoria y la regla anti-Hebb los desaprende (Sec. 2.3; Sec. 4).",
+    "nota": "Los parámetros de WSA de 3b no se dan por separado; el caption de la Figura 3 indica r_sleep = 100 y t_sleep = 5 s en 3a. Solo imágenes."
+   }
+  ]
+ },
+ "notas_generales": "Paper de frontera: el sueño parte de ruido aleatorio y entrena con una regla local anti-Hebb, sin ninguna cifra reportada (todas las comparaciones son curvas o imágenes, `solo figura`). No hay comparaciones de bits (Tarea A vacía). Barridos de t_sleep (Fig. 4) y de tasa de aprendizaje x10 frente a estándar son series/vigilia y no se registran como filas CMO porque el texto no da cifras; el paper dice que el efecto no depende de la cantidad de sueño (Sec. 3.2) y que con t_sleep suficiente se evita el clustering (caption Fig. 4a). Todas las filas son `sugerido` por actualizaciones_no_igualadas."
+}

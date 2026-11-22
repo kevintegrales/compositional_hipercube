@@ -1,0 +1,986 @@
+{
+ "paper_id": "kaiser2020simple",
+ "titulo": "Model Based Reinforcement Learning for Atari (SimPLe)",
+ "enlace": "https://arxiv.org/abs/1903.00374",
+ "version_leida": "arXiv:1903.00374v5 (3 Apr 2024), ICLR 2020",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "kaiser2020simple_det",
+   "descripcion": "Modelo del mundo determinista: misma arquitectura sin red de inferencia ni latente (Sec. 4 «Deterministic Model»; Fig. 2 pie). Locus azar: no existe, versión trivial.",
+   "locus": "azar",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: sin variable de azar",
+    "2": "na",
+    "3": "na: la salida de píxeles usa softmax de 256 colores, pero ese es otro locus",
+    "4": "na: predicción puntual",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "kaiser2020simple_sd",
+   "descripcion": "Modelo estocástico discreto (SD): el posterior se discretiza en 128 bits (chunks de 8), con backprop que salta la discretización; una LSTM predice los bits autorregresivamente y genera los bits en inferencia (Sec. 4; Fig. 2; Apéndice C).",
+   "locus": "azar",
+   "bits": "1??110",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "discretización explícita en bits (chunks de 8 = 256 códigos, log2K=8<=16); pero el paper la justifica por el peso de KL y los valores no vistos, no como control de capacidad: se codifica 1 por la regla de código discreto, duda abierta",
+    "2": "se entregan bits 0/1 (con ruido uniforme y dropout) al predictor; K=2 por bit, no se distingue one-hot de vector",
+    "3": "el predictor de latentes tiene softmax de 256 salidas (Apéndice C) pero el paper no declara la pérdida de entrenamiento",
+    "4": "el paper dice que el modelo «samples potential opponents» (Sec. 6.3) y que los bits los genera la LSTM en vez de muestrear de un prior (Sec. 4); no queda explícito si la LSTM muestrea o toma argmax",
+    "5": "los bits son discretos y son los que se propagan; en entrenamiento se añade ruido uniforme antes de discretizar (Sec. 4)",
+    "6": "sin comparación exacta"
+   }
+  },
+  {
+   "id": "kaiser2020simple_sd_sticky",
+   "descripcion": "Modelo SD y política entrenados con sticky actions (Sec. 6.3, Fig. 6). Mismo locus y bits que SD.",
+   "locus": "azar",
+   "bits": "1??110",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "igual que SD",
+    "2": "igual que SD",
+    "3": "igual que SD",
+    "4": "igual que SD",
+    "5": "igual que SD",
+    "6": "igual que SD"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "kaiser2020simple_c1",
+   "eje": "piezas",
+   "a": "kaiser2020simple_det",
+   "b": "kaiser2020simple_sd",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "26 juegos Atari, 100K interacciones, 5 corridas",
+   "dominio": "RL basado en modelo",
+   "metrica": "juegos con mejor puntaje de la configuración (best) y con puntaje al menos la mediana (at least median)",
+   "valor_a": "best 0; at least median 7",
+   "valor_b": "best 8; at least median 16",
+   "resultado": "b mejor que a",
+   "magnitud": "best +8; at least median +9",
+   "ubicacion": "Table 1 (Apéndice A)",
+   "solo_figura": false,
+   "confusores": [
+    "además de quitar el latente discreto se quita la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+    "distancia de bits incierta por los ? en SD"
+   ],
+   "certeza": "sugerido",
+   "nota": "Pieza codificada sobre el locus azar (latente). Table 2 es sobre 26 juegos, 5 corridas; media (desv. est.). Se registran 3 juegos representativos más el recuento agregado de Table 1; el paper no da una media agregada de puntajes. Los recuentos de Table 1 se hacen entre las 7 configuraciones."
+  },
+  {
+   "id": "kaiser2020simple_c2",
+   "eje": "piezas",
+   "a": "kaiser2020simple_det",
+   "b": "kaiser2020simple_sd",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Pong",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntaje medio (desv. est.) sobre 5 corridas",
+   "valor_a": "-17.4 (5.2)",
+   "valor_b": "5.2 (9.7)",
+   "resultado": "b mejor que a",
+   "magnitud": "+22.6",
+   "ubicacion": "Table 2 (Apéndice D)",
+   "solo_figura": false,
+   "confusores": [
+    "además de quitar el latente discreto se quita la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+    "distancia de bits incierta por los ? en SD"
+   ],
+   "certeza": "sugerido",
+   "nota": "Pieza codificada sobre el locus azar (latente). Table 2 es sobre 26 juegos, 5 corridas; media (desv. est.). Se registran 3 juegos representativos más el recuento agregado de Table 1; el paper no da una media agregada de puntajes."
+  },
+  {
+   "id": "kaiser2020simple_c3",
+   "eje": "piezas",
+   "a": "kaiser2020simple_det",
+   "b": "kaiser2020simple_sd",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "KungFuMaster",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntaje medio (desv. est.) sobre 5 corridas",
+   "valor_a": "10340.9 (8835.7)",
+   "valor_b": "17257.2 (5502.6)",
+   "resultado": "b mejor que a",
+   "magnitud": "+6916.3 (dentro de ~1 desv. est.)",
+   "ubicacion": "Table 2 (Apéndice D)",
+   "solo_figura": false,
+   "confusores": [
+    "además de quitar el latente discreto se quita la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+    "distancia de bits incierta por los ? en SD"
+   ],
+   "certeza": "sugerido",
+   "nota": "Pieza codificada sobre el locus azar (latente). Table 2 es sobre 26 juegos, 5 corridas; media (desv. est.). Se registran 3 juegos representativos más el recuento agregado de Table 1; el paper no da una media agregada de puntajes. La diferencia es comparable a la desviación estándar."
+  },
+  {
+   "id": "kaiser2020simple_c4",
+   "eje": "piezas",
+   "a": "kaiser2020simple_det",
+   "b": "kaiser2020simple_sd",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Krull",
+   "dominio": "RL basado en modelo",
+   "metrica": "puntaje medio (desv. est.) sobre 5 corridas",
+   "valor_a": "834.9 (166.3)",
+   "valor_b": "4539.9 (2470.4)",
+   "resultado": "b mejor que a",
+   "magnitud": "+3705.0",
+   "ubicacion": "Table 2 (Apéndice D)",
+   "solo_figura": false,
+   "confusores": [
+    "además de quitar el latente discreto se quita la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+    "distancia de bits incierta por los ? en SD"
+   ],
+   "certeza": "sugerido",
+   "nota": "Pieza codificada sobre el locus azar (latente). Table 2 es sobre 26 juegos, 5 corridas; media (desv. est.). Se registran 3 juegos representativos más el recuento agregado de Table 1; el paper no da una media agregada de puntajes."
+  },
+  {
+   "id": "kaiser2020simple_c5",
+   "eje": "entorno",
+   "a": "kaiser2020simple_sd_sticky",
+   "b": "kaiser2020simple_sd_sticky",
+   "contexto_a": "sin sticky actions",
+   "contexto_b": "con sticky actions",
+   "tarea": "juegos Atari con y sin sticky actions",
+   "dominio": "RL basado en modelo",
+   "metrica": "pasos de interacción que necesita Rainbow para igualar a SimPLe a 100K",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a ≈ b",
+   "magnitud": "",
+   "ubicacion": "Figura 6, Sec. 6.3",
+   "solo_figura": true,
+   "confusores": [],
+   "certeza": "sugerido",
+   "nota": "El texto dice que «in most cases the end results were very similar»; no hay cifras. Firma de la pieza 4 como en Stochastic MuZero (eje entorno, distancia 0)."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo del mundo de video (estocástico discreto) que despliega frames y recompensa a partir de un frame real muestreado del buffer D (Sec. 3, Sec. 5)",
+   "sueño": "rollouts de 50 pasos de la política dentro del modelo, reiniciados cada N=50 pasos desde estados reales de D (Sec. 5)",
+   "aprendiz": [
+    "política y valor de PPO (Sec. 5, la recompensa del último paso suma el valor)"
+   ],
+   "vigilia": "recolección de datos reales con la política (6400 interacciones por iteración), entrenamiento supervisado del modelo con D, y PPO también directo sobre datos reales («the impact of the latter on policy is negligible», Sec. 6)",
+   "ciclo": "lazo de 15 iteraciones: recolectar, entrenar el modelo, entrenar PPO en el modelo (Algorithm 1, Sec. 5)"
+  },
+  "variantes": [
+   {
+    "id": "simple",
+    "descripcion": "SimPLe por defecto en las ablaciones: modelo estocástico discreto con entrenamiento corto, N=50, γ=0.99 (Sec. 5, Sec. 6.4, Apéndice A). Ojo: Table 2 «Ours, SD» y Table 1 «SD».",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo de video con rollouts de hasta 50 pasos; calidad no medida con un número; mejor con 5× más entrenamiento (Apéndice A «Long model training»)",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "50 (reinicio desde un frame real cada N=50 pasos)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "16 agentes paralelos × 50 pasos simulados por época PPO; 1000·z épocas por pasada (z=1 salvo z=2 en pasadas 8 y 12 y z=3 en la última): 800K·z interacciones simuladas por pasada; 15.2M en total (Sec. 5)",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "det",
+    "descripcion": "Modelo del mundo determinista (Table 1, Table 2 «deterministic»); mismo PPO, N=50.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador determinista; no puede representar el azar dado un historial de 4 frames (Sec. 6.3)",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "50",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "16 agentes paralelos × 50 pasos simulados por época PPO; 1000·z épocas por pasada (z=1 salvo z=2 en pasadas 8 y 12 y z=3 en la última): 800K·z interacciones simuladas por pasada; 15.2M en total (Sec. 5)",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "n100",
+    "descripcion": "SD con N=100 (Table 1, Table 2 «SD 100 steps»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "100",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "16 agentes × 100 pasos simulados por época PPO (Sec. 5); número de épocas como el valor por defecto; total no reportado",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "n25",
+    "descripcion": "SD con N=25 (Table 1, Table 2 «SD 25 steps»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "25",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "16 agentes × 25 pasos simulados por época PPO (Sec. 5); número de épocas como el valor por defecto; total no reportado",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "largo",
+    "descripcion": "SD con modelo entrenado 5 veces más tiempo (Table 2 «SD long»; Fig. 8a).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo con 5× más entrenamiento",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "50",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "16 agentes paralelos × 50 pasos simulados por época PPO; 1000·z épocas por pasada (z=1 salvo z=2 en pasadas 8 y 12 y z=3 en la última): 800K·z interacciones simuladas por pasada; 15.2M en total (Sec. 5)",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_inicio_aleatorio",
+    "descripcion": "SD sin inicios aleatorios y rollouts de longitud 1000, solo Seaquest (Fig. 9 derecha).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1000",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportado",
+       "frecuencia": "15 pasadas del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D2": "el paper solo dice «without random starts»; no dice de dónde parten los rollouts (¿estado inicial del juego?), por eso D2 = ?",
+       "D4": "igual que la variante por defecto"
+      }
+     }
+    ]
+   },
+   {
+    "id": "iter3",
+    "descripcion": "SD con 3 iteraciones del lazo, con 100K muestras fijas (Fig. 7c).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "50",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportado",
+       "frecuencia": "3 iteraciones del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "iter1",
+    "descripcion": "SD con 1 iteración del lazo, con 100K muestras fijas (Fig. 7c).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "PPO sobre rollouts del modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "50",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportado",
+       "frecuencia": "1 iteración del lazo; en cada una, 6400 interacciones reales, luego el modelo se entrena (45K pasos la primera pasada, 15K las demás) y luego PPO en el modelo (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D4": "la recompensa la predice el modelo del mundo (Sec. 3, Sec. 4: «expected reward»); no hay otra señal de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ppo_libre",
+    "descripcion": "PPO libre de modelo (Fig. 3, Table 3 «PPO_100k»): sin sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "rainbow",
+    "descripcion": "Rainbow libre de modelo (Fig. 3, Table 3 «Rainbow_100k»): sin modelo ni sueño. Tiene un buffer de replay propio, que no se presenta como sueño.",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "kaiser2020simple_m1",
+    "eje_b": "sueño",
+    "a": "det",
+    "b": "simple",
+    "mecanismo": [
+     "sin_dimension: generador determinista → estocástico con latente discreto (misma arquitectura sin la red de inferencia; ninguna D0-D8 cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "26 juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "juegos con mejor puntaje (best); con al menos la mediana",
+    "valor_a": "best 0; at least median 7",
+    "valor_b": "best 8; at least median 16",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 1 (Apéndice A)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian además la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.3 p. 9: el juego es estocástico dado solo 4 frames, y un modelo determinista no puede predecirlo («cannot be predicted by a deterministic model»)",
+    "nota": "Rendimiento a 100K interacciones reales, media (desv. est.) de 5 corridas. Se registran 3 juegos representativos más el recuento agregado de Table 1."
+   },
+   {
+    "id": "kaiser2020simple_m2",
+    "eje_b": "sueño",
+    "a": "det",
+    "b": "simple",
+    "mecanismo": [
+     "sin_dimension: generador determinista → estocástico con latente discreto (misma arquitectura sin la red de inferencia; ninguna D0-D8 cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Pong",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "-17.4 (5.2)",
+    "valor_b": "5.2 (9.7)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 2 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian además la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.3 p. 9: el juego es estocástico dado solo 4 frames, y un modelo determinista no puede predecirlo («cannot be predicted by a deterministic model»)",
+    "nota": "Rendimiento a 100K interacciones reales, media (desv. est.) de 5 corridas. Se registran 3 juegos representativos más el recuento agregado de Table 1."
+   },
+   {
+    "id": "kaiser2020simple_m3",
+    "eje_b": "sueño",
+    "a": "det",
+    "b": "simple",
+    "mecanismo": [
+     "sin_dimension: generador determinista → estocástico con latente discreto (misma arquitectura sin la red de inferencia; ninguna D0-D8 cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "KungFuMaster",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "10340.9 (8835.7)",
+    "valor_b": "17257.2 (5502.6)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 2 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian además la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.3 p. 9: el juego es estocástico dado solo 4 frames, y un modelo determinista no puede predecirlo («cannot be predicted by a deterministic model»)",
+    "nota": "Rendimiento a 100K interacciones reales, media (desv. est.) de 5 corridas. Se registran 3 juegos representativos más el recuento agregado de Table 1. La diferencia es comparable a la desviación estándar."
+   },
+   {
+    "id": "kaiser2020simple_m4",
+    "eje_b": "sueño",
+    "a": "det",
+    "b": "simple",
+    "mecanismo": [
+     "sin_dimension: generador determinista → estocástico con latente discreto (misma arquitectura sin la red de inferencia; ninguna D0-D8 cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Krull",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "834.9 (166.3)",
+    "valor_b": "4539.9 (2470.4)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 2 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian además la red de inferencia, el ruido uniforme, el dropout sobre bits y la LSTM de latentes",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.3 p. 9: el juego es estocástico dado solo 4 frames, y un modelo determinista no puede predecirlo («cannot be predicted by a deterministic model»)",
+    "nota": "Rendimiento a 100K interacciones reales, media (desv. est.) de 5 corridas. Se registran 3 juegos representativos más el recuento agregado de Table 1."
+   },
+   {
+    "id": "kaiser2020simple_m5",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "n100",
+    "mecanismo": [
+     "D6.H: 50 → 100 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "26 juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "juegos con mejor puntaje (best); con al menos la mediana",
+    "valor_a": "best 8; at least median 16",
+    "valor_b": "best 0; at least median 14",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table 1 (Apéndice A); texto en Sec. 6.4 y Apéndice A «Steps»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "dosis: con 16 agentes × N pasos por época, cambia el número de pasos simulados por época",
+     "los recuentos de Table 1 se hacen entre 7 configuraciones, no son una comparación par a par"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.4: N=100 es «slightly worse, likely due to compounding model errors»",
+    "nota": "El paper dice que ese efecto es mucho menor que el de la arquitectura del modelo (Apéndice A «Steps»). Table 1 etiqueta «SD» y «default» por separado, mientras Table 2 tiene «SD» y «SD long»; no se sabe si «default» de Table 1 = «SD long» de Table 2."
+   },
+   {
+    "id": "kaiser2020simple_m6",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "n25",
+    "mecanismo": [
+     "D6.H: 50 → 25 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "26 juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "juegos con mejor puntaje (best); con al menos la mediana",
+    "valor_a": "best 8; at least median 16",
+    "valor_b": "best 4; at least median 19",
+    "direccion": "mixto",
+    "ubicacion": "Table 1 (Apéndice A); texto en Sec. 6.4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "dosis: cambia el número de pasos simulados por época",
+     "los recuentos de Table 1 se hacen entre 7 configuraciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.4: N=25 «performs roughly on par»",
+    "nota": "Mixto: menos «best» pero más «at least median» que SD. Mismo aviso sobre Table 1."
+   },
+   {
+    "id": "kaiser2020simple_m7",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "largo",
+    "mecanismo": [
+     "fidelidad: modelo con entrenamiento corto → 5× más largo (sin D)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Pong",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "5.2 (9.7)",
+    "valor_b": "12.8 (17.2)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 2 (Apéndice D); Fig. 8a",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cómputo: 5× más pasos de entrenamiento del modelo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A «Long model training»: «Our best results were obtained with much 5 times longer training of the world models»",
+    "nota": "Es manipulación de la calidad del generador (fidelidad). La desv. est. es casi igual a la diferencia."
+   },
+   {
+    "id": "kaiser2020simple_m8",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "largo",
+    "mecanismo": [
+     "fidelidad: modelo con entrenamiento corto → 5× más largo (sin D)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "MsPacman",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "762.8 (331.5)",
+    "valor_b": "1480.0 (288.2)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Table 2 (Apéndice D); Fig. 8a",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cómputo: 5× más pasos de entrenamiento del modelo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A «Long model training»",
+    "nota": "Mismo aviso que m7."
+   },
+   {
+    "id": "kaiser2020simple_m9",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "largo",
+    "mecanismo": [
+     "fidelidad: modelo con entrenamiento corto → 5× más largo (sin D)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Krull",
+    "resultado_tipo": "eficiencia",
+    "metrica": "puntaje medio (desv. est.), 5 corridas",
+    "valor_a": "4539.9 (2470.4)",
+    "valor_b": "2204.8 (776.5)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Table 2 (Apéndice D); Fig. 8a",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cómputo: 5× más pasos de entrenamiento del modelo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A «Long model training»",
+    "nota": "Contraejemplo de m7 y m8: aquí gana el modelo corto. Se incluye para que el recuento no sea selectivo."
+   },
+   {
+    "id": "kaiser2020simple_m10",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "sin_inicio_aleatorio",
+    "mecanismo": [
+     "D2: anclado_real → ?",
+     "D6.H: 50 → 1000 (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Seaquest (recompensas recortadas a {-1,0,1})",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa media (eje vertical de la Figura 9 derecha)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 9 (derecha); texto en Sec. 6.4 «Random starts» y Apéndice A «Random starts»",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian a la vez el punto de partida y la longitud del rollout (50 → 1000)",
+     "una sola tarea"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.4: «Using short rollouts is crucial to mitigate the compounding errors»; los inicios aleatorios dan exploración",
+    "nota": "Dirección por el texto («much worse results without random starts»). D2 queda en ? por el motivo de la variante."
+   },
+   {
+    "id": "kaiser2020simple_m11",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "iter3",
+    "mecanismo": [
+     "D8.frecuencia: 15 iteraciones → 3 (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "juegos Atari (Figura 7c)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "interacciones que necesita Rainbow para igualar la puntuación (Fig. 7c)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7c; texto en Apéndice A «Model-based iterations»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "con 100K muestras fijas, cambia cuántos datos reales hay por pasada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A: «We conclude that 15 is beneficial for training»; el lazo iterativo es «crucial for non-trivial tasks where simple random data collection is insufficient»",
+    "nota": "Dirección por el texto («15 is beneficial»); no hay cifras."
+   },
+   {
+    "id": "kaiser2020simple_m12",
+    "eje_b": "sueño",
+    "a": "simple",
+    "b": "iter1",
+    "mecanismo": [
+     "D8.frecuencia: 15 iteraciones → 1 (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "interacciones que necesita Rainbow para igualar la puntuación (Fig. 7c)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7c; texto en Apéndice A «Model-based iterations»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "con 100K muestras fijas, cambia cuántos datos reales hay por pasada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A: «We conclude that 15 is beneficial for training»",
+    "nota": "Mismo aviso que m11."
+   },
+   {
+    "id": "kaiser2020simple_m13",
+    "eje_b": "sistema",
+    "a": "ppo_libre",
+    "b": "simple",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "26 juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "interacciones reales que necesita PPO libre de modelo para igualar el puntaje de SimPLe a 100K (barras)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 (derecha); texto en Sec. 6.1; Table 3 (Apéndice)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: PPO libre de modelo frente a SimPLe",
+     "cómputo muy distinto (15.2M interacciones simuladas)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1: «model-based reinforcement learning provides an effective approach to learning Atari games, at a fraction of the sample complexity»",
+    "nota": "Dirección por el texto (SimPLe mejor «on nearly all of the games»). El paper también da Table 3 con cifras; no se copió."
+   },
+   {
+    "id": "kaiser2020simple_m14",
+    "eje_b": "sistema",
+    "a": "rainbow",
+    "b": "simple",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "26 juegos Atari",
+    "resultado_tipo": "eficiencia",
+    "metrica": "interacciones reales que necesita Rainbow para igualar el puntaje de SimPLe a 100K (barras)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 (izquierda); texto en Sec. 6.1; Table 3 (Apéndice)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos: Rainbow (Q-learning con replay) frente a SimPLe"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1: «requires less than half of the samples on more than half of the games»",
+    "nota": "Dirección por el texto."
+   }
+  ]
+ },
+ "notas_generales": "El corpus lo marcó incluido en A=no, B=sí; mi lectura encuentra una comparación de piezas posible (determinista frente a latente discreto, locus azar), con bits inciertos y confusores. Table 1 y Table 2 usan etiquetas distintas («default» y «SD long»); no se resuelve cuál es cuál. No se registró la variación de γ (0.90/0.95/0.99, Fig. 8b, Table 2) porque es un hiperparámetro de PPO que no cae en ninguna dimensión D0-D8, ni la arquitectura recurrente determinista (Fig. 7b). El paper no da una media agregada de puntajes entre juegos."
+}

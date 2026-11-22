@@ -1,0 +1,678 @@
+{
+ "paper_id": "yu2021combo",
+ "titulo": "COMBO: Conservative Offline Model-Based Policy Optimization",
+ "enlace": "https://arxiv.org/abs/2102.08363",
+ "version_leida": "arXiv:2102.08363v2 (27 ene 2022), NeurIPS 2021",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "yu2021combo_estado",
+   "descripcion": "Estado y recompensa siguientes: ensamble de 7 redes gaussianas (µ, Σ) por máxima verosimilitud (se eligen 5 por validación); el rollout muestrea la gaussiana de un modelo al azar (Apéndice B.1). En visión: modelo variacional con estado latente gaussiano (Apéndice B.1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello declarado; en visión el latente es gaussiano diagonal con KL, sin control de capacidad declarado",
+    "2": "vector continuo",
+    "3": "log-verosimilitud gaussiana (regresión)",
+    "4": "gaussiana unimodal muestreada",
+    "5": "sin redondeo",
+    "6": "sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "ensamble de modelos de dinámica y recompensa gaussianos entrenados con el dataset offline D (Apéndice B.1)",
+   "sueño": "transiciones de rollouts de h pasos desde estados de D bajo una política de rollout µ, almacenadas en D_model; el crítico las usa con el regularizador conservador (Ec. 2; Algoritmo 1)",
+   "aprendiz": [
+    "crítico Q y política de tipo actor-crítico (SAC) entrenados con lotes de 256 transiciones, fracción f de D y el resto de D_model"
+   ],
+   "vigilia": "el modelo de dinámica se entrena por máxima verosimilitud con el dataset offline fijo, sin interacción nueva (Sec. 3, Apéndice B.1)",
+   "ciclo": "entrenar el modelo; luego iterar rollouts del modelo, evaluación conservadora de la política y una mejora de la política (Algoritmo 1; Apéndice B.1)"
+  },
+  "variantes": [
+   {
+    "id": "combo",
+    "descripcion": "COMBO: rollouts MBPO con regularización conservadora del crítico (Ec. 2: baja Q sobre estados del modelo, sube Q sobre pares reales)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.5 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = π o Unif(a) según el dominio (Apéndice B.2); número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "cql_mbpo",
+    "descripcion": "CQL + MBPO: regularización CQL del crítico sobre datos aumentados con rollouts MBPO; penaliza solo acciones no vistas sobre estados del dataset (Apéndice C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.5 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = π o Unif(a) según el dominio (Apéndice B.2); número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mopo",
+    "descripcion": "MOPO: rollouts MBPO con recompensa penalizada por incertidumbre del ensamble (Sec. 3, Yu et al. 2020)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h según MOPO; no repetido en este paper",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor de f de MOPO no reportado en este paper",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "en MOPO la recompensa penalizada sustituye al regularizador; el crítico es el de SAC",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "combo_f05",
+    "descripcion": "COMBO con f = 0.5 (Tabla 7)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.5 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = según Tabla 5 y B.2; número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "combo_f08",
+    "descripcion": "COMBO con f = 0.8 (Tabla 7)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.8 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = según Tabla 5 y B.2; número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "combo_unif",
+    "descripcion": "COMBO con política de rollout uniforme µ = Unif(a) (Tabla 5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.5 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = Unif(a); número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "combo_pi",
+    "descripcion": "COMBO con política de rollout µ = π(a|s) (Tabla 5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; la Figura 2 muestra que la varianza máxima del ensamble predice mal el error del modelo en halfcheetah-jump y ant-angle (Sec. 5.1.1), sin manipularla",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 1 (walker2d, sawyer-door-close), 5 (hopper, halfcheetah, halfcheetah-jump), 25 (ant-angle) (Apéndice B.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de 256 transiciones: fracción f = 0.5 de D y el resto de D_model (Apéndice B.1, 'Policy Optimization'); política de rollout µ = π(a|s); número de rollouts por época no reportado",
+       "frecuencia": "valor no reportado en el texto leído"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote combina datos reales guardados (fracción f) con transiciones generadas por el modelo; el paper no lo llama sueño",
+       "D2": "los rollouts parten de estados s ∈ D (Sec. 2, MBPO)",
+       "D4": "el crítico aprende con datos del modelo y con el regularizador conservador de la Ec. 2 sobre ellos; se registra critico",
+       "D7": "el conservadurismo opera sobre la pérdida del crítico, no descarta rollouts; va como sin_dimension",
+       "D6": "H = h de Apéndice B.2 (h=1 walker2d y sawyer-door-close, 5 hopper, halfcheetah y halfcheetah-jump, 25 ant-angle); SAC-style critic cierra el horizonte"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "yu2021combo_m1",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "cql_mbpo",
+    "mecanismo": [
+     "sin_dimension: dónde actúa el regularizador conservador del crítico (sobre estados generados por el modelo, bajando Q ahí y subiéndola en datos reales) frente a CQL (solo acciones no vistas en estados del dataset)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio (más es mejor)",
+    "valor_a": "5392.7 ± 575.5",
+    "valor_b": "4053.4 ± 176.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 8 (Apéndice C)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos en el objetivo del crítico",
+     "hiperparámetros de CQL+MBPO no descritos",
+     "6 semillas, ± intervalo de confianza del 95%"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "COMBO considera la distribución de estados del modelo al ser conservador, algo que la combinación ingenua CQL+MBPO no hace (Apéndice C, último párrafo)",
+    "nota": "El paper reporta otra cifra para COMBO en la Tabla 1 (5308.7 ± 575.5); no explica la diferencia."
+   },
+   {
+    "id": "yu2021combo_m2",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "cql_mbpo",
+    "mecanismo": [
+     "sin_dimension: dónde actúa el regularizador conservador del crítico (sobre estados generados por el modelo, bajando Q ahí y subiéndola en datos reales) frente a CQL (solo acciones no vistas en estados del dataset)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "ant-angle",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio (más es mejor)",
+    "valor_a": "2764.8 ± 43.6",
+    "valor_b": "809.2 ± 135.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 8 (Apéndice C)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos en el objetivo del crítico",
+     "hiperparámetros de CQL+MBPO no descritos",
+     "6 semillas, ± intervalo de confianza del 95%"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "COMBO considera la distribución de estados del modelo al ser conservador, algo que la combinación ingenua CQL+MBPO no hace (Apéndice C, último párrafo)",
+    "nota": "Tabla 1 da 2776.9 ± 43.6 para COMBO."
+   },
+   {
+    "id": "yu2021combo_m3",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "cql_mbpo",
+    "mecanismo": [
+     "sin_dimension: dónde actúa el regularizador conservador del crítico (sobre estados generados por el modelo, bajando Q ahí y subiéndola en datos reales) frente a CQL (solo acciones no vistas en estados del dataset)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "sawyer-door-close",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (más es mejor)",
+    "valor_a": "100% ± 0.0%",
+    "valor_b": "62.7% ± 24.8%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 8 (Apéndice C)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos en el objetivo del crítico",
+     "hiperparámetros de CQL+MBPO no descritos",
+     "6 semillas, ± intervalo de confianza del 95%"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "COMBO considera la distribución de estados del modelo al ser conservador, algo que la combinación ingenua CQL+MBPO no hace (Apéndice C, último párrafo)",
+    "nota": "Tabla 1 da 98.3% ± 3.0% para COMBO."
+   },
+   {
+    "id": "yu2021combo_m4",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "mopo",
+    "mecanismo": [
+     "sin_dimension: conservadurismo del sueño (penalización de recompensa por incertidumbre en MOPO → regularizador del crítico sobre estados del modelo en COMBO)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio (más es mejor)",
+    "valor_a": "5308.7 ± 575.5",
+    "valor_b": "4016.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 5.1)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos",
+     "cifras de MOPO, MOReL y CQL copiadas de otros trabajos (Yu et al., 2020)",
+     "6 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La estimación de incertidumbre es difícil fuera de la distribución; COMBO no la necesita (Sec. 5.1.1, Figura 2 y Sec. 3)",
+    "nota": ""
+   },
+   {
+    "id": "yu2021combo_m5",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "mopo",
+    "mecanismo": [
+     "sin_dimension: conservadurismo del sueño (penalización de recompensa por incertidumbre en MOPO → regularizador del crítico sobre estados del modelo en COMBO)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "ant-angle",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio (más es mejor)",
+    "valor_a": "2776.9 ± 43.6",
+    "valor_b": "2530.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 5.1)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos",
+     "cifras de MOPO, MOReL y CQL copiadas de otros trabajos (Yu et al., 2020)",
+     "6 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La estimación de incertidumbre es difícil fuera de la distribución; COMBO no la necesita (Sec. 5.1.1, Figura 2 y Sec. 3)",
+    "nota": "Mejora aproximada de 8% según el texto (Sec. 5.1)."
+   },
+   {
+    "id": "yu2021combo_m6",
+    "eje_b": "sistema",
+    "a": "combo",
+    "b": "mopo",
+    "mecanismo": [
+     "sin_dimension: conservadurismo del sueño (penalización de recompensa por incertidumbre en MOPO → regularizador del crítico sobre estados del modelo en COMBO)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "sawyer-door-close",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "tasa de éxito promedio (más es mejor)",
+    "valor_a": "98.3% ± 3.0%",
+    "valor_b": "65.8%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (Sección 5.1)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos",
+     "cifras de MOPO, MOReL y CQL copiadas de otros trabajos (Yu et al., 2020)",
+     "6 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La estimación de incertidumbre es difícil fuera de la distribución; COMBO no la necesita (Sec. 5.1.1, Figura 2 y Sec. 3)",
+    "nota": ""
+   },
+   {
+    "id": "yu2021combo_m7",
+    "eje_b": "sueño",
+    "a": "combo_f05",
+    "b": "combo_f08",
+    "mecanismo": [
+     "D8: dosis, fracción real f = 0.5 → 0.8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "hopper-medium",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje normalizado D4RL (más es mejor)",
+    "valor_a": "97.2",
+    "valor_b": "93.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7 (Apéndice B.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla no declarada; selección automática de hiperparámetros con regularizador offline",
+     "tabla con puntaje normalizado D4RL"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El regularizador Eq. 2 selecciona f sin interacción online; menor valor del regularizador corresponde a mejor retorno (Tabla 4, leyenda; Tabla 7)",
+    "nota": "Se usa para elegir f, no como ablación de diseño. Regularizador: -2035.9 (f=0.5) frente a -21.3 (f=0.8). Cambio de dosis: no es arista."
+   },
+   {
+    "id": "yu2021combo_m8",
+    "eje_b": "sueño",
+    "a": "combo_f05",
+    "b": "combo_f08",
+    "mecanismo": [
+     "D8: dosis, fracción real f = 0.5 → 0.8"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d-medium",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje normalizado D4RL (más es mejor)",
+    "valor_a": "70.9",
+    "valor_b": "81.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7 (Apéndice B.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "selección automática de hiperparámetros",
+     "tabla con puntaje normalizado D4RL"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Regularizador: -1707.0 (f=0.5) frente a -1991.2 (f=0.8). Los dos sentidos de la dirección dependen de la tarea."
+   },
+   {
+    "id": "yu2021combo_m9",
+    "eje_b": "sueño",
+    "a": "combo_unif",
+    "b": "combo_pi",
+    "mecanismo": [
+     "sin_dimension: política de rollout del modelo (uniforme → política actual π)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "hopper-medium",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje normalizado D4RL (más es mejor)",
+    "valor_a": "97.2",
+    "valor_b": "52.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5 (Apéndice B.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "selección automática de hiperparámetros",
+     "puntaje D4RL, semillas no declaradas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "µ = Unif(a) se comporta de forma menos conservadora y conviene cuando el modelo de dinámica es bastante preciso (Apéndice B.2, 'Choice of µ(a|s)')",
+    "nota": "Regularizador: -2035.9 (Unif) frente a -14.9 (π)."
+   },
+   {
+    "id": "yu2021combo_m10",
+    "eje_b": "sueño",
+    "a": "combo_unif",
+    "b": "combo_pi",
+    "mecanismo": [
+     "sin_dimension: política de rollout del modelo (uniforme → política actual π)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d-medium",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje normalizado D4RL (más es mejor)",
+    "valor_a": "7.9",
+    "valor_b": "81.9",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5 (Apéndice B.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "selección automática de hiperparámetros",
+     "puntaje D4RL, semillas no declaradas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Regularizador: -106.8 (Unif) frente a -1991.2 (π)."
+   }
+  ]
+ },
+ "notas_generales": "Sin extracción previa. Nivel imaginacion en vez de frontera: la política y el crítico entrenan con rollouts del modelo desde estados reales; el paper es offline y no usa la palabra sueño, y el modelo se entrena una sola vez. Tarea A vacía: el modelo es gaussiano continuo (000000) en todos los contrastes; la contribución de COMBO (regularizador conservador) no es una pieza de bits. Tabla 8 compara COMBO con CQL+MBPO y Tabla 1 con MOPO, MOReL y CQL; MOReL y CQL no se registran (CQL no tiene sueño; MOReL no se describe en este paper). Tablas 4 (β) y 6 (ρ(s)) no se registran: cambian el regularizador del crítico, no una dimensión del sueño. Las cifras de COMBO difieren entre Tabla 1 y Tabla 8. Tabla 7 y Tabla 5 reportan una selección automática de hiperparámetros, no ablaciones de diseño."
+}

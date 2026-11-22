@@ -1,0 +1,762 @@
+{
+ "paper_id": "jafferjee2020hallucinating",
+ "titulo": "Mitigating Value Hallucination in Dyna-Style Planning via Multistep Predecessor Models (arXiv v2, antes «Hallucinating Value: A Pitfall of Dyna-style Planning with Imperfect Environment Models»)",
+ "enlace": "https://arxiv.org/abs/2006.04363",
+ "version_leida": "v2 (3 abr 2026), versión de JAIR 80 (2024) 441-473",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "jafferjee2020hallucinating_estado_tabular",
+   "descripcion": "Borderworld: modelo de entorno exacto salvo un defecto deliberado (transiciones de estados reales a estados frontera); estados (x,y) discretos; valor Q tabular indexado por estado (Sec. 5.1)",
+   "locus": "estado",
+   "bits": "0?0011",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: los estados son celdas de una retícula 42×42 por construcción, sin límite de bits deliberado como control de capacidad; el locus no es un código aprendido. Se codifica 0.",
+    "2": "la tabla Q indexada por estado equivale a one-hot por celda, pero el paper no habla de la entrega a una red; no se decide. Con retícula de celdas la métrica (x,y) sí existe. Se deja ?.",
+    "3": "na: el modelo del defecto es manual (no se entrena con CE ni con MSE en este montaje).",
+    "4": "modelo determinista: una sola alternativa por (s,a).",
+    "5": "el modelo siempre devuelve una celda de la retícula: el locus es discreto por construcción (rúbrica, bit 5); se codifica 1 con duda sobre si cuenta, ya que no hay proyección de un valor continuo.",
+    "6": "la tabla de valores se indexa por estado exacto y el defecto del modelo opera sobre igualdad de celdas (estados frontera vs. alcanzables); lo usa el algoritmo."
+   }
+  },
+  {
+   "id": "jafferjee2020hallucinating_estado_continuo",
+   "descripcion": "Cartpole, Catcher y Puddleworld: modelo de red neuronal que predice el siguiente (o previo) estado y la recompensa; MSE; valor lineal sobre rasgos de DQN (Sec. 5.2)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello explícito",
+    "2": "vector continuo",
+    "3": "MSE entre ŷ y y (Sec. 5.2)",
+    "4": "predicción puntual determinista (no hay distribución)",
+    "5": "sin proyección a retícula; el estado propagado es el predicho. Catcher y Puddleworld tienen estados de baja dimensión pero continuos.",
+    "6": "valor lineal sobre rasgos, sin comparación exacta entre estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo de entorno (sucesor o predecesor), aprendido offline o actualizado en línea, o con defecto deliberado (Borderworld), que parte de una transición real sacada de una cola de prioridad (Sec. 3; Algoritmo 2)",
+   "sueño": "transición o trayectoria simulada hacia adelante o hacia atrás desde un estado real, con su retorno de 1 o n pasos (Sec. 3.3)",
+   "aprendiz": [
+    "función de valor de acción Q (tabular en Borderworld; lineal sobre rasgos de una DQN preentrenada en los benchmarks)"
+   ],
+   "vigilia": "actualización Q-learning con cada transición real y actualización del modelo con ella (Algoritmo 2, líneas 7-9); el modelo se entrena con datos de una política fija (Sec. 3.1)",
+   "ciclo": "en cada paso real: Q-learning, actualización del modelo, N = 1 paso de planificación con cola de prioridad (ρ = 0.01, β = 0.5 por defecto) (Algoritmo 2)"
+  },
+  "variantes": [
+   {
+    "id": "q_learning",
+    "descripcion": "Q-learning sin planificación (referencia; Sec. 2, Figuras 4, 6, 7)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": []
+   },
+   {
+    "id": "one_step_suc",
+    "descripcion": "One-step Successor Dyna: modelo sucesor, actualización de 1 paso; actualiza estados simulados hacia valores de estados simulados (Sec. 3.3, Ec. 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna con modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H fijado por β (decaimiento de prioridad β^n; β ∈ {0.0, 0.15, 0.33, 0.50, 0.66, 0.75, 0.90, 1.0} barrido en Borderworld; por defecto β = 0.5, Algoritmo 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N = 1 paso de planificación por paso real; cada paso itera sobre todas las acciones (Sec. 5.1)",
+       "frecuencia": "en cada paso real de interacción, tras la actualización Q-learning y del modelo (Algoritmo 2, líneas 4-15)"
+      },
+      "dudas": {
+       "D7": "filtro por prioridad |δ|β^n ≥ ρ (ρ = 0.01 por defecto, Algoritmo 2 líneas 10 y 14-15) en todas las variantes; las variantes multi-paso añaden además el cribado (screening) de trayectorias fuera de política (Sec. 3.2; Apéndice A). No filtra por calidad del sueño sino por error TD y sesgo fuera de política; se codifica filtro con esa salvedad.",
+       "D2": "cada trayectoria parte de una transición real sacada de la cola de prioridad (Algoritmo 2 línea 11), pero al iterar el modelo continúa desde estados simulados; se codifica anclado_real.",
+       "D4": "el objetivo es un TD con bootstrap en Q (valor aprendido); la recompensa simulada la da el modelo. Se codifica critico."
+      }
+     }
+    ]
+   },
+   {
+    "id": "multi_step_suc",
+    "descripcion": "Multi-step Successor Dyna: modelo sucesor, retorno multi-paso creciente; actualiza el estado real hacia el valor de un estado simulado (Sec. 3.3, Ec. 2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna con modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H fijado por β (decaimiento de prioridad β^n; β ∈ {0.0, 0.15, 0.33, 0.50, 0.66, 0.75, 0.90, 1.0} barrido en Borderworld; por defecto β = 0.5, Algoritmo 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N = 1 paso de planificación por paso real; cada paso itera sobre todas las acciones (Sec. 5.1)",
+       "frecuencia": "en cada paso real de interacción, tras la actualización Q-learning y del modelo (Algoritmo 2, líneas 4-15)"
+      },
+      "dudas": {
+       "D7": "filtro por prioridad |δ|β^n ≥ ρ (ρ = 0.01 por defecto, Algoritmo 2 líneas 10 y 14-15) en todas las variantes; las variantes multi-paso añaden además el cribado (screening) de trayectorias fuera de política (Sec. 3.2; Apéndice A). No filtra por calidad del sueño sino por error TD y sesgo fuera de política; se codifica filtro con esa salvedad.",
+       "D2": "cada trayectoria parte de una transición real sacada de la cola de prioridad (Algoritmo 2 línea 11), pero al iterar el modelo continúa desde estados simulados; se codifica anclado_real.",
+       "D4": "el objetivo es un TD con bootstrap en Q (valor aprendido); la recompensa simulada la da el modelo. Se codifica critico."
+      }
+     }
+    ]
+   },
+   {
+    "id": "one_step_pred",
+    "descripcion": "One-step Predecessor Dyna (β > 0): modelo predecesor iterado hacia atrás, actualización de 1 paso (Sec. 3.3, Ec. 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna con modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H fijado por β (decaimiento de prioridad β^n; β ∈ {0.0, 0.15, 0.33, 0.50, 0.66, 0.75, 0.90, 1.0} barrido en Borderworld; por defecto β = 0.5, Algoritmo 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N = 1 paso de planificación por paso real; cada paso itera sobre todas las acciones (Sec. 5.1)",
+       "frecuencia": "en cada paso real de interacción, tras la actualización Q-learning y del modelo (Algoritmo 2, líneas 4-15)"
+      },
+      "dudas": {
+       "D7": "filtro por prioridad |δ|β^n ≥ ρ (ρ = 0.01 por defecto, Algoritmo 2 líneas 10 y 14-15) en todas las variantes; las variantes multi-paso añaden además el cribado (screening) de trayectorias fuera de política (Sec. 3.2; Apéndice A). No filtra por calidad del sueño sino por error TD y sesgo fuera de política; se codifica filtro con esa salvedad.",
+       "D2": "cada trayectoria parte de una transición real sacada de la cola de prioridad (Algoritmo 2 línea 11), pero al iterar el modelo continúa desde estados simulados; se codifica anclado_real.",
+       "D4": "el objetivo es un TD con bootstrap en Q (valor aprendido); la recompensa simulada la da el modelo. Se codifica critico."
+      }
+     }
+    ]
+   },
+   {
+    "id": "uniter_one_step_pred",
+    "descripcion": "Uniterated One-step Predecessor Dyna (β = 0): un solo predecesor, sin iterar; solo actualiza estados simulados hacia estados reales (Sec. 4.2; 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna con modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "una sola transición simulada (β = 0, sin iterar el modelo)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N = 1 paso de planificación por paso real; cada paso itera sobre todas las acciones (Sec. 5.1)",
+       "frecuencia": "en cada paso real de interacción, tras la actualización Q-learning y del modelo (Algoritmo 2, líneas 4-15)"
+      },
+      "dudas": {
+       "D7": "filtro por prioridad |δ|β^n ≥ ρ (ρ = 0.01 por defecto, Algoritmo 2 líneas 10 y 14-15) en todas las variantes; las variantes multi-paso añaden además el cribado (screening) de trayectorias fuera de política (Sec. 3.2; Apéndice A). No filtra por calidad del sueño sino por error TD y sesgo fuera de política; se codifica filtro con esa salvedad.",
+       "D2": "cada trayectoria parte de una transición real sacada de la cola de prioridad (Algoritmo 2 línea 11), pero al iterar el modelo continúa desde estados simulados; se codifica anclado_real.",
+       "D4": "el objetivo es un TD con bootstrap en Q (valor aprendido); la recompensa simulada la da el modelo. Se codifica critico."
+      }
+     }
+    ]
+   },
+   {
+    "id": "multi_step_pred",
+    "descripcion": "Multi-step Predecessor Dyna (propuesto): modelo predecesor y retorno multi-paso; el bootstrap es siempre un estado real (Sec. 3.3, Ec. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula entre variantes; en Borderworld el modelo tiene un defecto deliberado (transiciones de estados reales a estados frontera inalcanzables) y el valor inicial es optimista = 1 (Sec. 5.1); en los benchmarks el modelo es una red entrenada con MSE sobre 100,000 muestras (ε = 0.5), fija (offline) o actualizada cada 32 pasos (Sec. 5.2, 5.4)",
+    "sueños": [
+     {
+      "nombre": "planificación Dyna con modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "H fijado por β (decaimiento de prioridad β^n; β ∈ {0.0, 0.15, 0.33, 0.50, 0.66, 0.75, 0.90, 1.0} barrido en Borderworld; por defecto β = 0.5, Algoritmo 2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "N = 1 paso de planificación por paso real; cada paso itera sobre todas las acciones (Sec. 5.1)",
+       "frecuencia": "en cada paso real de interacción, tras la actualización Q-learning y del modelo (Algoritmo 2, líneas 4-15)"
+      },
+      "dudas": {
+       "D7": "filtro por prioridad |δ|β^n ≥ ρ (ρ = 0.01 por defecto, Algoritmo 2 líneas 10 y 14-15) en todas las variantes; las variantes multi-paso añaden además el cribado (screening) de trayectorias fuera de política (Sec. 3.2; Apéndice A). No filtra por calidad del sueño sino por error TD y sesgo fuera de política; se codifica filtro con esa salvedad.",
+       "D2": "cada trayectoria parte de una transición real sacada de la cola de prioridad (Algoritmo 2 línea 11), pero al iterar el modelo continúa desde estados simulados; se codifica anclado_real.",
+       "D4": "el objetivo es un TD con bootstrap en Q (valor aprendido); la recompensa simulada la da el modelo. Se codifica critico."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "jafferjee2020hallucinating_m1",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "multi_step_suc",
+    "mecanismo": [
+     "sin_dimension: dirección del modelo (sucesor → predecesor); cambia también qué estados reciben la actualización y si el objetivo de bootstrap es un estado real"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Borderworld 42×42 con modelo defectuoso y valor inicial optimista, 30 corridas, mejores hiperparámetros por algoritmo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa acumulada vs. pasos (Figura 4)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 y Sec. 5.1, p. 457-458",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros (α, β) ajustados por separado para cada algoritmo",
+     "el cribado de trayectorias fuera de política en multi-paso deja a veces la cola vacía: hasta unos cientos de actualizaciones menos (Sec. 5.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas; la comparación se lee del texto (Sec. 5.1: «the methods that update towards simulated states perform notably worse»). La Sec. 5.1 dice 250000 pasos pero el eje de la Figura 4 muestra 0-25 (miles de pasos): inconsistencia del paper."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m2",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "one_step_pred",
+    "mecanismo": [
+     "sin_dimension: longitud del objetivo TD (1 paso → multi-paso con retorno creciente); cambia también si el bootstrap es un estado real"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Borderworld 42×42 con modelo defectuoso y valor inicial optimista, 30 corridas, mejores hiperparámetros por algoritmo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa acumulada vs. pasos (Figura 4)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 y Sec. 5.1, p. 457-458",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros (α, β) ajustados por separado para cada algoritmo",
+     "el cribado de trayectorias fuera de política en multi-paso deja a veces la cola vacía: hasta unos cientos de actualizaciones menos (Sec. 5.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas; la comparación se lee del texto (Sec. 5.1: «the methods that update towards simulated states perform notably worse»). La Sec. 5.1 dice 250000 pasos pero el eje de la Figura 4 muestra 0-25 (miles de pasos): inconsistencia del paper. Entre one_step_pred y multi_step_pred cambia además que one_step_pred actualiza estados simulados hacia estados simulados cuando β > 0."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m3",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "uniter_one_step_pred",
+    "mecanismo": [
+     "D6.longitud: un_paso → secuencia",
+     "D6.H: β = 0 → β > 0 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Borderworld 42×42 con modelo defectuoso y valor inicial optimista, 30 corridas, mejores hiperparámetros por algoritmo",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa acumulada vs. pasos (Figura 4)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 y Sec. 6 («We exactly saw this outcome in Figure 4»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros (α, β) ajustados por separado para cada algoritmo",
+     "el cribado de trayectorias fuera de política en multi-paso deja a veces la cola vacía: hasta unos cientos de actualizaciones menos (Sec. 5.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6: el predecesor multi-paso propaga más eficientemente la información de valor (Figura 8) al generar trayectorias que irradian hacia atrás",
+    "nota": "Sin cifras impresas; la comparación se lee del texto (Sec. 5.1: «the methods that update towards simulated states perform notably worse»). La Sec. 5.1 dice 250000 pasos pero el eje de la Figura 4 muestra 0-25 (miles de pasos): inconsistencia del paper. Ambas solo actualizan hacia estados reales (control de HVH); la diferencia es iterar el modelo. La Figura 9 caption dice que Uniterated = Multi-step Pred con β = 0."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m4",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "multi_step_suc",
+    "mecanismo": [
+     "sin_dimension: dirección del modelo (sucesor → predecesor); cambia también qué estados reciben la actualización y si el objetivo de bootstrap es un estado real"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, Catcher y Puddleworld con modelo offline fijo (red entrenada con MSE sobre 100,000 muestras, ε = 0.5), valor lineal sobre rasgos de DQN, 30 corridas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas. Pie de la Figura 6: «Multi-step Predecessor performs significantly better in all environments». La Sec. 5.3 dice que en Cartpole todos menos Multi-step Successor superan a Q-learning."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m5",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "one_step_pred",
+    "mecanismo": [
+     "sin_dimension: longitud del objetivo TD (1 paso → multi-paso con retorno creciente); cambia también si el bootstrap es un estado real"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, Catcher y Puddleworld con modelo offline fijo (red entrenada con MSE sobre 100,000 muestras, ε = 0.5), valor lineal sobre rasgos de DQN, 30 corridas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas. En Cartpole el texto explica que One-step Predecessor puede ser competitivo y que β pequeño funciona bien (Sec. 5.3, Sec. 6)."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m6",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "uniter_one_step_pred",
+    "mecanismo": [
+     "D6.longitud: un_paso → secuencia",
+     "D6.H: β = 0 → β > 0 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, Catcher y Puddleworld con modelo offline fijo (red entrenada con MSE sobre 100,000 muestras, ε = 0.5), valor lineal sobre rasgos de DQN, 30 corridas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (pie) y Sec. 5.3; Figura 9 (b1-b3) y Sec. 6",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas. Ambos superan a las demás variantes en Cartpole y Catcher; en Puddleworld el uniterado rinde peor que Q-learning (Sec. 5.3), pues sin iteración la propagación del valor es lenta. La Sec. 6 dice que con modelos offline el mejor rendimiento (AUC) en los tres entornos lo da Multi-step Pred con un β intermedio."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m7",
+    "eje_b": "sueño",
+    "a": "q_learning",
+    "b": "one_step_suc",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Catcher y Puddleworld, modelo offline",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «the fact that they perform worse than Q-learning indicates that these planning updates are actually harming performance»",
+    "nota": "Sin cifras impresas. El texto lo afirma para One-step Successor junto a otras dos variantes; se registra una fila por variante. En Cartpole, One-step Successor supera a Q-learning salvo Multi-step Successor (ver fila aparte)."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m8",
+    "eje_b": "sueño",
+    "a": "q_learning",
+    "b": "multi_step_suc",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Catcher y Puddleworld, modelo offline",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «the fact that they perform worse than Q-learning indicates that these planning updates are actually harming performance»",
+    "nota": "Sin cifras impresas. El texto lo afirma para Multi-step Successor junto a otras dos variantes; se registra una fila por variante. En Cartpole, Multi-step Successor supera a Q-learning salvo Multi-step Successor (ver fila aparte)."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m9",
+    "eje_b": "sueño",
+    "a": "q_learning",
+    "b": "one_step_pred",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Catcher y Puddleworld, modelo offline",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: «the fact that they perform worse than Q-learning indicates that these planning updates are actually harming performance»",
+    "nota": "Sin cifras impresas. El texto lo afirma para One-step Predecessor junto a otras dos variantes; se registra una fila por variante. En Cartpole, One-step Predecessor supera a Q-learning salvo Multi-step Successor (ver fila aparte)."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m10",
+    "eje_b": "sueño",
+    "a": "q_learning",
+    "b": "multi_step_suc",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, modelo offline",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 5.3, Figura 6 (a)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5.3: Multi-step Predecessor puede sesgar valores de estados iniciales importantes al hacer bootstrap sobre un valor iterado varios pasos (explicación del paper de la excepción de Cartpole, no de Multi-step Successor)",
+    "nota": "Sin cifras impresas. Texto: «In Cartpole, all the methods except for Multi-step Successor outperform Q-learning»."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m11",
+    "eje_b": "sueño",
+    "a": "q_learning",
+    "b": "multi_step_pred",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, modelo offline",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 6)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 5.3, Figura 6 (a)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo (10 valores)",
+     "actualizaciones_no_igualadas",
+     "el paper no iguala explícitamente el número de actualizaciones en los benchmarks; el cribado en multi-paso descarta trayectorias"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas. Texto: «In Cartpole, all the methods except for Multi-step Successor outperform Q-learning»; se infiere que Multi-step Predecessor está entre los que superan. El texto no compara a Multi-step Pred con Q-learning por separado en Catcher y Puddleworld."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m12",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "multi_step_suc",
+    "mecanismo": [
+     "sin_dimension: dirección del modelo (sucesor → predecesor); cambia también qué estados reciben la actualización y si el objetivo de bootstrap es un estado real"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Cartpole, Catcher y Puddleworld con modelo actualizado en línea cada 32 pasos, 30 corridas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno por episodio vs. pasos (Figura 7)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 7 (pie) y Sec. 5.4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros α barridos por algoritmo",
+     "actualizaciones_no_igualadas",
+     "la Sec. 5.4 y el pie de la Figura 7 notan que los métodos de 1 paso hacen más planificación en segundo plano"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4, Hipótesis del Valor Alucinado (HVH): «Planning updates that result in the values of real states being updated towards the values of simulated states impedes learning of the control policy»; Sec. 4.1-4.2: los estados simulados pueden ser inalcanzables o poco visitados, con valores arbitrarios, y hacer bootstrap sobre ellos contamina los valores de estados reales",
+    "nota": "Sin cifras impresas. Inconsistencia interna: el texto de la Sec. 5.4 dice que las tres variantes que actualizan hacia estados simulados rinden notablemente peor «on all benchmarks», pero el pie de la Figura 7 dice que Multi-step Pred rinde mejor «in both Catcher and Puddleworld» y que en Cartpole las variantes se acercan; además, en Puddleworld «the results are generally very similar». Se registra la comparación con Multi-step Successor como representante de las tres."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m13",
+    "eje_b": "sueño",
+    "a": "multi_step_pred",
+    "b": "uniter_one_step_pred",
+    "mecanismo": [
+     "D6.longitud: un_paso → secuencia",
+     "D6.H: β = 0 → β > 0 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Borderworld 42×42 con modelo defectuoso y valor inicial optimista, 30 corridas, mejores hiperparámetros por algoritmo",
+    "resultado_tipo": "eficiencia",
+    "metrica": "recompensa acumulada vs. pasos con exposición a información de valor (Figura 8, mapas de max Q tras 2,000 pasos, agente sin inicialización optimista)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8 y Sec. 6",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros no descritos para esta figura"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6: el uniterado genera un solo predecesor, lo actualiza y descarta la trayectoria; el multi-paso genera trayectorias que irradian hacia atrás desde un estado",
+    "nota": "Solo mapas de calor sin números; el paper dice que Multi-step Predecessor es «much more efficient at propagating value information». No es una medida de rendimiento sino de propagación de valor; resultado_tipo eficiencia."
+   },
+   {
+    "id": "jafferjee2020hallucinating_m14",
+    "eje_b": "sueño",
+    "a": "uniter_one_step_pred",
+    "b": "multi_step_pred",
+    "mecanismo": [
+     "D6.longitud: un_paso → secuencia",
+     "D6.H: β = 0 → β > 0 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Borderworld, cribado conservador (solo se actualiza si toda la trayectoria es on-policy), menos actualizaciones para multi-paso",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa acumulada vs. pasos (Figura 10a)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Apéndice A, Figura 10(a) y texto asociado",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "los métodos de 1 paso reciben ~5× más actualizaciones de Q que los multi-paso (Apéndice A)",
+     "cribado distinto al de la Figura 4"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Apéndice A: el uniterado evita valores alucinados pero hace muchas más actualizaciones",
+    "nota": "Sin cifras impresas. Resultado inverso al de la Figura 4: «Uniterated One-step Predecessor performs better than Multi-step Predecessor Dyna, as it avoids hallucinated values but gets to perform many more updates». El paper aclara que aquí no se igualan actualizaciones. Registrado como sensibilidad al cribado."
+   }
+  ]
+ },
+ "notas_generales": "No hay comparación de bits: los cuatro Dyna se distinguen por dirección del modelo y largo del objetivo TD, no por discretización, así que comparaciones: []. Ninguna cifra impresa en el texto: todas las filas CMO son «solo figura» (curvas de aprendizaje y mapas de calor). No se codifica la comparación Figura 10(b)-(d) ni la Figura 9 punto a punto. La dirección del modelo (sucesor/predecesor) y el largo del objetivo TD no caben en ninguna dimensión de la v2 y se registran como sin_dimension; candidata a dimensión nueva: «qué objetivo de bootstrap usa el sueño: estado real o simulado» (mecanismo central del paper, HVH)."
+}

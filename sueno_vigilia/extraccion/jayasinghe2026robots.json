@@ -1,0 +1,1009 @@
+{
+ "paper_id": "jayasinghe2026robots",
+ "titulo": "When Robots Sleep: Offline Skill Consolidation for Shared-Policy Robot Learning",
+ "enlace": "https://arxiv.org/abs/2606.17493",
+ "version_leida": "v1 (arXiv:2606.17493v1 [cs.RO], 16 Jun 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "jayasinghe2026robots_sac_actor",
+   "descripcion": "MT5: actor SAC (MLP 2x256, gaussiana diagonal), crítico Q de dos redes con pérdida de Bellman, sueño por gradiente del crítico congelado; todo continuo",
+   "locus": "accion",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "sin código discreto ni límite de información explícito",
+    "3": "regresión (Bellman) y gradiente del crítico; ninguna CE",
+    "4": "gaussiana unimodal",
+    "5": "nada se proyecta a un conjunto finito",
+    "6": "los buffers son 'unordered', sin tablas por estado, deduplicación ni verificación exacta"
+   }
+  },
+  {
+   "id": "jayasinghe2026robots_act_policy",
+   "descripcion": "SurgicAI: política ACT (ResNet-18 + transformer, CVAE de dimensión 32, KL 10), acciones continuas en chunks de 16; vigilia con BC l1 y destilación l2, sueño con destilación l2 del actor congelado",
+   "locus": "accion",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el CVAE (dim. 32, KL 10) no se presenta como control de capacidad",
+    "3": "l1 y l2, ninguna CE",
+    "4": "salida determinista por regresión",
+    "5": "continuo",
+    "6": "sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria de datos reales guardados: buffers desordenados de estados (RL, 1000 por habilidad, Tabla VIII) u observaciones (IL, 1024 por habilidad, Tabla X) más un crítico congelado (RL) o un actor congelado (IL) que actúa como evaluador. No hay generador aprendido.",
+   "sueño": "Un estado u observación del buffer; la política actual produce una acción y el crítico congelado la puntúa (RL, −Q(ν(s), πθ(s))), o su salida se compara con la del actor congelado (IL, Ec. 7). Gradientes por habilidad combinados por Nash bargaining.",
+   "aprendiz": [
+    "política compartida πθ (actor SAC en MT5; ACT en SurgicAI)",
+    "excitabilidad ei solo en el actor RL, por regla local y sin gradiente"
+   ],
+   "vigilia": "Aprendizaje de la habilidad actual con datos o interacción actual (SAC en MT5; BC con destilación de actores previos en SurgicAI); al final se congela la memoria Mk.",
+   "ciclo": "Por cada habilidad k: vigilia, congelar memoria, y si k ≥ 2, sueño de hasta Nsleep iteraciones con parada temprana, sin interacción con el entorno (Algoritmo 1, Apéndice A)."
+  },
+  "variantes": [
+   {
+    "id": "mt5_sr",
+    "descripcion": "Sleeping Robots completo en MT5: SAC en vigilia; sueño con críticos congelados + buffers de estados, Nash bargaining, anclaje adaptativo y excitabilidad local",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_wake_only",
+    "descripcion": "MT5 solo vigilia secuencial, sin sueño (Tabla III 'Wake-only')",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "mt5_mean_grad",
+    "descripcion": "MT5 con sueño que combina los gradientes por media simple en vez de Nash bargaining (Tabla III 'Mean-grad'); el texto no dice si normaliza",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_no_anchor",
+    "descripcion": "MT5 sin anclaje adaptativo de sueño (Tabla III 'No anchor')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_no_exc",
+    "descripcion": "MT5 sin excitabilidad local ni en vigilia ni en sueño (Tabla III 'No exc.')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_wake_exc_off",
+    "descripcion": "MT5 con excitabilidad apagada solo en vigilia (Tabla III 'Wake-exc off')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_sleep_exc_off",
+    "descripcion": "MT5 con excitabilidad apagada solo en sueño (Tabla III 'Sleep-exc off')",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1000 estados crudos por habilidad (últimos 20% de episodios de vigilia); batch de sueño 64; máx. Nsleep = 4000 iteraciones con parada temprana (Tabla VIII)",
+       "frecuencia": "tras cada habilidad k ≥ 2 (se omite en k = 1)"
+      },
+      "dudas": {
+       "D1": "solo los estados son reales guardados; las acciones las produce la política actual y las evalúa el crítico congelado (Sec. III). No hay trayectorias, acciones ni recompensas almacenadas."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mt5_nash_mtl_wake",
+    "descripcion": "Nash-MTL adaptado a RL secuencial: mismos gradientes sustitutos de críticos congelados y mismo solver Frank-Wolfe, pero el bargaining ocurre en vigilia, sin fase de sueño (Apéndice C)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "surgicai_sr",
+    "descripcion": "Sleeping Robots en SurgicAI: ACT en vigilia con BC + destilación de actores congelados; sueño con actores congelados + buffers de observaciones, Nash bargaining y anclaje",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep_consolidacion",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "buffer de 1024 observaciones por habilidad; batch de sueño 8; máx. Nsleep = 1000 iteraciones con parada temprana (Tabla X)",
+       "frecuencia": "tras cada habilidad k ≥ 2"
+      },
+      "dudas": {
+       "D1": "observaciones reales guardadas; la salida de la política actual se compara con la del actor congelado (Ec. 7). Sin trayectorias."
+      }
+     }
+    ]
+   },
+   {
+    "id": "surgicai_wake_only",
+    "descripcion": "SR Wake-Only: igual que SR (destilación multi-ancla en vigilia, actores congelados) pero sin fase de sueño offline (Apéndice B, Baselines)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "jayasinghe2026robots_m1",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.204",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'sequential wake learning alone does not preserve pairwise reliability' (Sec. IV, párrafo tras Tabla III); 'gains come from the consolidation mechanism, especially Nash-bargained sleep updates, rather than memory storage alone' (Sec. V)",
+    "nota": "Tabla III es de una sola semilla (42) y N = 100 episodios por habilidad; la columna SR de la Tabla III coincide con la Tabla I (media de 3 semillas) en AFSR, PRS y BWT pero SPI es 0.812 frente a 0.767 en Tabla I."
+   },
+   {
+    "id": "jayasinghe2026robots_m2",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.000",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'sequential wake learning alone does not preserve pairwise reliability' (Sec. IV, párrafo tras Tabla III); 'gains come from the consolidation mechanism, especially Nash-bargained sleep updates, rather than memory storage alone' (Sec. V)",
+    "nota": "Si la excitabilidad de vigilia sigue activa en 'Wake-only' no se dice; si no, sería ablacion_multiple."
+   },
+   {
+    "id": "jayasinghe2026robots_m3",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "olvido",
+    "metrica": "BWT (menos negativo es mejor)",
+    "valor_a": "−0.280",
+    "valor_b": "−0.970",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'sequential wake learning alone does not preserve pairwise reliability' (Sec. IV, párrafo tras Tabla III); 'gains come from the consolidation mechanism, especially Nash-bargained sleep updates, rather than memory storage alone' (Sec. V)",
+    "nota": ""
+   },
+   {
+    "id": "jayasinghe2026robots_m4",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "SPI",
+    "valor_a": "0.812",
+    "valor_b": "0.342",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'sequential wake learning alone does not preserve pairwise reliability' (Sec. IV, párrafo tras Tabla III); 'gains come from the consolidation mechanism, especially Nash-bargained sleep updates, rather than memory storage alone' (Sec. V)",
+    "nota": ""
+   },
+   {
+    "id": "jayasinghe2026robots_m5",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_mean_grad",
+    "mecanismo": [
+     "sin_dimension: regla de combinación de gradientes del sueño (Nash bargaining con normalización por habilidad → media simple)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.336",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar",
+     "no se dice si la media usa gradientes normalizados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'A simple mean is sensitive to gradient scale and can move the policy toward high-magnitude memories' (Sec. III, 'Nash-bargained sleep consolidation'); 'supporting the use of scale-normalized Nash negotiation' (Sec. IV)",
+    "nota": "Tabla III es de una sola semilla (42) y N = 100 episodios por habilidad; la columna SR de la Tabla III coincide con la Tabla I (media de 3 semillas) en AFSR, PRS y BWT pero SPI es 0.812 frente a 0.767 en Tabla I."
+   },
+   {
+    "id": "jayasinghe2026robots_m6",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_mean_grad",
+    "mecanismo": [
+     "sin_dimension: regla de combinación de gradientes del sueño (Nash bargaining con normalización por habilidad → media simple)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.120",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "semilla única (42), sin error estándar",
+     "no se dice si la media usa gradientes normalizados"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'A simple mean is sensitive to gradient scale and can move the policy toward high-magnitude memories' (Sec. III, 'Nash-bargained sleep consolidation'); 'supporting the use of scale-normalized Nash negotiation' (Sec. IV)",
+    "nota": ""
+   },
+   {
+    "id": "jayasinghe2026robots_m7",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_no_anchor",
+    "mecanismo": [
+     "sin_dimension: ancla proximal del sueño al checkpoint consolidado previo (regularización en parámetros)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.336",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar",
+     "el paper no dice si el presupuesto de sueño (parada temprana) se iguala"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'adds a conservative pull toward the previous consolidated checkpoint when needed' (Sec. I y III, 'Adaptive sleep anchoring')",
+    "nota": "Tabla III es de una sola semilla (42) y N = 100 episodios por habilidad; la columna SR de la Tabla III coincide con la Tabla I (media de 3 semillas) en AFSR, PRS y BWT pero SPI es 0.812 frente a 0.767 en Tabla I."
+   },
+   {
+    "id": "jayasinghe2026robots_m8",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_no_anchor",
+    "mecanismo": [
+     "sin_dimension: ancla proximal del sueño al checkpoint consolidado previo (regularización en parámetros)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.097",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar",
+     "el paper no dice si el presupuesto de sueño (parada temprana) se iguala"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'adds a conservative pull toward the previous consolidated checkpoint when needed' (Sec. I y III, 'Adaptive sleep anchoring')",
+    "nota": "Esta ablación no cambia el número de actualizaciones de sueño por diseño, pero la parada temprana puede variar; el paper no lo dice."
+   },
+   {
+    "id": "jayasinghe2026robots_m9",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_no_exc",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local (ganancia homeostática por neurona), apagada en vigilia y sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.410",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "semilla única (42), sin error estándar",
+     "cambia también la vigilia (excitabilidad de vigilia)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": "Tabla III es de una sola semilla (42) y N = 100 episodios por habilidad; la columna SR de la Tabla III coincide con la Tabla I (media de 3 semillas) en AFSR, PRS y BWT pero SPI es 0.812 frente a 0.767 en Tabla I."
+   },
+   {
+    "id": "jayasinghe2026robots_m10",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_no_exc",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local (ganancia homeostática por neurona), apagada en vigilia y sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.272",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "semilla única (42), sin error estándar",
+     "cambia también la vigilia (excitabilidad de vigilia)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": "Sin excitabilidad da el PRS más alto de la tabla (texto Sec. IV)."
+   },
+   {
+    "id": "jayasinghe2026robots_m11",
+    "eje_b": "vigilia",
+    "a": "mt5_sr",
+    "b": "mt5_wake_exc_off",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local solo en vigilia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.364",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": "Solo cambia la vigilia: eje vigilia."
+   },
+   {
+    "id": "jayasinghe2026robots_m12",
+    "eje_b": "vigilia",
+    "a": "mt5_sr",
+    "b": "mt5_wake_exc_off",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local solo en vigilia"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.150",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": "Solo cambia la vigilia: eje vigilia."
+   },
+   {
+    "id": "jayasinghe2026robots_m13",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_sleep_exc_off",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local solo durante el sueño (tasa ηe_sleep)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578",
+    "valor_b": "0.299",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": ""
+   },
+   {
+    "id": "jayasinghe2026robots_m14",
+    "eje_b": "sueño",
+    "a": "mt5_sr",
+    "b": "mt5_sleep_exc_off",
+    "mecanismo": [
+     "sin_dimension: excitabilidad local solo durante el sueño (tasa ηe_sleep)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades (k=5)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245",
+    "valor_b": "0.044",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "semilla única (42), sin error estándar"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'local homeostatic excitability stabilizes feedforward reinforcement-learning actors through activation-dependent gain regulation' (Sec. I y III, 'Local excitability')",
+    "nota": "Sleep-exc off da el mejor BWT (−0.167 frente a −0.280 de SR, Tabla III)."
+   },
+   {
+    "id": "jayasinghe2026robots_m15",
+    "eje_b": "sistema",
+    "a": "mt5_sr",
+    "b": "mt5_nash_mtl_wake",
+    "mecanismo": [
+     "D0: sí → no",
+     "sin_dimension: el Nash bargaining ocurre en vigilia con gradientes de críticos congelados en vez de en una fase offline"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades, 3 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.578 ± 0.016",
+    "valor_b": "0.180 ± 0.000",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla I (Sección IV, p. 6)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmo distinto: baseline adaptado, con hiperparámetros propios",
+     "la vigilia también cambia (el bargaining se mezcla con el SAC)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Nash-MTL and PCGrad use the same frozen-critic memory interface as Sleeping Robots, so comparisons against these baselines isolate the consolidation mechanism rather than the stored information' (Apéndice D)",
+    "nota": "media ± error estándar sobre 3 semillas."
+   },
+   {
+    "id": "jayasinghe2026robots_m16",
+    "eje_b": "sistema",
+    "a": "mt5_sr",
+    "b": "mt5_nash_mtl_wake",
+    "mecanismo": [
+     "D0: sí → no",
+     "sin_dimension: el Nash bargaining ocurre en vigilia con gradientes de críticos congelados en vez de en una fase offline"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "Meta-World MT5, tras 5 habilidades, 3 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.245 ± 0.020",
+    "valor_b": "0.020 ± 0.000",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla I (Sección IV, p. 6)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "algoritmo distinto: baseline adaptado, con hiperparámetros propios",
+     "la vigilia también cambia (el bargaining se mezcla con el SAC)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'Nash-MTL and PCGrad use the same frozen-critic memory interface as Sleeping Robots, so comparisons against these baselines isolate the consolidation mechanism rather than the stored information' (Apéndice D)",
+    "nota": "media ± error estándar sobre 3 semillas."
+   },
+   {
+    "id": "jayasinghe2026robots_m17",
+    "eje_b": "sueño",
+    "a": "surgicai_sr",
+    "b": "surgicai_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SurgicAI, tras 5 subtareas, 3 semillas de evaluación (N = 20 episodios por subtarea)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AFSR",
+    "valor_a": "0.410 ± 0.010",
+    "valor_b": "0.200 ± 0.015",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (Sección IV, p. 6)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "las ± corresponden a semillas de evaluación, no de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'showing that the gain is not explained by wake-time distillation alone' (Sec. IV, SurgicAI results)",
+    "nota": "Wake-Only conserva la destilación de vigilia y los actores congelados, así que aísla el sueño. El dominio queda en '?': es imitación con visión, no RL."
+   },
+   {
+    "id": "jayasinghe2026robots_m18",
+    "eje_b": "sueño",
+    "a": "surgicai_sr",
+    "b": "surgicai_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SurgicAI, tras 5 subtareas, 3 semillas de evaluación (N = 20 episodios por subtarea)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "PRS",
+    "valor_a": "0.117 ± 0.012",
+    "valor_b": "0.012 ± 0.010",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (Sección IV, p. 6)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "las ± corresponden a semillas de evaluación, no de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'showing that the gain is not explained by wake-time distillation alone' (Sec. IV, SurgicAI results)",
+    "nota": "Wake-Only conserva la destilación de vigilia y los actores congelados, así que aísla el sueño. El dominio queda en '?': es imitación con visión, no RL."
+   },
+   {
+    "id": "jayasinghe2026robots_m19",
+    "eje_b": "sueño",
+    "a": "surgicai_sr",
+    "b": "surgicai_wake_only",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "SurgicAI, tras 5 subtareas, 3 semillas de evaluación (N = 20 episodios por subtarea)",
+    "resultado_tipo": "olvido",
+    "metrica": "BWT (menos negativo es mejor)",
+    "valor_a": "−0.338 ± 0.024",
+    "valor_b": "−0.700 ± 0.020",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla II (Sección IV, p. 6)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "las ± corresponden a semillas de evaluación, no de entrenamiento"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "'showing that the gain is not explained by wake-time distillation alone' (Sec. IV, SurgicAI results)",
+    "nota": "Wake-Only conserva la destilación de vigilia y los actores congelados, así que aísla el sueño. El dominio queda en '?': es imitación con visión, no RL."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparación de bits: nada en el paper se discretiza (todo continuo), así que 'comparaciones' es []. Nivel 'frontera': el paper se presenta como wake-sleep (Sec. I) pero repite estados u observaciones reales guardados, sin trayectorias, y las acciones las produce la política actual evaluada por un crítico o actor congelado; no hay generador. D1 = real_guardada con esa salvedad. La mayoría de las ablaciones (Tabla III) cambian componentes que no caben en D0–D8 (regla de combinación de gradientes, ancla, excitabilidad) y se marcan sin_dimension; solo la fila 'sin sueño' es arista de D0, y es 'sugerido' por actualizaciones_no_igualadas. Tabla III es de una semilla, y su SPI para SR (0.812) difiere del de Tabla I (0.767). La Tabla IV (orden inverso, MT8) no es contraste de sueño y no se registró. 'No exc.' mejora el PRS (0.272 frente a 0.245); se registró."
+}

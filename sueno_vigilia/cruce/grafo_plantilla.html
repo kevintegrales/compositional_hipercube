@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa del sueño</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1f2328;--mute:#6b6f76;--line:#e3e1dc;--soft:#efede8;
+ --rev:#1f8a4c;--dud:#d29a10;--no:#d5d3cd;--node:#2b3a55;--amb:#9fb0cc;--accent:#2f6fb5}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2228;--ink:#e6e6e6;--mute:#9aa0a8;--line:#30343b;
+ --soft:#272b32;--rev:#3fbf74;--dud:#e8b53a;--no:#3a3e46;--node:#c9d6ee;--amb:#56657f;--accent:#6aa5e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter",system-ui,-apple-system,sans-serif;
+ display:grid;grid-template-columns:310px 1fr 420px;grid-template-rows:auto 1fr;height:100vh}
+header{grid-column:1/-1;padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px;max-width:760px}
+.stats{display:flex;gap:10px;margin-left:auto}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:86px}
+.stat b{display:block;font-size:20px;line-height:1.1}.stat span{font-size:11px;color:var(--mute)}
+aside,#panel{overflow:auto;padding:16px 18px}
+aside{border-right:1px solid var(--line)}#panel{border-left:1px solid var(--line);background:var(--card)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:18px 0 8px;font-weight:600}
+h2:first-child{margin-top:0}
+.ley{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:13px}
+.ley svg{flex:none;margin-top:2px}.ley small{color:var(--mute);display:block}
+main{display:flex;flex-direction:column;min-width:0;overflow:auto}
+.ctrl{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}
+.tog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;
+ font:inherit;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tog[aria-pressed=false]{opacity:.45}
+.tog .dot{width:10px;height:10px;border-radius:50%}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+svg#g{flex:none;display:block;margin:0 8px}
+.e{cursor:pointer;transition:opacity .15s}.e:hover{filter:brightness(1.15)}
+.dim .e:not(.hl){opacity:.1}.dim .vx:not(.hl){opacity:.3}
+.vx{cursor:pointer}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:600;vertical-align:middle}
+.b-rev{background:color-mix(in srgb,var(--rev) 18%,transparent);color:var(--rev)}
+.b-dud{background:color-mix(in srgb,var(--dud) 22%,transparent);color:var(--dud)}
+.b-no{background:var(--soft);color:var(--mute)}
+.c{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;border-left:4px solid}
+.c.limpio{border-left-color:var(--rev)}.c.dudoso{border-left-color:var(--dud)}
+.c h4{margin:0 0 2px;font-size:13.5px}.c a{color:var(--accent);text-decoration:none}.c a:hover{text-decoration:underline}
+.ab{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;margin:10px 0;align-items:baseline;font-size:13px}
+.ab .val{font-weight:650;text-align:right;max-width:150px;overflow-wrap:anywhere}
+.ab .win{color:var(--rev)}
+.vtag{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--soft);border-radius:5px;padding:1px 6px}
+.res{font-weight:600;margin:6px 0}
+details{font-size:12.5px;color:var(--mute);margin-top:6px}summary{cursor:pointer}
+.hint{color:var(--mute);font-size:13px}
+.box{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+ul.inc{list-style:none;padding:0;margin:0}ul.inc li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ul.inc li:hover{color:var(--accent)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:6px;display:none;z-index:9}
+table.mapa{border-collapse:collapse;margin:8px 16px 24px;font-size:12.5px}
+table.mapa th,table.mapa td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.mapa th{background:var(--card);font-weight:600;position:sticky;top:0}
+table.mapa td.k{text-align:left;white-space:nowrap;background:var(--card);cursor:pointer}
+table.mapa td.k:hover{color:var(--accent)}
+table.mapa td.v{cursor:pointer;min-width:62px}
+.cell{display:inline-flex;gap:4px;align-items:center;font-weight:650}
+.cell small{font-weight:400;color:var(--mute)}
+@media (max-width:1100px){body{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
+ aside,#panel{border:none}svg#g{height:75vh}}
+</style></head><body>
+<header>
+ <div><h1>Mapa del sueño</h1>
+ <p>Cada columna es una dimensión de la fase de sueño y cada nodo, uno de sus valores. Un arco une dos valores de la misma dimensión: es la comparación que aísla el efecto de esa dimensión. El mapa muestra qué comparaciones ha estudiado la literatura de sueño-vigilia del corpus.</p></div>
+ <div class="stats" id="stats"></div>
+</header>
+
+<aside>
+ <h2>Cómo leer un nodo</h2>
+ <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--node)"/></svg><div>Valor observado<small>al menos un algoritmo del corpus sueña con este valor (el número es cuántos sueños)</small></div></div>
+ <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--card)" stroke="var(--mute)"/></svg><div>Valor no observado<small>ningún sueño del corpus tiene este valor</small></div></div>
+ <h2>Cómo leer un arco</h2>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--rev)" stroke-width="5" stroke-linecap="round"/></svg><div><b>Revisado</b><small>≥ 1 ablación limpia: cambia solo esa dimensión, el control está descrito, se igualan las actualizaciones y no hay confusores relevantes («establecido»)</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--dud)" stroke-width="3" stroke-dasharray="6 4"/></svg><div><b>Dudoso</b><small>hay comparaciones, pero cambian varias dimensiones, tienen confusores o el control no está descrito («sugerido»)</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--no)" stroke-width="1.5"/></svg><div><b>No revisado</b><small>ninguna comparación del corpus</small></div></div>
+ <div class="ley"><svg width="36" height="14"><line x1="2" y1="4" x2="34" y2="4" stroke="var(--mute)" stroke-width="1.5"/><line x1="2" y1="11" x2="34" y2="11" stroke="var(--mute)" stroke-width="5"/></svg><div>Grosor<small>más grueso = más comparaciones</small></div></div>
+ <h2>Las dimensiones</h2>
+ <div id="dims"></div>
+ <p class="hint">Definiciones completas en <code>sueno_vigilia/rubrica_sv.md</code>. El horizonte, la dosis, la frecuencia y la fidelidad no son arcos: se listan como series.</p>
+ <h2>Fuera del mapa</h2>
+ <ul class="inc" id="fuera"></ul>
+</aside>
+
+<main>
+ <div class="ctrl">
+  <button class="tog" data-k="rev" aria-pressed="true"><span class="dot" style="background:var(--rev)"></span>Revisados</button>
+  <button class="tog" data-k="dud" aria-pressed="true"><span class="dot" style="background:var(--dud)"></span>Dudosos</button>
+  <button class="tog" data-k="no" aria-pressed="true"><span class="dot" style="background:var(--no)"></span>No revisados</button>
+  <span class="sep"></span>
+  <label class="hint" for="selDom">Dominio:</label><select id="selDom" class="tog" style="width:auto"></select>
+  <label class="hint" for="selNiv">Nivel:</label><select id="selNiv" class="tog" style="width:auto">
+   <option value="todos">Todos</option><option value="sin_frontera">Sin casos frontera</option><option value="frontera">Solo frontera</option></select>
+  <label class="hint" for="selFig">Cifras:</label><select id="selFig" class="tog" style="width:auto">
+   <option value="todas">Con y sin cifras</option><option value="cifras">Solo con cifras</option></select>
+  <span class="sep"></span>
+  <button class="tog" id="vista" aria-pressed="true">Vista: grafo</button>
+  <span class="hint" style="margin-left:auto">Pasa el cursor para resaltar · clic para ver detalles</span>
+ </div>
+ <svg id="g"></svg>
+ <div id="mapa" hidden></div>
+</main>
+
+<div id="panel"></div>
+<div id="tip"></div>
+
+<script>
+const D=/*DATOS*/null;
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("g"),panel=document.getElementById("panel"),tip=document.getElementById("tip");
+const EST={rev:"Revisado",dud:"Dudoso",no:"No revisado"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const showTip=(ev,h)=>{tip.innerHTML=h;tip.style.display="block";tip.style.left=ev.clientX+14+"px";tip.style.top=ev.clientY+10+"px"};
+const hideTip=()=>tip.style.display="none";
+const badge=e=>`<span class="badge b-${e}">${EST[e]}</span>`;
+const vis={rev:true,dud:true,no:true};let dom="todos",fig="todas",niv="todos",sel=null,vista="grafo";
+
+// geometría: una columna por dimensión
+const DIMS=D.dims, MAXV=Math.max(...DIMS.map(d=>d.valores.length));
+const W=90+DIMS.length*165,H=110+MAXV*70;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("width",W);svg.setAttribute("height",H);
+const pos={};DIMS.forEach((d,i)=>{const x=150+i*165;
+ d.valores.forEach((v,j)=>pos[d.id+"|"+v]=[x,90+j*70])});
+const arcos=[];DIMS.forEach(d=>{for(let i=0;i<d.valores.length;i++)for(let j=i+1;j<d.valores.length;j++){
+ const [x,y]=[d.valores[i],d.valores[j]].sort();const id=`${d.id}: ${x} — ${y}`;
+ arcos.push({id,dim:d.id,x,y,todos:D.aristas[id]||[]})}});
+// arcos con valores fuera de la lista (p. ej. «?»): se listan aparte
+const extra=Object.keys(D.aristas).filter(k=>!arcos.some(a=>a.id==k));
+
+function filtra(c){return (dom=="todos"||c.ctx_dominio==dom)&&(fig=="todas"||c.solo_figura!="sí")&&
+ (niv=="todos"||(niv=="frontera"?c.nivel=="frontera":c.nivel!="frontera"))}
+function recalcular(){for(const a of arcos){a.cs=a.todos.filter(filtra);
+ a.est=a.cs.some(c=>c.rol=="limpio")?"rev":a.cs.length?"dud":"no"}
+ const cnt=k=>arcos.filter(a=>a.est==k).length;
+ document.getElementById("stats").innerHTML=[["rev","revisados"],["dud","dudosos"],["no","no revisados"]].map(([k,t])=>
+  `<div class="stat"><b style="color:var(--${k})">${cnt(k)}</b><span>${t} de ${arcos.length}</span></div>`).join("")+
+  `<div class="stat"><b>${D.n_papers}</b><span>papers con filas</span></div>`}
+
+function arcoPath(a){const [x1,y1]=pos[a.dim+"|"+a.x],[x2,y2]=pos[a.dim+"|"+a.y];
+ const k=Math.abs(y2-y1)/70,bulge=14+k*5;return `M${x1},${y1} C${x1+bulge},${y1} ${x2+bulge},${y2} ${x2},${y2}`}
+
+function dibujar(){svg.innerHTML="";
+ DIMS.forEach(d=>{const [x]=pos[d.id+"|"+d.valores[0]];
+  el("text",{x,y:28,"text-anchor":"middle","font-size":13,"font-weight":650,fill:css("--ink")}).textContent=d.corto;
+  el("text",{x,y:46,"text-anchor":"middle","font-size":11,fill:css("--mute")}).textContent=d.nombre;
+  el("line",{x1:x,x2:x,y1:62,y2:H-20,stroke:css("--line"),"stroke-dasharray":"2 6"})});
+ const gE=el("g",{}),gV=el("g",{});
+ for(const est of ["no","dud","rev"])for(const a of arcos){if(a.est!=est||!vis[est])continue;
+  const p=arcoPath(a),col=css("--"+est);
+  const w=est=="no"?1.2:est=="dud"?1.8+Math.min(a.cs.length,10)*.4:3.5+Math.min(a.cs.length,10)*.45;
+  if(sel==a.id)el("path",{d:p,stroke:css("--ink"),"stroke-width":w+5,fill:"none",opacity:.25},gE);
+  const l=el("path",{d:p,stroke:col,"stroke-width":w,fill:"none","stroke-linecap":"round",class:"e","data-u":a.dim+"|"+a.x,"data-v":a.dim+"|"+a.y,"stroke-dasharray":est=="dud"?"7 5":""},gE);
+  const hit=el("path",{d:p,stroke:"transparent","stroke-width":12,fill:"none",class:"e","data-u":a.dim+"|"+a.x,"data-v":a.dim+"|"+a.y},gE);
+  for(const t of [l,hit]){t.onmousemove=ev=>showTip(ev,`<b>${esc(a.id)}</b><br>${EST[a.est]} · ${a.cs.length} comparación(es)`);
+   t.onmouseleave=hideTip;t.onclick=()=>{sel=a.id;mostrarArco(a);dibujar()}}}
+ DIMS.forEach(d=>d.valores.forEach(v=>{const k=d.id+"|"+v,[x,y]=pos[k],n=(D.usos[k]||[]).length;
+  const g=el("g",{class:"vx","data-k":k},gV);
+  el("circle",{cx:x,cy:y,r:9.5,fill:n?css("--node"):css("--card"),stroke:n?css("--node"):css("--mute"),"stroke-width":1.3},g);
+  if(n)el("text",{x,y:y+3.5,"text-anchor":"middle","font-size":9.5,fill:css("--card"),"font-weight":700},g).textContent=n;
+  el("text",{x:x-14,y:y+4,"text-anchor":"end","font-size":11,fill:css("--ink"),"font-family":"ui-monospace,Menlo,monospace"},g).textContent=v;
+  g.onmouseenter=()=>{svg.classList.add("dim");g.classList.add("hl");
+   svg.querySelectorAll(`.e[data-u="${k}"],.e[data-v="${k}"]`).forEach(e=>{e.classList.add("hl");
+    const o=e.dataset.u==k?e.dataset.v:e.dataset.u;svg.querySelector(`.vx[data-k="${o}"]`)?.classList.add("hl")})};
+  g.onmousemove=e=>showTip(e,`<b>${esc(d.corto)} = ${esc(v)}</b><br>${n} sueño(s) del corpus`);
+  g.onmouseleave=()=>{svg.classList.remove("dim");svg.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));hideTip()};
+  g.onclick=()=>mostrarNodo(d,v)}))}
+
+function ganador(c){return c.direccion=="a mejor que b"?"a":c.direccion=="b mejor que a"?"b":""}
+function tarjeta(c){const p=D.papers[c.paper_id]||{},g=ganador(c);
+ const tag=c.rol=="limpio"?badge("rev").replace("Revisado","Ablación limpia"):badge("dud").replace("Dudoso","Sugerido");
+ const txt={"a mejor que b":"Gana a","b mejor que a":"Gana b","a ≈ b":"Empate (a ≈ b)","mixto":"Mixto"}[c.direccion]||c.direccion;
+ return `<div class="c ${c.rol}">
+ <h4><a href="${esc(p.enlace)}" target="_blank" rel="noopener">${esc(p.titulo||c.paper_id)}</a></h4>
+ <div class="hint mono" style="font-size:11.5px">${esc(c.cmo_id)} · ${esc(c.tipo)} · certeza: ${esc(c.certeza)} · nivel: ${esc(c.nivel)}</div>
+ <div style="margin-top:6px">${tag}${c.solo_figura=="sí"?' <span class="badge b-no">solo figura</span>':""}</div>
+ <div class="ab">
+  <b class="${g=="a"?"win":""}">a</b><div><span class="vtag">${esc(c.x)}</span> <span class="hint">${esc(c.a)}</span></div><div class="val ${g=="a"?"win":""}">${esc(c.valor_a)}</div>
+  <b class="${g=="b"?"win":""}">b</b><div><span class="vtag">${esc(c.y)}</span> <span class="hint">${esc(c.b)}</span></div><div class="val ${g=="b"?"win":""}">${esc(c.valor_b)}</div>
+ </div>
+ <div class="res">${txt}</div><div class="hint">${esc(c.metrica)} · ${esc(c.resultado_tipo)}</div>
+ <details><summary>Contexto, mecanismo, ubicación y confusores</summary>
+  <p><b>Tarea:</b> ${esc(c.tarea)}</p>
+  <p><b>Contexto:</b> dominio ${esc(c.ctx_dominio||"?")} · presupuesto ${esc(c.ctx_presupuesto||"?")} · no estacionario ${esc(c.ctx_no_estacionario||"?")} · estocástico ${esc(c.ctx_estocastico||"?")} · horizonte ${esc(c.ctx_horizonte||"?")} · observación ${esc(c.ctx_observacion||"?")}</p>
+  <p><b>Qué cambia:</b> ${esc(c.mecanismo)}</p>
+  ${c.mecanismo_declarado?`<p><b>Por qué funciona, según el paper:</b> ${esc(c.mecanismo_declarado)}</p>`:""}
+  <p><b>Ubicación en el paper:</b> ${esc(c.ubicacion)} · control descrito: ${esc(c.control_descrito)}</p>
+  ${c.confusores?`<p><b>Confusores:</b></p><ul>${c.confusores.split(" | ").map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>Sin confusores registrados.</p>"}
+  ${c.nota?`<p><b>Nota:</b> ${esc(c.nota)}</p>`:""}
+ </details></div>`}
+
+function mostrarArco(a){const d=DIMS.find(d=>d.id==a.dim),cs=[...a.cs].sort((p,q)=>(q.rol=="limpio")-(p.rol=="limpio"));
+ const fx=cs.filter(c=>(ganador(c)=="a"&&c.x==a.x)||(ganador(c)=="b"&&c.y==a.x)).length,
+       fy=cs.filter(c=>(ganador(c)=="a"&&c.x==a.y)||(ganador(c)=="b"&&c.y==a.y)).length;
+ panel.innerHTML=`<h2>Arco</h2>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="vtag">${esc(a.x)}</span> — <span class="vtag">${esc(a.y)}</span> ${badge(a.est)}</div>
+ <div class="box"><b>${esc(d.corto)} · ${esc(d.nombre)}</b><br><small class="hint">${esc(d.def)}</small></div>
+ <p class="hint">${cs.length?`${cs.length} comparación(es) con los filtros actuales. A favor de <b>${esc(a.x)}</b>: ${fx} · de <b>${esc(a.y)}</b>: ${fy} · empate o mixto: ${cs.length-fx-fy}. El valor ganador va en verde.`:"Ninguna comparación del corpus cae en este arco con los filtros actuales."}</p>
+ ${cs.map(tarjeta).join("")}`;panel.scrollTop=0}
+
+function mostrarNodo(d,v){const k=d.id+"|"+v,inc=arcos.filter(a=>a.dim==d.id&&(a.x==v||a.y==v)),usos=D.usos[k]||[];
+ panel.innerHTML=`<h2>Valor</h2><div><span class="vtag">${esc(d.corto)} = ${esc(v)}</span></div>
+ <div class="box"><b>${esc(d.nombre)}</b><br><small class="hint">${esc(d.def)}</small></div>
+ <h2>Comparaciones con otros valores</h2>
+ <ul class="inc">${inc.map(a=>`<li data-id="${esc(a.id)}">${badge(a.est)} <span class="vtag">${esc(a.x==v?a.y:a.x)}</span><span class="hint">${a.cs.length} comp.</span></li>`).join("")}</ul>
+ <h2>Sueños con este valor (${usos.length})</h2>
+ <ul class="inc">${usos.map(u=>`<li><a href="${esc((D.papers[u.paper_id]||{}).enlace)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc((D.papers[u.paper_id]||{}).titulo||u.paper_id)}</a> <span class="hint">${esc(u.variante)}${u.sueno?" · "+esc(u.sueno):""}</span></li>`).join("")||'<li class="hint">Ninguno.</li>'}</ul>`;
+ panel.querySelectorAll("li[data-id]").forEach(x=>x.onclick=()=>{const a=arcos.find(a=>a.id==x.dataset.id);sel=a.id;mostrarArco(a);dibujar()});panel.scrollTop=0}
+
+function listaFuera(titulo,filas,campo){panel.innerHTML=`<h2>${esc(titulo)}</h2><p class="hint">${filas.length} fila(s). No forman arcos.</p>`+
+ filas.map(c=>{const p=D.papers[c.paper_id]||{};return `<div class="c dudoso"><h4><a href="${esc(p.enlace)}" target="_blank" rel="noopener">${esc(p.titulo||c.paper_id)}</a></h4>
+ <div class="hint mono" style="font-size:11.5px">${esc(c.cmo_id)} · ${esc(c.tipo)} · ${esc(c.certeza)}</div>
+ <p><b>${esc(c[campo]||"")}</b>${c.x?`: <span class="vtag">${esc(c.x)}</span> → <span class="vtag">${esc(c.y)}</span>`:""}</p>
+ <div class="ab"><b>a</b><div class="hint">${esc(c.a)}</div><div class="val">${esc(c.valor_a)}</div><b>b</b><div class="hint">${esc(c.b)}</div><div class="val">${esc(c.valor_b)}</div></div>
+ <div class="hint">${esc(c.metrica)} · ${esc(c.direccion)} · ${esc(c.ubicacion)}</div></div>`}).join("");panel.scrollTop=0}
+
+function mapa(){const cols=D.dominios,filas=arcos.filter(a=>a.todos.length);
+ const celda=(a,v)=>{const cs=a.todos.filter(c=>(v=="todos"||c.ctx_dominio==v)&&(fig=="todas"||c.solo_figura!="sí")&&(niv=="todos"||(niv=="frontera"?c.nivel=="frontera":c.nivel!="frontera")));
+  if(!cs.length)return `<td class="v hint">·</td>`;
+  const est=cs.filter(c=>c.rol=="limpio").length,col=est?"var(--rev)":"var(--dud)";
+  const fx=cs.filter(c=>(ganador(c)=="a"&&c.x==a.x)||(ganador(c)=="b"&&c.y==a.x)).length,fy=cs.filter(c=>(ganador(c)=="a"&&c.x==a.y)||(ganador(c)=="b"&&c.y==a.y)).length;
+  return `<td class="v" data-id="${esc(a.id)}" data-d="${esc(v)}" style="background:color-mix(in srgb,${col} ${Math.min(10+cs.length*8,60)}%,transparent)"><span class="cell">${cs.length}<small>${fx}:${fy}</small></span></td>`};
+ document.getElementById("mapa").innerHTML=`<p class="hint" style="padding:0 16px">Mapa de brechas: filas = arcos con alguna comparación; columnas = dominio. Cada celda dice cuántas comparaciones hay y, en gris, cuántas favorecen al primer valor del arco frente al segundo (x:y). Verde = hay al menos una ablación limpia; ámbar = solo sugeridas; «·» = brecha. Clic en una celda para ver sus comparaciones.</p>
+ <table class="mapa"><tr><th>Arco</th>${["todos",...cols].map(c=>`<th>${esc(c)}</th>`).join("")}</tr>
+ ${filas.map(a=>`<tr><td class="k" data-id="${esc(a.id)}">${esc(a.id)}</td>${["todos",...cols].map(v=>celda(a,v)).join("")}</tr>`).join("")}</table>`;
+ document.querySelectorAll("#mapa [data-id]").forEach(x=>x.onclick=()=>{const a=arcos.find(a=>a.id==x.dataset.id);
+  if(x.dataset.d&&x.dataset.d!="todos"){dom=x.dataset.d;document.getElementById("selDom").value=dom;recalcular()}sel=a.id;mostrarArco(a)})}
+
+function inicio(){panel.innerHTML=`<h2>Empieza aquí</h2>
+ <p>Haz <b>clic en un arco</b> para ver qué papers comparan esos dos valores, qué variantes (a y b) usaron y qué resultado obtuvieron.</p>
+ <p>Haz <b>clic en un nodo</b> para ver los algoritmos que sueñan con ese valor.</p>
+ <p>Con <b>Vista: mapa</b> ves el mapa de brechas por dominio.</p>
+ <h2>Glosario</h2>
+ <p><b>Sueño:</b> fase offline que entrena con datos que no llegan del exterior en ese momento.<br>
+ <b>Variante:</b> una configuración del algoritmo que el paper evalúa.<br>
+ <b>Establecido:</b> ablación de una sola dimensión, control descrito, actualizaciones igualadas, sin confusores. <b>Sugerido:</b> todo lo demás.<br>
+ <b>Solo figura:</b> la comparación está en una figura sin números; no se leen valores a ojo.</p>`}
+
+document.getElementById("dims").innerHTML=DIMS.map(d=>`<div class="box" style="margin:6px 0"><b>${esc(d.corto)} · ${esc(d.nombre)}</b><br><small class="hint">${esc(d.def)}</small></div>`).join("");
+document.getElementById("fuera").innerHTML=[["series","Series (horizonte, dosis, frecuencia, fidelidad)",D.series.length],["sin","Cambios sin dimensión",D.sin_dim.length],["extra","Arcos con valores «?»",extra.length]]
+ .map(([k,t,n])=>`<li data-f="${k}">${esc(t)} <span class="hint" style="margin-left:auto">${n}</span></li>`).join("");
+document.querySelectorAll("#fuera li").forEach(li=>li.onclick=()=>{const f=li.dataset.f;
+ if(f=="series")listaFuera("Series",D.series,"dimension");else if(f=="sin")listaFuera("Cambios sin dimensión",D.sin_dim,"cambio");
+ else listaFuera("Arcos con valores «?»",extra.flatMap(k=>D.aristas[k].map(c=>({...c,arista:k}))),"arista")});
+document.querySelectorAll(".tog[data-k]").forEach(b=>b.onclick=()=>{vis[b.dataset.k]=!vis[b.dataset.k];b.setAttribute("aria-pressed",vis[b.dataset.k]);dibujar()});
+const sd=document.getElementById("selDom");sd.innerHTML=["todos",...D.dominios].map(d=>`<option value="${d}">${d=="todos"?"Todos":d}</option>`).join("");
+sd.onchange=()=>{dom=sd.value;recalcular();const a=arcos.find(a=>a.id==sel);if(a)mostrarArco(a);dibujar();if(vista=="mapa")mapa()};
+document.getElementById("selNiv").onchange=e=>{niv=e.target.value;recalcular();const a=arcos.find(a=>a.id==sel);if(a)mostrarArco(a);dibujar();if(vista=="mapa")mapa()};
+document.getElementById("selFig").onchange=e=>{fig=e.target.value;recalcular();const a=arcos.find(a=>a.id==sel);if(a)mostrarArco(a);dibujar();if(vista=="mapa")mapa()};
+document.getElementById("vista").onclick=e=>{vista=vista=="grafo"?"mapa":"grafo";e.currentTarget.textContent="Vista: "+vista;
+ svg.style.display=vista=="mapa"?"none":"block";document.getElementById("mapa").hidden=vista=="grafo";if(vista=="mapa")mapa()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",dibujar);
+recalcular();inicio();dibujar();
+</script></body></html>

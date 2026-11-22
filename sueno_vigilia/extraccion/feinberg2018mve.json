@@ -1,0 +1,718 @@
+{
+ "paper_id": "feinberg2018mve",
+ "titulo": "Model-Based Value Expansion for Efficient Model-Free Reinforcement Learning",
+ "enlace": "https://arxiv.org/abs/1803.00101",
+ "version_leida": "arXiv:1803.00101v1 (28 Feb 2018); bajo revisión para ICML 2018",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "feinberg2018mve_estado_aprendido",
+   "descripcion": "Modelo de dinámica aprendido f̂: red de 8 capas de 128 neuronas que predice la diferencia de estados continuos, entrenado con error cuadrático (Alg. 1 línea 7; Sec. 3.2). Estado vectorial continuo, predicción determinista.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: vector continuo sin cuello de botella",
+    "2": "vector continuo",
+    "3": "MSE sobre el estado siguiente (Alg. 1 línea 7)",
+    "4": "predictor determinista, un punto",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta de estados"
+   }
+  },
+  {
+   "id": "feinberg2018mve_estado_oraculo",
+   "descripcion": "Modelo oráculo: el simulador MuJoCo real usado como dinámica en la imaginación (Apéndice A; Sec. 4.2). Estado continuo, determinista.",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: vector continuo",
+    "2": "vector continuo",
+    "3": "na: no se entrena",
+    "4": "determinista",
+    "5": "sin proyección",
+    "6": "sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo de dinámica f̂ (red de 8x128) más la función de recompensa verdadera r, que despliega H pasos con el actor objetivo desde una transición real muestreada de β (Sec. 3.2, Definición 3.1); en Sec. 4.2 el generador es el simulador MuJoCo real (oráculo, Apéndice A)",
+   "sueño": "estados imaginados ŝ_t, t=0..H-1, con su acción â_t=π(ŝ_t) y recompensa r̂_t, más el objetivo MVE de k=H-t pasos construido sobre ellos (Alg. 1 líneas 11-13; Sec. 3.1); se descartan al terminar el lote (Sec. 3.2)",
+   "aprendiz": [
+    "crítico Qφ (DDPG): minimiza el error de Bellman sobre los estados imaginados con objetivos MVE (Alg. 1 línea 13)"
+   ],
+   "vigilia": "el actor πθ se actualiza solo con transiciones reales τ0 de β (Alg. 1 línea 10); el modelo de dinámica f̂ se ajusta con transiciones reales (línea 7); recolección con política exploratoria con ruido en el espacio de parámetros (Sec. 4)",
+   "ciclo": "por cada paso de entorno recolectado: 4 pasos de gradiente sobre la dinámica y sobre las redes DDPG; DDPG empieza a los 10·10^3 pasos y el modelo a los 5·10^3 (Apéndice A)"
+  },
+  "variantes": [
+   {
+    "id": "mve_ddpg",
+    "descripcion": "MVE-DDPG con dinámica aprendida y truco TD-k: H=10 en cheetah y swimmer, H=3 en walker (pie de Figura 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido, no manipulado; el paper mide que el error L2 de predicción en bucle abierto de cheetah crece con el horizonte (Figura 1, solo figura) y que la clase de dinámica es inadecuada en walker (pie de Figura 3)",
+    "sueños": [
+     {
+      "nombre": "expansión de valor en imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (cheetah, swimmer); 3 (walker)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "por cada transición real de β se despliegan H pasos imaginados, con H muestras dependientes por cada t en 0..H-1 (muestreo estratificado, Sec. 3.2); lote de 512 (Apéndice A)",
+       "frecuencia": "4 pasos de gradiente por paso de entorno recolectado (Apéndice A)"
+      },
+      "dudas": {
+       "D3": "el único aprendiz del sueño es el crítico (valor); el actor se actualiza con datos reales (Alg. 1 línea 10)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_sin_tdk",
+    "descripcion": "MVE-DDPG sin TD-k: sigue imaginando H pasos pero el crítico se entrena solo con estados reales de β, con el objetivo MVE de H pasos (Sec. 4, «To evaluate the effect of the TD-k»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido, no manipulado; el paper mide que el error L2 de predicción en bucle abierto de cheetah crece con el horizonte (Figura 1, solo figura) y que la clase de dinámica es inadecuada en walker (pie de Figura 3)",
+    "sueños": [
+     {
+      "nombre": "objetivo MVE sobre estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "10 (cheetah, swimmer); 3 (walker)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "por cada transición real, un objetivo de H pasos; solo el término t=0 de la línea 13 (Sec. 4)",
+       "frecuencia": "4 pasos de gradiente por paso de entorno recolectado (Apéndice A)"
+      },
+      "dudas": {
+       "D3": "el crítico se entrena con estados reales; lo imaginado solo construye el objetivo, así que cuesta decidir si la entrada del aprendiz es 'sueño' (rúbrica §0, vigilia frente a sueño). Se codifica como sueño porque el objetivo contiene recompensas y estados imaginados."
+      }
+     }
+    ]
+   },
+   {
+    "id": "ddpg",
+    "descripcion": "DDPG base (H = 0), ajustado por los autores; es el caso «sin modelo»",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sin sueño",
+      "D1": "na",
+      "D2": "na",
+      "D3": "na",
+      "D4": "na",
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "na",
+      "D8": {
+       "dosis": "na",
+       "frecuencia": "na"
+      },
+      "dudas": {
+       "D0": "sin modelo ni imaginación: H = 0 recupera DDPG (Sec. 3.2; pie de Figura 6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ib_madddpg",
+    "descripcion": "Imagination buffer: MA-DDPG de Kalweit y Boedecker 2017 sin bootstrap, razón imaginado:real = 4 (Sec. 4.1 y nota 1; Sec. 5)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido, no manipulado; el paper mide que el error L2 de predicción en bucle abierto de cheetah crece con el horizonte (Figura 1, solo figura) y que la clase de dinámica es inadecuada en walker (pie de Figura 3)",
+    "sueños": [
+     {
+      "nombre": "buffer de imaginación",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "?",
+       "H": "?",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "razón imaginado-a-real de 4 (nota 1, p. 4)",
+       "frecuencia": "más pasos de gradiente con lotes imaginarios; el MVE-DDPG usa solo 4 «for parity with DDPG» (nota 1, p. 4)"
+      },
+      "dudas": {
+       "D6": "el paper no da la longitud de los despliegues del IB ni si cierra con valor",
+       "D3": "el paper no dice qué componentes actualiza con lo imaginado; se asume el crítico por ser DDPG con transiciones sintéticas (Sec. 4.1)",
+       "D4": "el paper dice que el IB añade datos simulados a un buffer separado (Sec. 4.1); se asume objetivo TD 1 paso con crítico"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_oraculo_tdk",
+    "descripcion": "MVE-DDPG con dinámica oráculo (MuJoCo) y TD-k en cheetah; H ∈ {0,1,2,10,30}; H=30 como principal (Figura 6a); lote 32",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "oráculo: error de modelo cero (Sec. 4.2); solo contrasta con la figura 4 de forma no comparable (pie de Figura 6)",
+    "sueños": [
+     {
+      "nombre": "expansión de valor con oráculo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "30 (principal); barrido 1, 2, 10, 30 (Figura 6a)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "H pasos por transición real; lote de 32 con el oráculo (Apéndice A)",
+       "frecuencia": "4 pasos de gradiente por paso de entorno recolectado (Apéndice A)"
+      },
+      "dudas": {
+       "D3": "el único aprendiz del sueño es el crítico (valor); el actor se actualiza con datos reales (Alg. 1 línea 10)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_oraculo_tdk_H1",
+    "descripcion": "Igual que mve_oraculo_tdk con H=1 (Figura 6a)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "oráculo: error de modelo cero (Sec. 4.2)",
+    "sueños": [
+     {
+      "nombre": "expansión de valor con oráculo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "H=1 paso por transición real; lote de 32 (Apéndice A)",
+       "frecuencia": "4 pasos de gradiente por paso de entorno recolectado (Apéndice A)"
+      },
+      "dudas": {
+       "D3": "el único aprendiz del sueño es el crítico (valor); el actor se actualiza con datos reales (Alg. 1 línea 10)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mve_oraculo_sin_tdk",
+    "descripcion": "MVE-DDPG con oráculo sin TD-k en cheetah; H ∈ {0,1,2,10,30} (Figura 6b); lote 32",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "oráculo: error de modelo cero (Sec. 4.2)",
+    "sueños": [
+     {
+      "nombre": "objetivo MVE con oráculo sobre estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "30 (principal); barrido 1, 2, 10, 30 (Figura 6b)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "un objetivo de H pasos por transición real; lote de 32 (Apéndice A)",
+       "frecuencia": "4 pasos de gradiente por paso de entorno recolectado (Apéndice A)"
+      },
+      "dudas": {
+       "D3": "como en mve_sin_tdk, el crítico se entrena con estados reales y lo imaginado solo construye el objetivo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ddpg_oraculo",
+    "descripcion": "DDPG (H = 0) en las corridas del oráculo, con el lote reducido a 32 (Figura 6; Apéndice A)",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sin sueño",
+      "D1": "na",
+      "D2": "na",
+      "D3": "na",
+      "D4": "na",
+      "D6": {
+       "longitud": "na",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "na",
+      "D8": {
+       "dosis": "na",
+       "frecuencia": "na"
+      },
+      "dudas": {
+       "D0": "sin modelo ni imaginación: H = 0 recupera DDPG (Sec. 3.2; pie de Figura 6)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "feinberg2018mve_m1",
+    "eje_b": "sueño",
+    "a": "mve_ddpg",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah (completamente observable), H=10, dinámica aprendida",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3(a); Sec. 4.1, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros: DDPG ajustado por los autores, MVE sin re-ajustar (Sec. 4); es un sesgo contra MVE"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.1, p. 4: «incorporating synthetic samples from a learned model can drastically improve the performance of model-free RL» y «this improvement is obtained only when carefully incorporating this synthetic experience via a short horizon and the TD-k trick»",
+    "nota": "Dirección tomada del texto («MVE-DDPG outperforms the alternatives», Sec. 4.1), no de leer curvas; no hay cifras. El pie de la Figura 3 etiqueta dos paneles como (b); aquí se lee (a) cheetah, (b) swimmer, (c) walker2d. Pasos de gradiente igualados (4 por paso de entorno, Apéndice A y nota 1)."
+   },
+   {
+    "id": "feinberg2018mve_m2",
+    "eje_b": "sueño",
+    "a": "mve_ddpg",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "swimmer (completamente observable), H=10, dinámica aprendida",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3(b); Sec. 4.1, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros: DDPG ajustado por los autores, MVE sin re-ajustar (Sec. 4); es un sesgo contra MVE"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.1, p. 4: «incorporating synthetic samples from a learned model can drastically improve the performance of model-free RL» y «this improvement is obtained only when carefully incorporating this synthetic experience via a short horizon and the TD-k trick»",
+    "nota": "Dirección tomada del texto («MVE-DDPG outperforms the alternatives», Sec. 4.1), no de leer curvas; no hay cifras. El pie de la Figura 3 etiqueta dos paneles como (b); aquí se lee (a) cheetah, (b) swimmer, (c) walker2d. Pasos de gradiente igualados (4 por paso de entorno, Apéndice A y nota 1). Sin frase propia para swimmer: dirección por la afirmación general."
+   },
+   {
+    "id": "feinberg2018mve_m3",
+    "eje_b": "sueño",
+    "a": "mve_ddpg",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d (completamente observable), H=3, dinámica aprendida (inadecuada)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3(c) y su pie; Sec. 4.1, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros: DDPG ajustado por los autores, MVE sin re-ajustar (Sec. 4); es un sesgo contra MVE",
+     "H=3 en vez de 10 por modelo inadecuado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.1, p. 4: «incorporating synthetic samples from a learned model can drastically improve the performance of model-free RL» y «this improvement is obtained only when carefully incorporating this synthetic experience via a short horizon and the TD-k trick»",
+    "nota": "Pie de Figura 3: «reducing walker experiments to H = 3 reduces the improvement MVE has to offer over DDPG, but it still exhibits greater robustness to the poor model fit than IB»; la mejora sobre DDPG se reduce pero se conserva según el texto. Sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m4",
+    "eje_b": "sueño",
+    "a": "mve_ddpg",
+    "b": "ddpg",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, dinámica aprendida, H=10 frente a H=0",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4; Sec. 4.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros: DDPG ajustado por los autores, MVE sin re-ajustar (Sec. 4); es un sesgo contra MVE"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.2, p. 4: «The improved critic performance results in faster training compared to the H = 0 DDPG baseline on cheetah»",
+    "nota": "La Figura 4 también traza H=1 y H=2 sin ordenación declarada en el texto; no se registran pares entre ellas. El texto cita la Figura 4 para comparar contra IB (Sec. 5) pero esa comparación está en la Figura 3."
+   },
+   {
+    "id": "feinberg2018mve_m5",
+    "eje_b": "sueño",
+    "a": "mve_ddpg",
+    "b": "mve_sin_tdk",
+    "mecanismo": [
+     "sin_dimension: el crítico se entrena también sobre los estados imaginados (distribución ν, truco TD-k) frente a solo sobre estados reales de β con el mismo objetivo MVE"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, swimmer, walker2d, dinámica aprendida",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (a)-(c); Sec. 3.1 final y Sec. 4.1, p. 3-4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "hiperparámetros: DDPG ajustado por los autores, MVE sin re-ajustar (Sec. 4); es un sesgo contra MVE"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 3.1, p. 3-4: «The TD-k trick enables us to skirt the distribution mismatch problem to the extent that ν is an approximate fixed point»",
+    "nota": "Texto: «We find that the TD-k trick greatly improves task performance relative to training the critic on β alone (Fig. 3)». Cambia qué ve el aprendiz (estados imaginados), no D1 a D8: candidata a dimensión nueva (estados de entrada del aprendiz: reales frente a imaginados). Sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m6",
+    "eje_b": "sistema",
+    "a": "mve_ddpg",
+    "b": "ib_madddpg",
+    "mecanismo": [
+     "sin_dimension: la imaginación se genera al vuelo, se descarta y entra al gradiente promediada con los datos reales, frente a ser guardada en un buffer separado (datos obsoletos) y muestreada por separado"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, swimmer, walker2d, dinámica aprendida",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3; Sec. 4.1, p. 4; Sec. 5",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "IB: razón imaginado:real 4 y más pasos de gradiente con lotes imaginarios; MVE: 4 pasos «for parity with DDPG» (nota 1)",
+     "IB sin bootstrap (MA-DDPG, no MA-BDDPG)",
+     "truco TD-k ausente en IB"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1, p. 4: «We suspect this is due to two factors: (1) the staleness of the imaginary states in the IB approach, and (2) the delicate interaction between using more imaginary data and overtraining the actor» (los autores lo presentan como sospecha, sin experimento)",
+    "nota": "Dirección por «MVE-DDPG still outperforms MA-DDPG» (Sec. 4.1). Sin cifras. En walker el pie de Figura 3 dice que MVE es más robusto que IB al mal ajuste del modelo."
+   },
+   {
+    "id": "feinberg2018mve_m7",
+    "eje_b": "sueño",
+    "a": "mve_oraculo_tdk",
+    "b": "ddpg_oraculo",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, dinámica oráculo, H ∈ {1,2,10,30} frente a H=0",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6(a) y su pie; Sec. 4.2, p. 4-5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "lote reducido a 32 en las corridas con oráculo (Apéndice A); no comparable con la Figura 4"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Pie de Figura 6: «improving value estimation with a model has a marked effect on performance in dense reward environments and offers an upper bound to the improvement that can result from learned-dynamics MVE»",
+    "nota": "Cota superior con modelo perfecto, 6 semillas (Apéndice A). Sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m8",
+    "eje_b": "sueño",
+    "a": "mve_oraculo_tdk",
+    "b": "mve_oraculo_tdk_H1",
+    "mecanismo": [
+     "D6.H: 1 → 30 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, dinámica oráculo, con TD-k",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6(a) y su pie; Sec. 4.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "lote reducido a 32 (Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.2, p. 4: «With the TD-k trick, increasing H yields increasing but diminishing returns (Fig. 6)»",
+    "nota": "H es una serie, no genera arista (B5). El texto describe un barrido monótono con rendimientos decrecientes; el par H=30 frente a H=1 es la lectura de los extremos. Sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m9",
+    "eje_b": "sueño",
+    "a": "mve_oraculo_sin_tdk",
+    "b": "ddpg_oraculo",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, dinámica oráculo, sin TD-k, H ∈ {1,2,10,30} frente a H=0",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 6(b) y su pie; Sec. 4.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "lote reducido a 32 (Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.2, p. 4: «Without the adjustment for distribution mismatch, past a certain point, increasing H hurts performance»",
+    "nota": "Dirección mixta según el pie: «for small H, distribution mismatch is small so (b) still shows a performance improvement, but as H increases we lose the monotonic improvements observed in (a)». El paper no dice a partir de qué H deja de mejorar sobre H=0. Sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m10",
+    "eje_b": "sueño",
+    "a": "mve_oraculo_tdk",
+    "b": "mve_oraculo_sin_tdk",
+    "mecanismo": [
+     "sin_dimension: el crítico se entrena también sobre los estados imaginados (TD-k) frente a solo estados reales, con oráculo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah, dinámica oráculo, H grandes",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno medio por episodio (MA(20)) frente a pasos de entorno",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6(a) frente a 6(b) y su pie; Sec. 4.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "lote reducido a 32 (Apéndice A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.2, p. 4: «Because the dynamics model is ideal in these cases, the only difference is that the critic Q̂ is trained on the distribution of states ν instead of β»",
+    "nota": "Es la ablación más limpia de TD-k: modelo perfecto, un solo cambio. La dirección es para H grandes (en 6b se pierde la mejora monótona); a H pequeño el pie dice que la diferencia es pequeña. Dos paneles separados, sin cifras."
+   },
+   {
+    "id": "feinberg2018mve_m11",
+    "eje_b": "sueño",
+    "a": "mve_oraculo_tdk",
+    "b": "ddpg_oraculo",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "cheetah al final del entrenamiento, oráculo H=30 frente a DDPG (H=0)",
+    "resultado_tipo": "otro",
+    "metrica": "precisión del crítico: retornos descontados observados contra Q predicho (diagrama de dispersión normalizado, ideal sobre la línea unidad)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 y su pie; Sec. 4.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "lote reducido en ambas corridas (pie de Figura 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 4.2, p. 4: «MVE improves the critic by providing better target values (Fig. 5)»",
+    "nota": "Se registra como resultado «otro» (calidad del crítico), no rendimiento. Evidencia visual de dispersión; sin cifras."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits (comparaciones: []): todas las ablaciones del paper cambian el sueño (con o sin modelo, TD-k, horizonte H) o el sistema (IB), no el locus estado, que es continuo, determinista y entrenado con MSE (000000) en todas las condiciones. Ninguna figura del paper imprime cifras: las 11 filas CMO son «solo figura» y su dirección sale del texto y de los pies de figura. Eje de H (Figuras 4 y 6) es serie (B5). TD-k no cabe en D0–D8: queda como sin_dimension (el aprendiz entrena también sobre estados imaginados). Comparaciones entre la Figura 4 y la 6 (aprendido frente a oráculo) no se registran porque el pie de la Figura 6 dice que no son comparables (lote 32 frente a 512). Incoherencias del paper: Sec. 5 cita Fig. 4 para la comparación con IB (está en Fig. 3); el pie de Fig. 3 rotula dos paneles como (b)."
+}

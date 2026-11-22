@@ -1,0 +1,605 @@
+{
+ "paper_id": "ye2021efficientzero",
+ "titulo": "Mastering Atari Games with Limited Data (EfficientZero)",
+ "enlace": "https://arxiv.org/abs/2111.00210",
+ "version_leida": "arXiv:2111.00210v2 (12 dic 2021), NeurIPS 2021",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "ye2021efficientzero_estado_oculto",
+   "descripcion": "Estado oculto ŝ de la dinámica aprendida (red residual); continuo, con pérdida de consistencia coseno negativa frente a la representación del siguiente estado real (Ec. 6, Sec. 4.1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello explícito",
+    "2": "vector continuo",
+    "3": "pérdida de similitud coseno negativa (Ec. 6)",
+    "4": "predicción puntual determinista",
+    "5": "sin proyección a retícula",
+    "6": "na: sin comparación exacta sobre estados; las visitas de MCTS son por nodo, no por igualdad de estado"
+   }
+  },
+  {
+   "id": "ye2021efficientzero_valor_objetivo",
+   "descripcion": "Valor objetivo z_t / valor predicho: cabeza de 601 salidas entrenada con entropía cruzada (Apéndice A.1 y Ec. 6)",
+   "locus": "objetivo",
+   "bits": "001?00",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "3": "el texto dice que L1 es entropía cruzada y la capa final tiene 601 dimensiones; el paper no explica el soporte categórico (Apéndice A.1)",
+    "4": "el paper no dice cómo se reduce la salida de 601 a un escalar (esperanza o argmax)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo aprendido (representación, dinámica, recompensa/value prefix, valor, política) y MCTS sobre él, más buffer de repetición de trayectorias reales (Sec. 3.1, 4.3; Apéndice A.4)",
+   "sueño": "lote de trayectorias reales guardadas con objetivos de valor (retorno de l pasos reales + valor de la raíz de MCTS en s_{t+l}) y de política (visitas de MCTS) recalculados con el modelo y la política actuales (Ec. 4, Apéndice A.4)",
+   "aprendiz": [
+    "redes de valor y política (y el modelo de dinámica/recompensa, que se entrenan con el mismo lote); el sueño llega al aprendiz solo como objetivos recalculados"
+   ],
+   "vigilia": "self-play con MCTS que recolecta trayectorias reales (100K pasos); el modelo se entrena con consistencia y value prefix sobre datos reales (Sec. 4.1, 4.2)",
+   "ciclo": "pipeline paralelo con actores de self-play, workers de CPU/GPU que reanalizan y un learner; modelo de self-play actualizado cada 100 pasos y modelo objetivo cada 200 (Tabla 6; Apéndice A.4, Figura 6)"
+  },
+  "variantes": [
+   {
+    "id": "full",
+    "descripcion": "EfficientZero completo: consistencia, value prefix y corrección off-policy basada en modelo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "l = (k - floor((T_current - T_st)/(tau*T_total))).clip(1,k), con k = 5 y tau = 0.3: más corto cuanto más vieja la trayectoria (Ec. 12, Apéndice A.4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_correccion",
+    "descripcion": "Sin corrección off-policy basada en modelo (Tabla 3, 'w.o. off-policy correction'): el valor objetivo vuelve al retorno de k pasos guardado más valor predicho, estilo MuZero Reanalyze",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k = 5 pasos TD (Tabla 6); sin corrección: z_t = suma de k recompensas guardadas + v_{t+k} predicho (Sec. 4.3, texto antes de la Ec. 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_horizonte_dinamico",
+    "descripcion": "Sin horizonte dinámico (Tabla 9, 'w.o. dynamic horizon'): conserva la raíz de MCTS pero con horizonte fijo; el paper no detalla qué l usa",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "fijo, valor no reportado en el texto (Apéndice A.2, Tabla 9); presumiblemente k = 5",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_raiz_mcts",
+    "descripcion": "Sin valor de la raíz de MCTS (Tabla 9, 'w.o. MCTS root value'): conserva el horizonte dinámico pero cierra con el valor predicho",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "l = (k - floor((T_current - T_st)/(tau*T_total))).clip(1,k), con k = 5 y tau = 0.3: más corto cuanto más vieja la trayectoria (Ec. 12, Apéndice A.4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_consistencia",
+    "descripcion": "Sin pérdida de consistencia auto-supervisada (Tabla 3, 'w.o. consistency'); conserva lo demás",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "l = (k - floor((T_current - T_st)/(tau*T_total))).clip(1,k), con k = 5 y tau = 0.3: más corto cuanto más vieja la trayectoria (Ec. 12, Apéndice A.4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_value_prefix",
+    "descripcion": "Sin value prefix (Tabla 3, 'w.o. value prefix'): predice recompensa directamente; conserva lo demás",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida directamente; Figura 4 y Figura 5 miden la calidad de estados desplegados, solo para consistencia y value prefix",
+    "sueños": [
+     {
+      "nombre": "reanalyze: objetivos de valor y política recalculados con MCTS sobre trayectorias guardadas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "l = (k - floor((T_current - T_st)/(tau*T_total))).clip(1,k), con k = 5 y tau = 0.3: más corto cuanto más vieja la trayectoria (Ec. 12, Apéndice A.4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "MCTS con Nsim = 50 simulaciones (Tabla 6); valor reanalizado en el 100% de los datos y política en el 99% (Apéndice A.4, Reanalyze)",
+       "frecuencia": "cada actualización del aprendiz recibe un lote reanalizado (Apéndice A.4, Pipeline; Tabla 6: 'Reanalyzed policy ratio 0.99', 120K pasos de entrenamiento, 100K de recolección)"
+      },
+      "dudas": {
+       "D1": "mezcla: las observaciones y recompensas vienen de trayectorias reales guardadas (real_guardada); los objetivos de valor y política los produce la búsqueda MCTS sobre el modelo aprendido (generada). Es MuZero Reanalyze: el paper no lo llama sueño ni imaginación salvo 'imagined rollouts' en Sec. 4.3; por eso nivel frontera.",
+       "D2": "cada búsqueda parte de un estado real guardado (s_t o s_{t+l})",
+       "D4": "el objetivo de valor usa la raíz de MCTS (valor y recompensas aprendidos). Además usa el 'latest target model' (Apéndice A.4, Reanalyze), que sería maestro; no se declara como destilación, se deja solo critico",
+       "D6": "H = horizonte de recompensas reales l, dinámico; el resto del horizonte lo cierra el valor de la raíz de MCTS (Sec. 4.3, Ec. 4)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ye2021efficientzero_m1",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_correccion",
+    "mecanismo": [
+     "sin_dimension: el valor objetivo pasa de la raíz de MCTS con horizonte dinámico l (corrección off-policy basada en modelo) a retorno de k pasos guardado más valor predicho; no cambia ninguna D categórica",
+     "D6.H (serie): dinámico l en [1,5] → fijo k = 5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "media normalizada de humano (más es mejor)",
+    "valor_a": "1.943",
+    "valor_b": "1.475",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sección 5.3); detalle en Tabla 7 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "se quitan a la vez el horizonte dinámico y la raíz de MCTS",
+     "el costo de la corrección es el doble en el lado reanalizado (Sec. 4.3), cómputo no igualado",
+     "medias normalizadas sobre 26 juegos, sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los objetivos de valor de trayectorias viejas son inexactos por la divergencia de política; el modelo permite imaginar una 'experiencia en línea' con la política actual (Sec. 4.3) (Sec. 4.3)",
+    "nota": "Certeza sugerido: confusores de cómputo y de dos piezas a la vez, y el cambio no cabe en una D categórica."
+   },
+   {
+    "id": "ye2021efficientzero_m2",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_correccion",
+    "mecanismo": [
+     "sin_dimension: el valor objetivo pasa de la raíz de MCTS con horizonte dinámico l (corrección off-policy basada en modelo) a retorno de k pasos guardado más valor predicho; no cambia ninguna D categórica",
+     "D6.H (serie): dinámico l en [1,5] → fijo k = 5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "mediana normalizada de humano (más es mejor)",
+    "valor_a": "1.090",
+    "valor_b": "0.836",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sección 5.3); detalle en Tabla 7 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "se quitan a la vez el horizonte dinámico y la raíz de MCTS",
+     "el costo de la corrección es el doble en el lado reanalizado (Sec. 4.3), cómputo no igualado",
+     "medias normalizadas sobre 26 juegos, sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los objetivos de valor de trayectorias viejas son inexactos por la divergencia de política; el modelo permite imaginar una 'experiencia en línea' con la política actual (Sec. 4.3)",
+    "nota": "El paper dice que la corrección 'is not necessary' en el régimen de más datos, pues está diseñada para datos limitados (Sec. 5.3)."
+   },
+   {
+    "id": "ye2021efficientzero_m3",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_correccion",
+    "mecanismo": [
+     "sin_dimension: el valor objetivo pasa de la raíz de MCTS con horizonte dinámico l (corrección off-policy basada en modelo) a retorno de k pasos guardado más valor predicho; no cambia ninguna D categórica",
+     "D6.H (serie): dinámico l en [1,5] → fijo k = 5"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "UpNDown, trayectorias de 20k pasos evaluadas con el modelo final",
+    "resultado_tipo": "otro",
+    "metrica": "error L1 del valor objetivo frente al valor verdadero por Monte Carlo, todos los estados, promedio (menos es mejor)",
+    "valor_a": "0.569",
+    "valor_b": "0.657",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sección 5.3); por etapas, Tabla 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "un solo juego (UpNDown)",
+     "error del objetivo, no del rendimiento del agente"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La corrección reduce el sesgo causado por el problema off-policy (Sec. 5.3, párrafo 'Off-Policy Correction')",
+    "nota": "Estado actual: 0.533 con corrección y 0.765 sin ella; desplegados 5 pasos 0.576 y 0.636. El resultado es del objetivo, no del agente."
+   },
+   {
+    "id": "ye2021efficientzero_m4",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_horizonte_dinamico",
+    "mecanismo": [
+     "D6.H (serie): dinámico → fijo (valor no reportado)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Asterix",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje del juego (más es mejor)",
+    "valor_a": "6218.8",
+    "valor_b": "3263.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "8 juegos; se copian 4 representativos",
+     "valor del horizonte fijo no reportado",
+     "una sola corrida reportada por celda"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El horizonte dinámico parece más importante que la raíz de MCTS con datos limitados (Apéndice A.2, texto de la Tabla 9)",
+    "nota": "Otras tareas de Tabla 9: Qbert 15268.8 vs 7945; Pong 19.8 vs 19.2; Breakout 388.8 vs 427.0 (gana la variante sin horizonte dinámico). Cambio de H: no es arista."
+   },
+   {
+    "id": "ye2021efficientzero_m5",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_horizonte_dinamico",
+    "mecanismo": [
+     "D6.H (serie): dinámico → fijo (valor no reportado)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Qbert",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje del juego (más es mejor)",
+    "valor_a": "15268.8",
+    "valor_b": "7945",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "8 juegos; se copian 4 representativos",
+     "valor del horizonte fijo no reportado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem fila anterior",
+    "nota": "Ver nota de la fila anterior."
+   },
+   {
+    "id": "ye2021efficientzero_m6",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_raiz_mcts",
+    "mecanismo": [
+     "sin_dimension: el cierre del valor pasa de la raíz de MCTS al valor predicho por la red (ambos son valor_aprendido)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Pong",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje del juego (más es mejor)",
+    "valor_a": "19.8",
+    "valor_b": "14.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "8 juegos; se copian 4 representativos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La raíz de MCTS reduce el sesgo de reducir l (Sec. 4.3)",
+    "nota": "En Asterix, Qbert y Demon Attack la diferencia es pequeña (6218.8 vs 6288.0 en Asterix, a favor de la variante sin raíz)."
+   },
+   {
+    "id": "ye2021efficientzero_m7",
+    "eje_b": "sueño",
+    "a": "full",
+    "b": "sin_raiz_mcts",
+    "mecanismo": [
+     "sin_dimension: el cierre del valor pasa de la raíz de MCTS al valor predicho por la red (ambos son valor_aprendido)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, Seaquest",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntaje del juego (más es mejor)",
+    "valor_a": "1321.0",
+    "valor_b": "876.0",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice A.2)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "8 juegos; se copian 4 representativos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Ver nota de la fila anterior."
+   },
+   {
+    "id": "ye2021efficientzero_m8",
+    "eje_b": "vigilia",
+    "a": "full",
+    "b": "sin_consistencia",
+    "mecanismo": [
+     "vigilia: se quita la pérdida de consistencia auto-supervisada del modelo (entrenada con datos reales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "media normalizada de humano (más es mejor)",
+    "valor_a": "1.943",
+    "valor_b": "0.881",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sección 5.3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "medias sobre 26 juegos sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Falta de supervisión del modelo de entorno; los estados desplegados sin consistencia no se reconstruyen (Sec. 5.3, Figura 4)",
+    "nota": "Es cambio de la vigilia (objetivo del modelo): no entra al mapa."
+   },
+   {
+    "id": "ye2021efficientzero_m9",
+    "eje_b": "vigilia",
+    "a": "full",
+    "b": "sin_value_prefix",
+    "mecanismo": [
+     "vigilia: se quita el value prefix (el objetivo de recompensa del modelo se entrena con datos reales)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "media normalizada de humano (más es mejor)",
+    "valor_a": "1.943",
+    "valor_b": "1.482",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Sección 5.3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "medias sobre 26 juegos sin intervalos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El aliasing de estados dificulta predecir la recompensa; el value prefix lo alivia (Sec. 5.3, Figura 5)",
+    "nota": "Es cambio de la vigilia: no entra al mapa."
+   }
+  ]
+ },
+ "notas_generales": "No existía extracción general ni de calibración. Nivel frontera: la fase reanalyze trabaja sobre estados reales guardados y el paper la hereda de MuZero Reanalyze sin llamarla sueño; la imaginación aparece solo como 'imagined rollouts' en la corrección off-policy (Sec. 4.3). Las comparaciones de Tarea A son vacías: ninguna ablación cambia un bit sobre un mismo locus (la consistencia y el value prefix son pérdidas auxiliares sobre el estado continuo; el valor por clasificación no se compara con regresión). La reducción de la salida de 601 bins no está explicada (bit 4 '?'). Tabla 9 reporta 8 juegos sin intervalos; se copiaron 4 filas."
+}

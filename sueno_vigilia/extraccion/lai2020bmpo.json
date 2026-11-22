@@ -1,0 +1,661 @@
+{
+ "paper_id": "lai2020bmpo",
+ "titulo": "Bidirectional Model-based Policy Optimization",
+ "enlace": "https://arxiv.org/abs/2007.01995",
+ "version_leida": "arXiv:2007.01995 (ICML 2020), versión del PDF local papers/lai2020bmpo.pdf; número de versión no visible",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "lai2020bmpo_estado",
+   "descripcion": "Modelos de dinámica hacia adelante p_θ y hacia atrás q_θ' (ensembles de redes probabilísticas con salida gaussiana de covarianza diagonal, entrenados por máxima verosimilitud, Ecs. 2-3); los rollouts propagan el estado continuo (Sec. 4.1; Algoritmo 1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo, sin cuello de botella explícito",
+    "2": "vector continuo",
+    "3": "log-verosimilitud gaussiana (Ec. 2), no CE",
+    "4": "gaussiana unimodal; un miembro del ensemble por paso, cada predicción es unimodal",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta de estados"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "ensembles de modelos de dinámica hacia adelante y hacia atrás, más una política hacia atrás π̃, que despliegan k1 pasos hacia atrás y k2 hacia adelante desde estados de D_env elegidos con p(s) ∝ exp(βV(s)) (Sec. 4.1-4.3; Algoritmo 1)",
+   "sueño": "trayectorias imaginadas bidireccionales de k1 + k2 pasos que se guardan en D_model (Algoritmo 1, línea 8)",
+   "aprendiz": [
+    "política y Q de SAC, entrenadas con D_model mediante J_π (Algoritmo 1, línea 10; Sec. 4.2.2)"
+   ],
+   "vigilia": "modelos hacia adelante y hacia atrás (Ecs. 2-3) y política hacia atrás (Ec. 4 o 5) se entrenan con D_env; la recolección usa MPC con la política y el valor de SAC (Sec. 4.3.2; Algoritmo 1, líneas 3, 5, 11-12)",
+   "ciclo": "por época: entrenar modelos con D_env; E pasos de entorno con MPC; en cada paso M rollouts bidireccionales, G actualizaciones de política y G' de política hacia atrás (Algoritmo 1). MPC solo en entrenamiento, no en evaluación (Sec. 4.3.2). Rol doble: la política hacia atrás es parte del generador y se entrena con datos reales (vigilia)"
+  },
+  "variantes": [
+   {
+    "id": "bmpo",
+    "descripcion": "BMPO completo: modelos hacia adelante y hacia atrás (ensembles de redes gaussianas probabilísticas), política hacia atrás (MLE), estados de partida por valor (Ec. 6) y MPC al recolectar datos (Sec. 4; Algoritmo 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida: error compuesto de despliegue del modelo bidireccional frente al hacia adelante (Figura 4b); no manipulada en las variantes de rendimiento",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k1 = k2, creciente 1 → 15 entre épocas 20 → 150 en Hopper/Hopper-NT (Tabla 3; la columna Epochs dice 100)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "forward_only",
+    "descripcion": "Forward Only: sin modelo hacia atrás para muestrear trayectorias (Sec. 6.3.2); el paper no dice si conserva muestreo por valor ni la longitud hacia adelante usada",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "solo hacia adelante; longitud usada no especificada (k2 o k1+k2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño",
+       "D6": "el paper no da la longitud del rollout en Forward Only"
+      }
+     }
+    ]
+   },
+   {
+    "id": "backward_only",
+    "descripcion": "Backward Only: sin modelo hacia adelante para muestrear trayectorias (Sec. 6.3.2); longitud hacia atrás usada no especificada",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "solo hacia atrás; longitud usada no especificada",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño",
+       "D6": "el paper no da la longitud del rollout en Backward Only"
+      }
+     }
+    ]
+   },
+   {
+    "id": "no_mpc",
+    "descripcion": "No MPC: BMPO sin MPC al interactuar con el entorno real; el sueño es igual (Sec. 6.3.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k1 = k2, creciente 1 → 15 entre épocas 20 → 150 en Hopper/Hopper-NT (Tabla 3; la columna Epochs dice 100)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bmpo_gan",
+    "descripcion": "BMPO-GAN: la política hacia atrás se entrena con pérdida CGAN (Ec. 5) en vez de MLE (Ec. 4) (Sec. 4.2.1; 6.3.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k1 = k2, creciente 1 → 15 entre épocas 20 → 150 en Hopper/Hopper-NT (Tabla 3; la columna Epochs dice 100)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "beta0",
+    "descripcion": "β = 0 en Ec. 6: estados de partida muestreados al azar de D_env (Sec. 6.3.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k1 = k2, creciente 1 → 15 entre épocas 20 → 150 en Hopper/Hopper-NT (Tabla 3; la columna Epochs dice 100)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bmpo_k1_variado",
+    "descripcion": "BMPO con k2 fijo (como MBPO) y k1 variado de 0 a 2·k2 (Sec. 6.3.3; Figura 5d)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "k2 fijo; k1 ∈ [0, 2·k2] (eje k1/k2 de la Figura 5d)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "los estados de partida se muestrean con p(s) ∝ exp(βV(s)) (Ec. 6, Sec. 4.3.1): es un sesgo blando sobre el ancla, no se descarta ningún rollout; se codifica ninguna y la selección de ancla va como sin_dimension en los cmo",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo",
+    "descripcion": "MBPO (Janner et al. 2019), línea base: solo modelo hacia adelante, k2 pasos desde estados de D_env (Sec. 6.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rollouts bidireccionales del modelo desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "solo hacia adelante, k2 pasos (valor por defecto de MBPO)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Algoritmo 1: M rollouts del modelo por iteración (k1 pasos hacia atrás y k2 hacia adelante desde cada estado de partida), G actualizaciones de política sobre D_model; el valor de M y G no se da en la Tabla 3 («otros hiperparámetros como MBPO»): valor no reportado",
+       "frecuencia": "modelos y política hacia atrás entrenados con D_env cada época; E pasos de entorno por época (Algoritmo 1; Tabla 1 «Steps Per Epoch»: 1000 en Hopper/Hopper-NT/Walker2d/Ant, 200 en Pendulum)"
+      },
+      "dudas": {
+       "D4": "SAC evalúa con su Q aprendida y con la recompensa predicha por el modelo (crítico); sin etiqueta externa (Sec. 4.2.2)",
+       "D7": "estados de partida elegidos al azar de D_env (Sec. 4.2.2)",
+       "D3": "el modelo de política hacia atrás también cambia con datos reales (vigilia), no con el sueño"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lai2020bmpo_m1",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "forward_only",
+    "mecanismo": [
+     "sin_dimension: dirección del despliegue (bidireccional → solo hacia adelante)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (average return) frente a pasos de entorno, Hopper-NT",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(b); texto Sec. 6.3.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "longitud del rollout en Forward Only no especificada",
+     "no se dice si Forward Only conserva el muestreo por valor (Ec. 6)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«sampling from high value states does not benefit the traditional forward model since the agent may only focus on how to act at high value states, but not care how to reach these states» (Sec. 6.3.2)",
+    "nota": "Texto: usar solo un modelo (adelante o atrás) causa «a more severe performance dropping» que quitar MPC; Forward Only es incluso peor que MBPO vanilla. Sin cifras."
+   },
+   {
+    "id": "lai2020bmpo_m2",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "backward_only",
+    "mecanismo": [
+     "sin_dimension: dirección del despliegue (bidireccional → solo hacia atrás)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (average return) frente a pasos de entorno, Hopper-NT",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(b); texto Sec. 6.3.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "longitud del rollout en Backward Only no especificada"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«This further reveals the superiority of using bidirectional models» (Sec. 6.3.2)",
+    "nota": "Sin cifras; el texto no cuantifica."
+   },
+   {
+    "id": "lai2020bmpo_m3",
+    "eje_b": "vigilia",
+    "a": "bmpo",
+    "b": "no_mpc",
+    "mecanismo": [
+     "vigilia: MPC al recolectar datos presente → ausente (el sueño no cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (average return) frente a pasos de entorno, Hopper-NT",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(b); texto Sec. 6.3.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "MPC elige acciones en el entorno real; los estados de alto valor obtenidos se usan para generar rollouts (Sec. 4.3.2)",
+    "nota": "«ablating MPC decreases the performance slightly» (Sec. 6.3.2)."
+   },
+   {
+    "id": "lai2020bmpo_m4",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "bmpo_gan",
+    "mecanismo": [
+     "sin_dimension: pérdida de la política hacia atrás que genera las acciones de los rollouts (GAN → MLE)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (average return) frente a pasos de entorno, Hopper-NT",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(a); texto Sec. 6.3.1",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«instability and model collapse of GAN» como posible razón (Sec. 6.3.1)",
+    "nota": "Texto: «slight performance degradation in the late iterations» con GAN; sin cifras. En el texto MLE es la opción por defecto."
+   },
+   {
+    "id": "lai2020bmpo_m5",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "beta0",
+    "mecanismo": [
+     "sin_dimension: distribución de estados de partida (sesgo por valor β = 0.01 → muestreo uniforme β = 0)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio (average return) frente a pasos de entorno, Hopper-NT",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(c); texto Sec. 6.3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "empezar los rollouts en estados de alto valor enseña a llegar a ellos (hacia atrás) y a actuar después (hacia adelante) (Sec. 4.3.1)",
+    "nota": "Texto: «up to a certain level, increasing β yields better performance while too large β can degrade»; «different β all outperform the baseline» (MBPO). La figura incluye β = 0.003 y 0.03, no registrados aquí por no tener cifras ni comparación textual explícita."
+   },
+   {
+    "id": "lai2020bmpo_m6",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "bmpo_k1_variado",
+    "mecanismo": [
+     "D6.H: k1 = k2 → k1 ∈ [0, 2·k2] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper-NT",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de las últimas 10 épocas, seis semillas, frente a k1/k2",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5(d); texto Sec. 6.3.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el valor de k1 respecto de k2 es un problema abierto; «setting k1 = k2 provides the best result, while too short and too long backward length k1 are both detrimental» (Sec. 6.3.3)",
+    "nota": "H es serie. a = k1 = k2 (mejor según el texto)."
+   },
+   {
+    "id": "lai2020bmpo_m7",
+    "eje_b": "sistema",
+    "a": "bmpo",
+    "b": "mbpo",
+    "mecanismo": [
+     "sin_dimension: dirección del despliegue y estados de partida por valor (varios cambios a la vez)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Pendulum, Hopper, Hopper-NT, Walker2d, Walker2d-NT, Ant (seis curvas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno medio de diez episodios, media y error estándar de seis semillas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3; texto Sec. 6.1",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "modelo hacia atrás, MPC y muestreo por valor se añaden a la vez",
+     "coste de cómputo mayor para BMPO (Tabla 5, Apéndice E)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "los modelos bidireccionales reducen el error compuesto; el muestreo por valor es más eficaz en entornos sin terminación temprana (Sec. 6.1; Sec. 5)",
+    "nota": "Texto: BMPO «learns faster and has better asymptotic performance»; «This gap is even more significant» en Hopper-NT y Walker2d-NT. Sin cifras. La línea base MBPO usa solo k2 pasos hacia adelante porque con k1+k2 iba peor (Sec. 6.1; sin cifra ni figura)."
+   },
+   {
+    "id": "lai2020bmpo_m8",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "forward_only",
+    "mecanismo": [
+     "sin_dimension: dirección del despliegue (bidireccional → solo hacia adelante)",
+     "fidelidad: error compuesto del modelo a igual longitud total simulada"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Pendulum y Hopper-NT",
+    "resultado_tipo": "otro",
+    "metrica": "error compuesto (suma de errores cuadráticos medios de estado respecto a la trayectoria real, menor es mejor) frente a longitud de rollout",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4(b); texto Sec. 6.2",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "mide el error del modelo, no el rendimiento de la política",
+     "longitudes: 2h hacia adelante frente a h atrás + h adelante"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "los modelos bidireccionales reducen el error compuesto: el error del modelo se acumula max(k1,k2) pasos en vez de k1+k2 (Sec. 5; Figura 1, pie)",
+    "nota": "Texto: «employing bidirectional models can significantly reduce model compounding error»; sin cifras. Compara modelo hacia adelante frente a bidireccional (no las variantes de la Figura 5b)."
+   },
+   {
+    "id": "lai2020bmpo_m9",
+    "eje_b": "sueño",
+    "a": "bmpo",
+    "b": "mbpo",
+    "mecanismo": [
+     "afirmacion teórica: cota de discrepancia de retornos max(k1,k2)·ε_m/(1−γ) frente a (k1+k2)·ε_m/(1−γ)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "teórico",
+    "resultado_tipo": "otro",
+    "metrica": "cota superior de η[π] − η_branch[π] (menor es mejor)",
+    "valor_a": "término max(k1, k2) ε_m / (1 − γ) (Ec. 9)",
+    "valor_b": "término (k1 + k2) ε_m / (1 − γ) (Ec. 10)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Teorema 5.1, Ecs. 9 y 10 (Sec. 5)",
+    "solo_figura": false,
+    "tipo": "afirmacion",
+    "confusores": [
+     "supone ε_m^for ≈ ε_m^back = ε_m"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "los modelos bidireccionales reducen el error compuesto: el error del modelo se acumula max(k1,k2) pasos en vez de k1+k2 (Sec. 5; Figura 1, pie)",
+    "nota": "Sin experimento; solo cota."
+   }
+  ]
+ },
+ "notas_generales": "No hay comparación de bits: los modelos son continuos y gaussianos en todas las variantes (comparaciones: []). Aporta a la Tarea B. Todas las cifras de rendimiento están solo en figuras (Figuras 3, 4, 5 sin valores impresos): las filas son solo figura con la dirección dicha por el texto. La Figura 5(b) no define Forward Only/Backward Only con precisión (longitud de rollout, muestreo por valor); la Tabla 3 muestra Hopper con 100 épocas pero programas de k hasta la época 150. Los rollouts hacia atrás o hacia adelante no son una dimensión D0-D8: candidata a dimensión nueva (sin_dimension). Tabla 5 (Apéndice E): BMPO cuesta más cómputo que MBPO (p. ej. Hopper 16.34 h frente a 10.33 h), sin igualar actualizaciones."
+}

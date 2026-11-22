@@ -1,0 +1,1024 @@
+{
+ "paper_id": "llmdream2026",
+ "titulo": "Can an LLM dream? Testing the overfitted brain hypothesis on an agent with text memory",
+ "enlace": "https://arxiv.org/abs/2611.21648",
+ "version_leida": "v1 (sello arXiv del 14 Oct 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "llmdream2026_memoria_texto",
+   "descripcion": "Memoria de texto (lista de ítems con resumen y detalles) que el agente lee al inicio del día y reescribe cada noche desde la transcripción, bajo un límite de tamaño (Sec. 3.1, 3.4).",
+   "locus": "tokens_texto (memoria del agente)",
+   "bits": "????1?",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el límite es un total de tokens de memoria (19,500 a 117,000, Sec. 3.4), no bits por unidad; vocabulario no dado",
+    "2": "un modelo cerrado recibe tokens de texto; el paper no lo describe",
+    "3": "los pesos no cambian (Sec. 3.1); la reescritura no se entrena",
+    "4": "temperatura y muestreo no reportados",
+    "5": "el texto es discreto por construcción y el texto reescrito es lo que se propaga: 1",
+    "6": "los ítems tienen id y se actualizan por id (Apéndice A), pero eso no es comparación de igualdad entre valores del locus: no se decide"
+   }
+  },
+  {
+   "id": "llmdream2026_sin_reescritura",
+   "descripcion": "Memoria cruda: los turnos recientes que caben en el límite, sin reescritura (Sec. 3.3).",
+   "locus": "tokens_texto (memoria del agente)",
+   "bits": "????1?",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "límite de total de tokens, no por unidad",
+    "2": "no descrito",
+    "3": "na: no se predice ni entrena el locus",
+    "4": "na: sin muestreo propio de la memoria",
+    "5": "texto discreto por construcción",
+    "6": "no se decide"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "transcripción real guardada del día (turnos de usuario y asistente de LongMemEval), con 0-40% de turnos corrompidos antes de la reescritura (Sec. 3.2-3.3)",
+   "sueño": "la transcripción (corrupta o no) que el agente lee de noche junto con la memoria actual (Sec. 3.1)",
+   "aprendiz": [
+    "memoria de texto del agente (ítems con resumen, detalles e importancia 1-5); los pesos del modelo no cambian (Sec. 3.1)"
+   ],
+   "vigilia": "el agente conversa durante el día con la memoria completa en contexto y responde preguntas; ninguna actualización de pesos (Sec. 3.1-3.2, 3.5)",
+   "ciclo": "10 noches: transcripción de ~130,000 tokens, corrupción, reescritura de memoria bajo límite creciente (19,500 a 117,000 tokens), y el día 11 con las pruebas finales (Sec. 3.2-3.4, Fig. 2)"
+  },
+  "variantes": [
+   {
+    "id": "reescritura_limpia",
+    "descripcion": "Reescritura nocturna de la memoria desde la transcripción sin corromper (Sec. 3.3). Variante principal.",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: transcripción limpia",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: transcripción limpia",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_reescritura",
+    "descripcion": "Sin reescritura: la memoria guarda los turnos más recientes que caben en el límite de tamaño (Sec. 3.3, Fig. 2).",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "detalle_5",
+    "descripcion": "Corrupción de detalles en 5% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción de detalles en 5% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción de detalles en 5% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "detalle_10",
+    "descripcion": "Corrupción de detalles en 10% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción de detalles en 10% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción de detalles en 10% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "detalle_20",
+    "descripcion": "Corrupción de detalles en 20% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción de detalles en 20% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción de detalles en 20% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "detalle_40",
+    "descripcion": "Corrupción de detalles en 40% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción de detalles en 40% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción de detalles en 40% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "texto_aleatorio_5",
+    "descripcion": "Corrupción con texto aleatorio (Moby-Dick) en 5% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción con texto aleatorio (moby-dick) en 5% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción con texto aleatorio (moby-dick) en 5% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "texto_aleatorio_10",
+    "descripcion": "Corrupción con texto aleatorio (Moby-Dick) en 10% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción con texto aleatorio (moby-dick) en 10% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción con texto aleatorio (moby-dick) en 10% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "texto_aleatorio_20",
+    "descripcion": "Corrupción con texto aleatorio (Moby-Dick) en 20% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción con texto aleatorio (moby-dick) en 20% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción con texto aleatorio (moby-dick) en 20% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "texto_aleatorio_40",
+    "descripcion": "Corrupción con texto aleatorio (Moby-Dick) en 40% de los turnos antes de cada reescritura (Sec. 3.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "fidelidad: corrupción con texto aleatorio (moby-dick) en 40% de los turnos",
+    "sueños": [
+     {
+      "nombre": "reescritura nocturna de la memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": "?",
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "transcripción del día (~130,000 tokens; ~3,605 turnos por historia en total); fidelidad: corrupción con texto aleatorio (moby-dick) en 40% de los turnos",
+       "frecuencia": "cada noche, 10 noches; día 11 con las pruebas finales (Sec. 3.2-3.3, Fig. 2)"
+      },
+      "dudas": {
+       "D4": "el aprendiz es una memoria de texto con pesos fijos (Sec. 3.1); no hay pérdida, regla local, crítico ni verificador: Claude Opus 5.5 decide ediciones y puntajes de importancia (Apéndice A). Ningún valor de D4 encaja, no se adivina.",
+       "D1": "la transcripción es real y guardada; en las variantes corruptas 5-40% de los turnos se distorsionan antes de la reescritura (Sec. 3.3). Se codifica real_guardada y la distorsión va como fidelidad.",
+       "D3": "incorporar: fija en memoria de largo plazo lo vivido en el día (Sec. 3.1); la reescritura bajo límite también olvida detalles",
+       "D5": "poda: el código elimina detalles de ítems de baja importancia al pasar el límite de tamaño (Sec. 3.4); además el modelo fusiona ítems (Apéndice A). Es igual en todas las variantes con reescritura. Objeto = memoria (el aprendiz).",
+       "D7": "ninguna por diseño del experimento: el modelo descartó por su cuenta el texto aleatorio (112 notas de «corrupto» en una corrida, Sec. 4.2), pero no hay filtro previo"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "llmdream2026_m1",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "sin_reescritura",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval (3 historias de 10 días), 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "14 ± 4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, fila No rewrite y Clean rewrite, columna Final recall; Sec. 4.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la memoria sin reescritura son turnos crudos recientes, no ítems consolidados: se pierde también la forma de la memoria que lee la vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: «The size limit therefore removes most of what the agent saw» (sin reescritura, memoria = turnos recientes).",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m2",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "sin_reescritura",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Prueba de transferencia, tareas similares (12 hechos del usuario)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "% de hechos aplicados, tareas similares (media ± DE)",
+    "valor_a": "64 ± 21",
+    "valor_b": "8 ± 8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.3 (texto), Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la memoria sin reescritura son turnos crudos recientes, no ítems consolidados: se pierde también la forma de la memoria que lee la vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: «The size limit therefore removes most of what the agent saw» (sin reescritura, memoria = turnos recientes).",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m3",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "sin_reescritura",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Prueba de transferencia, tareas distintas (12 hechos del usuario)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "% de hechos aplicados, tareas distintas (media ± DE)",
+    "valor_a": "53 ± 17",
+    "valor_b": "8 ± 14",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.3 (texto), Figura 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "la memoria sin reescritura son turnos crudos recientes, no ítems consolidados: se pierde también la forma de la memoria que lee la vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: «The size limit therefore removes most of what the agent saw» (sin reescritura, memoria = turnos recientes).",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m4",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_5",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 5% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "76 ± 5",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m5",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_10",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 10% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "71 ± 2",
+    "direccion": "mixto",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "El paper no da la diferencia pareada al 10%; 5 puntos es igual a la DE de la reescritura limpia (Fig. 3)."
+   },
+   {
+    "id": "llmdream2026_m6",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_20",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 20% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "69 ± 2",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "Sec. 4.1: la diferencia pareada al 20% es −7 ± 7, «within run-to-run variation»."
+   },
+   {
+    "id": "llmdream2026_m7",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "60 ± 4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "Sec. 4.1: diferencia pareada −17 ± 5 puntos."
+   },
+   {
+    "id": "llmdream2026_m8",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_5",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 5% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "78 ± 4",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la mitad de los turnos corruptos recibe palabras insertadas que alargan el turno 30% (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m9",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_10",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 10% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "77 ± 5",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la mitad de los turnos corruptos recibe palabras insertadas que alargan el turno 30% (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m10",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_20",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 20% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "70 ± 5",
+    "direccion": "mixto",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la mitad de los turnos corruptos recibe palabras insertadas que alargan el turno 30% (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": "El paper no da la diferencia pareada al 20% con texto aleatorio; 6 puntos con DE de 5."
+   },
+   {
+    "id": "llmdream2026_m11",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "LongMemEval, 84 preguntas respondibles",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall final, % (media ± DE sobre 3 historias)",
+    "valor_a": "76 ± 5",
+    "valor_b": "76 ± 3",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Final recall; Sec. 4.1; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la mitad de los turnos corruptos recibe palabras insertadas que alargan el turno 30% (Sec. 3.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": "Sec. 4.1: diferencia pareada 0 ± 2 puntos."
+   },
+   {
+    "id": "llmdream2026_m12",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas multisesión (22 por historia)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall multisesión, % (media ± DE)",
+    "valor_a": "71 ± 7",
+    "valor_b": "45 ± 5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Multi-session recall; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "Con 22 preguntas, una pregunta mueve 4.5 puntos (Sec. 6)."
+   },
+   {
+    "id": "llmdream2026_m13",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas multisesión (22 por historia)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recall multisesión, % (media ± DE)",
+    "valor_a": "71 ± 7",
+    "valor_b": "73 ± 12",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, columna Multi-session recall; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "palabras insertadas alargan 30% la mitad de los turnos corruptos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": "Con 22 preguntas, una pregunta mueve 4.5 puntos (Sec. 6). DE de 12 puntos: el paper dice que no separa ninguna condición de texto aleatorio de la limpia (Sec. 4.3)."
+   },
+   {
+    "id": "llmdream2026_m14",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Prueba de transferencia, tareas distintas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "% de hechos aplicados, tareas distintas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4; Sec. 4.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "Sec. 4.3 da solo rangos agregados (corruptas: 53–64% en similares, 36–44% en distintas; limpia 64 ± 21 y 53 ± 17), sin cifra por condición. Texto: «no corrupted condition outperformed the clean rewrite beyond run-to-run variation»; la figura no se lee a ojo. || verificación Fase 5 (direccion_incorrecta, condición direccion): El texto dice que ninguna condición corrompida supera a la limpia (a ≥ b), no «mixto»."
+   },
+   {
+    "id": "llmdream2026_m15",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Prueba de transferencia, tareas distintas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "% de hechos aplicados, tareas distintas",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4; Sec. 4.3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "palabras insertadas alargan 30% la mitad de los turnos corruptos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": "Sec. 4.3 da solo rangos agregados (corruptas: 53–64% en similares, 36–44% en distintas; limpia 64 ± 21 y 53 ± 17), sin cifra por condición. Texto: «no corrupted condition outperformed the clean rewrite beyond run-to-run variation»; la figura no se lee a ojo."
+   },
+   {
+    "id": "llmdream2026_m16",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas de LongMemEval, pérdida nocturna",
+    "resultado_tipo": "olvido",
+    "metrica": "pérdida nocturna, puntos (exactitud de la tarde menos la de la mañana)",
+    "valor_a": "8 ± 2",
+    "valor_b": "21 ± 2",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Overnight loss; Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m17",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas de LongMemEval, pérdida nocturna",
+    "resultado_tipo": "olvido",
+    "metrica": "pérdida nocturna, puntos (exactitud de la tarde menos la de la mañana)",
+    "valor_a": "8 ± 2",
+    "valor_b": "14 ± 3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Overnight loss; Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "palabras insertadas alargan 30% la mitad de los turnos corruptos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": ""
+   },
+   {
+    "id": "llmdream2026_m18",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "detalle_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → detalle en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas con la respuesta en varios turnos, algunos corruptos y al menos uno intacto (3 historias agrupadas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "% de preguntas correctas",
+    "valor_a": "75% (reescritura limpia, mismo tipo de preguntas)",
+    "valor_b": "40% de 67 preguntas",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.2, párrafo «Many answers appear in more than one turn»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "subconjunto elegido según qué turnos corrompió el azar; solo una corrida por historia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo «stored plausible wrong details as fact» y el agente trata su memoria como hecho al responder.",
+    "nota": "El 75% de la limpia se cita sin el número de preguntas del subconjunto equivalente; el paper no da un intervalo."
+   },
+   {
+    "id": "llmdream2026_m19",
+    "eje_b": "sueño",
+    "a": "reescritura_limpia",
+    "b": "texto_aleatorio_40",
+    "mecanismo": [
+     "fidelidad: transcripción limpia → texto aleatorio en 40% de turnos"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Preguntas con la respuesta en varios turnos, algunos corruptos y al menos uno intacto (3 historias agrupadas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "% de preguntas correctas",
+    "valor_a": "75% (reescritura limpia, mismo tipo de preguntas)",
+    "valor_b": "79% de 57 preguntas",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sec. 4.2, párrafo «Many answers appear in more than one turn»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "subconjunto elegido según qué turnos corrompió el azar; solo una corrida por historia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: el modelo pretrained distingue texto aleatorio de una conversación real (112 notas de «corrupto» en la corrida de 40%) y no lo guarda.",
+    "nota": "El 75% de la limpia se cita sin el número de preguntas del subconjunto equivalente; el paper no da un intervalo."
+   }
+  ]
+ },
+ "notas_generales": "paper_id conservado aunque no corresponde al primer autor: el autor único es Eric Zou (Univ. de Waterloo); «llmdream2026» viene del corpus. Sin comparaciones de bits (Tarea A vacía): el paper no manipula ninguna de las 6 piezas; las condiciones solo describen el diseño. Es frontera en SV: la fase de sueño es una reescritura de memoria de texto por un LLM con pesos fijos, presentada explícitamente como sueño (hipótesis del cerebro sobreajustado de Hoel), por lo que D4 queda en ? y D5 en poda con dudas. La manipulación central, corromper la transcripción, es una variación de fidelidad (serie), no de una dimensión D; ninguna fila es sin_dimension. Cifras de Tabla 2 copiadas con media ± DE sobre 3 historias; transferencia por condición está solo en Figura 4 (solo figura). El resumen cita «40% frente a 75%»: es el subconjunto con copias intactas y corrompidas (Sec. 4.2), no el recall global. Hay 3 historias y DE amplias (Sec. 6); el paper trata diferencias dentro de la DE como sin resultado."
+}

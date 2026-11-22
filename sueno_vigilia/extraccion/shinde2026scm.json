@@ -1,0 +1,782 @@
+{
+ "paper_id": "shinde2026scm",
+ "titulo": "SCM: Sleep-Consolidated Memory with Algorithmic Forgetting for Large Language Models",
+ "enlace": "https://arxiv.org/abs/2604.20943",
+ "version_leida": "arXiv v1 (22 abr 2026), 18 páginas; texto en papers/shinde2026scm.txt",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "shinde2026scm_grafo",
+   "descripcion": "Grafo semántico de memoria a largo plazo: conceptos con etiqueta de una taxonomía fija como nodos y relaciones tipadas (6 predicados) como aristas; es el objeto que cambian NREM, REM y el olvido (Sec. 3.5, 3.6).",
+   "locus": "memoria_grafo",
+   "bits": "?00?11",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "hay un límite explícito de 7 episodios en la memoria de trabajo y un target_size de 100, pero son límites de número de elementos, no de bits por unidad: no se decide",
+    "2": "na: el grafo no se entrega a una red; se consulta por similitud, recorridos y ranking (Sec. 3.5)",
+    "3": "na: no hay predictor del locus ni pérdida (Sec. 3.8: «requires no training»)",
+    "4": "las caminatas REM muestrean vecinos con P ∝ fuerza de arista (Ec. 8), pero no hay predictor que entregue una categórica; no se decide",
+    "5": "discreto por construcción (nodos y aristas simbólicos)",
+    "6": "identificación por ID de nodo, detección de contradicciones (aristas «contradicts») y aristas entre nodos idénticos; la igualdad exacta la hace el algoritmo (Sec. 3.2, 3.5); la extracción de conceptos la hace un LLM, no una comparación exacta"
+   }
+  },
+  {
+   "id": "shinde2026scm_embedding",
+   "descripcion": "Embedding denso de 384 dimensiones (all-MiniLM-L6-v2) de cada concepto, usado en vigilia para novedad, relevancia de tarea y búsqueda por coseno (Sec. 3.2, 3.3).",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: vector continuo común",
+    "2": "na: no se entrega a una red entrenable",
+    "3": "na: modelo preentrenado, no se entrena",
+    "4": "na: sin predictor",
+    "5": "na: continuo",
+    "6": "se compara por coseno, es decir por similitud"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "NREM: episodios reales guardados en la memoria de trabajo (D1 real_guardada, Sec. 3.6). REM: caminatas aleatorias sobre el grafo de memoria a partir de semillas de alta importancia (D1 generada; Sec. 3.6, Alg. 1)",
+   "sueño": "NREM: pares de conceptos co-ocurrentes de cada episodio; REM: secuencia de 5 pasos sobre el grafo, de la que se integra una arista related_to entre inicio y fin si no contradice hechos (Alg. 1, líneas 12-14)",
+   "aprendiz": [
+    "pesos de aristas del grafo de memoria (regla hebbiana, NREM; sin gradiente)",
+    "conjunto de aristas del grafo (REM agrega aristas related_to)"
+   ],
+   "vigilia": "MeaningEncoder (LLM Llama 3.2 2B) extrae conceptos y relaciones, ValueTagger los puntúa y entran a la memoria de trabajo (Sec. 3.2-3.4); el LLM y los embeddings no se entrenan (Sec. 3.8)",
+   "ciclo": "disparo por entropía > 0.9, conflicto > 0.3, t > 1 h o manual; orden NREM, REM, olvido (poda por valor) y regreso a vigilia (Sec. 3.6, Fig. 2, Alg. 1). El olvido no entrena ningún aprendiz con datos: va en el ciclo y en D5 (poda)"
+  },
+  "variantes": [
+   {
+    "id": "scm_completo",
+    "descripcion": "SCM completo: memoria de trabajo de 7, ValueTagger 4D, ciclo de sueño NREM + REM + olvido (Sec. 3.6).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (replay + Hebbian + downscale)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todos los episodios de la memoria de trabajo (7 episodios máx.); η = 0.1, α = 0.8 (Sec. 3.6, Ec. 6-7)",
+       "frecuencia": "disparo por entropía > 0.9, densidad de conflicto > 0.3, t > 1 h o manual (Sec. 3.6)"
+      },
+      "dudas": {
+       "D4": "el «aprendiz» es el peso de aristas del grafo; no hay pérdida ni gradiente (Sec. 3.8: «requires no training»): regla hebbiana Δs = η I(ci) I(cj)",
+       "D3": "transfer_to_ltm (Alg. 1, línea 9) pasa los episodios recientes a la memoria de largo plazo: incorporar",
+       "D7": "el algoritmo repite todos los episodios de W; no hay filtro en NREM (Alg. 1, líneas 3-7); el olvido posterior es una fase aparte"
+      }
+     },
+     {
+      "nombre": "REM (random walks sobre el grafo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "caminatas de 5 pasos (Sec. 3.6; Alg. 1, línea 12)",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "3 semillas (top_k(W, k=3)) por ciclo, una caminata de 5 pasos cada una (Alg. 1, líneas 11-12)",
+       "frecuencia": "igual que NREM: dentro de cada ciclo de sueño (Sec. 3.6)"
+      },
+      "dudas": {
+       "D1": "el «sueño» es una caminata sobre aristas ya existentes, no un modelo generativo aprendido; se codifica generada por producción interna sin dato externo nuevo (rúbrica B0 camino a)",
+       "D2": "semillas = conceptos de alta importancia de la memoria de trabajo (Sec. 3.6; Alg. 1, línea 11)",
+       "D3": "el paper dice que los enlaces sirven para «associative inference in richer scenarios» no probadas (Sec. 4.4; Apéndice A): se codifica anticipar, sin evidencia experimental",
+       "D4": "la arista se agrega si la secuencia no contradice hechos existentes (Alg. 1, líneas 13-15): es una regla de consistencia, sin pérdida; no cabe limpiamente en los valores de D4",
+       "D6": "caminata de 5 pasos sobre un grafo, no un modelo dinámico de entorno; se codifica secuencia por la longitud",
+       "D7": "solo pasan las secuencias que no contradicen hechos existentes (Sec. 3.6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_nrem",
+    "descripcion": "SCM sin consolidación NREM; REM y olvido siguen (Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "REM (random walks sobre el grafo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "caminatas de 5 pasos (Sec. 3.6; Alg. 1, línea 12)",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "3 semillas (top_k(W, k=3)) por ciclo, una caminata de 5 pasos cada una (Alg. 1, líneas 11-12)",
+       "frecuencia": "igual que NREM: dentro de cada ciclo de sueño (Sec. 3.6)"
+      },
+      "dudas": {
+       "D1": "el «sueño» es una caminata sobre aristas ya existentes, no un modelo generativo aprendido; se codifica generada por producción interna sin dato externo nuevo (rúbrica B0 camino a)",
+       "D2": "semillas = conceptos de alta importancia de la memoria de trabajo (Sec. 3.6; Alg. 1, línea 11)",
+       "D3": "el paper dice que los enlaces sirven para «associative inference in richer scenarios» no probadas (Sec. 4.4; Apéndice A): se codifica anticipar, sin evidencia experimental",
+       "D4": "la arista se agrega si la secuencia no contradice hechos existentes (Alg. 1, líneas 13-15): es una regla de consistencia, sin pérdida; no cabe limpiamente en los valores de D4",
+       "D6": "caminata de 5 pasos sobre un grafo, no un modelo dinámico de entorno; se codifica secuencia por la longitud",
+       "D7": "solo pasan las secuencias que no contradicen hechos existentes (Sec. 3.6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_rem",
+    "descripcion": "SCM sin REM dreaming (Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (replay + Hebbian + downscale)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todos los episodios de la memoria de trabajo (7 episodios máx.); η = 0.1, α = 0.8 (Sec. 3.6, Ec. 6-7)",
+       "frecuencia": "disparo por entropía > 0.9, densidad de conflicto > 0.3, t > 1 h o manual (Sec. 3.6)"
+      },
+      "dudas": {
+       "D4": "el «aprendiz» es el peso de aristas del grafo; no hay pérdida ni gradiente (Sec. 3.8: «requires no training»): regla hebbiana Δs = η I(ci) I(cj)",
+       "D3": "transfer_to_ltm (Alg. 1, línea 9) pasa los episodios recientes a la memoria de largo plazo: incorporar",
+       "D7": "el algoritmo repite todos los episodios de W; no hay filtro en NREM (Alg. 1, líneas 3-7); el olvido posterior es una fase aparte"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_olvido",
+    "descripcion": "SCM sin ForgettingModule (Tabla 4; «No-Forget Graph» de Tabla 2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (replay + Hebbian + downscale)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todos los episodios de la memoria de trabajo (7 episodios máx.); η = 0.1, α = 0.8 (Sec. 3.6, Ec. 6-7)",
+       "frecuencia": "disparo por entropía > 0.9, densidad de conflicto > 0.3, t > 1 h o manual (Sec. 3.6)"
+      },
+      "dudas": {
+       "D4": "el «aprendiz» es el peso de aristas del grafo; no hay pérdida ni gradiente (Sec. 3.8: «requires no training»): regla hebbiana Δs = η I(ci) I(cj)",
+       "D3": "transfer_to_ltm (Alg. 1, línea 9) pasa los episodios recientes a la memoria de largo plazo: incorporar",
+       "D7": "el algoritmo repite todos los episodios de W; no hay filtro en NREM (Alg. 1, líneas 3-7); el olvido posterior es una fase aparte"
+      }
+     },
+     {
+      "nombre": "REM (random walks sobre el grafo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "caminatas de 5 pasos (Sec. 3.6; Alg. 1, línea 12)",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "3 semillas (top_k(W, k=3)) por ciclo, una caminata de 5 pasos cada una (Alg. 1, líneas 11-12)",
+       "frecuencia": "igual que NREM: dentro de cada ciclo de sueño (Sec. 3.6)"
+      },
+      "dudas": {
+       "D1": "el «sueño» es una caminata sobre aristas ya existentes, no un modelo generativo aprendido; se codifica generada por producción interna sin dato externo nuevo (rúbrica B0 camino a)",
+       "D2": "semillas = conceptos de alta importancia de la memoria de trabajo (Sec. 3.6; Alg. 1, línea 11)",
+       "D3": "el paper dice que los enlaces sirven para «associative inference in richer scenarios» no probadas (Sec. 4.4; Apéndice A): se codifica anticipar, sin evidencia experimental",
+       "D4": "la arista se agrega si la secuencia no contradice hechos existentes (Alg. 1, líneas 13-15): es una regla de consistencia, sin pérdida; no cabe limpiamente en los valores de D4",
+       "D6": "caminata de 5 pasos sobre un grafo, no un modelo dinámico de entorno; se codifica secuencia por la longitud",
+       "D7": "solo pasan las secuencias que no contradicen hechos existentes (Sec. 3.6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_limite_wm",
+    "descripcion": "SCM sin el límite de 7 episodios en la memoria de trabajo (Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (replay + Hebbian + downscale)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todos los episodios de la memoria de trabajo (7 episodios máx.); η = 0.1, α = 0.8 (Sec. 3.6, Ec. 6-7)",
+       "frecuencia": "disparo por entropía > 0.9, densidad de conflicto > 0.3, t > 1 h o manual (Sec. 3.6)"
+      },
+      "dudas": {
+       "D4": "el «aprendiz» es el peso de aristas del grafo; no hay pérdida ni gradiente (Sec. 3.8: «requires no training»): regla hebbiana Δs = η I(ci) I(cj)",
+       "D3": "transfer_to_ltm (Alg. 1, línea 9) pasa los episodios recientes a la memoria de largo plazo: incorporar",
+       "D7": "el algoritmo repite todos los episodios de W; no hay filtro en NREM (Alg. 1, líneas 3-7); el olvido posterior es una fase aparte"
+      }
+     },
+     {
+      "nombre": "REM (random walks sobre el grafo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "caminatas de 5 pasos (Sec. 3.6; Alg. 1, línea 12)",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "3 semillas (top_k(W, k=3)) por ciclo, una caminata de 5 pasos cada una (Alg. 1, líneas 11-12)",
+       "frecuencia": "igual que NREM: dentro de cada ciclo de sueño (Sec. 3.6)"
+      },
+      "dudas": {
+       "D1": "el «sueño» es una caminata sobre aristas ya existentes, no un modelo generativo aprendido; se codifica generada por producción interna sin dato externo nuevo (rúbrica B0 camino a)",
+       "D2": "semillas = conceptos de alta importancia de la memoria de trabajo (Sec. 3.6; Alg. 1, línea 11)",
+       "D3": "el paper dice que los enlaces sirven para «associative inference in richer scenarios» no probadas (Sec. 4.4; Apéndice A): se codifica anticipar, sin evidencia experimental",
+       "D4": "la arista se agrega si la secuencia no contradice hechos existentes (Alg. 1, líneas 13-15): es una regla de consistencia, sin pérdida; no cabe limpiamente en los valores de D4",
+       "D6": "caminata de 5 pasos sobre un grafo, no un modelo dinámico de entorno; se codifica secuencia por la longitud",
+       "D7": "solo pasan las secuencias que no contradicen hechos existentes (Sec. 3.6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sin_valuetagger",
+    "descripcion": "SCM con importancia uniforme (Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "poda",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "NREM (replay + Hebbian + downscale)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todos los episodios de la memoria de trabajo (7 episodios máx.); η = 0.1, α = 0.8 (Sec. 3.6, Ec. 6-7)",
+       "frecuencia": "disparo por entropía > 0.9, densidad de conflicto > 0.3, t > 1 h o manual (Sec. 3.6)"
+      },
+      "dudas": {
+       "D4": "el «aprendiz» es el peso de aristas del grafo; no hay pérdida ni gradiente (Sec. 3.8: «requires no training»): regla hebbiana Δs = η I(ci) I(cj)",
+       "D3": "transfer_to_ltm (Alg. 1, línea 9) pasa los episodios recientes a la memoria de largo plazo: incorporar",
+       "D7": "el algoritmo repite todos los episodios de W; no hay filtro en NREM (Alg. 1, líneas 3-7); el olvido posterior es una fase aparte"
+      }
+     },
+     {
+      "nombre": "REM (random walks sobre el grafo)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "caminatas de 5 pasos (Sec. 3.6; Alg. 1, línea 12)",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "3 semillas (top_k(W, k=3)) por ciclo, una caminata de 5 pasos cada una (Alg. 1, líneas 11-12)",
+       "frecuencia": "igual que NREM: dentro de cada ciclo de sueño (Sec. 3.6)"
+      },
+      "dudas": {
+       "D1": "el «sueño» es una caminata sobre aristas ya existentes, no un modelo generativo aprendido; se codifica generada por producción interna sin dato externo nuevo (rúbrica B0 camino a)",
+       "D2": "semillas = conceptos de alta importancia de la memoria de trabajo (Sec. 3.6; Alg. 1, línea 11)",
+       "D3": "el paper dice que los enlaces sirven para «associative inference in richer scenarios» no probadas (Sec. 4.4; Apéndice A): se codifica anticipar, sin evidencia experimental",
+       "D4": "la arista se agrega si la secuencia no contradice hechos existentes (Alg. 1, líneas 13-15): es una regla de consistencia, sin pérdida; no cabe limpiamente en los valores de D4",
+       "D6": "caminata de 5 pasos sobre un grafo, no un modelo dinámico de entorno; se codifica secuencia por la longitud",
+       "D7": "solo pasan las secuencias que no contradicen hechos existentes (Sec. 3.6)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "fifo_buffer",
+    "descripcion": "Buffer FIFO de los 7 episodios más recientes, sin memoria de largo plazo (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "vector_db",
+    "descripcion": "Recuperación por coseno sobre todos los conceptos almacenados, sin importancia, grafo ni olvido (Sec. 4.2).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "shinde2026scm_m1",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_nrem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "20/22 (90.9%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)",
+     "apagar NREM puede quitar también el downscaling (Ec. 7) y transfer_to_ltm (Alg. 1, líneas 3-9); el paper no dice qué se desactiva exactamente"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Disabling NREM consolidation reduces recall to 90.9% because co-occurring concepts fail to strengthen» (Sec. 4.4, p. 14)",
+    "nota": "Sueño apagado: NREM (replay de episodios de la memoria de trabajo con regla hebbiana); REM y olvido siguen encendidos."
+   },
+   {
+    "id": "shinde2026scm_m2",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_nrem",
+    "mecanismo": [
+     "D0[NREM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "otro",
+    "metrica": "Noise Retained (conceptos de ruido que sobreviven, de 50; menos es mejor); LTM Size 24 vs 42",
+    "valor_a": "0/50",
+    "valor_b": "12/50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)",
+     "apagar NREM puede quitar también el downscaling (Ec. 7) y transfer_to_ltm (Alg. 1, líneas 3-9); el paper no dice qué se desactiva exactamente"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Disabling NREM consolidation reduces recall to 90.9% because co-occurring concepts fail to strengthen» (Sec. 4.4, p. 14)",
+    "nota": "LTM Size: 24 (completo) vs 42 (sin NREM), misma fila de la tabla. El texto de Sec. 4.4 no explica el aumento de ruido retenido."
+   },
+   {
+    "id": "shinde2026scm_m3",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_rem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "22/22 (100%)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«REM dreaming generates inferential links between concepts ... but these links are not queried by the factual recall tests» (Sec. 4.4, p. 14)",
+    "nota": "El paper reconoce que REM no tiene efecto medible en recall porque el benchmark no consulta inferencias asociativas (Sec. 4.4, p. 14; Apéndice A, p. 17)."
+   },
+   {
+    "id": "shinde2026scm_m4",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_rem",
+    "mecanismo": [
+     "D0[REM]: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "otro",
+    "metrica": "Noise Retained (de 50; menos es mejor); LTM Size 24 vs 26",
+    "valor_a": "0/50",
+    "valor_b": "2/50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«REM dreaming generates inferential links between concepts ... but these links are not queried by the factual recall tests» (Sec. 4.4, p. 14)",
+    "nota": "Diferencia de 2 conceptos con varianza cero reportada; el paper la llama «slightly increasing LTM size». LTM Size: 24 vs 26."
+   },
+   {
+    "id": "shinde2026scm_m5",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_olvido",
+    "mecanismo": [
+     "D5: poda → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "22/22 (100%)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Disabling the ForgettingModule produces the largest memory bloat (72 concepts) while retaining all noise» (Sec. 4.4, p. 14)",
+    "nota": "La Tabla 2 repite la fila como «No-Forget Graph» (22/22, LTM Size 72; p. 10). El olvido no es un sueño con datos: es una fase offline que poda (va en D5)."
+   },
+   {
+    "id": "shinde2026scm_m6",
+    "eje_b": "sueño",
+    "a": "scm_completo",
+    "b": "sin_olvido",
+    "mecanismo": [
+     "D5: poda → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "otro",
+    "metrica": "Noise Retained (de 50; menos es mejor); LTM Size 24 vs 72",
+    "valor_a": "0/50",
+    "valor_b": "50/50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Disabling the ForgettingModule produces the largest memory bloat (72 concepts) while retaining all noise» (Sec. 4.4, p. 14)",
+    "nota": "Ruido eliminado reportado como 90.9% en Tabla 3 y Sec. 4.3 (50/55 ruido removido; Sec. 4.3 también dice 45 de 50 y 90.9%: inconsistencia interna del paper: 45/50 = 90%, 50/55 = 90.9%). LTM Size 24 vs 72."
+   },
+   {
+    "id": "shinde2026scm_m7",
+    "eje_b": "vigilia",
+    "a": "scm_completo",
+    "b": "sin_limite_wm",
+    "mecanismo": [
+     "vigilia: límite de memoria de trabajo 7 episodios → sin límite"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "otro",
+    "metrica": "Noise Retained (de 50; menos es mejor); LTM Size 24 vs 89",
+    "valor_a": "0/50",
+    "valor_b": "35/50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Removing the working memory limit causes unbounded growth without consolidation pressure» (Sec. 4.4, p. 14)",
+    "nota": "El límite de WM alimenta el replay de NREM, así que también cambia el sueño; se registra como vigilia porque el cambio se hace en la memoria de trabajo. Recall 22/22 en ambos."
+   },
+   {
+    "id": "shinde2026scm_m8",
+    "eje_b": "vigilia",
+    "a": "scm_completo",
+    "b": "sin_valuetagger",
+    "mecanismo": [
+     "vigilia: importancia ponderada 4D → importancia uniforme"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "18/22 (81.8%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Sec. 4.4, p. 14)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Uniform importance ... prevent[s] selective retention and dropp[ed] four important facts» (Sec. 4.4, p. 14)",
+    "nota": "La importancia I(c) también decide semillas de REM, reforzamiento NREM y olvido, así que afecta al sueño; se registra como vigilia por el módulo que se apaga. Noise Retained 0/50 vs 50/50; LTM Size 24 vs 55."
+   },
+   {
+    "id": "shinde2026scm_m9",
+    "eje_b": "sistema",
+    "a": "scm_completo",
+    "b": "fifo_buffer",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados, 10 turnos)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "8/22 (36.4%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 10)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)",
+     "el baseline FIFO no tiene memoria de largo plazo, grafo, valor ni olvido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«The FIFO Buffer fails because it cannot retain facts from early turns» (Sec. 4.2, p. 10)",
+    "nota": "LTM Size 24 vs 7. Baselines «simplified» definidos por el autor."
+   },
+   {
+    "id": "shinde2026scm_m10",
+    "eje_b": "sistema",
+    "a": "scm_completo",
+    "b": "vector_db",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Retención de hechos tras conversaciones de 10 turnos (22 hechos)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recall (hechos recordados, 10 turnos)",
+    "valor_a": "22/22 (100%)",
+    "valor_b": "19/22 (86.4%)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 10)",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "benchmark propio de 22 hechos explícitos, un solo autor, varianza cero reportada en 5 corridas (Sec. 4.1, 4.3)",
+     "el baseline Vector DB no tiene grafo, valor, working memory ni olvido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«The Vector DB achieves high recall but retains all noise (55 concepts)» (Sec. 4.2, p. 10)",
+    "nota": "LTM Size 24 vs 55."
+   }
+  ]
+ },
+ "notas_generales": "Frontera: el paper lo llama sleep-consolidated memory y tiene fases NREM/REM, pero no entrena ningún aprendiz parametrizado (Sec. 3.8: «requires no training or fine-tuning»); el «aprendiz» es el grafo de memoria y la dosis de sueño es pequeña. Preprint de un autor, código no disponible, benchmark propio de hechos explícitos, 5 corridas con varianza cero (Sec. 4.1, 4.3); el propio paper dice que REM y Self-Model no muestran efecto medible (Sec. 4.4). Sin comparaciones de bits: ninguna ablación cambia piezas del locus. Se omitieron la ablación «No Self-Model» (sin efecto, 22/22, 24, 0/50; Tabla 4) y las figuras 3 y 5 (simuladas / corrección de un error de implementación β2 0.4→0.2, Sec. 4.3). Fig. 4 y Tabla 3 son pruebas de funcionamiento, no ablaciones."
+}

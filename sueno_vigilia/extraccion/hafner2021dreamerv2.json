@@ -1,0 +1,795 @@
+{
+ "paper_id": "hafner2021dreamerv2",
+ "titulo": "Mastering Atari with Discrete World Models (DreamerV2)",
+ "enlace": "https://arxiv.org/abs/2010.02193",
+ "version_leida": "desconocida (PDF con formato ICLR 2021, sin número de versión visible)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "hafner2021dreamerv2_cat",
+   "descripcion": "DreamerV2: estado estocástico z = 32 variables categóricas de 32 clases (vector binario de 1024 con 32 unos), gradientes straight-through, prior y posterior categóricos con KL, se muestrea z en la imaginación; KL balancing activo (α=0.8)",
+   "locus": "estado",
+   "bits": "111110",
+   "dudas": {
+    "4": "el prior categórico se muestrea (one_hot(draw(logits))) también al imaginar; la imaginación usa ẑ muestreado del transition predictor (§2.2, Algoritmo 1)",
+    "6": "no hay tablas ni comparaciones por igualdad exacta sobre z; solo lookup/entrada a la red (parte del bit 2)"
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  },
+  {
+   "id": "hafner2021dreamerv2_gauss",
+   "descripcion": "DreamerV1/PlaNet-style: z gaussiana diagonal con gradientes de reparametrización, KL gaussiano (versión ligeramente anterior de DreamerV2, con KL balancing); etiquetada 'No Discrete Latents' en Tabla 2 y 'Gaussian' en Figura 5",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "1": "KL gaussiano con β fijo, no presentado como control de capacidad; la dimensión del vector gaussiano no se ve en el texto",
+    "4": "gaussiana muestreada: unimodal, bit 0",
+    "5": "se propaga la muestra continua, sin proyección a conjunto finito"
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  },
+  {
+   "id": "hafner2021dreamerv2_cat_nokl",
+   "descripcion": "DreamerV2 con z categórica pero sin KL balancing (regularizador KL estándar)",
+   "locus": "estado",
+   "bits": "111110",
+   "dudas": {
+    "3": "KL balancing solo reparte la tasa de aprendizaje entre prior y posterior; la pérdida sigue siendo KL entre categóricas, no cambia el bit"
+   },
+   "fase": "ambas",
+   "rol_locus": "generador"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "hafner2021dreamerv2_c1",
+   "eje": "piezas",
+   "a": "hafner2021dreamerv2_cat",
+   "b": "hafner2021dreamerv2_gauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Atari 55 juegos, sticky actions, 200M frames de entorno",
+   "dominio": "RL basado en modelo",
+   "metrica": "Clipped Record Mean (normalizada por récord humano y recortada a 1; más es mejor)",
+   "valor_a": "0.25 (DreamerV2)",
+   "valor_b": "0.19 (No Discrete Latents)",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.06 absoluto (+24% relativo a 0.25)",
+   "ubicacion": "Tabla 2 (última columna), §3.2; curvas en Figura 5 (panel Latent Variables)",
+   "solo_figura": false,
+   "confusores": [
+    "estimador del gradiente: straight-through (categórica) frente a reparametrización (gaussiana)",
+    "versión ligeramente anterior de DreamerV2 (no la de Tabla 1)",
+    "la dimensión/tamaño del latente gaussiano no se reporta en el texto",
+    "número de semillas de Tabla 2 no indicado (Figura G.1: 2 semillas)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Cambia a la vez 5 bits (1,2,3,4,5); no aísla ninguna pieza. Los propios autores dicen no saber la razón y listan hipótesis (§3.2, Categorical latents)."
+  },
+  {
+   "id": "hafner2021dreamerv2_c2",
+   "eje": "piezas",
+   "a": "hafner2021dreamerv2_cat",
+   "b": "hafner2021dreamerv2_gauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Atari 55 juegos, 200M frames",
+   "dominio": "RL basado en modelo",
+   "metrica": "Gamer Median (normalizada por jugador profesional, mediana sobre juegos; más es mejor)",
+   "valor_a": "1.64 (DreamerV2)",
+   "valor_b": "1.08 (No Discrete Latents)",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.56 absoluto (+34% relativo a 1.64)",
+   "ubicacion": "Tabla 2 (columna Gamer Median)",
+   "solo_figura": false,
+   "confusores": [
+    "estimador del gradiente: straight-through frente a reparametrización",
+    "versión anterior del agente",
+    "tamaño del latente gaussiano no reportado"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismas condiciones que c1; otras métricas de Tabla 2: Gamer Mean 11.33 vs 3.71, Record Mean 0.36 vs 0.24."
+  },
+  {
+   "id": "hafner2021dreamerv2_c3",
+   "eje": "piezas",
+   "a": "hafner2021dreamerv2_cat",
+   "b": "hafner2021dreamerv2_gauss",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Atari, comparación por juego (55 juegos)",
+   "dominio": "RL basado en modelo",
+   "metrica": "número de juegos en que gana, pierde o empata (empate = dentro del 5%)",
+   "valor_a": "categórica mejor en 42 tareas",
+   "valor_b": "gaussiana mejor en 8 tareas; empate en 5 tareas",
+   "resultado": "a mejor que b",
+   "magnitud": "42 frente a 8 (5 empates) de 55",
+   "ubicacion": "§3.2, párrafo 'Categorical latents'; curvas por juego en Figura G.1 (apéndice G)",
+   "solo_figura": false,
+   "confusores": [
+    "estimador del gradiente: straight-through frente a reparametrización",
+    "versión anterior del agente",
+    "Figura G.1 usa 2 semillas"
+   ],
+   "certeza": "sugerido",
+   "nota": "Conteo copiado del texto; la comparación subyacente es la misma que c1."
+  },
+  {
+   "id": "hafner2021dreamerv2_c4",
+   "eje": "estimador",
+   "a": "hafner2021dreamerv2_cat",
+   "b": "hafner2021dreamerv2_cat_nokl",
+   "contexto_a": "KL balancing activado (α=0.8)",
+   "contexto_b": "KL balancing desactivado (KL estándar)",
+   "tarea": "Atari 55 juegos, 200M frames",
+   "dominio": "RL basado en modelo",
+   "metrica": "Clipped Record Mean (más es mejor)",
+   "valor_a": "0.25 (DreamerV2)",
+   "valor_b": "0.16 (No KL Balancing)",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.09 absoluto (+36% relativo a 0.25)",
+   "ubicacion": "Tabla 2 (última columna), §3.2; Figura 5 (panel KL Balancing)",
+   "solo_figura": false,
+   "confusores": [
+    "versión ligeramente anterior de DreamerV2",
+    "número de semillas de Tabla 2 no indicado"
+   ],
+   "certeza": "establecido",
+   "nota": "Distancia de Hamming 0: no cambia ningún bit, solo el reparto de la tasa de aprendizaje entre prior y posterior (rúbrica Regla 0b). Eje 'estimador' es la categoría más cercana; no es estrictamente un estimador del gradiente. Gamer Median: 1.64 vs 0.84; Gamer Mean 11.33 vs 3.49; Record Mean 0.36 vs 0.19."
+  },
+  {
+   "id": "hafner2021dreamerv2_c5",
+   "eje": "estimador",
+   "a": "hafner2021dreamerv2_cat",
+   "b": "hafner2021dreamerv2_cat_nokl",
+   "contexto_a": "KL balancing activado",
+   "contexto_b": "KL balancing desactivado",
+   "tarea": "Atari, comparación por juego (55 juegos)",
+   "dominio": "RL basado en modelo",
+   "metrica": "número de juegos en que gana, pierde o empata (empate = dentro del 5%)",
+   "valor_a": "KL balancing mejor en 44 tareas",
+   "valor_b": "estándar mejor en 6 tareas; empate en 5 tareas",
+   "resultado": "a mejor que b",
+   "magnitud": "44 frente a 6 (5 empates) de 55",
+   "ubicacion": "§3.2, párrafo 'KL balancing'; curvas por juego en Figura G.1",
+   "solo_figura": false,
+   "confusores": [
+    "versión anterior del agente",
+    "Figura G.1 usa 2 semillas"
+   ],
+   "certeza": "establecido",
+   "nota": "Misma comparación que c4, conteo por juego."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo del mundo RSSM con latente categórico 32×32 que despliega estados latentes desde estados posteriores reales (§2.2, «Imagination MDP»)",
+   "sueño": "trayectorias imaginadas de H=15 pasos con recompensa predicha (media del predictor), factor de descuento predicho y acciones del actor (§2.2)",
+   "aprendiz": [
+    "actor (política categórica): gradientes Reinforce con baseline de valor (ρ=1 en Atari)",
+    "crítico (valor determinista): TD hacia el λ-return con red objetivo actualizada cada 100 pasos"
+   ],
+   "vigilia": "el modelo del mundo se entrena con lotes de experiencia real (reconstrucción de imagen, recompensa, descuento y KL) y el actor recolecta experiencia en el entorno (§2.1; Algoritmo del §2)",
+   "ciclo": "entrenamiento del modelo del mundo y aprendizaje de comportamientos alternados; el modelo se mantiene fijo durante el aprendizaje de comportamientos; 1 paso de gradiente cada 4 pasos de política (§2.2; Apéndice D)"
+  },
+  "variantes": [
+   {
+    "id": "hafner2021dreamerv2_dreamerv2",
+    "descripcion": "DreamerV2 completo (la versión ligeramente anterior de Tabla 2 comparte el sueño): latente categórico 32×32, KL balancing α=0.8, actor con Reinforce (ρ=1, Atari), actor-crítico en imaginación H=15",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_gauss",
+    "descripcion": "Sin latentes discretos («No Discrete Latents»): latente gaussiano con reparametrización; el sueño despliega el prior gaussiano",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_nokl",
+    "descripcion": "Sin KL balancing («No KL Balancing»): KL estándar entre posterior y prior",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_no_reinforce",
+    "descripcion": "Sin Reinforce («No Policy Reinforce»): el actor aprende solo con gradientes straight-through a través de la dinámica aprendida (ρ=0)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_no_image_grad",
+    "descripcion": "Sin gradientes de imagen («No Image Gradients»): el modelo del mundo aprende representaciones solo desde la recompensa",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_no_reward_grad",
+    "descripcion": "Sin gradientes de recompensa («No Reward Gradients»): las representaciones del modelo del mundo salen solo de la imagen",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_no_layernorm",
+    "descripcion": "Sin layer norm en el GRU del RSSM («No Layer Norm»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada ni medida por el paper",
+    "sueños": [
+     {
+      "nombre": "imaginación latente del RSSM",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar",
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Apéndice D, «Imagination horizon»; §2.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "468B estados compactos imaginados durante 200M pasos de entorno, 10 000× los 50M inputs reales tras action repeat (§3, «Experiments»); 2500 trayectorias latentes en paralelo por paso de entrenamiento (§2.2, «Behavior learning»), partiendo de lotes B=50 × L=50 (Apéndice D)",
+       "frecuencia": "1 paso de gradiente por cada 4 pasos de política (Apéndice D, «Policy steps per gradient step» = 4); el modelo del mundo queda fijo mientras se aprenden los comportamientos (§2.2)"
+      },
+      "dudas": {
+       "D3": "dos aprendices: actor (política categórica) y crítico (valor determinista) (§2.2); el modelo del mundo NO cambia con el sueño",
+       "D4": "el crítico es un valor aprendido; la recompensa imaginada es la media del predictor de recompensa (§2.2). El target es el λ-return (λ=0.95)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hafner2021dreamerv2_iqn",
+    "descripcion": "IQN (baseline libre de modelo, scores de Dopamine con sticky actions): sin modelo del mundo ni sueño. Usa replay de experiencia real (DQN-style) pero el paper no lo presenta como sueño: no es SV (rúbrica §0).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "hafner2021dreamerv2_rainbow",
+    "descripcion": "Rainbow (baseline libre de modelo, scores de Dopamine con sticky actions): sin modelo del mundo ni sueño. Usa replay de experiencia real (DQN-style) pero el paper no lo presenta como sueño: no es SV (rúbrica §0).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "hafner2021dreamerv2_m1",
+    "eje_b": "sueño",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_gauss",
+    "mecanismo": [
+     "sin_dimension: forma del latente que despliega el sueño (categórico → gaussiano), cambia generador y rollouts a la vez; fidelidad no medida"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.19",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean), §3.2; Figura 5 panel «Latent Variables»",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "estimador del gradiente: straight-through (categórico) frente a reparametrización (gaussiano)",
+     "tamaño del latente gaussiano no reportado",
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado (Figura G.1: 2 semillas)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§3.2, «Categorical latents»: «While we do not know the reason why the categorical variables are beneficial, we state several hypotheses» (p. ej., un prior categórico puede ajustar perfectamente el posterior agregado y predecir cambios multimodales)",
+    "nota": "Cambia el locus del generador (que el sueño despliega) pero no una dimensión D0–D8; fidelidad no medida. Lectura alternativa: eje_b = vigilia (cambia el modelo del mundo, que se entrena con datos externos). Recuento por juego: categórico mejor en 42, peor en 8, empate en 5 (§3.2)."
+   },
+   {
+    "id": "hafner2021dreamerv2_m2",
+    "eje_b": "sueño",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_gauss",
+    "mecanismo": [
+     "sin_dimension: forma del latente que despliega el sueño (categórico → gaussiano), cambia generador y rollouts a la vez; fidelidad no medida"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Gamer Median (más es mejor)",
+    "valor_a": "1.64",
+    "valor_b": "1.08",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (columna Gamer Median)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "estimador del gradiente: straight-through (categórico) frente a reparametrización (gaussiano)",
+     "tamaño del latente gaussiano no reportado",
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado (Figura G.1: 2 semillas)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§3.2, «Categorical latents»: «While we do not know the reason why the categorical variables are beneficial, we state several hypotheses» (p. ej., un prior categórico puede ajustar perfectamente el posterior agregado y predecir cambios multimodales)",
+    "nota": "Misma comparación que m1 con otra métrica (Gamer Mean 11.33 frente a 3.71)."
+   },
+   {
+    "id": "hafner2021dreamerv2_m3",
+    "eje_b": "vigilia",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_nokl",
+    "mecanismo": [
+     "vigilia: objetivo del modelo del mundo, KL balancing (α=0.8) → KL estándar; D0–D8 no cambian"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.16",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean), §3.2; Figura 5 panel «KL Balancing»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "§3.2, «KL balancing»: el modelo se anima a mejorar su prior (que se usa para imaginar trayectorias latentes) en vez de reducir el KL aumentando la entropía del posterior",
+    "nota": "Cambia solo cómo la vigilia entrena el prior; el sueño usa ese prior, así que el efecto puede pasar por fidelidad (no medida). Recuento por juego: mejor en 44, peor en 6, empate en 5 (§3.2). Gamer Median 1.64 frente a 0.84."
+   },
+   {
+    "id": "hafner2021dreamerv2_m4",
+    "eje_b": "vigilia",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_no_image_grad",
+    "mecanismo": [
+     "vigilia: señal de entrenamiento del modelo del mundo, se detienen los gradientes de reconstrucción de imagen hacia el estado del modelo; D0–D8 no cambian"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.01",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean), §3.2 «Model gradients»; Figura 5 panel «Image Gradients»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "§3.2, «Model gradients»: el modelo del mundo «heavily relies on the learning signal provided by the high-dimensional images»",
+    "nota": "Gamer Median 1.64 frente a 0.04. Recuento: sin gradientes de imagen mejora 3 tareas, empeora 51, empata 1."
+   },
+   {
+    "id": "hafner2021dreamerv2_m5",
+    "eje_b": "vigilia",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_no_reward_grad",
+    "mecanismo": [
+     "vigilia: señal de entrenamiento del modelo del mundo, se detienen los gradientes de recompensa hacia el estado del modelo; D0–D8 no cambian"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.24",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean), §3.2 «Model gradients»; Figura 5 panel «Reward Gradients»",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "§3.2, «Model gradients»: las representaciones no específicas de recompensas pasadas «may generalize better to unseen situations»",
+    "nota": "Dirección a ≈ b por diferencia pequeña que el paper confirma con Figura H.1 («the difference in scores is small»); Gamer Median 1.64 frente a 1.68. Recuento: mejora 15, empeora 22, empata 18."
+   },
+   {
+    "id": "hafner2021dreamerv2_m6",
+    "eje_b": "vigilia",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_no_layernorm",
+    "mecanismo": [
+     "vigilia: arquitectura del modelo del mundo (layer norm en el GRU del RSSM); D0–D8 no cambian"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.25",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean); Figura J.1",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Apéndice C: layer norm «provided no or marginal benefits»",
+    "nota": "Gamer Median 1.64 frente a 1.66, Gamer Mean 11.33 frente a 5.95 (Tabla 2): las métricas no coinciden en dirección. Figura J.1: mejora y empeora en un número parecido de tareas."
+   },
+   {
+    "id": "hafner2021dreamerv2_m7",
+    "eje_b": "sueño",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_no_reinforce",
+    "mecanismo": [
+     "sin_dimension: estimador del gradiente del actor sobre el sueño (Reinforce, ρ=1 → backprop por la dinámica aprendida, ρ=0)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M frames; versión ligeramente anterior de DreamerV2 (Tabla 2)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.25",
+    "valor_b": "0.15",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2 (columna Clipped Record Mean); §3.2 «Policy gradients»; Ec. 6 y Apéndice B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "versión ligeramente anterior del agente",
+     "número de semillas de Tabla 2 no indicado",
+     "Tabla 2 no define qué reemplaza a Reinforce: se infiere del texto de §3.2 que es solo straight-through (ρ=0)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "§3.2, «Policy gradients»: «We conjecture that straight-through gradients alone are not well suited for policy optimization because of their bias»",
+    "nota": "control_descrito = no porque la Tabla 2 no lo define (inferencia desde §3.2: straight-through solo empeora 44 tareas, mejora 5, empata 6). Gamer Median 1.64 frente a 0.69. Inconsistencia del paper: §3.2 dice que «only Reinforce» empeora 24 tareas y mejora 18, pero el valor de Atari es ya ρ=1 (Apéndice B); probablemente se compara con la mezcla de Tabla 1 (schedules), no se resuelve."
+   },
+   {
+    "id": "hafner2021dreamerv2_m8",
+    "eje_b": "sistema",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_iqn",
+    "mecanismo": [
+     "D0: sí → no (entre algoritmos distintos: se pierde modelo del mundo, recompensa/imagen y todo el aprendizaje en imaginación)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M pasos de entorno, sticky actions, action repeat 4, un agente por juego (§3.1)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.28",
+    "valor_b": "0.21",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (columna Clipped Record Mean), §3.1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos completos distintos",
+     "scores de Dopamine, pueden diferir del protocolo del paper original (§3.1)",
+     "actualizaciones_no_igualadas",
+     "versión de Tabla 1 (no la de Tabla 2)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "El paper no ofrece explicación causal de esta comparación. Gamer Median 2.15 frente a 1.29. Todos los modelos usan 200M pasos de entorno."
+   },
+   {
+    "id": "hafner2021dreamerv2_m9",
+    "eje_b": "sistema",
+    "a": "hafner2021dreamerv2_dreamerv2",
+    "b": "hafner2021dreamerv2_rainbow",
+    "mecanismo": [
+     "D0: sí → no (entre algoritmos distintos: se pierde modelo del mundo, recompensa/imagen y todo el aprendizaje en imaginación)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari, 55 juegos, 200M pasos de entorno, sticky actions, action repeat 4, un agente por juego (§3.1)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Clipped Record Mean (más es mejor)",
+    "valor_a": "0.28",
+    "valor_b": "0.17",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1 (columna Clipped Record Mean), §3.1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos completos distintos",
+     "scores de Dopamine, pueden diferir del protocolo del paper original (§3.1)",
+     "actualizaciones_no_igualadas",
+     "versión de Tabla 1 (no la de Tabla 2)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "El paper no ofrece explicación causal. Gamer Median 2.15 frente a 1.47."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A copiada de extraccion/hafner2021dreamerv2.json (3 condiciones, 5 comparaciones) con fase y rol_locus agregados (ambas, generador: el mismo latente categórico se usa al aprender el modelo y al soñar). Tabla 2 y Figura 5 usan una versión ligeramente anterior de DreamerV2 respecto de la Tabla 1. El paper no incluye ninguna ablación del sueño en sí (sin imaginación, H, sin crítico, dosis): sus ablaciones tocan el modelo del mundo (vigilia) y el estimador del actor, de modo que D0 solo se contrasta entre sistemas (Tabla 1). Nivel imaginacion: sueño con rollouts generados por el modelo, anclado en estados reales. No se incluyó la comparación con datos aleatorios (Figura J.1, solo figura, cambia la recolección en vigilia) ni Montezuma/Humanoid (apéndices A, B)."
+}

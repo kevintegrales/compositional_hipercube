@@ -1,0 +1,1311 @@
+{
+ "paper_id": "daniels2022wakesleep",
+ "titulo": "Model-Free Generative Replay for Lifelong Reinforcement Learning: Application to Starcraft-2",
+ "enlace": "https://arxiv.org/abs/2208.05056",
+ "version_leida": "v2 (16 Aug 2022), publicado en la 1st Conference on Lifelong Learning Agents (CoLLAs) 2022",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "daniels2022wakesleep_hidden",
+   "descripcion": "Hidden replay: el VAE (MLP de 2 capas en SC-2; 4 capas, latente 128 en Minigrid) modela los vectores de rasgos del extractor de la política (8192-d en SC-2, LayerNorm a la salida); en el sueño se muestrean rasgos h ~ g_s y la política de sueño los etiqueta (Sec. 3, Alg. 2, A.4).",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "latente VAE gaussiano sin control de capacidad declarado; la LayerNorm acota el espacio de rasgos pero no impone bits (A.4.1)",
+    "3": "Eq. 1 usa ln p(o|z) sin decir la forma; los rasgos son continuos, así que se lee como regresión. La CE del sueño (L_xent) es sobre las acciones, otro locus",
+    "4": "prior N(0,I) y decodificador: distribución unimodal por muestra (Sec. 2.2)"
+   }
+  },
+  {
+   "id": "daniels2022wakesleep_veridico",
+   "descripcion": "Replay veridico (arquitecturas Sequential y Two-Headed): el VAE modela las observaciones crudas; en el sueño se decodifican latentes a observaciones y la política las etiqueta (Sec. 3, Fig. 1 arriba y centro, Alg. 1).",
+   "locus": "observacion",
+   "bits": "00?000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "3": "Eq. 1 usa ln p(o|z) sin especificar la forma de la verosimilitud; las observaciones son mapas de tipo de unidad/selección/densidad (SC-2) y una grilla 7x7x3 escalada a [0,1] (Minigrid, A.4.2); no se dice si la reconstrucción es CE o MSE",
+    "2": "na: la política recibe observaciones reconstruidas como mapas, sin código discreto"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "memoria de datos reales (buffer wake FIFO, ER; buffer persistente RaR) y un VAE g_s que genera vectores de rasgos (hidden replay) u observaciones (Sequential, Two-Headed) (Sec. 3, Fig. 1, Alg. 1-2)",
+   "sueño": "en hidden replay, lotes de pares (rasgo h, acción) con h ~ g_s etiquetado por la política de sueño anterior, más pares (observación, acción) de ER y de RaR; en las arquitecturas veridicas, pares (observación decodificada, pseudo-etiqueta) más ER (Alg. 1-2)",
+   "aprendiz": [
+    "política de sueño π_s, incluido el extractor de rasgos en la parte end-to-end sobre ER y RaR (D3 incorporar con ER, recordar con GR)",
+    "generador VAE g_s (D3 generar cuando hay GR; en las variantes sin GR también se entrena, pero solo con datos reales)"
+   ],
+   "vigilia": "la política wake π_w se actualiza con la recompensa de la tarea actual con VTrace (SC-2) o PPO (Minigrid); guarda transiciones (o, r, a) en el buffer wake; las acciones mezclan π_w y π_s («advice») con probabilidad decreciente a 0 (Sec. 3, Alg. 1-2, A.4)",
+   "ciclo": "ciclo wake-sleep: K pasos de wake y luego N iteraciones de sueño en las que π_s y g_s se entrenan juntos con ER/GR/RaR; al despertar el modelo wake se reinicia y recibe advice de π_s; en SC-2 y Two-Headed hay copia de pesos tras una evaluación breve. El sueño se dispara con un calendario fijo, no por detección de cambio de tarea (Sec. 3, Sec. 5, A.4)"
+  },
+  "variantes": [
+   {
+    "id": "Baseline",
+    "descripcion": "Agente wake sin sueño: VTrace (SC-2) o PPO (Minigrid) entrenado en secuencia, sin ningún componente de aprendizaje continuo (Sec. 4.3, «Baseline Agents»; Tabla 5 lo llama «No Sleep»).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "HR_ER",
+    "descripcion": "Hidden replay solo con ER: la política de sueño se destila de pares guardados del buffer wake; el VAE se entrena pero no se muestrea (Sec. 4.5, Alg. 2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "destilación desde buffer wake",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: 4,500 iteraciones por sueño, lote de 64 muestras del buffer wake (FIFO de 10,000 pares observación-acción); Minigrid: 20,000 iteraciones por sueño, lote de 32 (FIFO de 20,000 pares) (A.4.1, A.4.2)",
+       "frecuencia": "SC-2: dos sueños por tarea a intervalos parejos; Minigrid: un sueño al final de cada tarea (A.4.1, A.4.2)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D3": "el VAE se entrena en todas las variantes con el conjunto combinado (también sin GR), pero solo en las variantes con GR se entrena con sus propias muestras (generar)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "HR_ER_RaR",
+    "descripcion": "Hidden replay con ER + random replay (RaR): se suma un buffer pequeño y persistente de observaciones crudas con su acción (Sec. 3, p. 5).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "destilación con ER + RaR",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: 4,500 iteraciones por sueño, lote de 64 muestras del buffer wake (FIFO de 10,000 pares observación-acción); Minigrid: 20,000 iteraciones por sueño, lote de 32 (FIFO de 20,000 pares) (A.4.1, A.4.2); SC-2: lote de 64 = 64 wake + 64 de random replay (RaR); 96 observaciones aleatorias del buffer wake se añaden al buffer RaR por sueño; Minigrid: lote de 32 + 32 RaR, 256 por sueño, buffer máximo 4,096; RaR no se usa hasta el segundo sueño en Minigrid (A.4.1, A.4.2)",
+       "frecuencia": "SC-2: dos sueños por tarea a intervalos parejos; Minigrid: un sueño al final de cada tarea (A.4.1, A.4.2)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D3": "el VAE se entrena en todas las variantes con el conjunto combinado (también sin GR), pero solo en las variantes con GR se entrena con sus propias muestras (generar)",
+       "D1": "el RaR es una segunda memoria de datos reales (crudos, de toda la vida del agente): D1 sigue en real_guardada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "HR_ER_GR",
+    "descripcion": "Hidden replay con ER + GR: además del buffer wake, se muestrean rasgos del VAE y la política de sueño anterior los pseudo-etiqueta (Alg. 2, líneas 11-13).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación con ER + GR",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: 64 wake + 64 generadas por lote; Minigrid: 32 wake + 32 generadas por lote; GR no se usa hasta el segundo sueño (A.4.1, A.4.2)",
+       "frecuencia": "SC-2: dos sueños por tarea a intervalos parejos; Minigrid: un sueño al final de cada tarea (A.4.1, A.4.2)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D3": "el VAE se entrena en todas las variantes con el conjunto combinado (también sin GR), pero solo en las variantes con GR se entrena con sus propias muestras (generar)",
+       "D1": "mezcla de ER (real_guardada) y GR (generada), 64:64 por lote en SC-2 y 32:32 en Minigrid",
+       "D2": "el texto dice «Feature batches H ~ g_s» (Alg. 2) sin condicionar a tarea ni clase; se codifica libre"
+      }
+     }
+    ]
+   },
+   {
+    "id": "HR_ER_RaR_GR",
+    "descripcion": "Hidden replay completo (ER + RaR + GR), la propuesta principal del paper (Alg. 2).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación con ER + RaR + GR",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: lote de 64 wake + 64 generadas + 64 RaR, 4,500 iteraciones, 96 RaR nuevas por sueño; Minigrid: 32 + 32 + 32, 20,000 iteraciones, 256 RaR nuevas por sueño; GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)",
+       "frecuencia": "SC-2: dos sueños por tarea a intervalos parejos; Minigrid: un sueño al final de cada tarea (A.4.1, A.4.2)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D3": "el VAE se entrena en todas las variantes con el conjunto combinado (también sin GR), pero solo en las variantes con GR se entrena con sus propias muestras (generar)",
+       "D1": "mezcla de ER, RaR (real_guardada) y GR (generada)",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Seq_MG",
+    "descripcion": "Arquitectura Sequential en Minigrid, con ER + RaR + GR según Tabla 4 y Sec. 4.6 («Minigrid experiments where all types of replay are used for all architectures»): el VAE antecede a la política y esta opera sobre la reconstrucción (Fig. 1 arriba).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Minigrid: ver dosis de HR_ER_RaR_GR; las proporciones por lote de esta arquitectura no se detallan",
+       "frecuencia": "Minigrid: un sueño al final de cada tarea para el hidden; para esta arquitectura la frecuencia no se detalla en A.4.2"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "mezcla de ER, RaR y GR (Tabla 4)",
+       "D2": "ver HR_ER_GR",
+       "D8": "A.4.2 describe un solo régimen de sueño sin distinguir arquitecturas"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TwoH_MG",
+    "descripcion": "Arquitectura Two-Headed en Minigrid, con ER + RaR + GR (Tabla 4): el VAE y la política comparten el extractor pero se entrenan por ramas separadas (Fig. 1 centro).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "Minigrid: ver dosis de HR_ER_RaR_GR; no se detallan diferencias por arquitectura",
+       "frecuencia": "no detallada por arquitectura en A.4.2"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "mezcla de ER, RaR y GR (Tabla 4)",
+       "D2": "ver HR_ER_GR",
+       "D8": "A.4.2 describe un solo régimen de sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Seq_SC2",
+    "descripcion": "Arquitectura Sequential en SC-2, solo ER + GR (Tabla 5; A.4.1: «Only experience replay and generative replay is used ... for the sequential and two-headed architectures»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: 4,500 iteraciones, lote de 64 wake + 64 generadas; GR no se usa hasta el segundo sueño (A.4.1)",
+       "frecuencia": "SC-2: tres sueños por tarea a intervalos parejos; sin copia de pesos (A.4.1)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "mezcla de ER y GR",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TwoH_SC2",
+    "descripcion": "Arquitectura Two-Headed en SC-2, solo ER + GR (Tabla 5, A.4.1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "SC-2: 4,500 iteraciones, lote de 64 wake + 64 generadas; GR no se usa hasta el segundo sueño (A.4.1)",
+       "frecuencia": "SC-2: tres sueños por tarea a intervalos parejos; copia de pesos tras un mini-bloque de evaluación (A.4.1)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "mezcla de ER y GR",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TwoH_SC2_1sueno",
+    "descripcion": "Two-Headed en SC-2, alternando una tarea de combate y una de recolección, 2M pasos por tarea, 4 vidas: un sueño por tarea (A.12, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no detallada en A.12; A.4.1 da 4,500 iteraciones y lote de 64 por sueño",
+       "frecuencia": "un sueño por tarea (A.12)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "A.12 no repite qué buffers usa; se toma ER + GR de A.4.1 para Two-Headed",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TwoH_SC2_2sueno",
+    "descripcion": "Two-Headed en SC-2, alternando una tarea de combate y una de recolección, 2M pasos por tarea, 4 vidas: dos sueños por tarea (A.12, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no detallada en A.12; A.4.1 da 4,500 iteraciones y lote de 64 por sueño",
+       "frecuencia": "dos sueños por tarea (A.12)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "A.12 no repite qué buffers usa; se toma ER + GR de A.4.1 para Two-Headed",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "TwoH_SC2_3sueno",
+    "descripcion": "Two-Headed en SC-2, alternando una tarea de combate y una de recolección, 2M pasos por tarea, 4 vidas: tres sueños por tarea (A.12, Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación veridica",
+      "D1": "mezcla",
+      "D2": "libre",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no detallada en A.12; A.4.1 da 4,500 iteraciones y lote de 64 por sueño",
+       "frecuencia": "tres sueños por tarea (A.12)"
+      },
+      "dudas": {
+       "D4": "ER: la etiqueta es la salida de la política wake guardada en el buffer (o su acción, ver (o,r,a) en Sec. 3); GR: pseudo-etiqueta de la política de sueño anterior (Alg. 2, línea 13) = maestro. El VAE se entrena con L_VAE sobre el mismo conjunto, lo que podría leerse como autosupervisada; se codifica maestro como en Shin et al. 2017",
+       "D1": "A.12 no repite qué buffers usa; se toma ER + GR de A.4.1 para Two-Headed",
+       "D2": "ver HR_ER_GR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "HR_T6_sinRaR",
+    "descripcion": "Hidden replay sin random replay en la comparación de A.16 (Tabla 6, Figs. 19-20); el texto no dice si lleva ER, GR o ambos.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación con replay",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada",
+       "frecuencia": "no reportada"
+      },
+      "dudas": {
+       "D1": "A.16 dice «hidden replay without random replay» sin listar buffers; no decidible",
+       "D2": "depende de si hay GR; no decidible"
+      }
+     }
+    ]
+   },
+   {
+    "id": "HR_T6_RaR",
+    "descripcion": "Hidden replay con random replay en la comparación de A.16 (Tabla 6).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "solo cualitativa: las muestras de las arquitecturas veridicas se degradan a mapas de densidad (A.15, Figs. 15-17); en rasgos solo hay proyecciones PCA (A.15, Fig. 18); sin medida numérica",
+    "sueños": [
+     {
+      "nombre": "destilación con replay",
+      "D1": "?",
+      "D2": "?",
+      "D3": [
+       "incorporar",
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "no reportada",
+       "frecuencia": "no reportada"
+      },
+      "dudas": {
+       "D1": "A.16 no lista buffers; no decidible",
+       "D2": "depende de si hay GR; no decidible"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "daniels2022wakesleep_m1",
+    "eje_b": "sueño",
+    "a": "Baseline",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM, mantenimiento de desempeño (mayor es mejor; <0 indica olvido)",
+    "valor_a": "−38.92 (±3.98)",
+    "valor_b": "−21.94 (±2.09)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "apagar el sueño quita también el «advice» de la política de sueño a la exploración wake (Sec. 3, p. 3) y, en SC-2, la copia de pesos (A.4.1)",
+     "el agente resetea el modelo PPO al despertar (A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 (p. 2): el conocimiento procedimental de la política wake se consolida «via policy distillation ... with GR»; Sec. 4.5 (p. 9): «simply performing distillation during sleep phases produces a beneficial 'jumpstart' effect».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m2",
+    "eje_b": "sueño",
+    "a": "Baseline",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ, recompensa relativa al experto en la evaluación final (mayor es mejor)",
+    "valor_a": "0.22 (±0.04)",
+    "valor_b": "0.56 (±0.04)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "apagar el sueño quita también el «advice» de la política de sueño a la exploración wake (Sec. 3, p. 3) y, en SC-2, la copia de pesos (A.4.1)",
+     "el agente resetea el modelo PPO al despertar (A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 (p. 2): el conocimiento procedimental de la política wake se consolida «via policy distillation ... with GR»; Sec. 4.5 (p. 9): «simply performing distillation during sleep phases produces a beneficial 'jumpstart' effect».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m3",
+    "eje_b": "sueño",
+    "a": "Baseline",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−3.41 (±1.7)",
+    "valor_b": "−3.05 (±0.97)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "apagar el sueño quita también el «advice» de la política de sueño a la exploración wake (Sec. 3, p. 3) y, en SC-2, la copia de pesos (A.4.1)",
+     "el agente resetea el modelo PPO al despertar (A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 (p. 2): el conocimiento procedimental de la política wake se consolida «via policy distillation ... with GR»; Sec. 4.5 (p. 9): «simply performing distillation during sleep phases produces a beneficial 'jumpstart' effect».",
+    "nota": "intervalos solapados; la fila Pairwise de Baseline y de ER en la Tabla 3 repite los valores de Alternating (ver notas_generales), por eso no se usa"
+   },
+   {
+    "id": "daniels2022wakesleep_m4",
+    "eje_b": "sueño",
+    "a": "Baseline",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ (mayor es mejor)",
+    "valor_a": "0.64 (±0.06)",
+    "valor_b": "0.8 (±0.04)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "apagar el sueño quita también el «advice» de la política de sueño a la exploración wake (Sec. 3, p. 3) y, en SC-2, la copia de pesos (A.4.1)",
+     "el agente resetea el modelo PPO al despertar (A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 (p. 2): el conocimiento procedimental de la política wake se consolida «via policy distillation ... with GR»; Sec. 4.5 (p. 9): «simply performing distillation during sleep phases produces a beneficial 'jumpstart' effect».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m5",
+    "eje_b": "sueño",
+    "a": "HR_ER",
+    "b": "HR_ER_GR",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−57.71 (±3.61)",
+    "valor_b": "−52.91 (±7.26)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5 (p. 9): «ER+RaR, even without GR, achieves significant improvement over the baseline agent, and the model further improves when all types of replay ... are combined, albeit by a small amount».",
+    "nota": "D2 pasa de na a libre como consecuencia de D1 (rúbrica B2); se cuenta como un solo cambio, el de agregar GR"
+   },
+   {
+    "id": "daniels2022wakesleep_m6",
+    "eje_b": "sueño",
+    "a": "HR_ER",
+    "b": "HR_ER_GR",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−8.65 (±3.15)",
+    "valor_b": "−9.17 (±2.8)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5 (p. 9): «ER+RaR, even without GR, achieves significant improvement over the baseline agent, and the model further improves when all types of replay ... are combined, albeit by a small amount».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m7",
+    "eje_b": "sueño",
+    "a": "HR_ER_RaR",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−20.96 (±2.81)",
+    "valor_b": "−21.94 (±2.09)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5 (p. 9): «ER+RaR, even without GR, achieves significant improvement over the baseline agent, and the model further improves when all types of replay ... are combined, albeit by a small amount».",
+    "nota": "el paper reporta mejora pequeña de GR sobre ER+RaR; en esta fila los intervalos se solapan"
+   },
+   {
+    "id": "daniels2022wakesleep_m8",
+    "eje_b": "sueño",
+    "a": "HR_ER_RaR",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → libre"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−3.53 (±1.67)",
+    "valor_b": "−3.05 (±0.97)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.5 (p. 9): «ER+RaR, even without GR, achieves significant improvement over the baseline agent, and the model further improves when all types of replay ... are combined, albeit by a small amount».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m9",
+    "eje_b": "sueño",
+    "a": "HR_ER",
+    "b": "HR_ER_RaR",
+    "mecanismo": [
+     "sin_dimension: se agrega un segundo buffer de datos reales persistentes de toda la vida (RaR, observaciones crudas con acción) al lote de sueño; D1 sigue en real_guardada y cambia solo la dosis"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−57.71 (±3.61)",
+    "valor_b": "−20.96 (±2.81)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «To limit feature drift, we store a small ... set of raw observations paired with actions in a separate buffer»; A.13, pie de Tablas 2 y 3: «Random replay (RaR) is needed to stablize the learning of the feature space».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m10",
+    "eje_b": "sueño",
+    "a": "HR_ER",
+    "b": "HR_ER_RaR",
+    "mecanismo": [
+     "sin_dimension: se agrega un segundo buffer de datos reales persistentes de toda la vida (RaR, observaciones crudas con acción) al lote de sueño; D1 sigue en real_guardada y cambia solo la dosis"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ (mayor es mejor)",
+    "valor_a": "0.17 (±0.02)",
+    "valor_b": "0.54 (±0.04)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «To limit feature drift, we store a small ... set of raw observations paired with actions in a separate buffer»; A.13, pie de Tablas 2 y 3: «Random replay (RaR) is needed to stablize the learning of the feature space».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m11",
+    "eje_b": "sueño",
+    "a": "HR_ER",
+    "b": "HR_ER_RaR",
+    "mecanismo": [
+     "sin_dimension: se agrega un segundo buffer de datos reales persistentes de toda la vida (RaR, observaciones crudas con acción) al lote de sueño; D1 sigue en real_guardada y cambia solo la dosis"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−8.65 (±3.15)",
+    "valor_b": "−3.53 (±1.67)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «To limit feature drift, we store a small ... set of raw observations paired with actions in a separate buffer»; A.13, pie de Tablas 2 y 3: «Random replay (RaR) is needed to stablize the learning of the feature space».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m12",
+    "eje_b": "sueño",
+    "a": "HR_ER_GR",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: se agrega un segundo buffer de datos reales persistentes de toda la vida (RaR, observaciones crudas con acción) al lote de sueño; D1 sigue en real_guardada y cambia solo la dosis"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−52.91 (±7.26)",
+    "valor_b": "−21.94 (±2.09)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «To limit feature drift, we store a small ... set of raw observations paired with actions in a separate buffer»; A.13, pie de Tablas 2 y 3: «Random replay (RaR) is needed to stablize the learning of the feature space».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m13",
+    "eje_b": "sueño",
+    "a": "HR_T6_sinRaR",
+    "b": "HR_T6_RaR",
+    "mecanismo": [
+     "sin_dimension: se agrega un segundo buffer de datos reales persistentes de toda la vida (RaR, observaciones crudas con acción) al lote de sueño; D1 sigue en real_guardada y cambia solo la dosis"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "?",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "condensado; el dominio de la Tabla 6 no se declara (el texto de A.16 y las Figs. 19-20 usan tareas SC-2 Collect/Defeat)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−9.35 (±3.69)",
+    "valor_b": "−3.05 (±1.76)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 6, A.16, p. 25",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el tamaño del lote de sueño crece con cada buffer añadido (64 por buffer en SC-2, 32 en Minigrid; A.4.1, A.4.2)",
+     "GR y RaR no se usan hasta el segundo sueño (A.4.1, A.4.2)",
+     "la Tabla 6 no dice qué otros buffers lleva cada variante"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «To limit feature drift, we store a small ... set of raw observations paired with actions in a separate buffer»; A.13, pie de Tablas 2 y 3: «Random replay (RaR) is needed to stablize the learning of the feature space».",
+    "nota": "los ± de la Tabla 6 son desviaciones estándar, no IC 95 % (pie de la Tabla 6). La fila «Random Replay» de condensado coincide en medias con ER+RaR+GR de la Tabla 3 (PM −3.05, FT 1.42) pero la fila de pairwise no (PM −3.03 frente a −0.57); no se explica"
+   },
+   {
+    "id": "daniels2022wakesleep_m14",
+    "eje_b": "sueño",
+    "a": "TwoH_SC2_1sueno",
+    "b": "TwoH_SC2_2sueno",
+    "mecanismo": [
+     "D8: frecuencia 1 sueño por tarea → 2 sueños por tarea (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, alternancia combate/recolección, 4 vidas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ (mayor es mejor)",
+    "valor_a": "0.58 (±0.29)",
+    "valor_b": "0.79 (±0.47)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, A.12, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "más sueños por tarea suman más iteraciones de sueño totales",
+     "la leyenda de la Tabla 1 no define lo que significa ±"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "no declarado: A.12 solo dice «multiple sleep phases result in improved or maintained performance in most metrics, but may negatively affect FT»",
+    "nota": "D8 es serie y no genera arista; se registra igual (rúbrica B5)"
+   },
+   {
+    "id": "daniels2022wakesleep_m15",
+    "eje_b": "sueño",
+    "a": "TwoH_SC2_1sueno",
+    "b": "TwoH_SC2_3sueno",
+    "mecanismo": [
+     "D8: frecuencia 1 sueño por tarea → 3 sueños por tarea (serie)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "4",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, alternancia combate/recolección, 4 vidas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "FT, razón de transferencia hacia adelante (mayor es mejor)",
+    "valor_a": "1.68 (±2.16)",
+    "valor_b": "1.06 (±0.86)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, A.12, p. 21",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "más sueños por tarea suman más iteraciones de sueño totales",
+     "la leyenda de la Tabla 1 no define lo que significa ±"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "no declarado: A.12 dice que dormir varias veces «may negatively affect FT»",
+    "nota": "el texto de A.12 lee un descenso de FT; con los intervalos reportados no se distingue"
+   },
+   {
+    "id": "daniels2022wakesleep_m16",
+    "eje_b": "sueño",
+    "a": "Seq_MG",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: espacio donde se genera y se reproduce el replay (rasgos del extractor frente a observaciones crudas) y acoplamiento entre generador y política (Fig. 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "olvido",
+    "metrica": "PM (mayor es mejor)",
+    "valor_a": "−6.8 (±2.29)",
+    "valor_b": "−21.94 (±2.09)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros distintos por arquitectura: peso de la pérdida de imitación 50 / 30 / 50, de reconstrucción 1 / 1 / 200 y de KL 3 / 2 / 5 para Sequential / Two-Headed / Hidden (A.4.1, valores de SC-2; A.4.2 da un solo conjunto para Minigrid)",
+     "arquitectura del VAE distinta (convolucional frente a MLP; A.4.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «Observations might be better separated in feature space, and thus, the sleep policy could be less sensitive to an imperfect decoder»; Sec. 4.6 (p. 10): «architecture seems to play a more significant role in improving lifelong learning performance than the type of replay».",
+    "nota": "contraria a la lectura del texto de Sec. 4.6 («hidden replay model often outperforms the other models» en PM y RRΩ); en esta fila Sequential tiene mejor PM que Hidden"
+   },
+   {
+    "id": "daniels2022wakesleep_m17",
+    "eje_b": "sueño",
+    "a": "Seq_MG",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: espacio donde se genera y se reproduce el replay (rasgos del extractor frente a observaciones crudas) y acoplamiento entre generador y política (Fig. 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "otro",
+    "metrica": "RRα, plasticidad: recompensa relativa en la tarea recién aprendida (mayor es mejor)",
+    "valor_a": "0.62 (±0.02)",
+    "valor_b": "0.8 (±0.02)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros distintos por arquitectura: peso de la pérdida de imitación 50 / 30 / 50, de reconstrucción 1 / 1 / 200 y de KL 3 / 2 / 5 para Sequential / Two-Headed / Hidden (A.4.1, valores de SC-2; A.4.2 da un solo conjunto para Minigrid)",
+     "arquitectura del VAE distinta (convolucional frente a MLP; A.4.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «Observations might be better separated in feature space, and thus, the sleep policy could be less sensitive to an imperfect decoder»; Sec. 4.6 (p. 10): «architecture seems to play a more significant role in improving lifelong learning performance than the type of replay».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m18",
+    "eje_b": "sueño",
+    "a": "TwoH_MG",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: espacio donde se genera y se reproduce el replay (rasgos del extractor frente a observaciones crudas) y acoplamiento entre generador y política (Fig. 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Minigrid, escenario condensado (10 POMDPs en orden aleatorio)",
+    "resultado_tipo": "otro",
+    "metrica": "RRα, plasticidad (mayor es mejor)",
+    "valor_a": "0.69 (±0.04)",
+    "valor_b": "0.8 (±0.02)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros distintos por arquitectura: peso de la pérdida de imitación 50 / 30 / 50, de reconstrucción 1 / 1 / 200 y de KL 3 / 2 / 5 para Sequential / Two-Headed / Hidden (A.4.1, valores de SC-2; A.4.2 da un solo conjunto para Minigrid)",
+     "arquitectura del VAE distinta (convolucional frente a MLP; A.4.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «Observations might be better separated in feature space, and thus, the sleep policy could be less sensitive to an imperfect decoder»; Sec. 4.6 (p. 10): «architecture seems to play a more significant role in improving lifelong learning performance than the type of replay».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m19",
+    "eje_b": "sueño",
+    "a": "Seq_SC2",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: espacio donde se genera y se reproduce el replay (rasgos del extractor frente a observaciones crudas) y acoplamiento entre generador y política (Fig. 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ (mayor es mejor)",
+    "valor_a": "0.53 (±0.13)",
+    "valor_b": "0.8 (±0.04)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 5 (SC-2, 12 lifetimes), A.14, p. 23",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "Sequential y Two-Headed usan solo ER + GR y el Hidden usa ER + RaR + GR (A.4.1)",
+     "tres sueños por tarea frente a dos (A.4.1)",
+     "sin copia de pesos en Sequential, con copia en Two-Headed y Hidden (A.4.1)",
+     "hiperparámetros distintos por arquitectura: peso de la pérdida de imitación 50 / 30 / 50, de reconstrucción 1 / 1 / 200 y de KL 3 / 2 / 5 para Sequential / Two-Headed / Hidden (A.4.1, valores de SC-2; A.4.2 da un solo conjunto para Minigrid)",
+     "arquitectura del VAE distinta (convolucional frente a MLP; A.4.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «Observations might be better separated in feature space, and thus, the sleep policy could be less sensitive to an imperfect decoder»; Sec. 4.6 (p. 10): «architecture seems to play a more significant role in improving lifelong learning performance than the type of replay».",
+    "nota": ""
+   },
+   {
+    "id": "daniels2022wakesleep_m20",
+    "eje_b": "sueño",
+    "a": "TwoH_SC2",
+    "b": "HR_ER_RaR_GR",
+    "mecanismo": [
+     "sin_dimension: espacio donde se genera y se reproduce el replay (rasgos del extractor frente a observaciones crudas) y acoplamiento entre generador y política (Fig. 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "6",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Starcraft 2, escenario condensado (6 POMDPs en orden aleatorio)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "RRΩ (mayor es mejor)",
+    "valor_a": "0.76 (±0.11)",
+    "valor_b": "0.8 (±0.04)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 5 (SC-2, 12 lifetimes), A.14, p. 23",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "Sequential y Two-Headed usan solo ER + GR y el Hidden usa ER + RaR + GR (A.4.1)",
+     "tres sueños por tarea frente a dos (A.4.1)",
+     "sin copia de pesos en Sequential, con copia en Two-Headed y Hidden (A.4.1)",
+     "hiperparámetros distintos por arquitectura: peso de la pérdida de imitación 50 / 30 / 50, de reconstrucción 1 / 1 / 200 y de KL 3 / 2 / 5 para Sequential / Two-Headed / Hidden (A.4.1, valores de SC-2; A.4.2 da un solo conjunto para Minigrid)",
+     "arquitectura del VAE distinta (convolucional frente a MLP; A.4.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3 (p. 5): «Observations might be better separated in feature space, and thus, the sleep policy could be less sensitive to an imperfect decoder»; Sec. 4.6 (p. 10): «architecture seems to play a more significant role in improving lifelong learning performance than the type of replay».",
+    "nota": ""
+   }
+  ]
+ },
+ "notas_generales": "Corpus: incluido_a = no. No hay comparaciones de bits (los 4 tipos de replay del hidden replay comparten el mismo vértice 000000 y las arquitecturas cambian de locus), por eso comparaciones = []. Las condiciones describen el diseño: el VAE sobre rasgos (representacion) y sobre observaciones son continuos y sin piezas activas. El nivel es nucleo (el paper se llama wake-sleep y sueña con muestras de un generador), aunque el tema es replay generativo y podría leerse como replay_generado. Hay una inconsistencia en la Tabla 3: los bloques Pairwise de Baseline VTrace y Hidden Replay (ER) repiten exactamente los valores del bloque Alternating (−8.99, 1.11, 0.79, ... y −7.9, 1.14, 0.75, ...), mientras la Tabla 5 da para Baseline pairwise −8.2 (±6.54), 0.74 en RRΩ; se descartaron las filas SC-2 pairwise con Baseline y ER. Los ± de las Tablas 2-5 son IC 95 %; los de la Tabla 6 son desviaciones estándar y los de la Tabla 1 no se definen. En Table 4/5 el Sequential de SC-2 se rotula ER+GR y el de Minigrid ER+RaR+GR; la Sec. 4.6 dice que en Minigrid todas las arquitecturas usan los tres replays. Se omitieron métricas FT, BT, RP, RRσ y RRυ de las filas de la Tabla 2-5 por el límite de filas (20); el resultado general del paper (hidden + RaR + GR mejora sobre Baseline en PM, RRΩ, FT) está en esas tablas. Los experimentos de imitación del experto y de la política wake (A.10, A.11, Figs. 12-14) no comparan dimensiones del sueño. Caso de sin_dimension: el espacio de replay (rasgos frente a observaciones) y el RaR (segundo buffer real persistente)."
+}

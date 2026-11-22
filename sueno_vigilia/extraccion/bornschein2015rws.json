@@ -1,0 +1,737 @@
+{
+ "paper_id": "bornschein2015rws",
+ "titulo": "Reweighted Wake-Sleep",
+ "enlace": "https://arxiv.org/abs/1406.2751",
+ "version_leida": "v4 (16 Apr 2015; ICLR 2015)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "bornschein2015rws_rws_both",
+   "descripcion": "RWS, SBN/SBN 10-200-200, K=5, q actualizada en wake (pesos de importancia) y en sleep (fantasías de p); Alg. 1",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "unidades binarias: log2(2)=1 bit por unidad (<=16); cuello explícito por construcción del modelo, no un control de capacidad que el paper ajuste (la rúbrica no distingue 'por construcción' de 'deliberado')",
+    "2": "K=2 por unidad: one-hot y vector no se distinguen; el vector binario h entra a la siguiente capa sigmoidal (Sec. 3) -> se codifica 1 (vector de indicadores); lectura, no regla firme",
+    "3": "p y q se entrenan por máxima verosimilitud log q(h|x), log p(x,h) (Sec. 2.3, Ec. 4-5): CE/log-verosimilitud Bernoulli sobre 2 clases por unidad; la rúbrica no dice si Bernoulli factorizada cuenta como 'conjunto finito de clases'",
+    "4": "h se muestrea de q(h|x) (Alg. 1) y se conservan K muestras ponderadas por importancia; con K=1 (wake-sleep) hay una sola muestra: ¿se 'conservan alternativas'? se codifica 1 porque es muestreo categórico/Bernoulli, no argmax",
+    "5": "la muestra binaria h es el valor que se propaga (Alg. 1; Sec. 2.1 muestreo ancestral); 1 por 'muestrear un código'",
+    "6": "no hay igualdad exacta sobre h en el algoritmo; los pesos de importancia w=p/q son razones de probabilidades, no identidad"
+   }
+  },
+  {
+   "id": "bornschein2015rws_rws_sleep",
+   "descripcion": "Igual, q actualizada solo en sleep (Ec. 5); p sigue con wake reweighted K=5",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "unidades binarias: log2(2)=1 bit por unidad (<=16); cuello explícito por construcción del modelo, no un control de capacidad que el paper ajuste (la rúbrica no distingue 'por construcción' de 'deliberado')",
+    "2": "K=2 por unidad: one-hot y vector no se distinguen; el vector binario h entra a la siguiente capa sigmoidal (Sec. 3) -> se codifica 1 (vector de indicadores); lectura, no regla firme",
+    "3": "p y q se entrenan por máxima verosimilitud log q(h|x), log p(x,h) (Sec. 2.3, Ec. 4-5): CE/log-verosimilitud Bernoulli sobre 2 clases por unidad; la rúbrica no dice si Bernoulli factorizada cuenta como 'conjunto finito de clases'",
+    "4": "h se muestrea de q(h|x) (Alg. 1) y se conservan K muestras ponderadas por importancia; con K=1 (wake-sleep) hay una sola muestra: ¿se 'conservan alternativas'? se codifica 1 porque es muestreo categórico/Bernoulli, no argmax",
+    "5": "la muestra binaria h es el valor que se propaga (Alg. 1; Sec. 2.1 muestreo ancestral); 1 por 'muestrear un código'",
+    "6": "no hay igualdad exacta sobre h en el algoritmo; los pesos de importancia w=p/q son razones de probabilidades, no identidad"
+   }
+  },
+  {
+   "id": "bornschein2015rws_rws_wake",
+   "descripcion": "Igual, q actualizada solo en wake (Ec. 4); sin fantasías",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "unidades binarias: log2(2)=1 bit por unidad (<=16); cuello explícito por construcción del modelo, no un control de capacidad que el paper ajuste (la rúbrica no distingue 'por construcción' de 'deliberado')",
+    "2": "K=2 por unidad: one-hot y vector no se distinguen; el vector binario h entra a la siguiente capa sigmoidal (Sec. 3) -> se codifica 1 (vector de indicadores); lectura, no regla firme",
+    "3": "p y q se entrenan por máxima verosimilitud log q(h|x), log p(x,h) (Sec. 2.3, Ec. 4-5): CE/log-verosimilitud Bernoulli sobre 2 clases por unidad; la rúbrica no dice si Bernoulli factorizada cuenta como 'conjunto finito de clases'",
+    "4": "h se muestrea de q(h|x) (Alg. 1) y se conservan K muestras ponderadas por importancia; con K=1 (wake-sleep) hay una sola muestra: ¿se 'conservan alternativas'? se codifica 1 porque es muestreo categórico/Bernoulli, no argmax",
+    "5": "la muestra binaria h es el valor que se propaga (Alg. 1; Sec. 2.1 muestreo ancestral); 1 por 'muestrear un código'",
+    "6": "no hay igualdad exacta sobre h en el algoritmo; los pesos de importancia w=p/q son razones de probabilidades, no identidad"
+   }
+  },
+  {
+   "id": "bornschein2015rws_rws_noq",
+   "descripcion": "Igual, q sin actualizar (control, Sec. 4.1)",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "unidades binarias: log2(2)=1 bit por unidad (<=16); cuello explícito por construcción del modelo, no un control de capacidad que el paper ajuste (la rúbrica no distingue 'por construcción' de 'deliberado')",
+    "2": "K=2 por unidad: one-hot y vector no se distinguen; el vector binario h entra a la siguiente capa sigmoidal (Sec. 3) -> se codifica 1 (vector de indicadores); lectura, no regla firme",
+    "3": "p y q se entrenan por máxima verosimilitud log q(h|x), log p(x,h) (Sec. 2.3, Ec. 4-5): CE/log-verosimilitud Bernoulli sobre 2 clases por unidad; la rúbrica no dice si Bernoulli factorizada cuenta como 'conjunto finito de clases'",
+    "4": "h se muestrea de q(h|x) (Alg. 1) y se conservan K muestras ponderadas por importancia; con K=1 (wake-sleep) hay una sola muestra: ¿se 'conservan alternativas'? se codifica 1 porque es muestreo categórico/Bernoulli, no argmax",
+    "5": "la muestra binaria h es el valor que se propaga (Alg. 1; Sec. 2.1 muestreo ancestral); 1 por 'muestrear un código'",
+    "6": "no hay igualdad exacta sobre h en el algoritmo; los pesos de importancia w=p/q son razones de probabilidades, no identidad"
+   }
+  },
+  {
+   "id": "bornschein2015rws_wakesleep_k1",
+   "descripcion": "Wake-sleep clásico: K=1 y q solo en sleep (Alg. 1 pie; Sec. 2.3); columna 'wake-sleep' de la Tabla 1",
+   "locus": "estado",
+   "bits": "111110",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "unidades binarias: log2(2)=1 bit por unidad (<=16); cuello explícito por construcción del modelo, no un control de capacidad que el paper ajuste (la rúbrica no distingue 'por construcción' de 'deliberado')",
+    "2": "K=2 por unidad: one-hot y vector no se distinguen; el vector binario h entra a la siguiente capa sigmoidal (Sec. 3) -> se codifica 1 (vector de indicadores); lectura, no regla firme",
+    "3": "p y q se entrenan por máxima verosimilitud log q(h|x), log p(x,h) (Sec. 2.3, Ec. 4-5): CE/log-verosimilitud Bernoulli sobre 2 clases por unidad; la rúbrica no dice si Bernoulli factorizada cuenta como 'conjunto finito de clases'",
+    "4": "h se muestrea de q(h|x) (Alg. 1) y se conservan K muestras ponderadas por importancia; con K=1 (wake-sleep) hay una sola muestra: ¿se 'conservan alternativas'? se codifica 1 porque es muestreo categórico/Bernoulli, no argmax",
+    "5": "la muestra binaria h es el valor que se propaga (Alg. 1; Sec. 2.1 muestreo ancestral); 1 por 'muestrear un código'",
+    "6": "no hay igualdad exacta sobre h en el algoritmo; los pesos de importancia w=p/q son razones de probabilidades, no identidad"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "bornschein2015rws_c1",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_both",
+   "b": "bornschein2015rws_rws_sleep",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+   "valor_a": "-91.9",
+   "valor_b": "-93.4",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo valor por condición, sin repeticiones ni intervalo para estos números (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+    "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+    "a hace dos actualizaciones de q por iteración y b una"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): both vs solo sleep"
+  },
+  {
+   "id": "bornschein2015rws_c2",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_both",
+   "b": "bornschein2015rws_rws_wake",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+   "valor_a": "-91.9",
+   "valor_b": "-92.8",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo valor por condición, sin repeticiones ni intervalo para estos números (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+    "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+    "a hace dos actualizaciones de q por iteración y b una"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): both vs solo wake"
+  },
+  {
+   "id": "bornschein2015rws_c3",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_sleep",
+   "b": "bornschein2015rws_rws_wake",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+   "valor_a": "-93.4",
+   "valor_b": "-92.8",
+   "resultado": "b mejor que a",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo valor por condición, sin repeticiones ni intervalo para estos números (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+    "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): sleep vs wake; la diferencia 0.6 es comparable al ±0.40 de la Tabla 2"
+  },
+  {
+   "id": "bornschein2015rws_c4",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_sleep",
+   "b": "bornschein2015rws_rws_noq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+   "valor_a": "-93.4",
+   "valor_b": "-171.4",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo valor por condición, sin repeticiones ni intervalo para estos números (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+    "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+    "en b q queda sin entrenar: p se entrena con muestras de una q aleatoria"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): control sin actualizar q"
+  },
+  {
+   "id": "bornschein2015rws_c5",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_wake",
+   "b": "bornschein2015rws_rws_noq",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+   "valor_a": "-92.8",
+   "valor_b": "-171.4",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+   "solo_figura": false,
+   "confusores": [
+    "un solo valor por condición, sin repeticiones ni intervalo para estos números (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+    "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): control sin actualizar q"
+  },
+  {
+   "id": "bornschein2015rws_c6",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_both",
+   "b": "bornschein2015rws_wakesleep_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN 200 (P-model SBN, Q-model SBN), K=5 vs K=1",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "NLL estimada en test (nats; menor es mejor); entre paréntesis, cota variacional",
+   "valor_a": "103.1",
+   "valor_b": "116.3 (120.7)",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Tabla 1, fila SBN 200, columnas RWS Q-model SBN y wake-sleep",
+   "solo_figura": false,
+   "confusores": [
+    "cambian a la vez K (5 vs 1) y q-update (both vs solo sleep)",
+    "el pie de la Tabla 1 solo dice que la 3ª columna (NVIL) se cita de Mnih y Gregor (2014); no dice de dónde sale la columna wake-sleep"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): K y q-update confundidos"
+  },
+  {
+   "id": "bornschein2015rws_c7",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_both",
+   "b": "bornschein2015rws_wakesleep_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN 200-200",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "NLL estimada en test (nats; menor es mejor); entre paréntesis, cota variacional",
+   "valor_a": "93.4",
+   "valor_b": "106.9 (109.4)",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Tabla 1, fila SBN 200-200",
+   "solo_figura": false,
+   "confusores": [
+    "K y q-update a la vez",
+    "procedencia de la columna wake-sleep no declarada"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): K y q-update confundidos"
+  },
+  {
+   "id": "bornschein2015rws_c8",
+   "eje": "estimador",
+   "a": "bornschein2015rws_rws_both",
+   "b": "bornschein2015rws_wakesleep_k1",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "MNIST binarizada, SBN 200-200-200",
+   "dominio": "modelos generativos dirigidos con latentes binarias (SBN)",
+   "metrica": "NLL estimada en test (nats; menor es mejor); entre paréntesis, cota variacional",
+   "valor_a": "90.1",
+   "valor_b": "101.3 (104.4)",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Tabla 1, fila SBN 200-200-200",
+   "solo_figura": false,
+   "confusores": [
+    "K y q-update a la vez",
+    "procedencia de la columna wake-sleep no declarada"
+   ],
+   "certeza": "sugerido",
+   "nota": "eje 'estimador' usado por falta de eje adecuado (cambia la fuente de datos con que se entrena q, no los bits): K y q-update confundidos"
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido p(x,h) (capas SBN/NADE), muestreo ancestral (Sec. 2.1, Alg. 1)",
+   "aprendiz": [
+    "red de reconocimiento q(h|x)"
+   ],
+   "vigilia": "p se actualiza con x real y h~q reponderado por importancia, con K muestras (Ec. 3); la actualización wake de q (Ec. 4) también es vigilia (x real, h~q(h|x)); K es un parámetro de la vigilia",
+   "ciclo": "por iteración: x real, K muestras de q, actualización de p, y de q por wake y/o sleep (Alg. 1); sin alternancia en épocas; el sueño es opcional"
+  },
+  "variantes": [
+   {
+    "id": "bornschein2015rws_rws_both",
+    "descripcion": "RWS, q con wake+sleep, K=5",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: fantasías (x',h') ~ p(x,h) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fantasías por iteración: valor no reportado (Alg. 1)",
+       "frecuencia": "cada iteración de entrenamiento (Alg. 1)"
+      },
+      "dudas": {
+       "D8": "Alg. 1 dice 'Sample (x',h') from p' sin decir cuántas fantasías por iteración ni el tamaño de lote de sleep (solo 'mini-batch size 25', Sec. 4.1)",
+       "D1": "p es el generador ancestral, sin datos reales; la fantasía trae su h exacto (Ec. 5)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bornschein2015rws_rws_sleep",
+    "descripcion": "RWS, q solo sleep, K=5 (p sigue con wake reweighted)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: fantasías (x',h') ~ p(x,h) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fantasías por iteración: valor no reportado (Alg. 1)",
+       "frecuencia": "cada iteración de entrenamiento (Alg. 1)"
+      },
+      "dudas": {
+       "D8": "Alg. 1 dice 'Sample (x',h') from p' sin decir cuántas fantasías por iteración ni el tamaño de lote de sleep (solo 'mini-batch size 25', Sec. 4.1)",
+       "D1": "p es el generador ancestral, sin datos reales; la fantasía trae su h exacto (Ec. 5)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bornschein2015rws_rws_wake",
+    "descripcion": "RWS, q solo wake, K=5; sin fantasías",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "bornschein2015rws_rws_noq",
+    "descripcion": "RWS, q sin actualizar (control), K=5; sin fantasías",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "bornschein2015rws_wakesleep_k1",
+    "descripcion": "wake-sleep clásico: K=1, q solo sleep",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sleep: fantasías (x',h') ~ p(x,h) entrenan q (Ec. 5)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "fantasías por iteración: valor no reportado (Alg. 1)",
+       "frecuencia": "cada iteración de entrenamiento (Alg. 1)"
+      },
+      "dudas": {
+       "D8": "Alg. 1 dice 'Sample (x',h') from p' sin decir cuántas fantasías por iteración ni el tamaño de lote de sleep (solo 'mini-batch size 25', Sec. 4.1)",
+       "D1": "p es el generador ancestral, sin datos reales; la fantasía trae su h exacto (Ec. 5)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "bornschein2015rws_m1",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_rws_sleep",
+    "mecanismo": [
+     "vigilia: se añade la actualización wake de q (Ec. 4); D0 = sí en ambos"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "-91.9",
+    "valor_b": "-93.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "un solo valor por condición, sin repeticiones ni intervalo (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+     "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+     "actualizaciones_no_igualadas (una actualización de q más por iteración)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1 (p. 6-7) afirma que combinar wake y sleep da lo mejor, sin dar mecanismo; Sec. 2.3 solo dice que wake pone la capacidad de q 'donde importa'",
+    "nota": "Con la v2 la actualización wake de q es vigilia: no entra al mapa del sueño. Se reporta aparte (eje vigilia).",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m2",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_rws_wake",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "-91.9",
+    "valor_b": "-92.8",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "un solo valor por condición, sin repeticiones ni intervalo (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+     "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+     "actualizaciones_no_igualadas (el sueño añade una actualización de q por iteración)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1 (p. 6-7) afirma que combinar wake y sleep da lo mejor, sin dar mecanismo; Sec. 2.3 solo dice que wake pone la capacidad de q 'donde importa'",
+    "nota": "Enciende el sueño sobre un q que ya se entrena en vigilia (wake). Sin intervalos ni repeticiones: sugerido.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m3",
+    "a": "bornschein2015rws_rws_sleep",
+    "b": "bornschein2015rws_rws_wake",
+    "mecanismo": [
+     "D0: sí → no",
+     "vigilia: q pasa de actualizarse con fantasías a actualizarse con x real y h~q (Ec. 4)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "-93.4",
+    "valor_b": "-92.8",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "un solo valor por condición, sin repeticiones ni intervalo (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+     "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+     "cambia a la vez el origen de los datos de q (fantasía → dato real en vigilia)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Cambian D0 y la vigilia (qué actualiza q); D0 no queda aislada.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m4",
+    "a": "bornschein2015rws_rws_sleep",
+    "b": "bornschein2015rws_rws_noq",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "-93.4",
+    "valor_b": "-171.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "un solo valor por condición, sin repeticiones ni intervalo (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+     "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)",
+     "actualizaciones_no_igualadas (en b q no recibe ninguna actualización)",
+     "en b q queda sin entrenar"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Con la v2, apagar el sueño cuenta como una sola dimensión aunque q deje de entrenarse; la vigilia de a (sin wake de q) no cambia. Confusores impiden 'establecido'.",
+    "eje_b": "sueño",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m5",
+    "a": "bornschein2015rws_rws_wake",
+    "b": "bornschein2015rws_rws_noq",
+    "mecanismo": [
+     "vigilia: se añade la actualización wake de q (Ec. 4); D0 = no en ambos"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN/SBN 10-200-200, K=5 en entrenamiento, K=100000 en test",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "-92.8",
+    "valor_b": "-171.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "un solo valor por condición, sin repeticiones ni intervalo (el '±0.40' de la Tabla 2 se dice de las estimaciones RWS de MNIST en general)",
+     "tasa de aprendizaje elegida entre {0.0003, 0.001, 0.003} por mejor LL de validación para cada condición (Sec. 4.1)"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Sin sueño en ninguno; contraste de vigilia, no entra al mapa del sueño.",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m6",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_wakesleep_k1",
+    "mecanismo": [
+     "vigilia: K 1 → 5 y se añade la actualización wake de q; D0 = sí en ambos (q-update de sueño presente en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN 200",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "NLL estimada en test (nats; menor es mejor)",
+    "valor_a": "103.1",
+    "valor_b": "116.3 (120.7)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila SBN 200, columnas RWS Q-model SBN y wake-sleep",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K y actualización wake de q cambian a la vez",
+     "procedencia de la columna wake-sleep no declarada en el pie de la Tabla 1"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 2.3: con una muestra RWS es wake-sleep, que es un estimador sesgado del gradiente; más muestras reducen el sesgo y la varianza",
+    "nota": "Valores son NLL (menor es mejor). Con la v2 K y la actualización wake de q son cambios de vigilia; no entra al mapa del sueño.",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m7",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_wakesleep_k1",
+    "mecanismo": [
+     "vigilia: K 1 → 5 y se añade la actualización wake de q; D0 = sí en ambos (q-update de sueño presente en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN 200-200",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "NLL estimada en test (nats; menor es mejor)",
+    "valor_a": "93.4",
+    "valor_b": "106.9 (109.4)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila SBN 200-200, columnas RWS Q-model SBN y wake-sleep",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K y actualización wake de q cambian a la vez",
+     "procedencia de la columna wake-sleep no declarada en el pie de la Tabla 1"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 2.3: con una muestra RWS es wake-sleep, que es un estimador sesgado del gradiente; más muestras reducen el sesgo y la varianza",
+    "nota": "Valores son NLL (menor es mejor). Con la v2 K y la actualización wake de q son cambios de vigilia; no entra al mapa del sueño.",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m8",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_wakesleep_k1",
+    "mecanismo": [
+     "vigilia: K 1 → 5 y se añade la actualización wake de q; D0 = sí en ambos (q-update de sueño presente en ambos)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST binarizada, SBN 200-200-200",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "NLL estimada en test (nats; menor es mejor)",
+    "valor_a": "90.1",
+    "valor_b": "101.3 (104.4)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, fila SBN 200-200-200, columnas RWS Q-model SBN y wake-sleep",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "K y actualización wake de q cambian a la vez",
+     "procedencia de la columna wake-sleep no declarada en el pie de la Tabla 1"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 2.3: con una muestra RWS es wake-sleep, que es un estimador sesgado del gradiente; más muestras reducen el sesgo y la varianza",
+    "nota": "Valores son NLL (menor es mejor). Con la v2 K y la actualización wake de q son cambios de vigilia; no entra al mapa del sueño.",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   },
+   {
+    "id": "bornschein2015rws_m9",
+    "a": "bornschein2015rws_rws_both",
+    "b": "bornschein2015rws_wakesleep_k1",
+    "mecanismo": [
+     "vigilia: K (número de muestras de inferencia en entrenamiento)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "MNIST, LL final frente a K de entrenamiento",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "log-verosimilitud estimada en test (nats; mayor es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 1A; Sec. 4.1, párrafo 2 (texto: no mejora significativamente con más de 5 muestras en NADE ni más de 25 en SBN)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "curvas por arquitectura; K y número de muestras de gradiente"
+    ],
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 2.3: el sesgo y la varianza del estimador disminuyen al crecer K; Fig. 1B",
+    "nota": "Solo figura: no se leen valores. Se registra la dirección del texto de Sec. 4.1.",
+    "eje_b": "vigilia",
+    "control_descrito": "sí"
+   }
+  ]
+ },
+ "notas_generales": "Recodificado con la v2 (SV). Tarea A: todas las condiciones en 111110 (locus estado), distancia 0; comparaciones con eje estimador por falta de eje, sin cambios. Tarea B: la actualización wake de q y K son vigilia (m1, m5, m6-m9); solo m2, m3 y m4 cambian D0 (m3 con cambio de vigilia). Ninguna fila sin_dimension. D6/D8: dosis de fantasías no reportada. Valores de figuras no leídos."
+}

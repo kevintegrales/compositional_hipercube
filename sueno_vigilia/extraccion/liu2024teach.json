@@ -1,0 +1,470 @@
+{
+ "paper_id": "liu2024teach",
+ "titulo": "A complementary learning systems model of how sleep moderates retrieval practice effects",
+ "enlace": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11543715 (Psychon Bull Rev, doi 10.3758/s13423-024-02489-1)",
+ "version_leida": "texto completo JATS de Europe PMC (versión publicada de Psychon Bull Rev 2024)",
+ "nivel": "replay_real",
+ "condiciones": [
+  {
+   "id": "liu2024teach_vigilia",
+   "descripcion": "TEACH sin fase de sueño (wake): estudio inicial y práctica de recuperación con contexto temporal activo (Methods, Model training)",
+   "locus": "representacion",
+   "bits": "?00000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "Patrones de entrada con 20% de neuronas activas y DG muy esparso por inhibición (Methods, The neocortical/hippocampal system), pero el paper no lo presenta como control de capacidad: no decidible",
+    "2": "na: no hay código discreto entregado a una red; son patrones de actividad de pools de neuronas",
+    "3": "na: aprendizaje Leabra (error-driven + Hebbian) sobre diferencias entre fases de actividad; no se declara CE sobre clases",
+    "4": "na: no se predice una categórica ni se muestrea entre modos",
+    "5": "na: no hay proyección a un código",
+    "6": "na: sin identidad exacta ni verificador; la evaluación usa d′ sobre patrones de salida"
+   }
+  },
+  {
+   "id": "liu2024teach_sueno",
+   "descripcion": "TEACH con fase de sueño: asociaciones escena-palabra presentadas a la entrada sin contexto temporal, ECin dirige ECout y hay aprendizaje error-driven (Methods, Sleep)",
+   "locus": "representacion",
+   "bits": "?00000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Patrones de entrada con 20% de neuronas activas y DG muy esparso por inhibición (Methods, The neocortical/hippocampal system), pero el paper no lo presenta como control de capacidad: no decidible",
+    "2": "na: no hay código discreto entregado a una red; son patrones de actividad de pools de neuronas",
+    "3": "na: aprendizaje Leabra (error-driven + Hebbian) sobre diferencias entre fases de actividad; no se declara CE sobre clases",
+    "4": "na: no se predice una categórica ni se muestrea entre modos",
+    "5": "na: no hay proyección a un código",
+    "6": "na: sin identidad exacta ni verificador; la evaluación usa d′ sobre patrones de salida"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "memoria de las asociaciones escena-palabra del estudio (real guardada); el paper las llama replay de sueño y la activación parte de la neocorteza",
+   "aprendiz": [
+    "hipocampo (ECin→ECout, error-driven en CA1/CA3)",
+    "neocorteza (capa cortex, vía ECout como objetivo; en la práctica de recuperación)"
+   ],
+   "vigilia": "estudio inicial y práctica de recuperación con contexto temporal activo; la neocorteza aprende de la salida del hipocampo",
+   "ciclo": "estudio inicial → práctica de recuperación → sueño (opcional) → test sin aprendizaje (Methods, Model training)"
+  },
+  "variantes": [
+   {
+    "id": "TEACH_vigilia",
+    "descripcion": "TEACH sin sueño (wake)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "TEACH_sueno",
+    "descripcion": "TEACH principal: sueño sin contexto temporal, replay priorizado de asociaciones practicadas, entrenamiento mutuo hipocampo-neocorteza",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay priorizado en practicadas",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "12 escenas × 2 palabras = 24 asociaciones; todas entrenadas, y las practicadas por recuperación reciben épocas adicionales (Methods, Sleep); número de épocas adicionales no reportado",
+       "frecuencia": "una sesión de sueño tras la práctica de recuperación y antes del test final (Methods, Sleep); número de épocas no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el paper habla de integrar información entre episodios separados en el tiempo (Abstract; Discussion); se codifica incorporar, con duda frente a recordar",
+       "D4": "el ECin presentado funciona como objetivo de ECout para aprendizaje error-driven (Methods, Sleep); no hay etiqueta externa: autosupervisada; Leabra también usa Hebbian (regla_local), no listada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Sleep_AddRP",
+    "descripcion": "Sleep-AddRP: la sesión de sueño es idéntica a más épocas de práctica de recuperación (Methods, Sleep)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño = práctica de recuperación",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "épocas adicionales de práctica de recuperación; número no reportado",
+       "frecuencia": "una sesión de sueño tras la práctica de recuperación y antes del test final (Methods, Sleep); número de épocas no reportado en el texto"
+      },
+      "dudas": {
+       "D4": "en la práctica de recuperación la salida del hipocampo (ECout) es el objetivo de CORout (Methods, Retrieval practice); no se mapea limpiamente a un valor de D4",
+       "D3": "el paper habla de integrar información entre episodios separados en el tiempo (Abstract; Discussion); se codifica incorporar, con duda frente a recordar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Sleep_PriWeak",
+    "descripcion": "Sleep-PriWeak: épocas adicionales para las asociaciones no practicadas (no-objetivos y controles)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay priorizado en no practicadas",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "todas entrenadas; las no practicadas reciben épocas adicionales; número no reportado",
+       "frecuencia": "una sesión de sueño tras la práctica de recuperación y antes del test final (Methods, Sleep); número de épocas no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el paper habla de integrar información entre episodios separados en el tiempo (Abstract; Discussion); se codifica incorporar, con duda frente a recordar",
+       "D4": "el ECin presentado funciona como objetivo de ECout para aprendizaje error-driven (Methods, Sleep); no hay etiqueta externa: autosupervisada; Leabra también usa Hebbian (regla_local), no listada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "Sleep_All",
+    "descripcion": "Sleep-All: todas las asociaciones reciben el mismo número de épocas",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay uniforme",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mismo número de épocas para todas las asociaciones; número no reportado",
+       "frecuencia": "una sesión de sueño tras la práctica de recuperación y antes del test final (Methods, Sleep); número de épocas no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el paper habla de integrar información entre episodios separados en el tiempo (Abstract; Discussion); se codifica incorporar, con duda frente a recordar",
+       "D4": "el ECin presentado funciona como objetivo de ECout para aprendizaje error-driven (Methods, Sleep); no hay etiqueta externa: autosupervisada; Leabra también usa Hebbian (regla_local), no listada"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "liu2024teach_m1",
+    "eje_b": "sueño",
+    "a": "TEACH_vigilia",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "lejano y relacionado, TEACH",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 3.13, p = .006, d = .70 (no-objetivo peor que control)",
+    "valor_b": "t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, TEACH model results; Fig. 2B; Results, TEACH model results (párrafo «Without sleep…»)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "General discussion, The role of temporal context during sleep: al desactivar el contexto temporal en el sueño se pierde la barrera de contexto y la capa semántica impulsa el aprendizaje en EC, de modo que reactivar una asociación activa la palabra semánticamente relacionada",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). Es el único efecto que el paper atribuye al sueño (Intro y Results)."
+   },
+   {
+    "id": "liu2024teach_m2",
+    "eje_b": "sueño",
+    "a": "TEACH_vigilia",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "lejano y no relacionado, TEACH",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 5.57, p < .001, d = 1.25 (wake)",
+    "valor_b": "t(19) = 9.05, p < .001, d = 2.02 (sleep)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Results, TEACH model results; Fig. 2B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Discussion: el contexto temporal actúa como barrera entre listas (General discussion, The role of temporal context during wake)",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). INCONSISTENCIA del paper: el texto dice que el recuerdo de no-objetivos fue «better than» el de controles en esta condición, pero el contexto («impaired recall», RIF) indica que es peor; no se corrige. El paper afirma que el resultado es el mismo con y sin sueño, aunque las magnitudes difieren."
+   },
+   {
+    "id": "liu2024teach_m3",
+    "eje_b": "sueño",
+    "a": "TEACH_vigilia",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "adyacente y relacionado, TEACH",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 22.43, p < .001, d = 5.02 (wake)",
+    "valor_b": "t(19) = 24.21, p < .001, d = 5.41 (sleep)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Results, TEACH model results; Fig. 2B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "General discussion, The role of temporal context during wake: la recuperación con el mismo contexto recupera también el no-objetivo y entrena a la neocorteza",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). "
+   },
+   {
+    "id": "liu2024teach_m4",
+    "eje_b": "sueño",
+    "a": "TEACH_vigilia",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "adyacente y no relacionado, TEACH",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 24.71, p < .001, d = 5.53 (wake)",
+    "valor_b": "t(19) = 6.99, p < .001, d = 1.56 (sleep)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Results, TEACH model results; Fig. 2B",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "General discussion, The role of temporal context during wake",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). El paper dice «regardless of sleep» y no comenta la diferencia de magnitud (d = 5.53 frente a 1.56)."
+   },
+   {
+    "id": "liu2024teach_m5",
+    "eje_b": "sueño",
+    "a": "Sleep_AddRP",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "sin_dimension: sueño como práctica de recuperación adicional (contexto temporal activo, entrenamiento unidireccional hipocampo → neocorteza) frente a sueño sin contexto temporal con entrenamiento mutuo"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "lejano y relacionado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 2.99, p = .007, d = .67 (no-objetivo peor que control)",
+    "valor_b": "t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, Alternative model results; Fig. 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido",
+     "cambian a la vez el contexto temporal, la señal de entrenamiento y la dirección hipocampo-neocorteza"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Discussion: el sueño no equivale a práctica de recuperación; lo que importa es la menor influencia del contexto temporal (Results, Alternative model results; General discussion)",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). En condiciones adyacentes AddRP: relacionado t(19) = 26.90, d = 6.01; no relacionado t(19) = 23.11, d = 5.17; lejano y no relacionado t(19) = 6.46, d = 1.45 (impedimento)."
+   },
+   {
+    "id": "liu2024teach_m6",
+    "eje_b": "sueño",
+    "a": "Sleep_PriWeak",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "sin_dimension: a qué asociaciones se asignan las épocas extra de replay (no practicadas frente a practicadas); D8.dosis es serie, no arista"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "lejano y relacionado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = 4.69, p < .001, d = 1.05 (no-objetivo peor que control)",
+    "valor_b": "t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, Alternative model results; Fig. 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "General discussion, Retrieval practiced associations are prioritized for reactivation during sleep: si se prioriza lo débil o todo por igual, la facilitación no supera el deterioro causado por la práctica",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). Otras celdas de PriWeak: cercano y no relacionado t(19) = 3.13, p = .006, d = .70 (facilitación); cercano y relacionado t(19) = 1.23, p = .23; lejano y no relacionado t(19) = 1.29, p = .22. El texto y el t de .70/3.13 coinciden con los de la celda lejano-relacionado de vigilia; no se verificó contra la figura."
+   },
+   {
+    "id": "liu2024teach_m7",
+    "eje_b": "sueño",
+    "a": "Sleep_All",
+    "b": "TEACH_sueno",
+    "mecanismo": [
+     "sin_dimension: replay uniforme frente a replay priorizado en lo practicado; D8.dosis es serie, no arista"
+    ],
+    "contexto": {
+     "dominio": "?",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "?"
+    },
+    "tarea": "lejano y relacionado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "d′ de la capa de salida en el test final: no-objetivos frente a controles (t pareado, 20 corridas; positivo = facilitación)",
+    "valor_a": "t(19) = .97, p = .35, d = .22 (sin efecto)",
+    "valor_b": "t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Results, Alternative model results; Fig. 4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el sueño usa un régimen distinto de la vigilia (sin contexto temporal; mayor peso semántico en ECin)",
+     "simulación con un solo conjunto de hiperparámetros; 20 semillas, sin barrido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "General discussion, Retrieval practiced associations are prioritized for reactivation during sleep",
+    "nota": "Los t y d se copian como en el texto; son pruebas de no-objetivo frente a control dentro de cada condición, no una prueba directa sueño frente a vigilia (la interacción triple es F(1, 38) = 20.21, p < .001, ηp2 = .35, Results). Otras celdas de Sleep-All: cercano y relacionado t(19) = 3.17, p = .005, d = .71; cercano y no relacionado t(19) = 8.32, p < .001, d = 1.86; lejano y no relacionado t(19) = 3.19, p = .005, d = .71 (impedimento)."
+   }
+  ]
+ },
+ "notas_generales": "Modelo cognitivo (Leabra) sin discretización: no hay comparaciones de bits (comparaciones: []); los bits son ?00000 con explicación. Texto leído desde Europe PMC (la PMC dio el HTML pero se usó el JATS); guardado en sueno_vigilia/papers/liu2024teach.txt. Las figuras 2B y 4 no traen cifras en el texto, solo los t del texto. Nivel replay_real: repite asociaciones guardadas, presentado como sueño. Ningún contraste es directo (los estadísticos son no-objetivo vs control dentro de cada modelo); el apoyo a los contrastes entre variantes es indirecto. Inconsistencias en el texto anotadas en filas m2 y m6. Dudas D3: incorporar vs recordar."
+}

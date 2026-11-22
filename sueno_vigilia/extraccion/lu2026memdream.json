@@ -1,0 +1,965 @@
+{
+ "paper_id": "lu2026memdream",
+ "titulo": "Remember Before You're Asked: MemDream for Self-Probing Memory Evolution",
+ "enlace": "https://arxiv.org/abs/2609.34545",
+ "version_leida": "v1 (28 Sep 2026)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "lu2026memdream_memoria",
+   "descripcion": "Grafo de memoria jerárquico (STIM/MTEM/LTSM) con recuperación RRF densa+BM25 ponderada por w_v; el ciclo de sueño lo repara. No hay código discreto de capacidad limitada: los nodos son texto con embedding continuo.",
+   "locus": "memoria (nodos de memoria de un LLM-agente)",
+   "bits": "00000?",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: el límite STIM=4, MTEM≤2000, LTSM≤100 es de entradas, no de bits por unidad",
+    "2": "na: los nodos se entregan como texto y se recuperan por similitud/rango, no por indicadores",
+    "3": "na: el locus no se predice con CE; GRPO/SFT entrenan al LLM sobre texto, no la memoria",
+    "4": "na: no se elige entre modos de una distribución categórica",
+    "5": "na: los nodos son discretos por construcción, pero no se proyecta ningún valor propagado",
+    "6": "las aristas se crean entre nodos que comparten entidades (Sec. 3.1) y hay fusión/deduplicación por similitud (tolerancia); el paper no dice si hay igualdad exacta, no se decide"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "el LLM Dreamer genera consultas de sondeo sobre nodos débiles del grafo (φ(v), Ec. 3-4); la respuesta esperada se copia literalmente de un nodo guardado (Sec. 3.2)",
+   "sueño": "sonda (consulta + respuesta esperada + nodos objetivo), resultados de recuperación y diagnóstico del Analyst",
+   "aprendiz": [
+    "grafo de memoria externo (nodos, aristas, pesos w_v) en despliegue; los pesos LoRA/LLM están fijos en despliegue (Sec. 3.3.2)",
+    "adaptadores LoRA de Dreamer, Analyst y Consolidator, solo durante el entrenamiento previo con SFT+GRPO (no en el ciclo de despliegue)"
+   ],
+   "vigilia": "el agente responde consultas con el contexto actual y la memoria existente, y actualiza la memoria Gt+1 = Update(Gt, pt) con cada turno (Sec. 3.1, Sec. 3)",
+   "ciclo": "ciclos asíncronos offline en segundo plano; cada ronda: Dreamer, recuperación, Analyst, Consolidator, verificación por re-recuperación; hasta convergencia o Tmax (Sec. 3.2, Ec. 7; Apéndice K)"
+  },
+  "variantes": [
+   {
+    "id": "lu2026memdream_completo",
+    "descripcion": "MemDream completo: ciclo de sueño (Dreamer, Analyst, Consolidator con LoRA sobre Llama-3.1-8B, entrenados antes con SFT+GRPO) que edita el grafo de memoria externo; lector GPT-4.1 (Tabla 6).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño offline (Dreamer→Analyst→Consolidator) sobre el grafo de memoria",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase).",
+     "aprendiz": "Lo que cambia con el sueño en despliegue es el grafo de memoria (nodos, aristas, pesos w_v), no parámetros de un modelo. Por eso el nivel es frontera."
+    }
+   },
+   {
+    "id": "lu2026memdream_sin_dreamer",
+    "descripcion": "w/o Dreamer: sin consultas de sondeo; el sistema conserva el estado inicial de la memoria sin mantenimiento guiado por sueños (Sec. 4.3).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lu2026memdream_sin_analyst",
+    "descripcion": "w/o Analyst: el Consolidator no recibe diagnóstico y extrae de forma uniforme de todos los nodos sobre un umbral de longitud (Sec. 4.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño sin Analyst",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "sin diagnóstico, la reparación es solo extract sobre nodos largos; el paper no dice si las sondas del Dreamer siguen decidiendo la convergencia.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase)."
+    }
+   },
+   {
+    "id": "lu2026memdream_sin_grpo",
+    "descripcion": "w/o Consolidator GRPO: el Consolidator conserva los pesos inicializados con SFT, sin GRPO (Sec. 4.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño con Consolidator solo SFT",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase)."
+    }
+   },
+   {
+    "id": "lu2026memdream_sin_decay",
+    "descripcion": "w/o Decay (γ=0): prune borra permanentemente los nodos en vez de aplicar decay suave (Sec. 4.3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño con poda dura",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "Con la regla v2, el decay suave es «no» y el borrado duro sería «poda». Pero el sueño completo ya reestructura el grafo (comprime), así que el cambio no cabe como una sola arista de D5. Se registra la fila como sin_dimension."
+    }
+   },
+   {
+    "id": "lu2026memdream_rondas0",
+    "descripcion": "Subconjunto de 3 conversaciones LoCoMo, 0 rondas de sueño (Tabla 9).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lu2026memdream_rondas5",
+    "descripcion": "Subconjunto de 3 conversaciones LoCoMo, 5 rondas de sueño (Tabla 9).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño offline (Dreamer→Analyst→Consolidator) sobre el grafo de memoria",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "5 rondas de sueño",
+       "frecuencia": "ver variante completa"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase)."
+    }
+   },
+   {
+    "id": "lu2026memdream_rondas8",
+    "descripcion": "Subconjunto de 3 conversaciones LoCoMo, 8 rondas de sueño (Tabla 9).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño offline (Dreamer→Analyst→Consolidator) sobre el grafo de memoria",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8 rondas de sueño",
+       "frecuencia": "ver variante completa"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase)."
+    }
+   },
+   {
+    "id": "lu2026memdream_dreamer_regla",
+    "descripcion": "Dreamer basado en reglas (sondas por reglas) en lugar del LLM Dreamer (Tabla 10, Fig. 3d); solo se mide la calidad de las sondas, no la exactitud de QA.",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "sondas del LLM Dreamer → sondas por reglas (poder discriminativo 0.15 → 0.36)",
+    "sueños": [
+     {
+      "nombre": "ciclo de sueño con sondas por reglas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "anticipar",
+       "incorporar"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D1": "las consultas de sondeo las genera el LLM Dreamer (generada), pero la respuesta esperada se copia literalmente del contenido guardado (Sec. 3.2; Apéndice H: 110/110 subcadenas exactas), es decir real_guardada. Se codifica mezcla; el paper no da proporciones.",
+       "D2": "cada sonda parte de nodos objetivo concretos (v*, u*) elegidos por la puntuación de debilidad φ(v) (Ec. 3-4): anclado en memoria real concreta.",
+       "D3": "el paper insiste en preparar la memoria para consultas futuras no vistas (Sec. 3.1, Ec. 2: anticipar) y en reparar/consolidar lo acumulado (incorporar). Se listan ambos; no hay olvido que evitar en sentido de D3.recordar.",
+       "D4": "la señal es la mejora de recuperación/F1 de la sonda contra la respuesta esperada (Ec. 7, 12) y los pesos de recompensa de cada agente (Ec. 8-10); es una evaluación de tarea (QA), no un crítico aprendido. Durante el despliegue los pesos están fijos: la señal solo decide convergencia y verificación.",
+       "D7": "se seleccionan nodos con φ(v) sobre un umbral (Sec. 3.2) y en el entrenamiento se filtran las consultas top-30%/top-50% (Tabla 11), pero no se dice si en despliegue se descartan sueños; no se afirma ninguna ni filtro."
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "D5 (comprime, objeto aprendiz = grafo de memoria): extract/synthesize/merge crean o fusionan nodos (resúmenes con provenance); prune es decay suave (cuenta como «no»). La v2 admite un solo valor por variante; se elige comprime. Los pesos del LLM/LoRA no cambian en el despliegue (Sec. 3.3.2, última frase)."
+    }
+   },
+   {
+    "id": "lu2026memdream_entr_sin_sueno",
+    "descripcion": "Entrenamiento GRPO de los agentes sin sueño (línea base «no dream»), recompensa media en conversaciones retenidas (Tabla 11).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [],
+    "dudas": {
+     "nota": "El paper no describe qué es exactamente esta línea base más allá de «passive accumulation» (Sec. E.3)."
+    }
+   },
+   {
+    "id": "lu2026memdream_entr_top30",
+    "descripcion": "Entrenamiento GRPO guiado por sueños, selección top-30% de consultas del Dreamer (Tabla 11).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consultas soñadas para entrenar GRPO (antes del despliegue)",
+      "D1": "mezcla",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D2": "el paper solo dice «pre-generated dream-augmented queries» (Sec. 3.3.2) sin decir desde dónde parten",
+       "D3": "aprendiz = adaptadores LoRA entrenados con GRPO; el paper no lo presenta como sueño separado de la vigilia",
+       "D7": "top-30% por señal (Sec. E.3)"
+      }
+     }
+    ],
+    "dudas": {
+     "D5": "no",
+     "nota": "Fila de entrenamiento previo al despliegue: el aprendiz son los pesos LoRA, no el grafo."
+    }
+   },
+   {
+    "id": "lu2026memdream_entr_top50",
+    "descripcion": "Igual con selección top-50% (Tabla 11).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consultas soñadas para entrenar GRPO (antes del despliegue)",
+      "D1": "mezcla",
+      "D2": "?",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D2": "ver variante top30",
+       "D3": "ver variante top30",
+       "D7": "top-50% por señal (Sec. E.3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lu2026memdream_entr_oracle",
+    "descripcion": "Entrenamiento GRPO con consultas reales futuras (oráculo) (Tabla 11).",
+    "D0": "sí",
+    "D5": {
+     "valor": "comprime",
+     "objeto": "aprendiz"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "consultas reales futuras (oráculo)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "?"
+      ],
+      "D4": [
+       "recompensa_tarea"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "no aplica (no hay despliegue temporal); rondas hasta convergencia F1>=τ o t>=Tmax (Ec. 7); típicamente 2–3 rondas",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "8–12 consultas de sondeo por conversación en entrenamiento (Tabla 8); 11 sondas por conversación por defecto (Apéndice H); 2–3 rondas típicas (Sec. K); τ y Tmax: valor no reportado",
+       "frecuencia": "en despliegue: tras >20 páginas nuevas desde el último ciclo, o confianza de recuperación bajo un umbral, o un intervalo de tiempo; política configurable y no parte del sistema entrenado (Apéndice K)"
+      },
+      "dudas": {
+       "D3": "ver variante top30",
+       "D7": "el paper no dice si el oráculo filtra",
+       "D1": "las consultas reales futuras no están «guardadas» en sentido estricto; es un techo de referencia"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lu2026memdream_fluxmem",
+    "descripcion": "FluxMem (Lu et al., 2026a): memoria adaptativa multiestructura sin ciclo de sueño (Apéndice B).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lu2026memdream_omem",
+    "descripcion": "O-Mem (Wang et al., 2025b): memoria en grafo con mecanismos de actualización de hechos, sin ciclo de sueño propio (Apéndice B).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [],
+    "dudas": {
+     "D0": "se codifica no según la descripción del Apéndice B; no se lee el paper de O-Mem."
+    }
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lu2026memdream_m1",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_sin_dreamer",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo (GPT-4.1 reader), 1,540 preguntas, promedio de 4 categorías",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 promedio",
+    "valor_a": "55.14",
+    "valor_b": "52.09",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, fila «w/o Dreamer», columna Average F1; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "sin Dreamer tampoco hay Analyst ni Consolidator con qué actuar: el ciclo entero se apaga"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: sin Dreamer el ciclo de consolidación no tiene señal autogenerada a la que apuntar.",
+    "nota": "Diferencia -3.05 F1 (texto). Tabla 6 reporta también B-1 (45.33 vs 42.45) y R-L (52.87 vs 49.74)."
+   },
+   {
+    "id": "lu2026memdream_m2",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_sin_analyst",
+    "mecanismo": [
+     "sin_dimension: se retira el diagnóstico del Analyst; el Consolidator extrae de forma uniforme sobre nodos largos (cambian la selección de objetivos y de operación)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo (GPT-4.1 reader), 1,540 preguntas, promedio de 4 categorías",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 promedio",
+    "valor_a": "55.14",
+    "valor_b": "53.43",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, fila «w/o Analyst», columna Average F1; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "además cambian la operación (solo extract) y los nodos objetivo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: sin Analyst el Consolidator extrae uniformemente, sin diagnóstico.",
+    "nota": "Diferencia -1.71 F1 (texto)."
+   },
+   {
+    "id": "lu2026memdream_m3",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_sin_grpo",
+    "mecanismo": [
+     "sin_dimension: la política de reparación del Consolidator se entrena con GRPO frente a solo SFT (cambia el entrenamiento previo del agente, no el sueño en despliegue)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo (GPT-4.1 reader), 1,540 preguntas, promedio de 4 categorías",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 promedio",
+    "valor_a": "55.14",
+    "valor_b": "52.98",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, fila «w/o Consolidator GRPO», columna Average F1; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "entrenamiento previo de los pesos, no del ciclo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: el Consolidator solo SFT repara pero sin una política aprendida para elegir operaciones.",
+    "nota": "Diferencia -2.16 F1 (texto)."
+   },
+   {
+    "id": "lu2026memdream_m4",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_sin_decay",
+    "mecanismo": [
+     "sin_dimension: poda reversible (decay γ=0.2, el nodo sigue accesible y puede restaurarse) → borrado duro (γ=0)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo (GPT-4.1 reader), 1,540 preguntas, promedio de 4 categorías",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 promedio",
+    "valor_a": "55.14",
+    "valor_b": "41.04",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 6, fila «w/o Decay», columna Average F1; Sec. 4.3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3: la poda dura descarta nodos que sesiones posteriores necesitan; el olvido reversible mantiene la memoria de largo plazo.",
+    "nota": "Diferencia -14.10 F1 (texto); en preguntas abiertas -18.54 F1 (Cat3: 35.89 vs 17.35, Tabla 6). Barrido de γ en la Figura 3c (valores impresos en la figura, no transcritos aquí)."
+   },
+   {
+    "id": "lu2026memdream_m5",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_rondas5",
+    "b": "lu2026memdream_rondas0",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo, subconjunto de 3 conversaciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 macro (3 conversaciones)",
+    "valor_a": "53.89 (5 rondas)",
+    "valor_b": "48.72 (0 rondas, sin sueño)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice E.1)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "subconjunto de 3 conversaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. E.1: el desempeño mejora de 0 a 5 rondas (+5.17 F1).",
+    "nota": "Orientado a, b = 5 rondas y 0 rondas. Tabla 9 da también 1 ronda 51.36 y 3 rondas 53.41 (F1)."
+   },
+   {
+    "id": "lu2026memdream_m6",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_rondas5",
+    "b": "lu2026memdream_rondas8",
+    "mecanismo": [
+     "D8.dosis: 5 rondas → 8 rondas (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo, subconjunto de 3 conversaciones",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 macro (3 conversaciones)",
+    "valor_a": "53.89 (5 rondas)",
+    "valor_b": "53.52 (8 rondas)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 9 (Apéndice E.1)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "subconjunto de 3 conversaciones"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. E.1: a las 8 rondas el desempeño baja por sobreconsolidación (la fusión excesiva reduce la diversidad de nodos).",
+    "nota": "Serie de dosis; no genera arista."
+   },
+   {
+    "id": "lu2026memdream_m7",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_dreamer_regla",
+    "mecanismo": [
+     "fidelidad: sondas del LLM Dreamer → sondas por reglas (serie)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo, 10 conversaciones",
+    "resultado_tipo": "otro",
+    "metrica": "poder discriminativo (fracción de sueños que exponen fallos de recuperación); alineación downstream entre paréntesis",
+    "valor_a": "0.15 (alineación 0.35; cobertura 4.8)",
+    "valor_b": "0.36 (alineación 0.37; cobertura 5.0)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 10 (Apéndice E.2); Sec. 4.4, panel (d) de la Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "solo mide calidad de las sondas; no hay F1 de QA con sondas por reglas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: las sondas por reglas tienen mayor poder discriminativo; se mantiene el LLM Dreamer como generador entrenable.",
+    "nota": "a = LLM Dreamer, b = sondas por reglas."
+   },
+   {
+    "id": "lu2026memdream_m8",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_entr_top30",
+    "b": "lu2026memdream_entr_sin_sueno",
+    "mecanismo": [
+     "D0: sí → no (en el entrenamiento GRPO de los agentes)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "Conversaciones retenidas, entrenamiento GRPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media (std)",
+    "valor_a": "0.241 (0.033), top-30%",
+    "valor_b": "0.198 (0.031), sin sueño",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 11 (Apéndice E.3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. E.3: el Dreamer genera consultas que dan una señal de entrenamiento más fuerte y alineada que la acumulación pasiva.",
+    "nota": "El paper no describe la línea base más allá de «passive accumulation»."
+   },
+   {
+    "id": "lu2026memdream_m9",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_entr_top30",
+    "b": "lu2026memdream_entr_top50",
+    "mecanismo": [
+     "D7: filtro top-30% → filtro top-50% (serie de umbral; ambos son filtro)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "Conversaciones retenidas, entrenamiento GRPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media (std)",
+    "valor_a": "0.241 (0.033), top-30%",
+    "valor_b": "0.232 (0.035), top-50%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 11 (Apéndice E.3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. E.3: la selección más estricta de consultas mejora la calidad de la señal.",
+    "nota": "Ambos valores son filtro: no cambia D7 categórico."
+   },
+   {
+    "id": "lu2026memdream_m10",
+    "eje_b": "sueño",
+    "a": "lu2026memdream_entr_oracle",
+    "b": "lu2026memdream_entr_top30",
+    "mecanismo": [
+     "sin_dimension: consultas reales futuras (oráculo) frente a consultas soñadas por el Dreamer"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "Conversaciones retenidas, entrenamiento GRPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media (std)",
+    "valor_a": "0.262 (0.038), oráculo",
+    "valor_b": "0.241 (0.033), top-30%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 11 (Apéndice E.3)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. E.3: el oráculo es una cota superior (0.262).",
+    "nota": "Techo de referencia."
+   },
+   {
+    "id": "lu2026memdream_m11",
+    "eje_b": "sistema",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_fluxmem",
+    "mecanismo": [
+     "sistema: MemDream frente a FluxMem (memoria adaptativa sin sueño)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "LoCoMo (GPT-4.1 reader), promedio de 4 categorías",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "F1 promedio",
+    "valor_a": "55.14",
+    "valor_b": "51.16",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, columna Average F1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: MemDream gana 3.98 F1 promedio sobre FluxMem.",
+    "nota": ""
+   },
+   {
+    "id": "lu2026memdream_m12",
+    "eje_b": "sistema",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_omem",
+    "mecanismo": [
+     "sistema: MemDream frente a O-Mem"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "MemoryAgentBench, 9 subtareas (GPT-4.1 reader)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación global (Overall)",
+    "valor_a": "54.2",
+    "valor_b": "45.1",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, columna Overall",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: el ciclo de sueño liga memorias entre sesiones; gana en AR y TTL.",
+    "nota": "Diferencia de 9.1 puntos coincide con el resumen. En Summ. gana O-Mem (18.2 vs 17.4) y en Detective QA gana MemoryOS (73.2 vs 71.8). FluxMem no está en la Tabla 4."
+   },
+   {
+    "id": "lu2026memdream_m13",
+    "eje_b": "sistema",
+    "a": "lu2026memdream_completo",
+    "b": "lu2026memdream_fluxmem",
+    "mecanismo": [
+     "sistema: MemDream frente a FluxMem (lector Llama-3.1-8B)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "texto"
+    },
+    "tarea": "MemoryAgentBench, 9 subtareas (Llama-3.1-8B reader)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "puntuación global (Overall)",
+    "valor_a": "37.1",
+    "valor_b": "25.6",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5, columna Overall",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2: mayores ganancias en Accurate Retrieval y TTL.",
+    "nota": "Diferencia 11.5 (texto)."
+   }
+  ]
+ },
+ "notas_generales": "Caso frontera: el «sueño» es offline y genera sondas internas (camino a de la rúbrica), pero lo que aprende en despliegue es el grafo de memoria externo, no pesos (Sec. 3.3.2); los agentes se entrenan antes con SFT+GRPO. Tarea A: no hay comparaciones de bits (comparaciones: []); el paper no discretiza ningún locus en el sentido de la rúbrica. Inconsistencias del paper: Tabla 3 da F1 promedio 41.55 para MemDream (Llama, LoCoMo) y la Tabla 12 da macro F1 39.55 (Llama-8B, 10 conversaciones); el Apéndice J dice «176 augment» y la Tabla 1 dice «extract» para la misma cifra; Tabla 2 y Tabla 12 difieren para GPT-4.1 (55.14 vs 54.92, 9 de 10 conversaciones). Los números de la Figura 3 (barridos de γ, k y pesos de recompensa) no se transcriben porque la extracción del texto no permite asignarlos sin ambigüedad. Ver D5 en notas de variante: la v2 no deja codificar bien un sistema que a la vez comprime, expande y poda con decay."
+}

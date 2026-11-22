@@ -1,0 +1,1268 @@
+{
+ "paper_id": "zhao2024ssr",
+ "titulo": "Mitigating Catastrophic Forgetting in Large Language Models with Self-Synthesized Rehearsal",
+ "enlace": "https://arxiv.org/abs/2403.01244",
+ "version_leida": "arXiv v2 (25 may 2024)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "zhao2024ssr_sintetico",
+   "descripcion": "Instancias de rehearsal sintéticas: ICL con θ(0), salida refinada por θ(t−1), selección K-means; el LLM las consume como texto en el ajuste fino de la etapa t (Sec. 4)",
+   "locus": "tokens_entrada",
+   "bits": "?1?110",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "el paper no dice nada del vocabulario ni de un límite de información por token",
+    "3": "el ajuste fino se describe sin nombrar la pérdida (Sec. 5.1); entropía cruzada es lo habitual pero no está escrita",
+    "6": "0: la selección usa distancia a centroides con SimCSE (similitud), sin igualdad exacta"
+   }
+  },
+  {
+   "id": "zhao2024ssr_real",
+   "descripcion": "Instancias de rehearsal reales guardadas de etapas previas (RandSel/KMeansSel), mezcladas con d(t) (Sec. 3, 5.1)",
+   "locus": "tokens_entrada",
+   "bits": "?1?000",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "igual que la condición sintética",
+    "3": "igual que la condición sintética",
+    "4": "na: los datos reales no se generan por muestreo de un predictor",
+    "5": "na: no hay valor que se reemplace por uno del conjunto finito",
+    "6": "0: sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "LLM base θ(0) que genera (x̂, ŷ) con ICL a partir de K = 2 demostraciones (Sec. 4)",
+   "sueño": "par (x̂, ȳ): entrada sintética con salida refinada por θ(t−1), seleccionado con K-means (Sec. 4, Fig. 2)",
+   "aprendiz": [
+    "LLM θ(t−1) → θ(t), ajustado con LoRA (D3 recordar) (Sec. 3, 5.1)"
+   ],
+   "vigilia": "ajuste fino con los datos externos d(t) de la etapa actual (Sec. 3)",
+   "ciclo": "Etapas t = 1..T; en cada una se ajusta con d(t) más las instancias sintéticas de las etapas previas, mezcladas en el mismo conjunto D̂(t) (Ec. 2); no hay fase de sueño separada de la vigilia"
+  },
+  "variantes": [
+   {
+    "id": "SSR",
+    "descripcion": "SSR principal: ICL con θ(0) (K = 2 demostraciones reales), refinamiento de salida con θ(t−1), selección K-means (C = 20, SimCSE), r̂ = 10% (Sec. 4, 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "el paper manipula la calidad del sueño con el refinamiento de salida (Fig. 4) y con el LLM que genera (Tabla 4); no mide FID ni perplejidad numérica (Sec. 5.5, Fig. 7 solo curva)",
+    "sueños": [
+     {
+      "nombre": "SSR: instancias sintéticas",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "las demostraciones son 2 instancias reales concretas de la etapa anterior (Sec. 4), pero el texto dice que también pueden ser «human-constructed» de conocimiento similar; se codifica anclado_real por el montaje principal (Sec. 5.1: 1% de datos reales como demostraciones)",
+       "D4": "θ(t−1) reescribe la salida ȳ = LLM(x̂; θ(t−1)) (Sec. 4): copia anterior del modelo etiqueta el sueño = maestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NoRehearsal",
+    "descripcion": "Ajuste fino solo con d(t) en cada etapa (Sec. 5.1, «Non-rehearsal»)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "RandSel10",
+    "descripcion": "Rehearsal real: 10% de las instancias originales de cada tarea previa, al azar (Sec. 5.1, RandSel(r), Sec. 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rehearsal real aleatorio",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "r = 10% de d(i) (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se muestrea r% de d(i), i<t, y se mezcla con d(t) (Sec. 3, Ec. 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "RandSel1",
+    "descripcion": "Rehearsal real: 1% al azar (Sec. 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rehearsal real aleatorio",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "r = 1% de d(i) (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se muestrea r% de d(i), i<t, y se mezcla con d(t) (Sec. 3, Ec. 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "KMeansSel10",
+    "descripcion": "Rehearsal real: K-means (20 clústeres) sobre instancias reales y selección de r = 10% (Sec. 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rehearsal real K-means",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r = 10% de d(i), seleccionadas por cercanía al centroide (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se muestrea r% de d(i), i<t, y se mezcla con d(t) (Sec. 3, Ec. 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "KMeansSel1",
+    "descripcion": "Rehearsal real: K-means y r = 1% (Sec. 5.1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rehearsal real K-means",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r = 1% de d(i), seleccionadas por cercanía al centroide (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se muestrea r% de d(i), i<t, y se mezcla con d(t) (Sec. 3, Ec. 1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "SSR_sinSOR",
+    "descripcion": "SSR sin refinamiento de salida: la salida sintética ŷ viene de θ(0) con ICL, sin pasar por θ(t−1) (Sec. 5.5, Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "salidas ruidosas del LLM base (Sec. 5.5)",
+    "sueños": [
+     {
+      "nombre": "SSR sin SOR",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D4": "las salidas las produce θ(0) (base) y no θ(t−1); sigue habiendo una copia anterior que etiqueta, pero no la última; el cambio no cabe en una dimensión: se registra como sin_dimension en el cmo",
+       "D2": "igual que SSR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_sinKMeans",
+    "descripcion": "SSR con selección aleatoria de las instancias sintéticas (Sec. 5.5, Fig. 5, «SSR w/o KMeans»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SSR sin K-means",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "igual que SSR",
+       "D7": "selección aleatoria: no hay señal de filtro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_KMeansSup",
+    "descripcion": "SSR con K-means ajustado con instancias reales y luego aplicado a las sintéticas (Sec. 5.5, Fig. 5, «w/ sup. KMeans»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SSR K-means supervisado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "igual que SSR",
+       "D7": "el filtro usa además instancias reales para ajustar los clústeres"
+      }
+     }
+    ]
+   },
+   {
+    "id": "RandSel10_opSint",
+    "descripcion": "RandSel(10%) con entradas reales y salidas regeneradas por el último LLM (Sec. 5.5, Fig. 6, «w/ syn. op.»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "rehearsal con entradas reales y salidas sintéticas",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "r = 10% de d(i) (Sec. 5.5)",
+       "frecuencia": "en cada etapa t (Sec. 5.5)"
+      },
+      "dudas": {
+       "D1": "entradas reales guardadas + salidas generadas por θ(t−1): mezcla de real_guardada y generada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_icl_Llama7b",
+    "descripcion": "SSR con ICL hecho con Llama-7b en lugar de Llama-2-7b (Sec. 5.5, Tabla 4, variante a)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador base distinto (Llama-7b)",
+    "sueños": [
+     {
+      "nombre": "SSR, generador Llama-7b",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "las demostraciones son 2 instancias reales concretas de la etapa anterior (Sec. 4), pero el texto dice que también pueden ser «human-constructed» de conocimiento similar; se codifica anclado_real por el montaje principal (Sec. 5.1: 1% de datos reales como demostraciones)",
+       "D4": "θ(t−1) reescribe la salida ȳ = LLM(x̂; θ(t−1)) (Sec. 4): copia anterior del modelo etiqueta el sueño = maestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_icl_Alpaca7b",
+    "descripcion": "SSR con ICL hecho con Alpaca-7b (Sec. 5.5, Tabla 4, variante b)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "generador base distinto (Alpaca-7b), ICL degradado por ajuste fino (Sec. 5.5)",
+    "sueños": [
+     {
+      "nombre": "SSR, generador Alpaca-7b",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "las demostraciones son 2 instancias reales concretas de la etapa anterior (Sec. 4), pero el texto dice que también pueden ser «human-constructed» de conocimiento similar; se codifica anclado_real por el montaje principal (Sec. 5.1: 1% de datos reales como demostraciones)",
+       "D4": "θ(t−1) reescribe la salida ȳ = LLM(x̂; θ(t−1)) (Sec. 4): copia anterior del modelo etiqueta el sueño = maestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_demosNuevas",
+    "descripcion": "SSR con demostraciones que no estaban en los datos de entrenamiento previos pero son de la misma tarea (Sec. 5.5, Tabla 4, variante c)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SSR, demostraciones nuevas",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "las demostraciones no son instancias del entrenamiento previo, sino de la misma tarea: ancla a la tarea, no a un ejemplo usado; duda frente a anclado_real",
+       "D4": "igual que SSR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_demosSoloEntrada",
+    "descripcion": "SSR con demostraciones que solo tienen entradas (Sec. 5.5, Tabla 4, variante d)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SSR, demostraciones solo entrada",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ = |d̂(i)|/|d(i)| = 10% por defecto (Sec. 5.5, «Effect of synthetic instance quantity»); K = 2 demostraciones por muestreo, 1% de los datos reales de SuperNI como demostraciones (Sec. 5.1)",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "las demostraciones son 2 instancias reales concretas de la etapa anterior (Sec. 4), pero el texto dice que también pueden ser «human-constructed» de conocimiento similar; se codifica anclado_real por el montaje principal (Sec. 5.1: 1% de datos reales como demostraciones)",
+       "D4": "θ(t−1) reescribe la salida ȳ = LLM(x̂; θ(t−1)) (Sec. 4): copia anterior del modelo etiqueta el sueño = maestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "SSR_rhat_mayor",
+    "descripcion": "SSR con r̂ mayor que el 10% por defecto (Sec. 5.5, Fig. 8)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "SSR, r̂ mayor",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "r̂ > 10%; los valores concretos solo aparecen en Figura 8 y no son legibles en el texto extraído",
+       "frecuencia": "en cada etapa t se generan las instancias de la etapa t−1 con θ(0) y se mezclan con d(t); las de etapas anteriores no se regeneran (Sec. 4)"
+      },
+      "dudas": {
+       "D2": "igual que SSR",
+       "D4": "igual que SSR"
+      }
+     }
+    ]
+   },
+   {
+    "id": "L2",
+    "descripcion": "Regularización L2 sin rehearsal (Sec. 5.5, Tabla 5)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "EWC",
+    "descripcion": "Regularización EWC sin rehearsal (Sec. 5.5, Tabla 5)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "zhao2024ssr_m1",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "NoRehearsal",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "52.16",
+    "valor_b": "19.03",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El rehearsal mantiene la capacidad previa; sin él hay olvido severo (Sec. 5.2, «Non-rehearsal vs. rehearsal»)",
+    "nota": "BWT en la misma fila de la tabla: -0.79 frente a -42.39"
+   },
+   {
+    "id": "zhao2024ssr_m2",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "52.16",
+    "valor_b": "50.32",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "SSR usa 1% de datos reales como demostraciones",
+     "refinamiento de salida",
+     "selección K-means"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m3",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "olvido",
+    "metrica": "BWT (ROUGE-L)",
+    "valor_a": "-0.79",
+    "valor_b": "-3.02",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "SSR usa 1% de datos reales como demostraciones",
+     "refinamiento de salida",
+     "selección K-means"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": "BWT más cercano a 0 = menos olvido"
+   },
+   {
+    "id": "zhao2024ssr_m4",
+    "eje_b": "sueño",
+    "a": "RandSel10",
+    "b": "RandSel1",
+    "mecanismo": [
+     "D8: r = 10% → r = 1%"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "50.32",
+    "valor_b": "49.67",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.2, «Effect of r»: «The appropriate rehearsal ratio r varies depending on the continual learning orders»",
+    "nota": "Serie de dosis, no arista. En el orden 1 r = 1% supera a r = 10% (Sec. 5.2); los valores por orden están en la Tabla 1"
+   },
+   {
+    "id": "zhao2024ssr_m5",
+    "eje_b": "sueño",
+    "a": "KMeansSel10",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "50.31",
+    "valor_b": "50.32",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«when r is set to 10%, significant differences in model performance may not be observed» (Sec. 5.2, «RandSel(r) vs. KMeansSel(r)»)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m6",
+    "eje_b": "sueño",
+    "a": "KMeansSel1",
+    "b": "RandSel1",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "50.02",
+    "valor_b": "49.67",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Llama-2-7b, columna Avg.",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "K-means «may slightly enhance the model performance when using only r = 1%, demonstrating the importance of data representativeness» (Sec. 5.2)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m7",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 10 tareas SuperNI",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "63.23",
+    "valor_b": "61.49",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "SSR usa 1% de datos reales como demostraciones",
+     "refinamiento de salida",
+     "selección K-means"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m8",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Alpaca-7b tras 5 tareas SuperNI; real = Alpaca-52k, sintético = instancias similares a Alpaca-52k",
+    "resultado_tipo": "generalizacion",
+    "metrica": "MMLU Acc.",
+    "valor_a": "37.1",
+    "valor_b": "36.4",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "SSR usa demostraciones reales",
+     "refinamiento de salida",
+     "selección K-means"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": "El paper habla de «comparable or even superior performance»; la diferencia es de 0.7 puntos"
+   },
+   {
+    "id": "zhao2024ssr_m9",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: generada → real_guardada",
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Alpaca-7b tras 5 tareas SuperNI; real = Alpaca-52k, sintético = instancias similares a Alpaca-52k",
+    "resultado_tipo": "generalizacion",
+    "metrica": "AlpacaEval 2.0 win rate",
+    "valor_a": "19.68",
+    "valor_b": "20.06",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "SSR usa demostraciones reales",
+     "refinamiento de salida",
+     "selección K-means"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": "El paper la lee como «comparable»; b es 0.38 mayor"
+   },
+   {
+    "id": "zhao2024ssr_m10",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_sinSOR",
+    "mecanismo": [
+     "sin_dimension: las salidas sintéticas se refinan con el LLM más reciente θ(t−1) frente a salidas del LLM base θ(0) sin refinar"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR y BWT (ROUGE-L)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (Sec. 5.5, «Effect of synthetic output refinement»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR can maintain the predictive distribution of the latest LLM during rehearsal, preserving the acquired knowledge» (Sec. 5.5)",
+    "nota": "El texto dice «lower AR values and significant BWT inferiority» sin SOR; la figura no tiene cifras legibles en el texto extraído. Certeza sugerido porque el cambio no es una dimensión de la rúbrica"
+   },
+   {
+    "id": "zhao2024ssr_m11",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_sinKMeans",
+    "mecanismo": [
+     "D7: filtro → ninguna"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR y BWT (ROUGE-L)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 5 (Sec. 5.5, «Effect of K-means clustering»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«clustering is not essential in the absence of supervision» (Sec. 5.5)",
+    "nota": "El texto dice que la selección aleatoria «can outperform SSR, sometimes even surpass SSR with supervised K-means»; sin cifras"
+   },
+   {
+    "id": "zhao2024ssr_m12",
+    "eje_b": "sueño",
+    "a": "SSR_KMeansSup",
+    "b": "SSR",
+    "mecanismo": [
+     "sin_dimension: el filtro K-means se ajusta con instancias reales frente a solo sintéticas"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR y BWT (ROUGE-L)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 (Sec. 5.5, «Effect of K-means clustering»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«incorporating real instances during clustering may allow a more representative selection» (Sec. 5.5)",
+    "nota": "«slight improvement in AR and reduces forgetting with larger BWT»; sin cifras"
+   },
+   {
+    "id": "zhao2024ssr_m13",
+    "eje_b": "sueño",
+    "a": "RandSel10_opSint",
+    "b": "RandSel10",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D4: etiqueta_real → maestro"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, media de 3 órdenes",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR y BWT (ROUGE-L)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6 (Sec. 5.5, «Real instances vs. synthetic instances»)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambian a la vez la fuente de la salida y la señal"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«SSR … with higher data utilization efficiency»; el rehearsal sintético «embody the LLM's real-time acquired knowledge, which aids in smoothing the data distribution» (Sec. 5.5, «Real instances vs. synthetic instances», Fig. 7)",
+    "nota": "El texto: RandSel(10%) con salidas sintéticas «outperforms RandSel (10%) utilizing only real instances»; en el orden 3 su BWT es 0.02 (pie de la Figura 6)"
+   },
+   {
+    "id": "zhao2024ssr_m14",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_icl_Llama7b",
+    "mecanismo": [
+     "fidelidad: ICL con Llama-2-7b → Llama-7b"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "52.71; -0.36",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.5: SSR funciona sin el LLM base original",
+    "nota": "Los valores de SSR coinciden con el orden 1 de la Tabla 1"
+   },
+   {
+    "id": "zhao2024ssr_m15",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_icl_Alpaca7b",
+    "mecanismo": [
+     "fidelidad: ICL con Llama-2-7b → Alpaca-7b"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "52.07; -0.78",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«the limitation of this fine-tuned LLM in terms of ICL capability» (Sec. 5.5)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m16",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_demosNuevas",
+    "mecanismo": [
+     "D2: anclado_real → condicionado"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "52.54; -0.44",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 5.5: SSR no requiere demostraciones del entrenamiento previo",
+    "nota": "Codificación de D2 dudosa (ver dudas de la variante)"
+   },
+   {
+    "id": "zhao2024ssr_m17",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_demosSoloEntrada",
+    "mecanismo": [
+     "sin_dimension: demostraciones solo con entradas, sin salidas"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "52.61; -0.34",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 4",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "«output annotations are also not essential for ICL» (Sec. 5.5)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m18",
+    "eje_b": "sueño",
+    "a": "SSR",
+    "b": "SSR_rhat_mayor",
+    "mecanismo": [
+     "D8: r̂ = 10% → r̂ mayor"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR (ROUGE-L)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 8 (Sec. 5.5, «Effect of synthetic instance quantity»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«increasing r̂ can lead to further improvements in the final AR» (Sec. 5.5)",
+    "nota": "Serie de dosis; los valores de r̂ probados no son legibles en el texto extraído"
+   },
+   {
+    "id": "zhao2024ssr_m19",
+    "eje_b": "sistema",
+    "a": "SSR",
+    "b": "L2",
+    "mecanismo": [
+     "sistema: rehearsal sintético frente a regularización L2"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "29.22; -28.45",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«rehearsal-based approaches are generally superior to regularization-based» (Sec. 5.5, citando a Zhang et al., 2023b)",
+    "nota": ""
+   },
+   {
+    "id": "zhao2024ssr_m20",
+    "eje_b": "sistema",
+    "a": "SSR",
+    "b": "EWC",
+    "mecanismo": [
+     "sistema: rehearsal sintético frente a regularización EWC"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Llama-2-7b, 5 tareas SuperNI, orden 1",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "AR; BWT",
+    "valor_a": "52.61; -0.23",
+    "valor_b": "15.94; -46.30",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 5",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmos distintos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "igual que m19",
+    "nota": "En Tabla 5 EWC (AR 15.94) queda por debajo de Non-rehearsal (17.67)"
+   }
+  ]
+ },
+ "notas_generales": "Comparaciones de la Tarea A: ninguna. Todas las manipulaciones del paper cambian de dónde viene el rehearsal o cómo se selecciona, no las piezas de los 6 bits del locus tokens_entrada. Cumple la definición SV por el camino (a): el LLM produce los datos de rehearsal. Es un caso límite: no hay fase de sueño separada y no se usa la palabra sueño; el rehearsal va en el mismo lote que la vigilia (como Shin et al. 2017). Solo se registraron los resultados de Llama-2-7b en la Tabla 1 (media de órdenes); Llama-2-7b-chat y Alpaca-7b siguen la misma tendencia (Tabla 1, Tabla 8) y no se repiten. La Figura 3 (curvas AR/FWT/BWT, 10 tareas), la Figura 7 (pérdida de entrenamiento, instancias reales frente a sintéticas) y los números de la Tabla 7/9 no se registraron como filas. En la Tabla 4 los valores de SSR coinciden con el orden 1 de la Tabla 1. En las Figuras 4, 5, 6 y 8 el texto extraído del PDF no trae cifras legibles, por eso van como solo figura."
+}

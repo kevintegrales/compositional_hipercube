@@ -1,0 +1,411 @@
+{
+ "paper_id": "alonso2024diamond",
+ "titulo": "Diffusion for World Modeling: Visual Details Matter in Atari",
+ "enlace": "https://arxiv.org/abs/2405.12399",
+ "version_leida": "desconocida (texto en sueno_vigilia/papers/alonso2024diamond.txt; NeurIPS 2024)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "alonso2024diamond_edm_n3",
+   "descripcion": "Mundo de difusión EDM de DIAMOND, siguiente observación (64x64x3) generada desde ruido con 3 pasos de Euler (Sec. 3.1; Tabla 3). Pérdida L2 de reconstrucción con preacondicionamiento (Ec. 5-7). Es la configuración de todos los experimentos principales (Sec. 5.2).",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "píxeles continuos, sin cuello de botella explícito",
+    "2": "imagen continua entregada como canales apilados (Sec. 3.1)",
+    "3": "pérdida L2 (Ec. 4-5, 7) → 0",
+    "4": "pérdida de difusión, se muestrea desde ruido (regla de difusión de la rúbrica: bit 4 = 1); la Sec. 5.2 dice que con 3 pasos se elige un modo (Figura 4)",
+    "5": "na: el locus propagado es la imagen continua, sin proyección a retícula",
+    "6": "na: sin comparaciones exactas en el algoritmo"
+   }
+  },
+  {
+   "id": "alonso2024diamond_edm_n1",
+   "descripcion": "Mismo mundo EDM con un solo paso de eliminación de ruido (Sec. 5.2; Apéndice L, Tabla 7).",
+   "locus": "tokens_imagen",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "4": "el paper dice que el predictor óptimo en un paso es la esperanza sobre reconstrucciones, que interpola modos (Sec. 5.2, Figura 4): se lee como punto, bit 4 = 0. Es lectura mía; la rúbrica no trata el caso n=1",
+    "1": "igual que n=3",
+    "2": "igual que n=3",
+    "3": "igual que n=3",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "alonso2024diamond_ddpm",
+   "descripcion": "Mundo de difusión basado en DDPM (predicción de ruido), misma arquitectura y datos estáticos de Breakout, con n<=10 pasos (Sec. 5.1; Figura 3a; Figura 8; Apéndice B).",
+   "locus": "tokens_imagen",
+   "bits": "000?00",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "4": "difusión muestreada (1) pero con pocos pasos el paper no dice si colapsa a la esperanza; no permite decidir",
+    "1": "igual que EDM",
+    "2": "igual que EDM",
+    "3": "predicción de ruido, MSE → 0",
+    "5": "na",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "alonso2024diamond_c1",
+   "eje": "piezas",
+   "a": "alonso2024diamond_edm_n3",
+   "b": "alonso2024diamond_edm_n1",
+   "contexto_a": "3 pasos",
+   "contexto_b": "1 paso (una sola semilla)",
+   "tarea": "Atari 100k, 10 juegos con mejor rendimiento de DIAMOND",
+   "dominio": "RL basado en modelo",
+   "metrica": "Mean HNS (más es mejor)",
+   "valor_a": "3.052",
+   "valor_b": "1.962",
+   "resultado": "a mejor que b",
+   "magnitud": "-1.090 (b respecto de a)",
+   "ubicacion": "Tabla 7, Apéndice L",
+   "solo_figura": false,
+   "confusores": [
+    "una sola semilla en n=1 (el paper advierte mayor varianza)",
+    "el contraste cambia el número de pasos del muestreo; el cambio de bit 4 es lectura nuestra"
+   ],
+   "certeza": "sugerido",
+   "nota": "Por juego, n=1 gana en Asterix (6687.0 vs 3698.5), Krull y Pong; pierde en Boxing (41.9 vs 86.9), Breakout, Kangaroo, RoadRunner, Assault."
+  },
+  {
+   "id": "alonso2024diamond_c2",
+   "eje": "piezas",
+   "a": "alonso2024diamond_edm_n1",
+   "b": "alonso2024diamond_ddpm",
+   "contexto_a": "EDM, 1 paso",
+   "contexto_b": "DDPM, 1 a 10 pasos",
+   "tarea": "Breakout, 1000 pasos imaginados sobre 400 trayectorias de referencia",
+   "dominio": "RL basado en modelo",
+   "metrica": "deriva media de píxeles (menos es mejor)",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 8, Apéndice K; Figura 3, Sec. 5.1",
+   "solo_figura": true,
+   "confusores": [
+    "objetivo de entrenamiento y preacondicionamiento distintos (predicción de ruido vs mezcla señal-ruido)"
+   ],
+   "certeza": "sugerido",
+   "nota": "Texto de la Figura 8: DDPM es menos estable que EDM de 1 paso aun con 10 pasos. Los bits no cambian (distancia 0 salvo el ? del bit 4): lo que cambia son confusores. Mundo entrenado sobre un conjunto estático de 100k fotogramas, sin agente."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "modelo del mundo de difusión EDM más modelo de recompensa/terminación que despliega fotogramas desde buffers reales muestreados del conjunto D (Sec. 3.2; Algoritmo 1)",
+   "sueño": "trayectorias imaginadas de H=15 pasos (observaciones, recompensas, terminaciones) (Apéndice F; Algoritmo 1)",
+   "aprendiz": [
+    "política y valor (actor-crítico CNN-LSTM compartido): REINFORCE con base de valor y Vλ (Apéndice F)"
+   ],
+   "vigilia": "se recolectan pasos con la política (epsilon 0.01) y se entrenan el mundo de difusión y el modelo de recompensa/terminación con todos los datos reales (Algoritmo 1)",
+   "ciclo": "cada época: recolectar experiencia, actualizar difusión, recompensa/terminación y actor-crítico; el agente se entrena solo en imaginación (Sec. 3.2; Algoritmo 1; Tabla 3)"
+  },
+  "variantes": [
+   {
+    "id": "diamond_n3",
+    "descripcion": "DIAMOND completo: actor-crítico (REINFORCE con base de valor y valor Vλ) entrenado solo en imaginación con mundo EDM de 3 pasos",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "manipulada con el número de pasos de eliminación de ruido y con EDM vs DDPM (Sec. 5.1-5.2)",
+    "sueños": [
+     {
+      "nombre": "imaginación en mundo de difusión",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla 3)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos desde un buffer inicial muestreado de D (Algoritmo 1, update_actor_critic); lote de 32 (Tabla 3); número de trayectorias por buffer no declarado en lo leído",
+       "frecuencia": "400 pasos de entrenamiento por época con 100 pasos de entorno por época, 1000 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D8": "no hay una razón real:soñado en una sola cifra",
+       "D2": "cada rollout parte de L=4 observaciones y acciones reales muestreadas del conjunto D tras un burn-in (Algoritmo 1; Tabla 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "diamond_n1",
+    "descripcion": "DIAMOND con 1 paso de eliminación de ruido (Apéndice L)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "menor: un paso interpola modos y da imágenes borrosas en Boxing (Sec. 5.2, Figura 4)",
+    "sueños": [
+     {
+      "nombre": "imaginación en mundo de difusión, 1 paso",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla 3)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H=15 pasos desde un buffer inicial muestreado de D (Algoritmo 1, update_actor_critic); lote de 32 (Tabla 3); número de trayectorias por buffer no declarado en lo leído",
+       "frecuencia": "400 pasos de entrenamiento por época con 100 pasos de entorno por época, 1000 épocas (Tabla 3)"
+      },
+      "dudas": {
+       "D8": "no hay una razón real:soñado en una sola cifra",
+       "D2": "cada rollout parte de L=4 observaciones y acciones reales muestreadas del conjunto D tras un burn-in (Algoritmo 1; Tabla 3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "diamond_ddpm",
+    "descripcion": "Mundo de difusión DDPM evaluado solo como generador sobre un conjunto estático de Breakout; no se entrena agente (Sec. 5.1, Apéndice K)",
+    "D0": "na",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "menor: deriva fuera de distribución (Figura 3a, Figura 8)",
+    "sueños": []
+   },
+   {
+    "id": "iris",
+    "descripcion": "IRIS (Micheli et al.): autocodificador discreto (VQ) más transformer autorregresivo como mundo; agente entrenado en imaginación (Sec. 5.3; Tabla 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "el paper la juzga menor: incoherencias entre fotogramas (Figura 5)",
+    "sueños": [
+     {
+      "nombre": "imaginación en mundo discreto",
+      "D1": "generada",
+      "D2": "?",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "?"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "?",
+       "cierre": "?"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "no reportado en este paper",
+       "frecuencia": "no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "este paper no describe el arranque de los rollouts de IRIS",
+       "D7": "no descrito en este paper",
+       "D4": "no descrito en este paper"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "alonso2024diamond_m1",
+    "eje_b": "sueño",
+    "a": "diamond_n3",
+    "b": "diamond_n1",
+    "mecanismo": [
+     "fidelidad: 3 pasos → 1 paso de eliminación de ruido"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 10 mejores juegos de DIAMOND (Mean HNS)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Mean HNS",
+    "valor_a": "3.052",
+    "valor_b": "1.962",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Apéndice L",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla en n=1"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "con un paso, el predictor da la esperanza sobre reconstrucciones posibles, fuera de distribución si la posterior es multimodal; un solver iterativo conduce a un modo (Sec. 5.2)",
+    "nota": "Puntaje medio de 10 juegos escogidos por ser los de mayor rendimiento de DIAMOND (sesgo de selección). Mean HNS de la tabla con 0.000 azar y 1.000 humano."
+   },
+   {
+    "id": "alonso2024diamond_m2",
+    "eje_b": "sueño",
+    "a": "diamond_n3",
+    "b": "diamond_n1",
+    "mecanismo": [
+     "fidelidad: 3 pasos → 1 paso de eliminación de ruido"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Boxing",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno",
+    "valor_a": "86.9",
+    "valor_b": "41.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 7, Apéndice L; Figura 4, Sec. 5.2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla en n=1"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "movimientos impredecibles del jugador negro: un paso interpola resultados y da predicciones borrosas (Sec. 5.2, Figura 4)",
+    "nota": "Juego destacado por el paper como caso donde la diferencia es mayor."
+   },
+   {
+    "id": "alonso2024diamond_m3",
+    "eje_b": "sueño",
+    "a": "diamond_n3",
+    "b": "diamond_n1",
+    "mecanismo": [
+     "fidelidad: 3 pasos → 1 paso de eliminación de ruido"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Asterix",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno",
+    "valor_a": "3698.5",
+    "valor_b": "6687.0",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 7, Apéndice L",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola semilla en n=1"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "",
+    "nota": "Contraejemplo: n=1 mejor. También Krull y Pong con n=1 mayor o igual. El paper no lo comenta."
+   },
+   {
+    "id": "alonso2024diamond_m4",
+    "eje_b": "sueño",
+    "a": "diamond_n1",
+    "b": "diamond_ddpm",
+    "mecanismo": [
+     "fidelidad: mundo EDM de 1 paso → mundo DDPM (1 a 10 pasos)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Breakout, 1000 pasos imaginados, 400 trayectorias de referencia",
+    "resultado_tipo": "otro",
+    "metrica": "deriva media de píxeles (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 8, Apéndice K; Figura 3, Sec. 5.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "objetivo y preacondicionamiento distintos",
+     "no se entrena agente: mide solo la fidelidad del generador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "el objetivo de DDPM aprende la identidad cuando domina el ruido y estima mal el score al inicio del muestreo; EDM predice la imagen limpia en ese caso (Sec. 5.1, tras Figura 3)",
+    "nota": "No hay efecto sobre el rendimiento del agente en este paper; solo calidad del generador."
+   },
+   {
+    "id": "alonso2024diamond_m5",
+    "eje_b": "sistema",
+    "a": "diamond_n3",
+    "b": "iris",
+    "mecanismo": [
+     "sin_dimension: generador distinto (difusión continua EDM frente a VQ-VAE + transformer autorregresivo); ninguna dimensión D0-D8 está declarada como distinta"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari 100k, 26 juegos, 5 semillas, agregado",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Mean HNS",
+    "valor_a": "1.459",
+    "valor_b": "1.046",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "arquitectura del agente",
+     "parámetros 13M vs 30M (Tabla 4)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "mayor calidad visual y coherencia entre fotogramas de DIAMOND (Sec. 5.3, Figura 5)",
+    "nota": "IQM: 0.641 vs 0.501 (Tabla 1). Entrenamiento 2.9 vs 4.1 días (Tabla 4)."
+   }
+  ]
+ },
+ "notas_generales": "No hay ablación de D0 (agente sin sueño) ni de otras dimensiones D1-D7; todas las filas CMO manipulan la fidelidad del generador o comparan sistemas. La Fase 1 vio Tabla 7 y Figura 8 (coincide). La Tabla 7 usa 10 juegos escogidos por mejor rendimiento y n=1 con una semilla."
+}

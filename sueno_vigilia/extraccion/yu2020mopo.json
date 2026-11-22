@@ -1,0 +1,818 @@
+{
+ "paper_id": "yu2020mopo",
+ "titulo": "MOPO: Model-based Offline Policy Optimization",
+ "enlace": "https://arxiv.org/abs/2005.13239",
+ "version_leida": "arXiv:2005.13239v6 (22 nov 2020), NeurIPS 2020",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "yu2020mopo_estado",
+   "descripcion": "Estado y recompensa siguientes: red que da una gaussiana (µ, Σ) entrenada por máxima verosimilitud, ensamble de 7; el rollout muestrea la gaussiana de un modelo elegido al azar (Sec. 4.3; Algoritmo 2)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo sin cuello",
+    "2": "vector continuo",
+    "3": "log-verosimilitud gaussiana (equivale a regresión)",
+    "4": "gaussiana unimodal, muestreada; ensamble elige un modelo por paso pero cada uno es unimodal",
+    "5": "sin redondeo a retícula",
+    "6": "sin igualdad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "ensamble de modelos de dinámica y recompensa gaussianos aprendidos del dataset offline D_env (Sec. 4.3)",
+   "sueño": "transiciones (s, a, r̃, s') de rollouts de h pasos desde estados de D_env con la recompensa penalizada por incertidumbre, almacenadas en D_model (Algoritmo 2)",
+   "aprendiz": [
+    "política y crítico de SAC, entrenados con un lote de 5% de D_env y 95% de D_model (Apéndice G.2)"
+   ],
+   "vigilia": "el ensamble de modelos se entrena por máxima verosimilitud con el dataset offline fijo; no hay interacción nueva con el entorno (Sec. 3, 4.3). La vigilia es un único ajuste previo",
+   "ciclo": "primero se entrena el ensamble con D_env; luego, por época, se generan rollouts y se actualiza SAC con D_env ∪ D_model (Algoritmo 2)"
+  },
+  "variantes": [
+   {
+    "id": "mopo",
+    "descripcion": "MOPO: ensamble de modelos gaussianos; recompensa r̃ = r̂ − λ·max_i ||Σ_i||_F (varianza aprendida, Sec. 4.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h en {1,5} según el dataset D4RL (Tabla 6); 5 en halfcheetah-jump y 25 en ant-angle (Apéndice G.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mopo_ens_pen",
+    "descripcion": "MOPO con penalización por desacuerdo del ensamble: max_i ||µ_i − µ̄|| (Apéndice D)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h en {1,5} según el dataset D4RL (Tabla 6); 5 en halfcheetah-jump y 25 en ant-angle (Apéndice G.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mopo_no_pen",
+    "descripcion": "MOPO sin penalización de recompensa (Apéndice D, Tabla 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h en {1,5} según el dataset D4RL (Tabla 6); 5 en halfcheetah-jump y 25 en ant-angle (Apéndice G.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mopo_true_pen",
+    "descripcion": "MOPO con el error verdadero del modelo ||T̂ − T|| como penalización, cota superior del método (Apéndice D)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "penalización oracular con el error real del modelo",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h en {1,5} según el dataset D4RL (Tabla 6); 5 en halfcheetah-jump y 25 en ant-angle (Apéndice G.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mopo_avg_var",
+    "descripcion": "MOPO con la desviación estándar media (no máxima) del ensamble como penalización (Apéndice D)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h en {1,5} según el dataset D4RL (Tabla 6); 5 en halfcheetah-jump y 25 en ant-angle (Apéndice G.2)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo",
+    "descripcion": "MBPO (Janner et al.) aplicado offline, sin penalización, con ensamble",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h = 5 en 9 de 12 conjuntos D4RL y 1 en mixed-walker2d y med-expert-walker2d (Tabla 6)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo_no_ens",
+    "descripcion": "MBPO sin ensamble de modelos (Apéndice D, Tabla 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo único en vez de ensamble; calidad del modelo no medida",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "valor no reportado para esta variante",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo_5real",
+    "descripcion": "MBPO con 5% de D_env en el lote de SAC (configuración base, Apéndice G.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "mezcla",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h de Tabla 6",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 5% de D_env y el resto de D_model (Apéndice G.2); tamaño b del lote de rollouts: valor no reportado (Algoritmo 2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "mezcla: el lote de SAC combina 5% de datos reales guardados con 95% de transiciones generadas por el modelo (Apéndice G.2); el paper no lo llama sueño",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo_0real",
+    "descripcion": "MBPO con todo el lote de SAC tomado de D_model, sin datos reales (Apéndice G.2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no medida directamente; el modelo es un ensamble de 7 redes (se eligen 5 por error en 1000 transiciones de validación, Apéndice G.2)",
+    "sueños": [
+     {
+      "nombre": "rollouts del modelo desde estados del dataset offline, con recompensa penalizada",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "h de Tabla 6",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "lote de SAC de 256 transiciones, 0% de D_env (Apéndice G.2)",
+       "frecuencia": "cada época: b rollouts de h pasos y luego actualizaciones de SAC con D_env ∪ D_model (Algoritmo 2); número de actualizaciones por época no reportado"
+      },
+      "dudas": {
+       "D1": "el lote de SAC sale solo de D_model (Apéndice G.2)",
+       "D2": "cada rollout parte de un estado muestreado de D_env (Algoritmo 2, línea 5)",
+       "D4": "el aprendiz (SAC) usa recompensas del modelo (penalizadas) y su propio crítico",
+       "D7": "la penalización de recompensa es un ajuste suave de la recompensa, no descarta transiciones; se registra ninguna y el cambio va como sin_dimension",
+       "D6": "H = h del Apéndice G.2: la política y el valor de SAC cierran más allá de h"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "yu2020mopo_m1",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_no_pen",
+    "mecanismo": [
+     "sin_dimension: penalización de recompensa por incertidumbre del modelo (aplicada / no aplicada) sobre la recompensa del sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump (fuera de distribución)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "4016.6 ± 144",
+    "valor_b": "−980.8 ± 5625",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante de control",
+     "semillas: 6 por variante en Tabla 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Penalizar la recompensa con la incertidumbre del modelo evita que la política explote errores del modelo fuera de la distribución de los datos (Sec. 1 y 4.3; Apéndice D: 'imperative to consider model uncertainty')",
+    "nota": "Tabla 3 reporta 4 tareas; se copian las 4 en filas m1-m4."
+   },
+   {
+    "id": "yu2020mopo_m2",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_no_pen",
+    "mecanismo": [
+     "sin_dimension: penalización de recompensa por incertidumbre del modelo (aplicada / no aplicada) sobre la recompensa del sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "ant-angle (fuera de distribución)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "2530.9 ± 137",
+    "valor_b": "18.6 ± 49",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante de control",
+     "semillas: 6 por variante en Tabla 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Penalizar la recompensa con la incertidumbre del modelo evita que la política explote errores del modelo fuera de la distribución de los datos (Sec. 1 y 4.3; Apéndice D: 'imperative to consider model uncertainty')",
+    "nota": ""
+   },
+   {
+    "id": "yu2020mopo_m3",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_no_pen",
+    "mecanismo": [
+     "sin_dimension: penalización de recompensa por incertidumbre del modelo (aplicada / no aplicada) sobre la recompensa del sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-mixed (D4RL)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "6405.8 ± 35",
+    "valor_b": "6409.1 ± 429",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante de control",
+     "semillas: 6 por variante en Tabla 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Penalizar la recompensa con la incertidumbre del modelo evita que la política explote errores del modelo fuera de la distribución de los datos (Sec. 1 y 4.3; Apéndice D: 'imperative to consider model uncertainty')",
+    "nota": "La penalización no cambia el resultado dentro del error en esta tarea."
+   },
+   {
+    "id": "yu2020mopo_m4",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_no_pen",
+    "mecanismo": [
+     "sin_dimension: penalización de recompensa por incertidumbre del modelo (aplicada / no aplicada) sobre la recompensa del sueño"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "walker2d-mixed (D4RL)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "1916.4 ± 611",
+    "valor_b": "1421.2 ± 359",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante de control",
+     "semillas: 6 por variante en Tabla 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Penalizar la recompensa con la incertidumbre del modelo evita que la política explote errores del modelo fuera de la distribución de los datos (Sec. 1 y 4.3; Apéndice D: 'imperative to consider model uncertainty')",
+    "nota": "Las desviaciones se solapan (a − b = 495.2 con ±611 y ±359)."
+   },
+   {
+    "id": "yu2020mopo_m5",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_ens_pen",
+    "mecanismo": [
+     "sin_dimension: tipo de penalización de recompensa (varianza aprendida → desacuerdo del ensamble)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "4016.6 ± 144",
+    "valor_b": "3577.3 ± 461",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La varianza aprendida supera al desacuerdo del ensamble en dominios fuera de distribución y rinde igual en D4RL (Apéndice D, texto de la Tabla 3)",
+    "nota": "En halfcheetah-mixed: 6405.8 ± 35 frente a 6448.7 ± 115 (a ≈ b); en ant-angle 2530.9 ± 137 frente a 2256.0 ± 288."
+   },
+   {
+    "id": "yu2020mopo_m6",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_ens_pen",
+    "mecanismo": [
+     "sin_dimension: tipo de penalización de recompensa (varianza aprendida → desacuerdo del ensamble)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "ant-angle",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "2530.9 ± 137",
+    "valor_b": "2256.0 ± 288",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "h y λ no declarados para la variante"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Ver nota de m5."
+   },
+   {
+    "id": "yu2020mopo_m7",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_true_pen",
+    "mecanismo": [
+     "sin_dimension: tipo de penalización de recompensa (varianza aprendida → error verdadero del modelo, oracular)",
+     "fidelidad: el penalizador oracular usa el error real del modelo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "4016.6 ± 144",
+    "valor_b": "3818.6 ± 136",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la penalización oracular necesita el simulador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El pequeño hueco con la penalización oracular indica que la cuantificación de incertidumbre es eficaz (Apéndice D)",
+    "nota": "No hay valor oracular para walker2d-mixed ni ant-angle (N/A)."
+   },
+   {
+    "id": "yu2020mopo_m8",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_true_pen",
+    "mecanismo": [
+     "sin_dimension: tipo de penalización de recompensa (varianza aprendida → error verdadero del modelo, oracular)",
+     "fidelidad: el penalizador oracular usa el error real del modelo"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-mixed (D4RL)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "6405.8 ± 35",
+    "valor_b": "6984.0 ± 148",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "la penalización oracular necesita el simulador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Ver nota de m7."
+   },
+   {
+    "id": "yu2020mopo_m9",
+    "eje_b": "sueño",
+    "a": "mopo",
+    "b": "mopo_avg_var",
+    "mecanismo": [
+     "sin_dimension: forma de la penalización (desviación estándar máxima → media del ensamble)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump, 3 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "4140.6 ± 88",
+    "valor_b": "4166.3 ± 228.8",
+    "direccion": "a ≈ b",
+    "ubicacion": "Apéndice D, último párrafo (texto)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "3 semillas, a diferencia de las 6 de la Tabla 3 (4016.6 ± 144 allí)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Usar la media o el máximo de la varianza son opciones razonables para penalizar incertidumbre (Apéndice D)",
+    "nota": ""
+   },
+   {
+    "id": "yu2020mopo_m10",
+    "eje_b": "sueño",
+    "a": "mbpo",
+    "b": "mbpo_no_ens",
+    "mecanismo": [
+     "fidelidad: ensamble de modelos → modelo único (calidad del modelo no medida)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-jump",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "2971.4 ± 1262",
+    "valor_b": "−68.7 ± 1936",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "3 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sin explicación específica en el paper para quitar el ensamble; el ensamble da gradientes más estables (Sec. 1)",
+    "nota": "En halfcheetah-mixed: 5598.4 ± 1285 frente a 2247.2 ± 581; en walker2d-mixed: 1021.8 ± 586 frente a 500.3 ± 34; en ant-angle: 13.6 ± 65 frente a −720.1 ± 728."
+   },
+   {
+    "id": "yu2020mopo_m11",
+    "eje_b": "sueño",
+    "a": "mbpo",
+    "b": "mbpo_no_ens",
+    "mecanismo": [
+     "fidelidad: ensamble de modelos → modelo único (calidad del modelo no medida)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "halfcheetah-mixed (D4RL)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "5598.4 ± 1285",
+    "valor_b": "2247.2 ± 581",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 3 (Apéndice D)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "3 semillas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "ídem",
+    "nota": "Ver nota de m10."
+   },
+   {
+    "id": "yu2020mopo_m12",
+    "eje_b": "sueño",
+    "a": "mbpo_0real",
+    "b": "mbpo_5real",
+    "mecanismo": [
+     "D1: generada → mezcla (5% real en el lote de SAC)",
+     "D8: dosis, proporción real:soñado 0:100 → 5:95"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "12 conjuntos D4RL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio no descontado (más es mejor)",
+    "valor_a": "MBPO sin datos reales supera a MBPO con 5% real en 6 de 12 tareas y queda dentro de una desviación estándar en 9 de 12",
+    "valor_b": "MBPO con 5% real",
+    "direccion": "a ≈ b",
+    "ubicacion": "Apéndice G.2, último párrafo (texto, sin tabla)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "solo recuento, sin cifras por tarea",
+     "semillas: 3"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El paper afirma que ambos rendimientos 'no son significativamente distintos' (Apéndice G.2)",
+    "nota": "Es un recuento; el cambio D1 (generada vs mezcla) coincide con el cambio de dosis D8. Valor_a/b copian el recuento."
+   }
+  ]
+ },
+ "notas_generales": "Sin extracción general previa ni de calibración. Nivel imaginacion en vez de frontera (corpus_sv): la política se entrena con rollouts imaginados que parten de estados reales, aunque el paper es offline y no lo llama sueño; el modelo se entrena una sola vez, así que no hay alternancia vigilia-sueño. Tarea A: comparaciones vacías; el modelo es gaussiano continuo (000000) en todas las variantes y las ablaciones cambian la recompensa penalizada, no ninguna pieza de bits. Tabla 1 (MOPO frente a MBPO por dataset) no se registra: MOPO y MBPO usan h y λ distintos (Tabla 6) y 6 frente a 6/3 semillas; sería un contraste con confusores sobre la penalización ya cubierto por la Tabla 3. Las filas de MBPO se copian de la Tabla 3 (3 semillas) y las de MOPO de 6 semillas."
+}

@@ -1,0 +1,394 @@
+{
+ "paper_id": "caselles2019strigger",
+ "titulo": "S-TRIGGER: Continual State Representation Learning via Self-Triggered Generative Replay",
+ "enlace": "https://arxiv.org/abs/1902.09434",
+ "version_leida": "v2 (5 Jul 2021)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "caselles2019strigger_ccivae",
+   "descripcion": "CCI-VAE (VAE para representaciones disentangled) como modelo de representación de estados para PPO; la misma condición en vigilia (entrenar con estados reales del entorno actual) y en el sueño (generative replay: estados decodificados desde el espacio latente del VAE anterior, mezclados con los reales).",
+   "locus": "representacion",
+   "bits": "?00000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "CCI-VAE (Burgess et al. 2018) se llama así por su capacidad controlada, pero este paper solo lo cita como «state-of-the-art VAE model for learning disentangled representations» (Sec. IV, Methods) y no describe ni ajusta ninguna capacidad/tasa -> no se puede decidir con el texto",
+    "2": "latente continuo entregado como vector a la política PPO (Sec. IV, Fig. 1)",
+    "3": "el paper no da la pérdida de entrenamiento; solo usa MSE para evaluar la reconstrucción (Sec. IV, Evaluation). Se asume VAE gaussiano estándar -> regresión; no hay CE sobre clases",
+    "4": "latente gaussiano muestreado y decodificado; unimodal",
+    "5": "na: no hay discretización; todo continuo",
+    "6": "na: la prueba de Welch (Sec. III-B) opera sobre el error de reconstrucción y es una prueba estadística, no una igualdad exacta sobre el locus"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El propio CCI-VAE entrenado en los entornos previos: genera estados muestreando su espacio latente y decodificando (generador aprendido; no se guardan datos reales pasados) (Sec. III-A)",
+   "aprendiz": [
+    "CCI-VAE (codificador + decodificador): es también el generador (doble rol, replay generativo)"
+   ],
+   "vigilia": "Entrenar el VAE con estados sensoriales reales recogidos de forma aleatoria en el entorno actual; después PPO aprende la política con las features del VAE como entrada (evaluación, no es sueño) (Sec. IV)",
+   "ciclo": "Cuando la prueba t de Welch sobre el error de reconstrucción detecta un cambio de entorno (Sec. III-B), se disparan el replay: se generan n estados del VAE anterior, se unen a los del nuevo entorno y se reentrena el mismo VAE (Sec. III-A). Hasta 2 cambios (3 entornos) en los experimentos."
+  },
+  "variantes": [
+   {
+    "id": "caselles2019strigger_strigger",
+    "descripcion": "S-TRIGGER: CCI-VAE con generative replay autodisparado por el detector de cambios, entrenado secuencialmente",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Solo se reporta que la reconstrucción en Maze 1 es tan buena como en Maze 2 (5.82·10−3 vs 5.24·10−3, MSE; Sec. VI-B) y calidad cualitativa de las muestras (Fig. 3)",
+    "sueños": [
+     {
+      "nombre": "generative replay",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "n muestras generadas fijas por cambio de entorno, «of the same order of magnitude as the number of collected samples in the environment»; valor de n no reportado (Sec. III-A)",
+       "frecuencia": "una vez por cambio de entorno detectado; en los experimentos, 1 cambio (Exp. 1) o 2 cambios (Exp. 2) (Sec. III-A, V, VI)"
+      },
+      "dudas": {
+       "D2": "«generate states using the latent space of the VAE» (Sec. III-A): no se dice si del prior N(0,I) ni si condicionado; se asume libre",
+       "D4": "el VAE reconstruye la muestra generada (objetivo de VAE); el paper no detalla la pérdida ni habla de maestro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "caselles2019strigger_ft",
+    "descripcion": "Fine-tuning: el mismo VAE entrenado secuencialmente sin datos generados",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "caselles2019strigger_src",
+    "descripcion": "Source Only: VAE entrenado solo en el primer entorno, sin seguir entrenando (solo Exp. 1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "caselles2019strigger_ub",
+    "descripcion": "Upperbound: VAE entrenado conjuntamente con datos reales de todos los entornos a la vez (no secuencial; solo Exp. 2)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "caselles2019strigger_m1",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 1, tarea de navegación en el entorno 1 (RL con PPO sobre features del VAE, 5 semillas)",
+    "resultado_tipo": "olvido",
+    "metrica": "recompensa media normalizada (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (izquierda, Environment 1), Sec. V-B (RL evaluation)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Curvas sin cifras. El texto dice que Fine-tuning tiene rendimiento «significantly inferior» en el entorno 1 (puntos de significancia Welch α = 0.05 en la figura) y atribuye la caída al olvido."
+   },
+   {
+    "id": "caselles2019strigger_m2",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 1, tarea de navegación en el entorno 2",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media normalizada (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4 (derecha, Environment 2), Sec. V-B (RL evaluation)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Curvas sin cifras. Texto: «the difference between models are less significant. However, S-TRIGGER still performs better or on par with Fine-Tuning»."
+   },
+   {
+    "id": "caselles2019strigger_m3",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 1, reconstrucción de 500 estados del entorno 1 tras entrenar en el 2",
+    "resultado_tipo": "olvido",
+    "metrica": "MSE de reconstrucción (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. V-B (Reconstruction evaluation), texto; Figura 3 (comparación cualitativa)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "El paper no imprime cifras de MSE de Exp. 1; solo el texto «S-TRIGGER is one order of magnitude better than Fine-tuning on environment 1»."
+   },
+   {
+    "id": "caselles2019strigger_m4",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 1, reconstrucción de 500 estados del entorno 2",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "MSE de reconstrucción (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Sec. V-B (Reconstruction evaluation), texto",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Texto: «the MSE of reconstruction over 500 samples is similar for both methods on environment 2». Sin cifras."
+   },
+   {
+    "id": "caselles2019strigger_m5",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 2, reconstrucción en Mazes 1 y 2 (ya vistos), 100 secuencias de 3 laberintos aleatorios",
+    "resultado_tipo": "olvido",
+    "metrica": "MSE de reconstrucción (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. VI-B (Reconstruction evaluation), texto",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Texto: S-TRIGGER «performs one order of magnitude better on previously encountered environments, i.e. Mazes 1 and 2». Sin cifras de Fine-tuning; solo se imprime 5.82·10−3 (Maze 1) y 5.24·10−3 (Maze 2) para S-TRIGGER."
+   },
+   {
+    "id": "caselles2019strigger_m6",
+    "eje_b": "sueño",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 2, RL (PPO) en Maze 1 y Maze 2, una secuencia fija de 3 laberintos, 5 semillas",
+    "resultado_tipo": "olvido",
+    "metrica": "recompensa media normalizada (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 5 (Maze 1, Maze 2), Sec. VI-B (RL evaluation)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Curvas sin cifras. Texto: «S-TRIGGER performs at least twice better than Fine-tuning on Maze 1 and 2». Una sola secuencia de laberintos para RL."
+   },
+   {
+    "id": "caselles2019strigger_m7",
+    "eje_b": "sistema",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_ub",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "3",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 2, RL (PPO) en Maze 1, 2 y 3",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media normalizada (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 5, Sec. VI-B (RL evaluation)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)",
+     "Upperbound entrena con datos reales de los 3 laberintos a la vez (acceso a datos pasados, sin secuencia): cambia el régimen de datos además del sueño"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Curvas sin cifras. Texto: S-TRIGGER «performs optimally w.r.t Upperbound on Maze 1 and 3» pero «not on Maze 2»."
+   },
+   {
+    "id": "caselles2019strigger_m8",
+    "eje_b": "sistema",
+    "a": "caselles2019strigger_strigger",
+    "b": "caselles2019strigger_src",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Exp. 1, tarea 1 (entorno 1), RL (PPO)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "recompensa media normalizada (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4 (izquierda), Sec. V-B (RL evaluation)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay añade n muestras generadas al entrenamiento del VAE y el paper no dice que iguale actualizaciones o cómputo (Sec. III-A)",
+     "Source Only no entrena en el entorno 2: cambia también la vigilia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«Generative Replay ... to remember information relative to previously encountered environments» (Sec. I); «S-TRIGGER ... shows the absence of forgetting enabled by Generative Replay» (Sec. V-B, RL evaluation)",
+    "nota": "Curvas sin cifras. Texto: «S-TRIGGER performs on par with a model trained only on Environment 1». Control del olvido, no del sueño aislado."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: sin comparaciones de bits (el único locus es el latente continuo del VAE; nada se discretiza). Tarea B: ninguna de las filas CMO tiene cifras de la comparación: Figs. 4 y 5 son curvas sin números y las mejoras de MSE son solo texto («one order of magnitude»). No hay apéndice. La detección de cambios (Welch; 100% al detectar, 99.5% al no cambiar, ≥99% precisión y recall; Sec. V-B y VI-B) es vigilia/disparador, no una fila CMO. Hay una errata en Sec. V-B: «null hypothesis is rejected if the p-value is greater than 0.01» (debería ser menor). El replay es iterado en Exp. 2 (el VAE de Maze 2 ya contiene replay de Maze 1)."
+}

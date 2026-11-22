@@ -2,6 +2,9 @@
 
 Las reglas de criterio están en rubrica/rubrica.md, sección «Reglas del cruce (Fase 3)».
 Uso (desde la raíz del repo):  python3 hipercubo/construir.py
+  Opciones: --entradas DIR [DIR ...]  carpetas con <paper_id>.json (por defecto: extraccion).
+              Si un paper_id aparece en varias, prevalece la última carpeta.
+            --salida DIR  carpeta de salida (por defecto: hipercubo).
 
 Salidas en hipercubo/:
   condiciones.csv          cada condición observada y sus vértices compatibles
@@ -10,6 +13,7 @@ Salidas en hipercubo/:
   cobertura.png            figura del hipercubo
 """
 
+import argparse
 import csv
 import glob
 import json
@@ -41,12 +45,17 @@ def distancias(a, b):
     return dmin, dmax
 
 
+ENTRADAS = [RAIZ / "extraccion"]
+
+
 def cargar():
-    papers = []
-    for ruta in sorted(glob.glob(str(RAIZ / "extraccion" / "*.json"))):
-        with open(ruta, encoding="utf-8") as f:
-            papers.append(json.load(f))
-    return papers
+    por_id = {}
+    for carpeta in ENTRADAS:
+        for ruta in sorted(glob.glob(str(Path(carpeta) / "*.json"))):
+            with open(ruta, encoding="utf-8") as f:
+                d = json.load(f)
+            por_id[d["paper_id"]] = d
+    return [por_id[k] for k in sorted(por_id)]
 
 
 def construir():
@@ -246,4 +255,13 @@ def resumen(papers, filas_cond, filas_contr, filas_vert, aristas, posibles):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--entradas", nargs="+", default=None)
+    ap.add_argument("--salida", default=None)
+    args = ap.parse_args()
+    if args.entradas:
+        ENTRADAS = [Path(e) if Path(e).is_absolute() else RAIZ / e for e in args.entradas]
+    if args.salida:
+        SALIDA = Path(args.salida) if Path(args.salida).is_absolute() else RAIZ / args.salida
+        SALIDA.mkdir(parents=True, exist_ok=True)
     construir()

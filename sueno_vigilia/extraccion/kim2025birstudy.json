@@ -1,0 +1,672 @@
+{
+ "paper_id": "kim2025birstudy",
+ "titulo": "Teaching AI to Remember: Insights from Brain-Inspired Replay in Continual Learning",
+ "enlace": "https://arxiv.org/abs/2509.00047",
+ "version_leida": "v1 (24 ago 2025)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "kim2025birstudy_ir",
+   "descripcion": "BIR con internal replay: el replay reactiva representaciones a nivel de capas ocultas; objetivos blandos (distillation). Incluye replay por feedback, conditional replay y gating (Apéndice B)",
+   "locus": "objetivo",
+   "bits": "011100",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Soft targets sobre 100 clases (CIFAR-100): sigue la codificación de vandeven2018rtf (objetivo blando); el paper no lo presenta como control de capacidad",
+    "2": "Vector de probabilidades sobre los K indicadores (distilación, Apéndice B)",
+    "3": "Distilación con soft targets: CE contra el objetivo blando (el paper solo dice «distillation», Apéndice B; la pérdida exacta no se da)",
+    "4": "Se entrega la distribución completa como objetivo, sin reducirla",
+    "5": "No hay redondeo del objetivo",
+    "6": "na: no hay comparación exacta entre valores del locus"
+   }
+  },
+  {
+   "id": "kim2025birstudy_sin_ir",
+   "descripcion": "BIR sin internal replay: el replay ocurre a nivel de entrada (píxeles) en lugar de oculto; mismos objetivos blandos (no descrito explícitamente por el paper; inferido de la descripción de IR en Apéndice B)",
+   "locus": "objetivo",
+   "bits": "011100",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Soft targets sobre 100 clases (CIFAR-100): sigue la codificación de vandeven2018rtf (objetivo blando); el paper no lo presenta como control de capacidad. Además: el paper no describe cómo se hace el replay sin IR; se asume nivel de entrada por contraste con el Apéndice B",
+    "2": "Vector de probabilidades sobre los K indicadores (distilación, Apéndice B)",
+    "3": "Distilación con soft targets: CE contra el objetivo blando (el paper solo dice «distillation», Apéndice B; la pérdida exacta no se da)",
+    "4": "Igual que con IR",
+    "5": "No hay redondeo del objetivo",
+    "6": "na: no hay comparación exacta entre valores del locus"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Generador integrado en el modelo principal (VAE con capa softmax; replay por feedback), con prior de mezcla gaussiana por clase (conditional replay); el replay se hace en capas ocultas (internal replay) (Apéndice B, p. 8-9)",
+   "aprendiz": [
+    "modelo principal (VAE con clasificación), que también es el generador"
+   ],
+   "vigilia": "Entrenamiento con los datos de la tarea actual de CIFAR-100; en BIR+SI, con penalización de Synaptic Intelligence (sección 3.1; Apéndice B)",
+   "ciclo": "El paper no lo describe; remite a Van de Ven et al. 2020. No se declara una fase offline separada: el replay se integra con los datos nuevos (sección 2, p. 2)"
+  },
+  "variantes": [
+   {
+    "id": "kim2025birstudy_bir_ir",
+    "descripcion": "BIR con internal replay (replay en capas ocultas)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Figura 3 mide log-likelihood y error de reconstrucción en el conjunto de test (BIR con y sin IR), no la calidad de las muestras soñadas; no hay cifras",
+    "sueños": [
+     {
+      "nombre": "replay generado oculto, BIR con IR",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D2": "Apéndice B: prior de mezcla gaussiana con un modo por clase, se puede restringir el muestreo a los modos de las clases; el paper no dice cuántas clases ni qué proporción se repite por tarea (lo propone como trabajo futuro, sección 4)",
+       "D3": "Solo se dice que el replay mitiga el olvido; en el marco original el generador también se entrena con replay, el paper no lo describe",
+       "D4": "Apéndice B: «soft targets labeled with predicted probabilities for all possible classes» (distillation); no dice qué modelo las predice (en Van de Ven et al. 2020 es una copia del modelo previo)",
+       "D7": "El paper no menciona filtro; el gating de contexto no filtra sueños",
+       "D8": "El paper no reporta número de muestras de replay ni frecuencia; remite a Van de Ven et al. 2020"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kim2025birstudy_bir_sin_ir",
+    "descripcion": "BIR sin internal replay (replay a nivel de entrada, inferido)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Figura 3 mide log-likelihood y error de reconstrucción en el conjunto de test (BIR con y sin IR), no la calidad de las muestras soñadas; no hay cifras",
+    "sueños": [
+     {
+      "nombre": "replay generado a nivel de entrada, BIR sin IR",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D2": "Apéndice B: prior de mezcla gaussiana con un modo por clase, se puede restringir el muestreo a los modos de las clases; el paper no dice cuántas clases ni qué proporción se repite por tarea (lo propone como trabajo futuro, sección 4)",
+       "D3": "Solo se dice que el replay mitiga el olvido; en el marco original el generador también se entrena con replay, el paper no lo describe",
+       "D4": "Apéndice B: «soft targets labeled with predicted probabilities for all possible classes» (distillation); no dice qué modelo las predice (en Van de Ven et al. 2020 es una copia del modelo previo)",
+       "D7": "El paper no menciona filtro; el gating de contexto no filtra sueños",
+       "D8": "El paper no reporta número de muestras de replay ni frecuencia; remite a Van de Ven et al. 2020"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kim2025birstudy_birsi_ir",
+    "descripcion": "BIR + SI con internal replay; SI penaliza cambios en parámetros importantes (vigilia)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Figura 3 mide log-likelihood y error de reconstrucción en el conjunto de test (BIR con y sin IR), no la calidad de las muestras soñadas; no hay cifras",
+    "sueños": [
+     {
+      "nombre": "replay generado oculto, BIR+SI con IR",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D2": "Apéndice B: prior de mezcla gaussiana con un modo por clase, se puede restringir el muestreo a los modos de las clases; el paper no dice cuántas clases ni qué proporción se repite por tarea (lo propone como trabajo futuro, sección 4)",
+       "D3": "Solo se dice que el replay mitiga el olvido; en el marco original el generador también se entrena con replay, el paper no lo describe",
+       "D4": "Apéndice B: «soft targets labeled with predicted probabilities for all possible classes» (distillation); no dice qué modelo las predice (en Van de Ven et al. 2020 es una copia del modelo previo)",
+       "D7": "El paper no menciona filtro; el gating de contexto no filtra sueños",
+       "D8": "El paper no reporta número de muestras de replay ni frecuencia; remite a Van de Ven et al. 2020"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kim2025birstudy_birsi_sin_ir",
+    "descripcion": "BIR + SI sin internal replay",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Figura 3 mide log-likelihood y error de reconstrucción en el conjunto de test (BIR con y sin IR), no la calidad de las muestras soñadas; no hay cifras",
+    "sueños": [
+     {
+      "nombre": "replay generado a nivel de entrada, BIR+SI sin IR",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D2": "Apéndice B: prior de mezcla gaussiana con un modo por clase, se puede restringir el muestreo a los modos de las clases; el paper no dice cuántas clases ni qué proporción se repite por tarea (lo propone como trabajo futuro, sección 4)",
+       "D3": "Solo se dice que el replay mitiga el olvido; en el marco original el generador también se entrena con replay, el paper no lo describe",
+       "D4": "Apéndice B: «soft targets labeled with predicted probabilities for all possible classes» (distillation); no dice qué modelo las predice (en Van de Ven et al. 2020 es una copia del modelo previo)",
+       "D7": "El paper no menciona filtro; el gating de contexto no filtra sueños",
+       "D8": "El paper no reporta número de muestras de replay ni frecuencia; remite a Van de Ven et al. 2020"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "kim2025birstudy_m1",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Retention ratio por tarea (final/inicial; más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (izquierda); texto sección 3.2.1, p. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. Texto: BIR en condición w/ IR rinde mejor que w/o IR, aunque todos salvo BIR+SI (w/ IR) muestran olvido drástico."
+   },
+   {
+    "id": "kim2025birstudy_m2",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Forgetting score por tarea (inicial − final; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (derecha); texto sección 3.2.1, p. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. "
+   },
+   {
+    "id": "kim2025birstudy_m3",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_birsi_sin_ir",
+    "b": "kim2025birstudy_birsi_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Retention ratio por tarea (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (izquierda); texto sección 3.2.1, p. 3 («BIR+SI (w/ IR) model achieves the highest retention ratio and lowest forgetting score across all tasks»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. "
+   },
+   {
+    "id": "kim2025birstudy_m4",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_birsi_sin_ir",
+    "b": "kim2025birstudy_birsi_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Forgetting score por tarea (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1 (derecha); texto sección 3.2.1, p. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. "
+   },
+   {
+    "id": "kim2025birstudy_m5",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Final accuracy por tarea tras las 10 tareas (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2 (derecha); Conclusión, sección 4, p. 5 (IR «helps mitigate catastrophic forgetting»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. La dirección en final accuracy se toma de la conclusión del texto (sección 4), no de valores leídos de la figura."
+   },
+   {
+    "id": "kim2025birstudy_m6",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Initial accuracy por tarea, justo tras entrenarla (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (izquierda); texto sección 3.2.1, p. 3 («both w/ IR models perform worse than w/o IR models»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. Trade-off estabilidad–plasticidad: IR baja la precisión inicial."
+   },
+   {
+    "id": "kim2025birstudy_m7",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_birsi_sin_ir",
+    "b": "kim2025birstudy_birsi_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Initial accuracy por tarea (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (izquierda); texto sección 3.2.1, p. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. "
+   },
+   {
+    "id": "kim2025birstudy_m8",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "otro",
+    "metrica": "Distribución de log-likelihood en test (más alto es mejor ajuste)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 (izquierda); texto sección 3.2.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. Solo BIR (sin SI), según el texto."
+   },
+   {
+    "id": "kim2025birstudy_m9",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "otro",
+    "metrica": "Distribución del error de reconstrucción en test (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 (derecha); texto sección 3.2.2, p. 4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. Solo BIR (sin SI), según el texto."
+   },
+   {
+    "id": "kim2025birstudy_m10",
+    "eje_b": "sueño",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_bir_ir",
+    "mecanismo": [
+     "sin_dimension: nivel al que se repite el replay (representación oculta frente a entrada); no cabe en D0–D8"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "otro",
+    "metrica": "Silhouette score en la capa fcE.fcLayer2.linear (separabilidad de clusters; más alto es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4(a); texto sección 3.2.3, p. 4 («all models showed very low silhouette score (near 0)»)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3 y Apéndice B: BIR+SI protege los parámetros y permite replay preciso de representaciones internas; internal replay evita replay «down to the input level» (Apéndice B, p. 9). Sobre la pérdida de precisión inicial: «internal replay leads to performance degradation when trained on the task» (p. 3), sin explicación causal medida",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. El paper dice que todos los modelos tienen la misma tendencia y puntaje cercano a 0; el resumen afirma que IR aumenta el solapamiento representacional, pero no cuantifica la diferencia."
+   },
+   {
+    "id": "kim2025birstudy_m11",
+    "eje_b": "vigilia",
+    "a": "kim2025birstudy_bir_sin_ir",
+    "b": "kim2025birstudy_birsi_sin_ir",
+    "mecanismo": [
+     "vigilia: se agrega Synaptic Intelligence (penalización de cambios en parámetros críticos)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Forgetting score por tarea (menos es mejor), sin IR",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 1 (derecha); texto sección 3.2.1, p. 3-4",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3: SI «protects parameters critical to previous tasks by penalizing large updates to them».",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. El texto afirma que la contribución de SI «comes solely from reducing the catastrophic forgetting» y que ambos BIR+SI tienen menor precisión inicial que BIR; la dirección en olvido sin IR no se declara explícitamente, por eso mixto. SI cambia solo la vigilia."
+   },
+   {
+    "id": "kim2025birstudy_m12",
+    "eje_b": "vigilia",
+    "a": "kim2025birstudy_bir_ir",
+    "b": "kim2025birstudy_birsi_ir",
+    "mecanismo": [
+     "vigilia: se agrega Synaptic Intelligence"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Retention ratio y forgetting score por tarea, con IR",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1; texto sección 3.2.1, p. 3 y Conclusión, p. 5",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3: la estabilidad de SI «could provide a stable foundation for BIR to replay accurate internal representations».",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. Es la comparación que el paper destaca: la combinación IR + SI da el menor olvido."
+   },
+   {
+    "id": "kim2025birstudy_m13",
+    "eje_b": "vigilia",
+    "a": "kim2025birstudy_bir_ir",
+    "b": "kim2025birstudy_birsi_ir",
+    "mecanismo": [
+     "vigilia: se agrega Synaptic Intelligence"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR-100, 10 tareas, class-IL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Initial accuracy por tarea, con IR (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 (izquierda); texto sección 3.2.1, p. 3",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el paper no reporta semillas, repeticiones ni intervalos (una curva por modelo)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3.2.1, p. 3: la protección de SI «harms the training process».",
+    "nota": "Sin cifras en el paper: solo curvas por tarea con líneas punteadas de promedio. Control (sin IR) solo descrito por negación; el paper no dice cómo replay sin IR. BIR+SI (w/ IR) es el peor en precisión inicial y BIR (w/o IR) el mejor."
+   }
+  ]
+ },
+ "notas_generales": "Informe breve (9 páginas) sobre BIR de Van de Ven et al. 2020, con CIFAR-100 class-IL y 10 tareas. Las únicas comparaciones propias son con y sin internal replay (IR), con y sin SI; no hay tablas ni cifras, todo es figura (Figuras 1-4) y texto. Tarea A: no hay ninguna comparación de bits (IR no cambia ningún bit del locus «objetivo»; nivel de replay no es pieza), así que comparaciones = []; las dos condiciones sirven para describir el diseño. El paper presenta el replay como inspirado en el cerebro (consolidación hipocampo-corteza, Apéndice A), por lo que entra como replay_generado. La diferencia IR frente a no IR (nivel oculto frente a entrada) no cabe en D0–D8: filas con sin_dimension (candidata a dimensión nueva: nivel del replay). Todas las filas son solo figura; la dirección se toma del texto. Los resultados no se reportan con semillas ni intervalos."
+}

@@ -1,0 +1,321 @@
+{
+ "paper_id": "hafner2025dreamerv3",
+ "titulo": "Mastering Diverse Domains through World Models (DreamerV3)",
+ "enlace": "https://arxiv.org/abs/2301.04104",
+ "version_leida": "v2 (17 Apr 2024)",
+ "condiciones": [
+  {
+   "id": "hafner2025dreamerv3_twohot",
+   "descripcion": "DreamerV3 completo: cabezas de recompensa y critico emiten softmax sobre bins exponenciales B = symexp(-20...+20), entrenadas con entropia cruzada contra targets two-hot (ecs. 10-12); prediccion leida como esperanza (ec. 10; seccion Critic learning, v_t = E[v_psi(.|s_t)]).",
+   "locus": "objetivo",
+   "bits": "001000",
+   "dudas": {
+    "1": "Rejilla finita de bins (|B| no se ve en el texto; log2|B| << 16 bits por unidad), pero el rango symexp(-20..20) es enorme y no se presenta como control de capacidad; se codifica 0 por coherencia con la codificacion preliminar de HL-Gauss (Farebrother, 001000). Decision de criterio a revisar.",
+    "2": "na: el valor/recompensa es salida final de la cabeza, no se entrega a otra red como codigo",
+    "4": "reduccion: esperanza (el sistema usa la media de la categorica, no conserva alternativas); aunque el paper dice que la categorica puede capturar retornos multimodales, solo se usa su esperanza",
+    "5": "na/0: la lectura es la esperanza (continua, puede caer entre bins); no se proyecta a un bin",
+    "6": "na: no hay comparacion exacta sobre el locus"
+   },
+   "fase": "ambas",
+   "rol_locus": "aprendiz"
+  },
+  {
+   "id": "hafner2025dreamerv3_huber",
+   "descripcion": "Ablacion 'No symexp twohot (Huber)': cabezas de recompensa y critico con regresion (Huber) en lugar de symexp two-hot.",
+   "locus": "objetivo",
+   "bits": "000000",
+   "dudas": {
+    "2": "na: salida final, no se entrega a otra red",
+    "4": "na: prediccion puntual",
+    "5": "na: valor continuo sin proyeccion",
+    "6": "na: sin comparacion exacta",
+    "3": "El texto principal solo dice 'No symexp twohot (Huber)' en la leyenda de la Figura 6a/17 y que absolute/Huber losses 'stagnate learning' (seccion Robust predictions); no se ve si la ablacion conserva la transformacion symlog en los targets ni si el critico pasa a salida escalar. Bit 3 = 0 (Huber es regresion) es robusto; el resto de detalles de la ablacion son confusores no verificables."
+   },
+   "fase": "ambas",
+   "rol_locus": "aprendiz"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "hafner2025dreamerv3_c1",
+   "eje": "piezas",
+   "a": "hafner2025dreamerv3_twohot",
+   "b": "hafner2025dreamerv3_huber",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Media normalizada de 14 tareas (Atari, Crafter, DMLab, ProcGen, PinPad, control propioceptivo y visual, entre otras)",
+   "dominio": "RL basado en modelo",
+   "metrica": "Return (%) medio normalizado en 14 tareas frente a pasos de entorno (%); mas es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "a mejor que b",
+   "magnitud": "",
+   "ubicacion": "Figura 6a; texto en seccion Experiments, parrafo 'Ablations' (pag. 9)",
+   "solo_figura": true,
+   "confusores": [
+    "lectura del valor: esperanza de una categorica en a frente a prediccion puntual en b",
+    "posible diferencia en la transformacion de targets (symlog) en b: no consta",
+    "la ablacion afecta a la cabeza de recompensa y al critico a la vez",
+    "se compara contra el sistema completo, no contra una variante con solo ese cambio verificado"
+   ],
+   "certeza": "sugerido",
+   "nota": "El texto dice que todas las tecnicas de robustez contribuyen, 'most notably the KL objective ..., followed by return normalization and symexp twohot regression'. No hay cifras en el texto. Se pone sugerido por los confusores de arriba."
+  },
+  {
+   "id": "hafner2025dreamerv3_c2",
+   "eje": "piezas",
+   "a": "hafner2025dreamerv3_twohot",
+   "b": "hafner2025dreamerv3_huber",
+   "contexto_a": "",
+   "contexto_b": "",
+   "tarea": "Curvas individuales por tarea de la ablacion de robustez (p. ej. Atari, Crafter, DMLab, ProcGen, PinPad, Proprio y Visual Control)",
+   "dominio": "RL basado en modelo",
+   "metrica": "Return por tarea frente a pasos de entorno; mas es mejor",
+   "valor_a": "solo figura",
+   "valor_b": "solo figura",
+   "resultado": "mixto",
+   "magnitud": "",
+   "ubicacion": "Figura 17 (apendice, pag. 39-40)",
+   "solo_figura": true,
+   "confusores": [
+    "mismos que hafner2025dreamerv3_c1"
+   ],
+   "certeza": "sugerido",
+   "nota": "El pie de la Figura 17 y el texto dicen que cada tecnica puede mejorar solo un subconjunto de tareas ('critical on a subset of tasks but may not affect performance on other tasks'). No se leyeron cifras de las curvas; no se afirma por tarea."
+  }
+ ],
+ "notas_generales": "Solo la ablacion 'symexp twohot vs Huber' toca una pieza (pieza 3, locus objetivo). Otras ablaciones de la Figura 6a/17 NO cambian bits segun la rubrica y no se registran: 'No obs symlog' (transformacion de entradas), 'No retnorm (advnorm)' (normalizacion de retornos), 'No KL balance & free bits' (pondera/recorta la KL del estado; sigue siendo KL categorica, bit 3 sin cambio en locus estado). Unimix 1% no se ablaciona por separado en Fig. 6. La Figura 6b (sin gradientes de reconstruccion / de recompensa y valor) y 6c-d (tamano, replay ratio) tampoco son piezas; no se registran. El locus estado de DreamerV3 (z categorica 32x32 muestreada, KL, straight-through) no tiene ablacion continua vs discreta en este paper, asi que no hay contraste para ese locus. Variante de critico propuesta en [35] (transformacion asimetrica) se menciona como 'less effective on average' sin cifra ni ubicacion de tabla: no registrada. | SV: DreamerV3 no ablaciona la imaginación (no hay variante sin sueño) ni el horizonte H ni el cierre con valor; las únicas filas CMO son el barrido de replay ratio (D8, con confusor de dosis del modelo del mundo) y la ablación Huber. Las ablaciones de señales de aprendizaje del modelo del mundo (Figura 6b) y de tamaño (6c) no tocan el sueño y no se registran. El texto da T = 16 en el cuerpo y H = 15 en la tabla de hiperparámetros.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: modelo del mundo RSSM que despliega estados latentes, acciones, recompensas y flags de continuación desde representaciones de inputs reales repetidos del buffer (Sec. Actor critic learning, p. 5)",
+   "sueño": "trayectorias imaginadas s1:T, a1:T, r1:T, c1:T con T = 16 en el texto y H = 15 en la tabla de hiperparámetros, con retornos lambda bootstrapped",
+   "aprendiz": [
+    "actor (política): maximiza el retorno imaginado",
+    "crítico: distribución de retornos, pérdida de máxima verosimilitud sobre R_t^lambda (Ec. 5)"
+   ],
+   "vigilia": "el modelo del mundo se entrena con trayectorias reales del buffer (reconstrucción, dinámica, recompensa y continuación) y el agente recolecta experiencia con el actor",
+   "ciclo": "actor-crítico y modelo del mundo se entrenan a la vez sobre minibatches del buffer (online queue + replay uniforme); cantidad de entrenamiento fijada por el replay ratio (Implementation, Experience replay). No hay fase de sueño separada del modelo del mundo"
+  },
+  "variantes": [
+   {
+    "id": "dreamerv3",
+    "descripcion": "DreamerV3 completo con hiperparámetros por defecto",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente (actor-crítico)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla de hiperparámetros)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H = 15 pasos desde estados de secuencias reales repetidas (Tabla de hiperparámetros, p. 21; Sec. Actor critic learning); lote 16 x 64; replay ratio por defecto no reportado en el texto del paper salvo el ejemplo de 32 en Atari (Implementation, Experience replay)",
+       "frecuencia": "la cantidad de entrenamiento se parametriza con el replay ratio: fracción de pasos de tiempo entrenados por paso recolectado, sin action repeat (Implementation, Experience replay); replay ratio por defecto no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el actor y el crítico se entrenan en imaginación; el crítico también recibe una pérdida sobre trayectorias reales (βrepval = 0.3), que no es sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamerv3_rr_alto",
+    "descripcion": "DreamerV3 con el replay ratio más alto de la leyenda de la Figura 6d (64)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente (actor-crítico)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla de hiperparámetros)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H = 15 pasos desde estados de secuencias reales repetidas (Tabla de hiperparámetros, p. 21; Sec. Actor critic learning); lote 16 x 64; replay ratio por defecto no reportado en el texto del paper salvo el ejemplo de 32 en Atari (Implementation, Experience replay)",
+       "frecuencia": "la cantidad de entrenamiento se parametriza con el replay ratio: fracción de pasos de tiempo entrenados por paso recolectado, sin action repeat (Implementation, Experience replay); replay ratio 64 (leyenda de la Figura 6d, tareas Crafter y una tarea de DMLab)"
+      },
+      "dudas": {
+       "D3": "el actor y el crítico se entrenan en imaginación; el crítico también recibe una pérdida sobre trayectorias reales (βrepval = 0.3), que no es sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamerv3_rr_bajo",
+    "descripcion": "DreamerV3 con el replay ratio más bajo de la leyenda de la Figura 6d (1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente (actor-crítico)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla de hiperparámetros)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H = 15 pasos desde estados de secuencias reales repetidas (Tabla de hiperparámetros, p. 21; Sec. Actor critic learning); lote 16 x 64; replay ratio por defecto no reportado en el texto del paper salvo el ejemplo de 32 en Atari (Implementation, Experience replay)",
+       "frecuencia": "la cantidad de entrenamiento se parametriza con el replay ratio: fracción de pasos de tiempo entrenados por paso recolectado, sin action repeat (Implementation, Experience replay); replay ratio 1 (leyenda de la Figura 6d, tareas Crafter y una tarea de DMLab)"
+      },
+      "dudas": {
+       "D3": "el actor y el crítico se entrenan en imaginación; el crítico también recibe una pérdida sobre trayectorias reales (βrepval = 0.3), que no es sueño"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreamerv3_huber",
+    "descripcion": "Ablación 'No symexp twohot (Huber)': recompensa y crítico con pérdida Huber en lugar de CE sobre two-hot",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente (actor-crítico)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "15 (Tabla de hiperparámetros)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "trayectorias imaginadas de H = 15 pasos desde estados de secuencias reales repetidas (Tabla de hiperparámetros, p. 21; Sec. Actor critic learning); lote 16 x 64; replay ratio por defecto no reportado en el texto del paper salvo el ejemplo de 32 en Atari (Implementation, Experience replay)",
+       "frecuencia": "la cantidad de entrenamiento se parametriza con el replay ratio: fracción de pasos de tiempo entrenados por paso recolectado, sin action repeat (Implementation, Experience replay); replay ratio por defecto no reportado en el texto"
+      },
+      "dudas": {
+       "D3": "el actor y el crítico se entrenan en imaginación; el crítico también recibe una pérdida sobre trayectorias reales (βrepval = 0.3), que no es sueño"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "hafner2025dreamerv3_m1",
+    "eje_b": "sueño",
+    "a": "dreamerv3_rr_alto",
+    "b": "dreamerv3_rr_bajo",
+    "mecanismo": [
+     "D8.dosis: replay ratio 1 → 64 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Crafter y una tarea de DMLab (Figura 6d)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "rendimiento frente a pasos de entorno para replay ratios 64, 32, 16, 8, 4, 2, 1 (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6d (leyenda de replay ratios) y pie de figura; texto en Experiments, párrafo 'Scaling properties' (p. 9); definición en Implementation, Experience replay",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay ratio cambia las actualizaciones de gradiente de todo el sistema: también la dosis de entrenamiento del modelo del mundo (vigilia) y del crítico sobre datos reales, no solo la del sueño",
+     "no se separa la dosis del sueño de la del modelo del mundo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Figura 6d, pie: «Higher replay ratios predictably increase the performance of Dreamer»; texto p. 9: «Increasing the number of gradient steps further reduces the interactions needed to learn successful behaviors»",
+    "nota": "Es un barrido de dosis (D8), que por B5 no genera arista; se registra como serie. La dirección viene del texto. Sin cifras impresas: no se leen valores del gráfico. Los 7 replay ratios están en la leyenda; solo se registra el contraste de los extremos."
+   },
+   {
+    "id": "hafner2025dreamerv3_m2",
+    "eje_b": "sueño",
+    "a": "dreamerv3",
+    "b": "dreamerv3_huber",
+    "mecanismo": [
+     "sin_dimension: pérdida de recompensa y crítico, CE sobre two-hot frente a Huber; el crítico es aprendiz del sueño pero también cambia la cabeza de recompensa del modelo del mundo (vigilia)"
+    ],
+    "contexto": {
+     "dominio": "mixto",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Media normalizada de 14 tareas (Figura 6a)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno normalizado medio en 14 tareas frente a pasos de entorno (%); más es mejor",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 6a; texto en Experiments, párrafo 'Ablations' (p. 9)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la ablación afecta a la cabeza de recompensa (modelo del mundo) y al crítico (sueño) a la vez",
+     "no consta si se conserva symlog en los targets"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Experiments, 'Ablations' (p. 9): «all robustness techniques contribute to performance, most notably the KL objective of the world model, followed by return normalization and symexp twohot regression for reward and value prediction»",
+    "nota": "Corresponde a la comparación c1 de la Tarea A. Es una manipulación de la función de pérdida del aprendiz, que ninguna dimensión D0-D8 recoge; candidata a dimensión nueva. Sin cifras."
+   }
+  ]
+ }
+}

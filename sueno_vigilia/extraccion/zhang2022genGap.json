@@ -1,0 +1,804 @@
+{
+ "paper_id": "zhang2022genGap",
+ "titulo": "Generalization Gap in Amortized Inference",
+ "enlace": "https://arxiv.org/abs/2205.11640",
+ "version_leida": "v2 (15 Oct 2022; NeurIPS 2022)",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "zhang2022genGap_wake",
+   "descripcion": "VAE con inferencia amortizada clásica (alfa=0, Ec. 8/14): q se entrena con datos reales de entrenamiento",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "z gaussiano continuo (dim 16/32 MNIST, 128 CIFAR10; Sec. 4); sin control de capacidad ajustado: 0",
+    "2": "q entrega z continuo al decodificador: 0",
+    "3": "KL entre gaussianas / regresión sobre z: 0. El decodificador usa Bernoulli o logística discretizada sobre x, pero el locus es z",
+    "4": "familia de q explícitamente gaussiana solo en Sec. 5 (Alg. 1, 'When qφ is parameterized to be a Gaussian'); en Sec. 4 no se dice, se asume gaussiana unimodal",
+    "5": "z muestreado de una gaussiana continua; no se proyecta a un conjunto finito: 0",
+    "6": "sin igualdad exacta sobre z: 0"
+   }
+  },
+  {
+   "id": "zhang2022genGap_sleep_fwd",
+   "descripcion": "Inferencia sleep (KL directa, Ec. 17): q se entrena con muestras (x,z) del modelo",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "z gaussiano continuo (dim 16/32 MNIST, 128 CIFAR10; Sec. 4); sin control de capacidad ajustado: 0",
+    "2": "q entrega z continuo al decodificador: 0",
+    "3": "KL entre gaussianas / regresión sobre z: 0. El decodificador usa Bernoulli o logística discretizada sobre x, pero el locus es z",
+    "4": "familia de q explícitamente gaussiana solo en Sec. 5 (Alg. 1, 'When qφ is parameterized to be a Gaussian'); en Sec. 4 no se dice, se asume gaussiana unimodal",
+    "5": "z muestreado de una gaussiana continua; no se proyecta a un conjunto finito: 0",
+    "6": "sin igualdad exacta sobre z: 0"
+   }
+  },
+  {
+   "id": "zhang2022genGap_rev_sleep",
+   "descripcion": "Reverse sleep (alfa=1, Ec. 19): KL inversa sobre x ~ p_theta(x)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "z gaussiano continuo (dim 16/32 MNIST, 128 CIFAR10; Sec. 4); sin control de capacidad ajustado: 0",
+    "2": "q entrega z continuo al decodificador: 0",
+    "3": "KL entre gaussianas / regresión sobre z: 0. El decodificador usa Bernoulli o logística discretizada sobre x, pero el locus es z",
+    "4": "familia de q explícitamente gaussiana solo en Sec. 5 (Alg. 1, 'When qφ is parameterized to be a Gaussian'); en Sec. 4 no se dice, se asume gaussiana unimodal",
+    "5": "z muestreado de una gaussiana continua; no se proyecta a un conjunto finito: 0",
+    "6": "sin igualdad exacta sobre z: 0"
+   }
+  },
+  {
+   "id": "zhang2022genGap_rev_half",
+   "descripcion": "Reverse half-asleep (alfa=0.5, Ec. 21): mezcla de datos reales y muestras del modelo",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "z gaussiano continuo (dim 16/32 MNIST, 128 CIFAR10; Sec. 4); sin control de capacidad ajustado: 0",
+    "2": "q entrega z continuo al decodificador: 0",
+    "3": "KL entre gaussianas / regresión sobre z: 0. El decodificador usa Bernoulli o logística discretizada sobre x, pero el locus es z",
+    "4": "familia de q explícitamente gaussiana solo en Sec. 5 (Alg. 1, 'When qφ is parameterized to be a Gaussian'); en Sec. 4 no se dice, se asume gaussiana unimodal",
+    "5": "z muestreado de una gaussiana continua; no se proyecta a un conjunto finito: 0",
+    "6": "sin igualdad exacta sobre z: 0"
+   }
+  },
+  {
+   "id": "zhang2022genGap_denoise",
+   "descripcion": "Regularizador de ruido (Shu et al. 2018, Ec. 23): mezcla alfa=0.5 con entrada x+eps",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "z gaussiano continuo (dim 16/32 MNIST, 128 CIFAR10; Sec. 4); sin control de capacidad ajustado: 0",
+    "2": "q entrega z continuo al decodificador: 0",
+    "3": "KL entre gaussianas / regresión sobre z: 0. El decodificador usa Bernoulli o logística discretizada sobre x, pero el locus es z",
+    "4": "familia de q explícitamente gaussiana solo en Sec. 5 (Alg. 1, 'When qφ is parameterized to be a Gaussian'); en Sec. 4 no se dice, se asume gaussiana unimodal",
+    "5": "z muestreado de una gaussiana continua; no se proyecta a un conjunto finito: 0",
+    "6": "sin igualdad exacta sobre z: 0"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "el decodificador/generador p_theta(x|z)p(z), fijo durante el sueño (Sec. 3.1, Ec. 17; Sec. 3.2, Ec. 19). En CIFAR10 las muestras salen de q(z) agregada: x'~p_d, z'~q(z|x'), x~p_theta(x|z') (Sec. 4)",
+   "aprendiz": [
+    "red de inferencia amortizada q_phi(z|x) (encoder); el decodificador queda fijo"
+   ],
+   "vigilia": "el VAE se entrena con datos reales (ELBO, Ec. 3/6/14); el término alfa=0 de Ec. 21/22 (q con x real) también es vigilia (inferencia directa sobre dato externo)",
+   "ciclo": "post hoc: se entrena el VAE (500-1000 épocas), se guarda cada 100 épocas y se reentrena solo q 100 épocas (300 en Grey MNIST en Tabla 1/compresión) con Ec. 21 (Sec. 4; Sec. 4.1; Sec. 5). Variante desde el inicio del entrenamiento en Ap. D (Fig. 12)"
+  },
+  "variantes": [
+   {
+    "id": "zhang2022genGap_v_wake",
+    "descripcion": "alfa=0, VAE clásico, sin sueño",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "zhang2022genGap_v_sleep_fwd",
+    "descripcion": "sleep forward KL (Ec. 17), q entrenada solo con muestras del modelo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto (decodificador preentrenado usado como p_d) en Fig. 3; VAE imperfecto en Fig. 4",
+    "sueños": [
+     {
+      "nombre": "sleep: (x,z)~p_theta entrenan q con -log q(z|x)",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "alfa=1 (solo muestras del modelo); número de muestras por paso no reportado",
+       "frecuencia": "100 épocas adicionales de q tras entrenar el VAE (Sec. 4); 300 en Grey MNIST (Sec. 4.1)"
+      },
+      "dudas": {
+       "D2": "MNIST: x' ~ p_theta(x) por z'~p(z) (libre, Sec. 4); CIFAR10: x' real y z'~q(z|x'), luego x~p_theta(x|z') (anclado_real, Sec. 4). Se codifica la rama MNIST como libre y se anota la de CIFAR10"
+      }
+     }
+    ]
+   },
+   {
+    "id": "zhang2022genGap_v_rev_sleep",
+    "descripcion": "reverse sleep alfa=1 (Ec. 19)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo perfecto en Fig. 3; imperfecto en Fig. 4",
+    "sueños": [
+     {
+      "nombre": "sleep inverso: x~p_theta(x), q maximiza ELBO sobre el sueño",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "alfa=1 (Ec. 19); número de muestras por paso no reportado",
+       "frecuencia": "100 épocas adicionales de q tras entrenar el VAE (Sec. 4); 300 en Grey MNIST (Sec. 4.1)"
+      },
+      "dudas": {
+       "D4": "no hay causa conocida: q se compara con el ELBO del propio x soñado bajo p_theta (Ec. 19); se lee como autosupervisada",
+       "D2": "MNIST: x' ~ p_theta(x) por z'~p(z) (libre, Sec. 4); CIFAR10: x' real y z'~q(z|x'), luego x~p_theta(x|z') (anclado_real, Sec. 4). Se codifica la rama MNIST como libre y se anota la de CIFAR10"
+      }
+     }
+    ]
+   },
+   {
+    "id": "zhang2022genGap_v_rev_half",
+    "descripcion": "reverse half-asleep alfa=0.5 (Ec. 21)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo imperfecto: se dice que las muestras de un modelo bien entrenado 'may not always be sufficiently like' los datos (Sec. 3.3); no se mide",
+    "sueños": [
+     {
+      "nombre": "sleep inverso con mezcla alfa=0.5",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "percibir"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "alfa=0.5: mitad datos reales, mitad muestras del modelo (Sec. 3.3, Ec. 21); alfa=0.5 'works well in practice'",
+       "frecuencia": "100 épocas adicionales de q tras entrenar el VAE (Sec. 4); 300 en Grey MNIST (Sec. 4.1)"
+      },
+      "dudas": {
+       "D1": "el 50% de datos reales entra por el término wake (inferencia directa sobre x real, Ec. 22) y se trata como vigilia, no como D1 mezcla; la proporción va en D8.dosis. Lectura nuestra de la regla vigilia/sueño",
+       "D2": "MNIST: x' ~ p_theta(x) por z'~p(z) (libre, Sec. 4); CIFAR10: x' real y z'~q(z|x'), luego x~p_theta(x|z') (anclado_real, Sec. 4). Se codifica la rama MNIST como libre y se anota la de CIFAR10",
+       "D4": "igual que reverse sleep"
+      }
+     }
+    ]
+   },
+   {
+    "id": "zhang2022genGap_v_denoise",
+    "descripcion": "regularizador de ruido (Ec. 23), sin sueño: ruido gaussiano sobre x, transformación fija",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "zhang2022genGap_m1",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_sleep_fwd",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, modelo perfecto (decodificador preentrenado como p_d), 10000 muestras de entrenamiento, 1000 de test",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test por época (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('sleep phase out-performs the wake phase')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "wake usa un X_train finito de 10000; sleep tiene datos ilimitados",
+     "objetivo cambia de KL inversa sobre datos a KL directa sobre modelo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.2/3.3: el sueño genera datos adicionales del modelo, de modo que q ve más datos que el conjunto finito X_train (consistencia de la inferencia); Sec. 3.2, p. 5",
+    "nota": "Se registra como D0 porque apagar el sueño deja a q con la actualización wake (vigilia). El cambio de dirección de la KL es un confusor, no una dimensión."
+   },
+   {
+    "id": "zhang2022genGap_m2",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_sleep_fwd",
+    "b": "zhang2022genGap_v_rev_sleep",
+    "mecanismo": [
+     "D4: causa_conocida → autosupervisada"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, modelo perfecto, mismo montaje que Fig. 3",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test por época (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('reverse sleep inference achieves the best BPD')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "cambia la KL de directa a inversa (la muestra soñada es la misma)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.1-3.2: la KL inversa optimiza directamente el ELBO, que es lo que determina la tasa de compresión; Sec. 3.1, p. 5",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m3",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_sleep",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, modelo perfecto, mismo montaje que Fig. 3",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test por época (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3 y Sec. 3.2 ('the reverse sleep inference achieves the best BPD')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "X_train finito frente a muestras ilimitadas del modelo",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.2/3.3: el sueño genera datos adicionales del modelo, de modo que q ve más datos que el conjunto finito X_train (consistencia de la inferencia); Sec. 3.2, p. 5",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m4",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_rev_sleep",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D8.dosis: alfa 1 → 0.5"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, VAE preentrenado (imperfecto), 100 épocas más de q, 3 semillas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test por época (media y desv. est. de 3 semillas; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 y Sec. 3.3, texto bajo la Figura 4 ('outperforms the reversed sleep method (α = 1)')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "solo se prueban tres valores de alfa (según el pie de la Fig. 4)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": "La dosis es serie (D8) y no genera arista; la Fig. 4 compara tres alfa más sleep directo."
+   },
+   {
+    "id": "zhang2022genGap_m5",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, VAE preentrenado, 100 épocas más de q, 3 semillas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test por época (media y desv. est. de 3 semillas; menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 y Sec. 3.3 ('standard amortized inference training in VAE (α = 0) leads to overfitting')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si alfa=0 recibe también las 100 épocas adicionales en la Fig. 4"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m6",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, VAE preentrenado, 100 épocas adicionales de q",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "0.200",
+    "valor_b": "0.187",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (columnas 'VAE' y 'Ours'), p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la tabla dice 'Average test BPD' sin aclarar el promedio (épocas o puntos de guardado); no se da desviación",
+     "no se dice que la columna VAE reciba las épocas adicionales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m7",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Grey MNIST, VAE preentrenado, 300 épocas adicionales de q",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "1.543",
+    "valor_b": "1.513",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (columnas 'VAE' y 'Ours'), p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la tabla dice 'Average test BPD' sin aclarar el promedio (épocas o puntos de guardado); no se da desviación",
+     "no se dice que la columna VAE reciba las épocas adicionales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m8",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10, VAE preentrenado, 100 épocas adicionales de q",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "4.592",
+    "valor_b": "4.572",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (columnas 'VAE' y 'Ours'), p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "la tabla dice 'Average test BPD' sin aclarar el promedio (épocas o puntos de guardado); no se da desviación",
+     "no se dice que la columna VAE reciba las épocas adicionales"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m9",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_denoise",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, mejor σ del regularizador de ruido (σ=0.4) frente a Ours",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "0.191",
+    "valor_b": "0.187",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia además el objetivo de vigilia: ruido gaussiano sobre x frente a KL inversa sobre muestras del modelo",
+     "actualizaciones_no_igualadas",
+     "σ elegido a posteriori como el mejor de la fila; Ours no ajusta hiperparámetros (Sec. 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: el regularizador de ruido mejora solo con σ pequeño; el método propuesto usa muestras del modelo sin ajustar hiperparámetros",
+    "nota": "La tabla impresa lista σ 0.1, 0.2, 0.4, 0.8, 1.0; el texto dice {0.1,...,1.0} incluyendo 0.6, que no aparece en la tabla."
+   },
+   {
+    "id": "zhang2022genGap_m10",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_denoise",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Grey MNIST, mejor σ del regularizador de ruido (σ=0.4) frente a Ours",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "1.515",
+    "valor_b": "1.513",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia además el objetivo de vigilia: ruido gaussiano sobre x frente a KL inversa sobre muestras del modelo",
+     "actualizaciones_no_igualadas",
+     "σ elegido a posteriori como el mejor de la fila; Ours no ajusta hiperparámetros (Sec. 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: el regularizador de ruido mejora solo con σ pequeño; el método propuesto usa muestras del modelo sin ajustar hiperparámetros",
+    "nota": "La tabla impresa lista σ 0.1, 0.2, 0.4, 0.8, 1.0; el texto dice {0.1,...,1.0} incluyendo 0.6, que no aparece en la tabla."
+   },
+   {
+    "id": "zhang2022genGap_m11",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_denoise",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10, mejor σ del regularizador de ruido (σ=0.1) frente a Ours",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test promedio (menos es mejor)",
+    "valor_a": "4.591",
+    "valor_b": "4.572",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "cambia además el objetivo de vigilia: ruido gaussiano sobre x frente a KL inversa sobre muestras del modelo",
+     "actualizaciones_no_igualadas",
+     "σ elegido a posteriori como el mejor de la fila; Ours no ajusta hiperparámetros (Sec. 4.1)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.1: el regularizador de ruido mejora solo con σ pequeño; el método propuesto usa muestras del modelo sin ajustar hiperparámetros",
+    "nota": "La tabla impresa lista σ 0.1, 0.2, 0.4, 0.8, 1.0; el texto dice {0.1,...,1.0} incluyendo 0.6, que no aparece en la tabla."
+   },
+   {
+    "id": "zhang2022genGap_m12",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR100, VAE entrenado 500 épocas, mismo montaje que CIFAR10",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test (menos es mejor)",
+    "valor_a": "5.288",
+    "valor_b": "5.275",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 4, último párrafo (solo texto, p. 7)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: la parte de muestras del modelo actúa como regularizador de la inferencia amortizada; los datos reales evitan el sesgo de un modelo imperfecto; Sec. 3.3, p. 6",
+    "nota": "Un solo valor por condición, sin intervalo."
+   },
+   {
+    "id": "zhang2022genGap_m13",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST, compresión sin pérdida con Bits Back + ANS, sin pasos de inferencia óptima",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "BPD de compresión (menos es mejor)",
+    "valor_a": "0.185",
+    "valor_b": "0.179",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 8 (tabla impresa en la figura; el texto la llama 'Table 8'), Sec. 5, p. 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el entrenamiento de q para Ours cuesta cómputo extra (muestras del modelo) que Sec. 4.1 reconoce, y la tabla solo mide tiempo de compresión"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: q mejor entrenada da menor longitud de código (-ELBO) sin costo en tiempo de compresión",
+    "nota": "Los tiempos de compresión son iguales en baseline y Ours (0.006 s y 0.27 s); el costo extra está en el entrenamiento, no reportado en cifras."
+   },
+   {
+    "id": "zhang2022genGap_m14",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "CIFAR10, compresión sin pérdida con Bits Back + ANS, sin pasos de inferencia óptima",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "BPD de compresión (menos es mejor)",
+    "valor_a": "4.602",
+    "valor_b": "4.585",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 8 (tabla impresa en la figura; el texto la llama 'Table 8'), Sec. 5, p. 10",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el entrenamiento de q para Ours cuesta cómputo extra (muestras del modelo) que Sec. 4.1 reconoce, y la tabla solo mide tiempo de compresión"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 5: q mejor entrenada da menor longitud de código (-ELBO) sin costo en tiempo de compresión",
+    "nota": "Los tiempos de compresión son iguales en baseline y Ours (0.006 s y 0.27 s); el costo extra está en el entrenamiento, no reportado en cifras."
+   },
+   {
+    "id": "zhang2022genGap_m15",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_wake",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST y Grey MNIST, clasificación posterior con q(z|x) congelada, 3 semillas",
+    "resultado_tipo": "generalizacion",
+    "metrica": "exactitud de clasificación (más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 10, Ap. B; texto 'consistently improves the classification accuracy'",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "clasificador entrenado 10 épocas sobre z muestreado"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Ap. B: una q más cercana al posterior real da mejores representaciones estocásticas",
+    "nota": ""
+   },
+   {
+    "id": "zhang2022genGap_m16",
+    "eje_b": "sueño",
+    "a": "zhang2022genGap_v_rev_half",
+    "b": "zhang2022genGap_v_rev_half",
+    "mecanismo": [
+     "D8.frecuencia: post hoc (tras entrenar el VAE) → desde el inicio del entrenamiento"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "corto",
+     "observacion": "imagen"
+    },
+    "tarea": "Binary MNIST y Grey MNIST",
+    "resultado_tipo": "generalizacion",
+    "metrica": "BPD de test",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 12, Ap. D",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "a y b son la misma variante: la comparación está en el momento de aplicar el sueño",
+     "sin cifras"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Ap. D: un decodificador temprano no genera imágenes válidas y sesga los gradientes (hipótesis del paper)",
+    "nota": "Binary MNIST: desde el inicio es mejor que clásico y que post hoc; Grey MNIST: desde el inicio es peor que el VAE clásico, y con inicio en la época 200 es mejor que el clásico pero peor que post hoc (texto, Ap. D). Es una serie (momento del sueño), no arista."
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: el locus z es gaussiano continuo en todas las condiciones (000000) y el paper no manipula ninguna pieza de los bits; comparaciones [] (la fila del corpus era una pista). Tarea B: la actualización wake de q (alfa=0 del término real en Ec. 22) es vigilia; el sueño es el término con muestras del modelo. Ablaciones del sueño sin cifras (Fig. 3, 4, 10, 12) van como solo figura. No se registraron la Fig. 5-7 (curvas frente a inferencia óptima entrenada sobre test, que usa datos de test y no es sueño), la Fig. 9 (IWAE, Ap. A) ni la Fig. 11 (dimensión latente, Ap. C): solo figura sin cifras y sin contraste de dimensión. En CIFAR10 las muestras del sueño parten de q(z) agregada (anclado en datos reales) en vez del prior (Sec. 4). Las filas wake-vs-half-asleep usan D0 porque quitar el sueño deja la vigilia intacta."
+}

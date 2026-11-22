@@ -1,0 +1,1159 @@
+paper_id,cmo_id,certeza,eje_b,rol_arista,arista,estado_cifras,cifras_no_halladas,ubicacion_ok,ubicaciones_no_halladas,valor_a,valor_b,ubicacion
+abbas2020selective,abbas2020selective_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figure 2 (a)(b); texto Sec. 3
+abbas2020selective,abbas2020selective_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figure 2 (c)(d); texto Sec. 3
+abbas2020selective,abbas2020selective_m3,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figure 5 (c)(d); texto Sec. 5.1
+abbas2020selective,abbas2020selective_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figure 5 (c)(d); texto Sec. 5.1
+abbas2020selective,abbas2020selective_m5,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figure 7 (10 corridas) frente a Figure 5 (30 corridas); texto Sec. 5.1.1
+abbas2020selective,abbas2020selective_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figure 5; Figure 6; texto Sec. 5.1
+abbas2020selective,abbas2020selective_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figure 8; texto Sec. 5.1.2
+agliari2023unlearn,agliari2023unlearn_m1,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5 (paneles MNIST/Fashion-MNIST), texto de la Sección 5.1 (párrafo bajo Fig. 5)"
+agliari2023unlearn,agliari2023unlearn_m2,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 6a y texto de la Sección 5.1 (primeros párrafos)
+agliari2023unlearn,agliari2023unlearn_m3,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5; Sección 5.1 ('for large dreaming times, d_zeta grows'); Figura 6 (región O a td >> 1)"
+agliari2023unlearn,agliari2023unlearn_m4,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,Figura 1 (pie) y Figura 10 (aproximación de primer orden de t*)
+alonso2024diamond,alonso2024diamond_m1,sugerido,sueño,,,ok,,sí,,3.052,1.962,"Tabla 7, Apéndice L"
+alonso2024diamond,alonso2024diamond_m2,sugerido,sueño,,,ok,,sí,,86.9,41.9,"Tabla 7, Apéndice L; Figura 4, Sec. 5.2"
+alonso2024diamond,alonso2024diamond_m3,sugerido,sueño,,,ok,,sí,,3698.5,6687.0,"Tabla 7, Apéndice L"
+alonso2024diamond,alonso2024diamond_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8, Apéndice K; Figura 3, Sec. 5.1"
+alonso2024diamond,alonso2024diamond_m5,sugerido,sistema,,,ok,,sí,,1.459,1.046,Tabla 1
+atkinson2018pseudo,atkinson2018pseudo_m1,establecido,sueño,limpio,D0: no — sí,ok,,sí,,0 (±0),22042 (±5375),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m2,establecido,sueño,limpio,D0: no — sí,ok,,sí,,−13 (±9),82 (±12),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m3,establecido,sueño,limpio,D0: no — sí,ok,,sí,,619 (±165),468 (±155),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m4,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,22042 (±5375),26486 (±6245),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m5,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,82 (±12),85 (±10),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m6,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,468 (±155),548 (±156),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m7,sugerido,vigilia,,,ok,,sí,,21804 (±6042),22042 (±5375),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m8,sugerido,vigilia,,,ok,,sí,,33 (±17),82 (±12),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m9,sugerido,vigilia,,,ok,,sí,,342 (±99),468 (±155),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,22042 (±5375),22841 (±4211),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,82 (±12),36 (±24),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m12,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,468 (±155),184 (±108),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m13,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,22042 (±5375),151 (±329),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m14,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,82 (±12),29 (±26),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m15,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,468 (±155),598 (±246),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m16,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,22042 (±5375),16348 (±6980),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m17,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,82 (±12),80 (±14),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m18,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,468 (±155),511 (±178),"Tabla 3, Sec. 6.4 (p. 22)"
+atkinson2018pseudo,atkinson2018pseudo_m19,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,23660 (±5112),747 (±739),"Tabla 2, Sec. 6.2 (p. 20)"
+atkinson2018pseudo,atkinson2018pseudo_m20,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,79 (±20),−6 (±12),"Tabla 2, Sec. 6.2 (p. 20)"
+atkinson2018pseudo,atkinson2018pseudo_m21,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,342 (±178),142 (±100),"Tabla 2, Sec. 6.2 (p. 20)"
+atkinson2018pseudo,atkinson2018pseudo_m22,sugerido,sueño,dudoso,D1: generada — real_guardada,solo_figura,,sí,,solo figura,solo figura,Figura 5 (curvas sin valores impresos); Sec. 6.4 (p. 23) y Sec. 7.2 (p. 26)
+atkinson2018pseudo,atkinson2018pseudo_m23,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 (curvas sin valores impresos); Sec. 7.2 (p. 26)
+atkinson2018pseudo,atkinson2018pseudo_m24,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 (curvas sin valores impresos); Sec. 6.4 (p. 23)
+bazhenov2026src,bazhenov2026src_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.20 (columna T5),"0.53 (columna SRC); por tarea T1..T5 tras SRC: 0.53, 0.39, 0.67, 0.75, 0.33 (tras T5: 0.00, 0.00, 0.00, 0.00, 0.96)","Figura 1 (panel superior), cifras impresas en la matriz; texto: Results, 1er párrafo"
+bazhenov2026src,bazhenov2026src_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.19 (columna T5),"0.43 (columna SRC); por tarea tras SRC: 0.47, 0.75, 0.64, 0.20, 0.10","Figura 1 (panel inferior); texto: Results, 1er párrafo"
+bazhenov2026src,bazhenov2026src_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2; texto: Results, 2º párrafo"
+bazhenov2026src,bazhenov2026src_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (panel inferior); texto: Results, 2º párrafo"
+behrouz2026llmsleep,behrouz2026llmsleep_m1,sugerido,sueño,,,ok,,sí,,Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2,removing Dreaming: 35.7 | 36.2,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m2,sugerido,sueño,,,ok,,sí,,Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2,removing gradient-based selection: 47.1 | 45.2,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m3,sugerido,sueño,,,ok,,sí,,Sleep (Transformer): 48.1 | 44.3; Sleep (Transformer + four-level): 48.9 | 46.2,removing random expert: 48.0 | 44.7,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m4,sugerido,sistema,,,ok,,sí,,46.7 | 43.2,Sleep (Transformer): 48.1 | 44.3,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m5,sugerido,sueño,,,ok,,sí,,48.1 | 44.3,48.9 | 46.2,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m6,sugerido,sueño,dudoso,D0: ? — sí ; D5: ? — expande,ok,,sí,,33.4 | 32.0,35.7 | 36.2,"Tabla 3 (Sec. 4.1, «Knowledge Incorporation»; SQuAD sin contexto, n=1 / CPT n=200)"
+behrouz2026llmsleep,behrouz2026llmsleep_m7,sugerido,sueño,,,ok,,sí,,79.2 | 69.0 | 46.1,76.8 | 67.9 | 45.0,"Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m8,sugerido,sueño,,,ok,,sí,,79.2 | 69.0 | 46.1,78.9 | 69.2 | 44.5,"Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m9,sugerido,sueño,dudoso,D5: expande — no,ok,,sí,,79.2 | 69.0 | 46.1,78.2 | 67.9 | 44.9,"Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m10,sugerido,sueño,dudoso,D5: expande — no,ok,,sí,,76.6 | 67.4 | 45.1,77.9 | 68.2 | 45.9,"Tabla 1 (Sec. 4.1/4.2, Qwen3-8B, average@16; Sec. 4.2 la cita como «Figure 1»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m11,sugerido,sistema,,,ok,,sí,,75.5 | 66.4 | 43.7,79.2 | 69.0 | 46.1,"Tabla 2 (Sec. 4.1, «Memory Consolidation for Reasoning»); config. en Tabla 5 (App. B.4)"
+behrouz2026llmsleep,behrouz2026llmsleep_m12,sugerido,sistema,,,ok,,sí,,76.4 | 68.1 | 44.9,79.2 | 69.0 | 46.1,Tabla 2 (Sec. 4.1); Tabla 5 (App. B.4)
+behrouz2026llmsleep,behrouz2026llmsleep_m13,sugerido,sistema,,,ok,,sí,,72.5,80,"Tabla 4 (Sec. 4.1, «Few-Shot Learning»; detalles en App. B.3)"
+behrouz2026llmsleep,behrouz2026llmsleep_m14,sugerido,sueño,dudoso,D0: no — sí ; D5: expande — no,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (Sec. 4.1, «Class Incremental Learning»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.1, «The Effect of Levels»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5 (Sec. 4.1, «Learning a New Language In-Context»)"
+behrouz2026llmsleep,behrouz2026llmsleep_m17,sugerido,sistema,,,ok,,sin_ref,,"SFT requiere 4.3x, 3.6x y 4.8x el tiempo de Sleep",1x (referencia),App. B.5 (Efficiency)
+benedetti2022unlearn,benedetti2022unlearn_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,alpha_c ~ 0.14 (Hopfield),alpha_c^HU = 0.589 ± 0.003 (ajuste; el texto resume como alpha_c^HU ~ 0.6),"Sección I (alpha_c ~ 0.14) y Sección II B (alpha_c^HU = 0.589 ± 0.003, ajuste con N = 300-800 y varios eps)"
+benedetti2022unlearn,benedetti2022unlearn_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (curva gris punteada frente a HU en D = Din) y Sección III, 2.º-3.º párrafo"
+benedetti2022unlearn,benedetti2022unlearn_m3,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (curvas HU Din, Dtop, Dfin); Figura 5 (radio medio de la cuenca, extrapolado a N → infinito, alpha = 0.3, 0.4, 0.5); Sección III"
+benedetti2022unlearn,benedetti2022unlearn_m4,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (HU en D = Din frente a SP con k ≃ kmax); Figura 5; Sección III, 4.º párrafo"
+bornschein2015rws,bornschein2015rws_m1,sugerido,vigilia,,,ok,,sí,,-91.9,-93.4,"Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)"
+bornschein2015rws,bornschein2015rws_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,-91.9,-92.8,"Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)"
+bornschein2015rws,bornschein2015rws_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,-93.4,-92.8,"Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)"
+bornschein2015rws,bornschein2015rws_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,-93.4,-171.4,"Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)"
+bornschein2015rws,bornschein2015rws_m5,sugerido,vigilia,,,ok,,sí,,-92.8,-171.4,"Sec. 4.1, párrafo 1 (solo en texto, sin tabla ni figura)"
+bornschein2015rws,bornschein2015rws_m6,sugerido,vigilia,,,ok,,sí,,103.1,116.3 (120.7),"Tabla 1, fila SBN 200, columnas RWS Q-model SBN y wake-sleep"
+bornschein2015rws,bornschein2015rws_m7,sugerido,vigilia,,,ok,,sí,,93.4,106.9 (109.4),"Tabla 1, fila SBN 200-200, columnas RWS Q-model SBN y wake-sleep"
+bornschein2015rws,bornschein2015rws_m8,sugerido,vigilia,,,ok,,sí,,90.1,101.3 (104.4),"Tabla 1, fila SBN 200-200-200, columnas RWS Q-model SBN y wake-sleep"
+bornschein2015rws,bornschein2015rws_m9,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1A; Sec. 4.1, párrafo 2 (texto: no mejora significativamente con más de 5 muestras en NADE ni más de 25 en SBN)"
+buckman2018steve,buckman2018steve_m1,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,"«5× fewer samples than model-free TD learning» (cifra del pie, compartida con STEVE)",TD tabular sin modelo (referencia),"Pie de la Figura 1, p. 2; montaje en Apéndice A"
+buckman2018steve,buckman2018steve_m2,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,"«5× fewer samples than model-free TD learning» (cifra del pie, compartida con MVE)",TD tabular sin modelo (referencia),"Pie de la Figura 1, p. 2; Apéndice A"
+buckman2018steve,buckman2018steve_m3,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,«2× speedup over TD learning» (pie de la Figura 1),TD tabular sin modelo (referencia),"Pie de la Figura 1, p. 2"
+buckman2018steve,buckman2018steve_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha frente a izquierda), p. 2; pie de la figura"
+buckman2018steve,buckman2018steve_m5,sugerido,sueño,,,sin_cifras,,sí,,«5× fewer samples than model-free TD learning» (modelo oráculo),«2× speedup over TD learning» (modelo ruidoso),"Pie de la Figura 1, p. 2"
+buckman2018steve,buckman2018steve_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha), p. 2; pie de la figura"
+buckman2018steve,buckman2018steve_m7,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,«order-of-magnitude increase in sample efficiency» / «reducing sample complexity by an order magnitude» (sin cifra por tarea),DDPG sin modelo (referencia),Resumen (p. 1) y Sec. 7 (p. 9); curvas en Figura 3
+buckman2018steve,buckman2018steve_m8,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,significant learning within 5M frames (único algoritmo),sin aprendizaje significativo en 5M frames,"Sec. 4.2, p. 6 (texto); Figura 3"
+buckman2018steve,buckman2018steve_m9,sugerido,sueño,,,sin_cifras,,sí,,«matching or out-performing both MVE-DDPG and DDPG baselines on every task» (Sec. 5),MVE-DDPG (referencia),"Sec. 5, p. 8 (texto); Figura 3"
+buckman2018steve,buckman2018steve_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.3, p. 7)"
+buckman2018steve,buckman2018steve_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.3, p. 7)"
+buckman2018steve,buckman2018steve_m12,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.3, p. 7)"
+buckman2018steve,buckman2018steve_m13,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.3, p. 7)"
+buckman2018steve,buckman2018steve_m14,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 4.3, p. 7)"
+buckman2018steve,buckman2018steve_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (leyenda H=1,2,3,5) y Sec. 4.3, p. 7"
+buckman2018steve,buckman2018steve_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (leyenda MVE-DDPG H=1,2,3,5), Sec. 4.3, p. 7"
+buckman2018steve,buckman2018steve_m17,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5 y Sec. 4.4, p. 7"
+buckman2018steve,buckman2018steve_m18,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5 y Sec. 4.4, p. 7"
+capone2022dream,capone2022dream_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2C, Sec. 3.2"
+capone2022dream,capone2022dream_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3D, Sec. 3.3"
+capone2022dream,capone2022dream_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3C, Sec. 3.3"
+capone2022dream,capone2022dream_m4,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2D-E, Sec. 3.2"
+capone2022dream,capone2022dream_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4A, Sec. 3.4.2"
+capone2022dream,capone2022dream_m6,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 3.4.2 (texto, sin figura)"
+capone2022dream,capone2022dream_m7,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 3.4.1 (texto, sin figura)"
+caselles2018continual,caselles2018continual_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,3.3e10−4,1.3e10−3,"Tabla 1, Sec. 5 (Reconstruction evaluation)"
+caselles2018continual,caselles2018continual_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,6.4e10−4,9.3e10−4,"Tabla 1, Sec. 5 (Reconstruction evaluation)"
+caselles2018continual,caselles2018continual_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,112.85 ± 13.2,96.55 ± 5.1,"Tabla 2, Apéndice A.4; Figura 3"
+caselles2018continual,caselles2018continual_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,256.95 ± 10.3,172.5 ± 11.5,"Tabla 2, Apéndice A.4; Figura 3"
+caselles2018continual,caselles2018continual_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,112.85 ± 13.2,121.25 ± 5.3,"Tabla 2, Apéndice A.4"
+caselles2018continual,caselles2018continual_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,256.95 ± 10.3,111.75 ± 11.9,"Tabla 2, Apéndice A.4"
+caselles2019strigger,caselles2019strigger_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (izquierda, Environment 1), Sec. V-B (RL evaluation)"
+caselles2019strigger,caselles2019strigger_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (derecha, Environment 2), Sec. V-B (RL evaluation)"
+caselles2019strigger,caselles2019strigger_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. V-B (Reconstruction evaluation), texto; Figura 3 (comparación cualitativa)"
+caselles2019strigger,caselles2019strigger_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. V-B (Reconstruction evaluation), texto"
+caselles2019strigger,caselles2019strigger_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. VI-B (Reconstruction evaluation), texto"
+caselles2019strigger,caselles2019strigger_m6,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5 (Maze 1, Maze 2), Sec. VI-B (RL evaluation)"
+caselles2019strigger,caselles2019strigger_m7,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5, Sec. VI-B (RL evaluation)"
+caselles2019strigger,caselles2019strigger_m8,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (izquierda), Sec. V-B (RL evaluation)"
+chen2025dreamgym,chen2025dreamgym_m1,sugerido,sistema,,,ok,,sí,,63.9,65.0,"Tabla 1 (fila GRPO, WebShop, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m2,sugerido,sistema,,,ok,,sí,,66.3,70.9,"Tabla 1 (fila GRPO, ALFWorld, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m3,sugerido,sistema,,,ok,,sí,,9.1,6.1,"Tabla 1 (fila GRPO, WebArena, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m4,sugerido,sistema,,,ok,,sí,,10.9,4.8,"Tabla 1 (fila PPO, WebArena, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m5,sugerido,sistema,,,ok,,sí,,"aprox. un tercio o incluso un quinto del esfuerzo de las líneas base de RL en el entorno real (texto, §5.2)",línea base de RL en el entorno real (sin cifra impresa en el texto),"§5.2 «Sample efficiency and training cost», p. 8; Figura 3 izquierda (éxito frente a tiempo total de entrenamiento)"
+chen2025dreamgym,chen2025dreamgym_m6,sugerido,vigilia,,,ok,,sí,,75.0,63.9,"Tabla 1 (filas DreamGym-S2R y DreamGym, GRPO, WebShop, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m7,sugerido,sistema,,,ok,,sí,,75.0 con 5K transiciones reales,65.0 con 80K transiciones reales,"Tabla 1 (filas DreamGym-S2R y Traditional, GRPO, WebShop, L3.1-8B), §5.2"
+chen2025dreamgym,chen2025dreamgym_m8,sugerido,sueño,,,ok,,sí,,63.9,59.2,"Tabla 2, §6.2 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m9,sugerido,sueño,,,ok,,sí,,13.3,9.7,"Tabla 2, §6.2 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m10,sugerido,sueño,,,ok,,sí,,63.9,55.8,"Tabla 2, §6.2 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m11,sugerido,sueño,,,ok,,sí,,13.3,7.3,"Tabla 2, §6.2 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m12,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,63.9,57.3,"Tabla 2, §6.2 (p. 9); texto «6.6% … drop» en §6.2"
+chen2025dreamgym,chen2025dreamgym_m13,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,13.3,7.3,"Tabla 2, §6.2 (p. 9); texto «6.0% … drop» en §6.2"
+chen2025dreamgym,chen2025dreamgym_m14,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4, §6.3 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4, §6.3 (p. 9)"
+chen2025dreamgym,chen2025dreamgym_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5(a), §6.4 (p. 10)"
+clavera2020maac,clavera2020maac_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4; §5.3, párrafo tras la Figura 3"
+clavera2020maac,clavera2020maac_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; §5.3
+clavera2020maac,clavera2020maac_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; §5.3
+clavera2020maac,clavera2020maac_m4,sugerido,sueño,dudoso,D1: ? — mezcla,solo_figura,,sí,,solo figura,solo figura,Figura 5 y pie; Apéndice A.4
+clavera2020maac,clavera2020maac_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 y pie; Apéndice A.4
+clavera2020maac,clavera2020maac_m6,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 2; §5.1
+clavera2020maac,clavera2020maac_m7,sugerido,sistema,,,ok,,sí,,3.97e3 ± 1.48e3,3.06e3 ± 1.45e3,Tabla 1; §5.4
+clavera2020maac,clavera2020maac_m8,sugerido,sistema,,,ok,,sí,,1.09e4 ± 94.5,1.07e4 ± 253,Tabla 1; §5.4
+clavera2020maac,clavera2020maac_m9,sugerido,sistema,,,ok,,sí,,2.8e3 ± 11,2.77e3 ± 3.31,Tabla 1; §5.4
+clavera2020maac,clavera2020maac_m10,sugerido,sistema,,,ok,,sí,,1.76e3 ± 78,1.61e3 ± 404,Tabla 1; §5.4
+cohen2025simulus,cohen2025simulus_m1,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel Atari 100K), Sec. 3.3"
+cohen2025simulus,cohen2025simulus_m2,establecido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel Atari 100K), Sec. 3.3"
+cohen2025simulus,cohen2025simulus_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel Atari 100K), Sec. 3.3"
+cohen2025simulus,cohen2025simulus_m4,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel DMC Proprioception 500K), Sec. 3.3"
+cohen2025simulus,cohen2025simulus_m5,establecido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel DMC Proprioception 500K), Sec. 3.3"
+cohen2025simulus,cohen2025simulus_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (panel DMC Proprioception 500K), Sec. 3.3"
+daniels2022wakesleep,daniels2022wakesleep_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−38.92 (±3.98),−21.94 (±2.09),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.22 (±0.04),0.56 (±0.04),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−3.41 (±1.7),−3.05 (±0.97),"Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.64 (±0.06),0.8 (±0.04),"Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m5,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: libre — na,ok,,sí,,−57.71 (±3.61),−52.91 (±7.26),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m6,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: libre — na,ok,,sí,,−8.65 (±3.15),−9.17 (±2.8),"Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m7,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: libre — na,ok,,sí,,−20.96 (±2.81),−21.94 (±2.09),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m8,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: libre — na,ok,,sí,,−3.53 (±1.67),−3.05 (±0.97),"Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m9,sugerido,sueño,,,ok,,sí,,−57.71 (±3.61),−20.96 (±2.81),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m10,sugerido,sueño,,,ok,,sí,,0.17 (±0.02),0.54 (±0.04),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m11,sugerido,sueño,,,ok,,sí,,−8.65 (±3.15),−3.53 (±1.67),"Tabla 3 (SC-2, 12 syllabi, IC 95 %), A.13, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m12,sugerido,sueño,,,ok,,sí,,−52.91 (±7.26),−21.94 (±2.09),"Tabla 2 (Minigrid, 36 syllabi, IC 95 %), A.13, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m13,sugerido,sueño,,,ok,,sí,,−9.35 (±3.69),−3.05 (±1.76),"Tabla 6, A.16, p. 25"
+daniels2022wakesleep,daniels2022wakesleep_m14,sugerido,sueño,,,ok,,sí,,0.58 (±0.29),0.79 (±0.47),"Tabla 1, A.12, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m15,sugerido,sueño,,,ok,,sí,,1.68 (±2.16),1.06 (±0.86),"Tabla 1, A.12, p. 21"
+daniels2022wakesleep,daniels2022wakesleep_m16,sugerido,sueño,,,ok,,sí,,−6.8 (±2.29),−21.94 (±2.09),"Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m17,sugerido,sueño,,,ok,,sí,,0.62 (±0.02),0.8 (±0.02),"Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m18,sugerido,sueño,,,ok,,sí,,0.69 (±0.04),0.8 (±0.02),"Tabla 4 (Minigrid, 36 lifetimes), A.14, p. 22"
+daniels2022wakesleep,daniels2022wakesleep_m19,sugerido,sueño,,,ok,,sí,,0.53 (±0.13),0.8 (±0.04),"Tabla 5 (SC-2, 12 lifetimes), A.14, p. 23"
+daniels2022wakesleep,daniels2022wakesleep_m20,sugerido,sueño,,,ok,,sí,,0.76 (±0.11),0.8 (±0.04),"Tabla 5 (SC-2, 12 lifetimes), A.14, p. 23"
+deperrois2022dreaming,deperrois2022dreaming_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,58.25 ± 0.70,46.00 ± 0.43,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,78.92 ± 0.40,42.30 ± 1.51,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,58.25 ± 0.70,58.00 ± 0.34,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,78.92 ± 0.40,73.25 ± 0.22,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m5,establecido,sueño,limpio,D2: anclado_real — mezcla,ok,,sí,,58.25 ± 0.70,53.87 ± 0.85,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m6,establecido,sueño,limpio,D2: anclado_real — mezcla,ok,,sí,,78.92 ± 0.40,60.87 ± 5.07,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,58.00 ± 0.34,42.25 ± 0.54,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,73.25 ± 0.22,41.93 ± 0.65,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,46.00 ± 0.43,42.25 ± 0.54,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,42.30 ± 1.51,41.93 ± 0.65,"arXiv v3, Supplements 6.2, Table 1 (p. 33): mean ± SEM sobre 4 condiciones iniciales, epoch 50, imágenes sin ocluir"
+deperrois2022dreaming,deperrois2022dreaming_m11,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5c,d (p. 9); texto Sec. 2.4 (p. 8)"
+deperrois2022dreaming,deperrois2022dreaming_m12,establecido,sueño,limpio,D2: libre — mezcla,solo_figura,,sí,,solo figura,solo figura,"Supplements 6.3, Figura 13 (p. 32, 34)"
+deperrois2022dreaming,deperrois2022dreaming_m13,establecido,sueño,limpio,D2: anclado_real — mezcla,solo_figura,,sí,,solo figura,solo figura,"Supplements 6.3, Figura 13 (p. 32, 34)"
+deperrois2022dreaming,deperrois2022dreaming_m14,establecido,sueño,limpio,D2: anclado_real — mezcla,solo_figura,,sí,,solo figura,solo figura,"Sec. 2.4 (p. 8) y Supplements 6.5, Figura 15 (p. 33, 35)"
+deperrois2022dreaming,deperrois2022dreaming_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Supplements 6.4, Figura 14 (p. 32, 34)"
+ding2026dynaweb,ding2026dynaweb_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3a (solo figura); texto Sec. 5.1
+ding2026dynaweb,ding2026dynaweb_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3a (solo figura); texto Sec. 5.1
+ding2026dynaweb,ding2026dynaweb_m3,sugerido,sueño,dudoso,D1: ? — generada,solo_figura,,sí,,solo figura,solo figura,Figura 3b (solo figura); Sec. 5.3
+ding2026dynaweb,ding2026dynaweb_m4,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3b (solo figura); Sec. 5.3
+ding2026dynaweb,ding2026dynaweb_m5,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3b (solo figura); Sec. 5.3
+ding2026dynaweb,ding2026dynaweb_m6,establecido,sueño,,,ok,,sí,,20.9,31.0,Figura 4 (valores impresos); Sec. 5.4
+ding2026dynaweb,ding2026dynaweb_m7,establecido,sueño,,,ok,,sí,,28.6,35.4,Figura 4 (valores impresos); Sec. 5.4
+ding2026dynaweb,ding2026dynaweb_m8,sugerido,sistema,,,ok,,sí,,15.8,31.0,"Tabla 1 (Average SR), Sec. 4.2"
+ding2026dynaweb,ding2026dynaweb_m9,sugerido,sistema,,,ok,,sí,,28.9,38.7,"Tabla 2 (columna All Rec), Sec. 4.2"
+ding2026dynaweb,ding2026dynaweb_m10,sugerido,sistema,,,ok,,sí,,26.7,31.0,"Tabla 1 (Average SR), Sec. 4.2"
+ding2026dynaweb,ding2026dynaweb_m11,sugerido,sistema,,,ok,,sí,,32.6,38.7,"Tabla 2 (columna All Rec), Sec. 4.2"
+ding2026dynaweb,ding2026dynaweb_m12,sugerido,sistema,,,ok,,sí,,22.4,31.0,"Tabla 1 (Average SR), Sec. 4.2"
+ding2026dynaweb,ding2026dynaweb_m13,sugerido,sistema,,,ok,,sí,,25.6,38.7,"Tabla 2 (columna All Rec), Sec. 4.2"
+dream2learn2026,dream2learn2026_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,33.26±3.51,40.90±0.95,Tabla 1
+dream2learn2026,dream2learn2026_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,40.59±1.20,47.32±0.89,Tabla 1
+dream2learn2026,dream2learn2026_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,22.21±3.44,32.73±3.39,Tabla 1
+dream2learn2026,dream2learn2026_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,6.08±0.81,8.60±1.00,Tabla 1
+dream2learn2026,dream2learn2026_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,-1.99,+1.05,"Tabla 2, Sec. 4.3"
+dream2learn2026,dream2learn2026_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,-2.45,-1.58,Tabla 2
+dream2learn2026,dream2learn2026_m7,sugerido,sueño,,,ok,,sí,,38.94±0.97,40.90±0.95,"Tabla 4, Sec. 4.4"
+dream2learn2026,dream2learn2026_m8,sugerido,sueño,,,ok,,sí,,46.41±0.55,47.32±0.89,"Tabla 4, Sec. 4.4"
+dream2learn2026,dream2learn2026_m9,sugerido,sueño,,,ok,,sí,,36.93±2.09,40.90±0.95,"Tabla 5, Sec. 4.4"
+dream2learn2026,dream2learn2026_m10,sugerido,sueño,,,ok,,sí,,41.59±2.54,47.32±0.89,"Tabla 5, Sec. 4.4"
+dream2learn2026,dream2learn2026_m11,sugerido,sueño,dudoso,D5: expande — no,ok,,sí,,36.85±1.16,40.90±0.95,"Tabla 5, Sec. 4.4"
+dream2learn2026,dream2learn2026_m12,sugerido,sueño,dudoso,D5: expande — no,ok,,sí,,43.87±2.90,47.32±0.89,"Tabla 5, Sec. 4.4"
+dream2learn2026,dream2learn2026_m13,sugerido,sistema,,,ok,,sí,,36.84±0.94,40.90±0.95,"Tabla 6, Sec. 4.4"
+dream2learn2026,dream2learn2026_m14,sugerido,sistema,,,ok,,sí,,36.99±0.26,40.90±0.95,"Tabla 6, Sec. 4.4"
+dream2learn2026,dream2learn2026_m15,sugerido,sistema,,,ok,,sí,,31.89±0.50,40.90±0.95,"Tabla 6, Sec. 4.4"
+dream2learn2026,dream2learn2026_m16,sugerido,sistema,,,ok,,sí,,42.38±1.16,40.90±0.95,"Tabla 6, Sec. 4.4"
+dream2learn2026,dream2learn2026_m17,sugerido,sistema,,,ok,,sí,,36.69±0.42,40.90±0.95,"Tabla 7, Sec. 4.5"
+dream2learn2026,dream2learn2026_m18,sugerido,sistema,,,ok,,sí,,43.46±0.25,40.90±0.95,"Tabla 7, Sec. 4.5"
+dream2learn2026,dream2learn2026_m19,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,1×,∼17×,"Tabla 7, Tabla 8 (Apéndice B), Sec. 4.5"
+ellis2021dreamcoder,ellis2021dreamcoder_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 6A (leyenda p. 14); texto en p. 13
+ellis2021dreamcoder,ellis2021dreamcoder_m2,sugerido,sueño,dudoso,D5: no — refactoriza,solo_figura,,sí,,solo figura,solo figura,Figura 6A (leyenda p. 14); texto en p. 13
+ellis2021dreamcoder,ellis2021dreamcoder_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 6B y su leyenda (p. 14); texto p. 13; correlación profundidad-tareas r = 0.79 (p. 13)
+ellis2021dreamcoder,ellis2021dreamcoder_m4,sugerido,sueño,dudoso,D0: no — sí ; D5: no — refactoriza,ok,,sin_ref,,79.6%; promedio de 40 segundos (después de aprender),3.7%; promedio de 235 segundos (antes de aprender),"Sección Results, párrafo de text editing, p. 9"
+ellis2021dreamcoder,ellis2021dreamcoder_m5,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 6A (leyenda p. 14); texto en p. 13
+ellis2023codeit,ellis2023codeit_m1,establecido,sueño,,,ok,,sí,,59/400,58/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m2,establecido,sueño,,,ok,,sí,,49/400,38/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m3,sugerido,sueño,dudoso,D7: filtro — ninguna ; D4: ? — busqueda_verificada,ok,,sí,,59/400,42/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m4,sugerido,sueño,dudoso,D7: filtro — ninguna ; D4: ? — busqueda_verificada,ok,,sí,,49/400,24/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m5,sugerido,sueño,,,ok,,sí,,59/400,45/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m6,sugerido,sueño,,,ok,,sí,,49/400,13/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,42/400,45/400,Tabla 1 (p. 5) y Tabla 2 (p. 7)
+ellis2023codeit,ellis2023codeit_m8,sugerido,sistema,,,ok,,sí,,59/400,42/400,Tabla 1 (p. 5); Figura 4
+ellis2023codeit,ellis2023codeit_m9,sugerido,sistema,,,ok,,sí,,59/400,38/400,Tabla 1 (p. 5); Figura 4
+ellis2023codeit,ellis2023codeit_m10,establecido,vigilia,,,ok,,sí,,59/400,35/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m11,establecido,vigilia,,,ok,,sí,,49/400,9/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m12,establecido,vigilia,,,ok,,sí,,59/400,51/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m13,establecido,vigilia,,,ok,,sí,,49/400,34/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m14,sugerido,sueño,,,ok,,sí,,59/400,20/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+ellis2023codeit,ellis2023codeit_m15,sugerido,sueño,,,ok,,sí,,49/400,17/400,"Tabla 2 (p. 7), texto de la Sec. 3.3 (pp. 5-7)"
+fachechi2019dream,fachechi2019dream_m1,establecido,sueño,limpio,D0: no — sí,ok,,sí,,α_c(t=0) ∼ 0.138,α_c(t→∞) ∼ 1.07,"Sec. 2.3, p. 12 (texto tras Figura 3, panel derecho; Figura 4)"
+fachechi2019dream,fachechi2019dream_m2,establecido,sueño,limpio,D0: no — sí,ok,,sí,,α_c(t=0) ∼ 0.138,α_c(t=1) ≈ 0.4,"Sec. 2.3, p. 12 (texto tras Figura 3)"
+fachechi2019dream,fachechi2019dream_m3,establecido,sueño,,,ok,,sí,,α_c(t=1) ≈ 0.4,α_c(t=5) ≈ 0.8,"Sec. 2.3, p. 12 (texto tras Figura 3); ajuste de la Figura 3 (derecha): y = x/(x + a), a = 2.84 ± 0.01 sobre datos normalizados"
+fachechi2019dream,fachechi2019dream_m4,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 2.5.1, p. 14; Figura 7, p. 15"
+fachechi2019dream,fachechi2019dream_m5,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 2.5.3, p. 16-17; Figura 10, p. 17"
+fachechi2019dream,fachechi2019dream_m6,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 2.5.2, p. 16; Figura 9 (histogramas y desviación típica frente a t)"
+fachechi2019dream,fachechi2019dream_m7,establecido,sueño,,,sin_cifras,,sí,,T_c = (1 + t)^-1 → 0 (región aplastada sobre el eje α),T_c(α=0) estable en 1,"Sec. 2.2, p. 9-10 (Figura 2, derecha); Sec. 2.4, p. 12-13 y nota 12; Figura 4"
+fachechi2019dream,fachechi2019dream_m8,establecido,sueño,,,ok,,sí,,"T_c = (1 + t); 'efecto neto: estirar el paisaje de mínimos', sin ganancia de capacidad (modelo equivalente a Hopfield con β̃ = β(1+t))",T_c(α=0) estable en 1; α_c ∼ 1.07 en t → ∞,"Sec. 2.2, p. 9-10 (Figura 2, izquierda)"
+fachechi2019dream,fachechi2019dream_m9,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Sec. 3.2, p. 19-20; Figura 12, ec. 3.9 y 3.10"
+feinberg2018mve,feinberg2018mve_m1,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3(a); Sec. 4.1, p. 4"
+feinberg2018mve,feinberg2018mve_m2,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3(b); Sec. 4.1, p. 4"
+feinberg2018mve,feinberg2018mve_m3,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3(c) y su pie; Sec. 4.1, p. 4"
+feinberg2018mve,feinberg2018mve_m4,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4; Sec. 4.2, p. 4"
+feinberg2018mve,feinberg2018mve_m5,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (a)-(c); Sec. 3.1 final y Sec. 4.1, p. 3-4"
+feinberg2018mve,feinberg2018mve_m6,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3; Sec. 4.1, p. 4; Sec. 5"
+feinberg2018mve,feinberg2018mve_m7,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 6(a) y su pie; Sec. 4.2, p. 4-5"
+feinberg2018mve,feinberg2018mve_m8,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6(a) y su pie; Sec. 4.2, p. 4"
+feinberg2018mve,feinberg2018mve_m9,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 6(b) y su pie; Sec. 4.2, p. 4"
+feinberg2018mve,feinberg2018mve_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6(a) frente a 6(b) y su pie; Sec. 4.2, p. 4"
+feinberg2018mve,feinberg2018mve_m11,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5 y su pie; Sec. 4.2, p. 4"
+franceschelli2024dream,franceschelli2024dream_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 8-9 y Figura 4 (curvas Day training vs Dreamer)"
+franceschelli2024dream,franceschelli2024dream_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m3,establecido,sueño,limpio,D2: anclado_real — libre,solo_figura,,sí,,solo figura,solo figura,"§5.2, p. 8 y Figura 3"
+franceschelli2024dream,franceschelli2024dream_m4,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m7,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m9,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m10,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: libre — na ; D4: critico — etiqueta_real ; D6.longitud: ? — secuencia,solo_figura,,sí,,solo figura,solo figura,"§5.3, p. 9 y Figura 4 (Offline PPO vs Dreamer)"
+franceschelli2024dream,franceschelli2024dream_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,solo figura (mejora relativa a Day training = 0),"≈50 % de la mejora (texto: «around 50% of the improvement», p. 9)","§5.3, p. 9 y Figura 4"
+franceschelli2024dream,franceschelli2024dream_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Material suplementario, «Additional Results», Figura 5 (p. 16)"
+golden2022sleep,golden2022sleep_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.52 ± 0.02,0.70 ± 0.03,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 5 (cifras en el texto); Figura 3A-B y 3E-F"
+golden2022sleep,golden2022sleep_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.69 ± 0.03,0.68 ± 0.05,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 5 (cifras en el texto); Figura 3A-B y 3E-F"
+golden2022sleep,golden2022sleep_m3,sugerido,sistema,,,ok,,sí,,0.68 ± 0.03,0.70 ± 0.03,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F"
+golden2022sleep,golden2022sleep_m4,sugerido,sistema,,,ok,,sí,,0.65 ± 0.04,0.68 ± 0.05,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 2 y 5 (cifras en el texto); Figura 3C-D y 3E-F"
+golden2022sleep,golden2022sleep_m5,sugerido,sistema,,,ok,,sí,,0.52 ± 0.02,0.68 ± 0.03,"Results, «Sleep prevents catastrophic forgetting of the old task during new task training», párrafos 1 y 2 (cifras en el texto); Figura 3A-B y 3C-D"
+golden2022sleep,golden2022sleep_m6,sugerido,sueño,,,ok,,sin_ref,,0.70 ± 0.03,0.67 ± 0.05,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m7,sugerido,sueño,,,ok,,sin_ref,,0.68 ± 0.05,0.69 ± 0.03,"S4 Fig, leyenda (E-F); Results, «Sleep can protect synaptic configuration…», último párrafo; cifras de sueno_poisson_neurona en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m8,sugerido,vigilia,,,ok,,sin_ref,,0.68 ± 0.05,0.51 ± 0.02,"S4 Fig, leyenda (C-D); Results, «Sleep can protect synaptic configuration…», párrafo 1"
+golden2022sleep,golden2022sleep_m9,sugerido,sistema,,,ok,,sin_ref,,0.70 ± 0.03,0.54 ± 0.02,"S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m10,sugerido,sistema,,,ok,,sin_ref,,0.68 ± 0.05,0.68 ± 0.03,"S6 Fig, leyenda (A); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m11,sugerido,sistema,,,ok,,sin_ref,,0.70 ± 0.03,0.65 ± 0.02,"S6 Fig, leyenda (B); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m12,sugerido,sistema,,,ok,,sin_ref,,0.68 ± 0.05,0.61 ± 0.01,"S6 Fig, leyenda (B); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m13,sugerido,sistema,,,ok,,sin_ref,,0.70 ± 0.03,0.70 ± 0.03,"S6 Fig, leyenda (C); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+golden2022sleep,golden2022sleep_m14,sugerido,sistema,,,ok,,sin_ref,,0.68 ± 0.05,0.53 ± 0.03,"S6 Fig, leyenda (C); Results, «Periods of sleep allow for integration…», párrafo 4 (texto sin cifras); cifra del sueño en Results, «Sleep prevents catastrophic forgetting…», párrafo 5"
+gonzalez2020sleep,gonzalez2020sleep_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 5C (barras rojas tras el sueño) y texto del apartado 'Sleep prevents interference...'
+gonzalez2020sleep,gonzalez2020sleep_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 2B-C (barras rojas tras el sueño); texto del apartado 'Training of spatially separated memory sequences does not lead to interference'
+gonzalez2020sleep,gonzalez2020sleep_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 5 suplemento 1C-D (barras rojas tras cada sueño); texto del apartado 'Sleep prevents interference...'
+gonzalez2020sleep,gonzalez2020sleep_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,referencia: tras el entrenamiento (sin cifra absoluta),tras el sueño: 'just about 15% of what it was after training',Figura 7E; texto del apartado 'Sleep replay leads to competition between synapses'
+gonzalez2020sleep,gonzalez2020sleep_m5,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 suplemento 1C-F (intercalado) frente a Figura 5C-E (sueño); Figura 7 suplemento 1; Discussion, apartado 'Catastrophic forgetting and continual learning'"
+gonzalez2020sleep,gonzalez2020sleep_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7 suplemento 2A; texto del apartado 'LTP or LTD biased synaptic plasticity still leads to orthogonalization...'
+gonzalez2020sleep,gonzalez2020sleep_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7 suplemento 2B; texto del apartado 'LTP or LTD biased synaptic plasticity still leads to orthogonalization...'
+guzel2025imagined,guzel2025imagined_m1,sugerido,sueño,,,ok,,sí,,4.76 ± 0.19,5.36 ± 0.15,"Tabla 2 (Sec. 4.2, p. 7), columna CoinRun, filas WM Fixed y WM Random"
+guzel2025imagined,guzel2025imagined_m2,sugerido,sueño,,,ok,,sí,,3.71 ± 0.19,4.11 ± 0.11,"Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Fixed y WM Random"
+guzel2025imagined,guzel2025imagined_m3,sugerido,sueño,,,ok,,sí,,3.92 ± 0.32,4.62 ± 0.15,"Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Fixed y WM Random"
+guzel2025imagined,guzel2025imagined_m4,sugerido,sueño,,,ok,,sí,,3.18 ± 0.10,4.55 ± 0.15,"Tabla 2 (Sec. 4.2, p. 7), columna Miner, filas WM Fixed y WM Random"
+guzel2025imagined,guzel2025imagined_m5,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,5.36 ± 0.15,6.20 ± 0.14,"Tabla 2 (Sec. 4.2, p. 7), columna CoinRun, filas WM Random y iMac"
+guzel2025imagined,guzel2025imagined_m6,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,4.11 ± 0.11,5.78 ± 0.21,"Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Random y iMac"
+guzel2025imagined,guzel2025imagined_m7,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,4.62 ± 0.15,5.41 ± 0.19,"Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Random y iMac"
+guzel2025imagined,guzel2025imagined_m8,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,4.55 ± 0.15,5.61 ± 0.13,"Tabla 2 (Sec. 4.2, p. 7), columna Miner, filas WM Random y iMac"
+guzel2025imagined,guzel2025imagined_m9,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,3.71 ± 0.19,5.78 ± 0.21,"Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Fixed y iMac; el texto cita +56% (Jumper) y +38% (Maze), Sec. 4.2"
+guzel2025imagined,guzel2025imagined_m10,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,3.92 ± 0.32,5.41 ± 0.19,"Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Fixed y iMac; el texto cita +56% (Jumper) y +38% (Maze), Sec. 4.2"
+guzel2025imagined,guzel2025imagined_m11,sugerido,sistema,,,ok,,sí,,5.31 ± 0.31,6.20 ± 0.14,"Tabla 1 (Sec. 4.2, p. 7), columna CoinRun, filas BC e iMac"
+guzel2025imagined,guzel2025imagined_m12,sugerido,sistema,,,ok,,sí,,3.92 ± 0.42,5.78 ± 0.21,"Tabla 1 (Sec. 4.2, p. 7), columna Jumper, filas BC e iMac"
+guzel2025imagined,guzel2025imagined_m13,sugerido,sistema,,,ok,,sí,,4.32 ± 0.11,5.41 ± 0.19,"Tabla 1 (Sec. 4.2, p. 7), columna Maze, filas DT e iMac"
+guzel2025imagined,guzel2025imagined_m14,sugerido,sistema,,,ok,,sí,,4.68 ± 0.11,5.61 ± 0.13,"Tabla 1 (Sec. 4.2, p. 7), columna Miner, filas BC e iMac"
+ha2018worldmodels,ha2018worldmodels_m1,sugerido,sueño,,,ok,,sí,,193 ± 58,1092 ± 556,Tabla 2 (Sec. 4.5) y Apéndice A.5
+ha2018worldmodels,ha2018worldmodels_m2,sugerido,sueño,,,ok,,sí,,196 ± 50,1092 ± 556,Tabla 2 (Sec. 4.5) y Apéndice A.5
+ha2018worldmodels,ha2018worldmodels_m3,sugerido,sueño,,,ok,,sí,,868 ± 511,1092 ± 556,Tabla 2 (Sec. 4.5) y Apéndice A.5
+ha2018worldmodels,ha2018worldmodels_m4,sugerido,sueño,,,ok,,sí,,753 ± 139,1092 ± 556,Tabla 2 (Sec. 4.5) y Apéndice A.5
+ha2018worldmodels,ha2018worldmodels_m5,sugerido,sueño,,,ok,,sí,,2086 ± 140,918 ± 546,Tabla 2 (Sec. 4.5) y Apéndice A.5
+hafner2020dreamerv1,hafner2020dreamerv1_m1,sugerido,sueño,dudoso,D6.cierre: truncado — valor_aprendido,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 3, p. 4); texto en Sec. 3 y Sec. 6 «Long horizons»"
+hafner2020dreamerv1,hafner2020dreamerv1_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 3, p. 4); Sec. 6 «Long horizons»"
+hafner2020dreamerv1,hafner2020dreamerv1_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 3, p. 4); Sec. 6 «Long horizons»"
+hafner2020dreamerv1,hafner2020dreamerv1_m4,sugerido,sistema,,,ok,,sí,,Dreamer outperforms the alternatives on 16 of 20 tasks,4 ties,"Sec. 6 «Long horizons», p. 9; curvas en Apéndice D, Figura 10"
+hafner2020dreamerv1,hafner2020dreamerv1_m5,sugerido,sueño,dudoso,D6.cierre: truncado — valor_aprendido,solo_figura,,sí,,solo figura,solo figura,"Figura 7 (Sec. 4, p. 8) y Figura 10 (Apéndice D)"
+hafner2020dreamerv1,hafner2020dreamerv1_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,823.39,332.97,"Apéndice G, tabla «Continuous control scores», fila Average; Figura 6; Sec. 6 «Performance»"
+hafner2020dreamerv1,hafner2020dreamerv1_m7,sugerido,sistema,,,ok,,sí,,823.39 (5×10^6 pasos de entorno),"D4PG 786.32 (10^8 pasos de entorno); A3C 243.70 (10^8 pasos de entorno, proprio)","Apéndice G, fila Average y fila «Environment steps»; Sec. 6 «Performance»"
+hafner2020dreamerv1,hafner2020dreamerv1_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,about 3 hours per 10^6 environment steps,11 hours for online planning using PlaNet,"Sec. 6 «Implementation», p. 8"
+hafner2020dreamerv1,hafner2020dreamerv1_m9,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8 (Sec. 4, p. 8); Sec. 6 «Representation learning»; curvas en Apéndice E"
+hafner2020dreamerv1,hafner2020dreamerv1_m10,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8 (Sec. 4, p. 8); Sec. 6 «Representation learning»; curvas en Apéndice E"
+hafner2021dreamerv2,hafner2021dreamerv2_m1,sugerido,sueño,,,ok,,sí,,0.25,0.19,"Tabla 2 (columna Clipped Record Mean), §3.2; Figura 5 panel «Latent Variables»"
+hafner2021dreamerv2,hafner2021dreamerv2_m2,sugerido,sueño,,,ok,,sí,,1.64,1.08,Tabla 2 (columna Gamer Median)
+hafner2021dreamerv2,hafner2021dreamerv2_m3,establecido,vigilia,,,ok,,sí,,0.25,0.16,"Tabla 2 (columna Clipped Record Mean), §3.2; Figura 5 panel «KL Balancing»"
+hafner2021dreamerv2,hafner2021dreamerv2_m4,establecido,vigilia,,,ok,,sí,,0.25,0.01,"Tabla 2 (columna Clipped Record Mean), §3.2 «Model gradients»; Figura 5 panel «Image Gradients»"
+hafner2021dreamerv2,hafner2021dreamerv2_m5,establecido,vigilia,,,ok,,sí,,0.25,0.24,"Tabla 2 (columna Clipped Record Mean), §3.2 «Model gradients»; Figura 5 panel «Reward Gradients»"
+hafner2021dreamerv2,hafner2021dreamerv2_m6,establecido,vigilia,,,ok,,sí,,0.25,0.25,Tabla 2 (columna Clipped Record Mean); Figura J.1
+hafner2021dreamerv2,hafner2021dreamerv2_m7,sugerido,sueño,,,ok,,sí,,0.25,0.15,Tabla 2 (columna Clipped Record Mean); §3.2 «Policy gradients»; Ec. 6 y Apéndice B
+hafner2021dreamerv2,hafner2021dreamerv2_m8,sugerido,sistema,,,ok,,sí,,0.28,0.21,"Tabla 1 (columna Clipped Record Mean), §3.1"
+hafner2021dreamerv2,hafner2021dreamerv2_m9,sugerido,sistema,,,ok,,sí,,0.28,0.17,"Tabla 1 (columna Clipped Record Mean), §3.1"
+hafner2025dreamerv3,hafner2025dreamerv3_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6d (leyenda de replay ratios) y pie de figura; texto en Experiments, párrafo 'Scaling properties' (p. 9); definición en Implementation, Experience replay"
+hafner2025dreamerv3,hafner2025dreamerv3_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6a; texto en Experiments, párrafo 'Ablations' (p. 9)"
+hamrick2021planning,hamrick2021planning_m1,sugerido,sueño,dudoso,D0: ? — sí ; D6.longitud: secuencia — un_paso,ok,,sí,,46.7% (N = 80),68.5% (N = 80),"Sección 4.2, Figura 3; Tabla 11 (mediana, columna Learn); texto de Sec. 4.2"
+hamrick2021planning,hamrick2021planning_m2,sugerido,vigilia,,,ok,,sí,,46.7% (N = 80),66.7% (N = 80),"Sección 4.2, Figura 3; Tabla 11 (mediana, columna Data); texto de Sec. 4.2"
+hamrick2021planning,hamrick2021planning_m3,sugerido,sueño,dudoso,D0: ? — sí ; D6.longitud: secuencia — un_paso,ok,,sí,,66.7%,90.3%,"Sección 4.2, Figura 3; Tabla 11 (mediana, columnas Data y Learn+Data)"
+hamrick2021planning,hamrick2021planning_m4,sugerido,vigilia,,,ok,,sí,,68.5%,90.3%,"Sección 4.2, Figura 3; Tabla 11 (mediana)"
+hamrick2021planning,hamrick2021planning_m5,sugerido,vigilia,,,ok,,sí,,90.3%,100%,"Sección 4.2, Figura 3; Tabla 11 y texto de Sec. 4.2"
+hamrick2021planning,hamrick2021planning_m6,sugerido,vigilia,,,ok,,sí,,202.66,620.07,Tabla 9 (sin búsqueda en evaluación) y Tabla 7 (MuZero completo)
+hamrick2021planning,hamrick2021planning_m7,sugerido,vigilia,,,ok,,sí,,0.4,0.72,Tabla 9 y Tabla 7
+hamrick2021planning,hamrick2021planning_m8,sugerido,sueño,,,ok,,sí,,"serie Dtree ∈ {1, 2, 3, 5, ∞}","log(Dtree): F(1, 359) = 22.95, p < 0.001; Environment:log(Dtree): F(7, 359) = 12.99, p < 0.001",Tabla 13 (parte superior)
+hamrick2021planning,hamrick2021planning_m9,sugerido,sueño,,,ok,,sí,,"serie Dtree ∈ {1, 2, 3, 5, ∞}","ρ = 0.55, p < 0.001, N = 50",Tabla 13 (parte inferior); Figura 4a (sin cifras)
+hamrick2021planning,hamrick2021planning_m10,sugerido,sueño,,,ok,,sí,,"serie Dtree ∈ {1, 2, 3, 5, ∞}","ρ = −0.88, p < 0.001, N = 50",Tabla 13 (parte inferior); Figura 4a (sin cifras)
+hamrick2021planning,hamrick2021planning_m11,sugerido,sueño,,,ok,,sí,,"serie Dtree ∈ {1, 2, 3, 5, ∞}","ρ = 0.59, p < 0.001, N = 50",Tabla 13 (parte inferior); Figura 4a (sin cifras)
+hamrick2021planning,hamrick2021planning_m12,sugerido,sueño,,,ok,,sí,,"serie Dtree ∈ {1, 2, 3, 5, ∞}","ρ = 0.96, p < 0.001, N = 25",Tabla 13 (parte inferior); Figura 4a (sin cifras)
+hamrick2021planning,hamrick2021planning_m13,sugerido,sueño,,,ok,,sí,,"serie DUCT ∈ {1, 2, 3, 6, ∞}","ρ = 0.52, p = 0.06, N = 25",Tabla 14 (parte inferior); Figura 4b (sin cifras)
+hamrick2021planning,hamrick2021planning_m14,sugerido,sueño,,,ok,,sí,,"serie B ∈ {2, 3, 5, 10, 20, 50}","log(B): F(1, 433) = 593.90, p < 0.001; log(B)^2: F(1, 433) = 121.70, p < 0.001",Tabla 15 (parte superior); Figura 4c
+hamrick2021planning,hamrick2021planning_m15,sugerido,vigilia,,,ok,,sí,,sin búsqueda,"7.4 puntos porcentuales por encima (t = −5.84, p < 0.001, N = 70)","Sección 4.4, p. 8, párrafo 'Model generalization to new search budgets'; Figura 5a"
+hamrick2021planning,hamrick2021planning_m16,sugerido,vigilia,,,ok,,sí,,"ρ = −0.54, p < 0.001, N = 180","ρ = 0.25, p = 0.002, N = 180","Tabla 18, fila 'In-distribution'; Figura 5, Figura 6"
+hasselt2019parametric,hasselt2019parametric_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha), Sección 2; texto: 'scale similarly with the amount of planning'"
+hasselt2019parametric,hasselt2019parametric_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (centro-derecha), Sección 3, texto"
+hasselt2019parametric,hasselt2019parametric_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (centro-derecha), Sección 3, texto"
+hasselt2019parametric,hasselt2019parametric_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (centro-derecha), Sección 3, texto"
+hasselt2019parametric,hasselt2019parametric_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (derecha), Sección 3, texto"
+hasselt2019parametric,hasselt2019parametric_m6,sugerido,sistema,,,ok,,sí,,"línea punteada de referencia (Figura 3), sin cifra en el texto","aprox. 25% más que SimPLe a 100,000 interacciones; igualó a SimPLe con 70,000 interacciones (texto)","Figura 3 y Sección 4.2, texto"
+hasselt2019parametric,hasselt2019parametric_m7,sugerido,sistema,,,ok,,sí,,SimPLe supera a Rainbow en 9 de 26 juegos (complemento de 17 de 26),Rainbow superior a SimPLe en 17 de 26 juegos,"Sección 4.2, texto; Tabla 1 (Apéndice E)"
+hasselt2019parametric,hasselt2019parametric_m8,sugerido,sistema,,,ok,,sí,,405.2,739.9,Tabla 1 (Apéndice E)
+hasselt2019parametric,hasselt2019parametric_m9,sugerido,sistema,,,ok,,sí,,1295.1,6857.0,Tabla 1 (Apéndice E)
+hasselt2019parametric,hasselt2019parametric_m10,sugerido,sistema,,,ok,,sí,,9.1,0.2,Tabla 1 (Apéndice E)
+hasselt2019parametric,hasselt2019parametric_m11,sugerido,sistema,,,ok,,sí,,5.2,−19.3,Tabla 1 (Apéndice E)
+hewitt2020mws,hewitt2020mws_m1,sugerido,sueño,,,ok,,sí,,K=2: 84.1; K=3: 83.1; K=5: 82.8; K=10: 82.5,K=2: 82.5; K=3: 82.7; K=5: 82.8; K=10: 82.8,"Tabla 4, Apéndice B.1 (p. 11)"
+hewitt2020mws,hewitt2020mws_m2,sugerido,sueño,,,ok,,sí,,K=2: 0.01; K=3: 0.01; K=5: 0.02; K=10: 0.02,K=2: 0.01; K=3: 0.01; K=5: 0.01; K=10: 0.01,"Tabla 5, Apéndice B.2 (p. 11)"
+hewitt2020mws,hewitt2020mws_m3,sugerido,sueño,,,ok,,sí,,K=2: 1.24; K=3: 1.15; K=5: 0.90; K=10: 0.75,K=2: 5.98; K=3: 5.12; K=5: 4.80; K=10: 4.24,"Tabla 5, Apéndice B.2 (p. 11)"
+hewitt2020mws,hewitt2020mws_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,K=2: 87.1; K=3: 86.5; K=5: 85.2; K=10: 85.0,K=2: 88.9; K=3: 87.5; K=5: 86.7; K=10: 85.5,"Tabla 4, Apéndice B.1 (p. 11)"
+hewitt2020mws,hewitt2020mws_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,K=2: 0.74; K=3: 0.51; K=5: 0.17; K=10: 0.09,K=2: 3.39; K=3: 3.64; K=5: 2.84; K=10: 3.12,"Tabla 5, Apéndice B.2 (p. 11)"
+hewitt2020mws,hewitt2020mws_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,K=2: 10.27; K=3: 5.55; K=5: 3.44; K=10: 2.43,K=2: 23.07; K=3: 20.54; K=5: 18.05; K=10: 15.53,"Tabla 5, Apéndice B.2 (p. 11)"
+hewitt2020mws,hewitt2020mws_m7,sugerido,sistema,,,ok,,sí,,K=2: 84.1; K=3: 83.1; K=5: 82.8; K=10: 82.5,K=2: 87.1; K=3: 86.5; K=5: 85.2; K=10: 85.0,"Tabla 3, Sec. 4.3 (p. 8)"
+hewitt2020mws,hewitt2020mws_m8,sugerido,sistema,,,ok,,sí,,K=3: 0.311; K=5: 0.305; K=10: 0.321; K=20: 0.310; K=40: 0.316,K=3: 0.363; K=5: 0.348; K=10: 0.333; K=20: 0.324; K=40: 0.322,"Tabla 1, Sec. 4.2 (p. 6)"
+hewitt2020mws,hewitt2020mws_m9,sugerido,sistema,,,ok,,sí,,K=2: 0.01; K=3: 0.01; K=5: 0.02; K=10: 0.02,K=2: 0.74; K=3: 0.51; K=5: 0.17; K=10: 0.09,"Figura 9 (tabla impresa 'easy task'), Sec. 4.4 (p. 9)"
+hewitt2020mws,hewitt2020mws_m10,sugerido,sistema,,,ok,,sí,,K=2: 1.24; K=3: 1.15; K=5: 0.90; K=10: 0.75,K=2: 10.27; K=3: 5.55; K=5: 3.44; K=10: 2.43,"Figura 9 (tabla impresa 'hard task'), Sec. 4.4 (p. 9)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 y Sec. 5.1, p. 457-458"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 y Sec. 5.1, p. 457-458"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m3,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,solo_figura,,sí,,solo figura,solo figura,Figura 4 y Sec. 6 («We exactly saw this outcome in Figure 4»)
+jafferjee2020hallucinating,jafferjee2020hallucinating_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6 (pie) y Sec. 5.3
+jafferjee2020hallucinating,jafferjee2020hallucinating_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6 (pie) y Sec. 5.3
+jafferjee2020hallucinating,jafferjee2020hallucinating_m6,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,solo_figura,,sí,,solo figura,solo figura,Figura 6 (pie) y Sec. 5.3; Figura 9 (b1-b3) y Sec. 6
+jafferjee2020hallucinating,jafferjee2020hallucinating_m7,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m8,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m9,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 5.3 («all performing worse than Q-learning»), Figura 6 (b, c)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m10,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 5.3, Figura 6 (a)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m11,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 5.3, Figura 6 (a)"
+jafferjee2020hallucinating,jafferjee2020hallucinating_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7 (pie) y Sec. 5.4
+jafferjee2020hallucinating,jafferjee2020hallucinating_m13,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,solo_figura,,sí,,solo figura,solo figura,Figura 8 y Sec. 6
+jafferjee2020hallucinating,jafferjee2020hallucinating_m14,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,solo_figura,,sí,,solo figura,solo figura,"Apéndice A, Figura 10(a) y texto asociado"
+janner2019mbpo,janner2019mbpo_m1,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3 (panel «No Model»); Sec. 6.2 «No model»
+janner2019mbpo,janner2019mbpo_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,300 thousand steps (MBPO),3 million steps (SAC),"Figura 2, pie; Sec. 6.1 (texto «MBPO’s performance on the Ant task at 300 thousand steps is the same as that of SAC at 3 million steps»)"
+janner2019mbpo,janner2019mbpo_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (pie); Sec. 6.2 «Rollout horizon»
+janner2019mbpo,janner2019mbpo_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (panel «Rollout Length»); Sec. 6.2 «Rollout horizon»
+janner2019mbpo,janner2019mbpo_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (panel «Rollout Length»); Sec. 6.2 «Rollout horizon»
+janner2019mbpo,janner2019mbpo_m6,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (panel «Value Expansion»); Sec. 6.2 «Value expansion»
+janner2019mbpo,janner2019mbpo_m7,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 y pie; Sec. 6.1 («More crucially, MBPO learns on some of the higher-dimensional tasks, such as Ant, which pose problems for purely model-based approaches such as PETS»)"
+jayasinghe2026robots,jayasinghe2026robots_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.578,0.204,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.245,0.000,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−0.280,−0.970,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.812,0.342,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m5,sugerido,sueño,,,ok,,sí,,0.578,0.336,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m6,sugerido,sueño,,,ok,,sí,,0.245,0.120,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m7,sugerido,sueño,,,ok,,sí,,0.578,0.336,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m8,sugerido,sueño,,,ok,,sí,,0.245,0.097,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m9,sugerido,sueño,,,ok,,sí,,0.578,0.410,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m10,sugerido,sueño,,,ok,,sí,,0.245,0.272,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m11,sugerido,vigilia,,,ok,,sí,,0.578,0.364,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m12,sugerido,vigilia,,,ok,,sí,,0.245,0.150,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m13,sugerido,sueño,,,ok,,sí,,0.578,0.299,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m14,sugerido,sueño,,,ok,,sí,,0.245,0.044,"Tabla III (Sección IV, 'Meta-World MT5 results and ablations', p. 7)"
+jayasinghe2026robots,jayasinghe2026robots_m15,sugerido,sistema,,,ok,,sí,,0.578 ± 0.016,0.180 ± 0.000,"Tabla I (Sección IV, p. 6)"
+jayasinghe2026robots,jayasinghe2026robots_m16,sugerido,sistema,,,ok,,sí,,0.245 ± 0.020,0.020 ± 0.000,"Tabla I (Sección IV, p. 6)"
+jayasinghe2026robots,jayasinghe2026robots_m17,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.410 ± 0.010,0.200 ± 0.015,"Tabla II (Sección IV, p. 6)"
+jayasinghe2026robots,jayasinghe2026robots_m18,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.117 ± 0.012,0.012 ± 0.010,"Tabla II (Sección IV, p. 6)"
+jayasinghe2026robots,jayasinghe2026robots_m19,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−0.338 ± 0.024,−0.700 ± 0.020,"Tabla II (Sección IV, p. 6)"
+jones2021plad,jones2021plad_m1,sugerido,sueño,dudoso,D2: anclado_real — libre,ok,,sí,,1.118,0.976,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m2,sugerido,sueño,dudoso,D2: anclado_real — libre,ok,,sí,,67.4,69.8,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m3,sugerido,sueño,dudoso,D2: anclado_real — libre,ok,,sí,,57.2,56.5,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m4,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: anclado_real — na ; D4: causa_conocida — maestro,ok,,sí,,0.976,0.841,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m5,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: anclado_real — na ; D4: causa_conocida — maestro,ok,,sí,,69.8,67.3,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m6,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: anclado_real — na ; D4: causa_conocida — maestro,ok,,sí,,56.5,61.3,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m7,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: libre — na ; D4: causa_conocida — maestro,ok,,sí,,1.118,0.841,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m8,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: libre — na ; D4: causa_conocida — maestro,ok,,sí,,67.4,67.3,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m9,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: libre — na ; D4: causa_conocida — maestro,ok,,sí,,57.2,61.3,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m10,sugerido,sueño,dudoso,D1: generada — mezcla ; D4: ? — causa_conocida,ok,,sí,,0.976,0.829,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m11,sugerido,sueño,dudoso,D1: generada — mezcla ; D4: ? — causa_conocida,ok,,sí,,69.8,70.8,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m12,sugerido,sueño,dudoso,D1: generada — mezcla ; D4: ? — causa_conocida,ok,,sí,,56.5,66.0,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m13,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D4: ? — maestro,ok,,sí,,0.841,0.829,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m14,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D4: ? — maestro,ok,,sí,,67.3,70.8,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m15,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D4: ? — maestro,ok,,sí,,61.3,66.0,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m16,sugerido,sueño,dudoso,D2: ? — mezcla,ok,,sí,,0.829,0.811,"Tabla 2, p. 6; Sec. 4.3, columna 2D CSG"
+jones2021plad,jones2021plad_m17,sugerido,sueño,dudoso,D2: ? — mezcla,ok,,sí,,70.8,74.3,"Tabla 2, p. 6; Sec. 4.3, columna 3D CSG"
+jones2021plad,jones2021plad_m18,sugerido,sueño,dudoso,D2: ? — mezcla,ok,,sí,,66.0,66.4,"Tabla 2, p. 6; Sec. 4.3, columna ShapeAssembly"
+jones2021plad,jones2021plad_m19,sugerido,sistema,,,ok,,sí,,36 horas,1.1 horas,"Sec. 4.6, p. 8 (texto); Figura 2 derecha"
+jones2023shapecoder,jones2023shapecoder_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,63.6,99.0,"Tabla 4 (izq.), Sec. 7.4"
+jones2023shapecoder,jones2023shapecoder_m2,sugerido,sueño,dudoso,D5: no — refactoriza,ok,,sí,,63.6,104.9,"Tabla 4 (izq.), Sec. 7.4"
+jones2023shapecoder,jones2023shapecoder_m3,sugerido,sueño,,,ok,,sí,,63.6,81.6,"Tabla 4 (izq.), Sec. 7.4"
+jones2023shapecoder,jones2023shapecoder_m4,sugerido,sistema,,,ok,,sí,,63.6,83.0,"Tabla 2, Sec. 7.2"
+jones2023shapecoder,jones2023shapecoder_m5,sugerido,sistema,,,ok,,sí,,40.9,69.1,"Tabla 2, Sec. 7.2"
+jones2023shapecoder,jones2023shapecoder_m6,sugerido,sistema,,,ok,,sí,,71.3,103.0,"Tabla 2, Sec. 7.2"
+kaiser2020simple,kaiser2020simple_m1,sugerido,sueño,,,ok,,sí,,best 0; at least median 7,best 8; at least median 16,Table 1 (Apéndice A)
+kaiser2020simple,kaiser2020simple_m2,sugerido,sueño,,,ok,,sí,,-17.4 (5.2),5.2 (9.7),Table 2 (Apéndice D)
+kaiser2020simple,kaiser2020simple_m3,sugerido,sueño,,,ok,,sí,,10340.9 (8835.7),17257.2 (5502.6),Table 2 (Apéndice D)
+kaiser2020simple,kaiser2020simple_m4,sugerido,sueño,,,ok,,sí,,834.9 (166.3),4539.9 (2470.4),Table 2 (Apéndice D)
+kaiser2020simple,kaiser2020simple_m5,sugerido,sueño,,,ok,,sí,,best 8; at least median 16,best 0; at least median 14,Table 1 (Apéndice A); texto en Sec. 6.4 y Apéndice A «Steps»
+kaiser2020simple,kaiser2020simple_m6,sugerido,sueño,,,ok,,sí,,best 8; at least median 16,best 4; at least median 19,Table 1 (Apéndice A); texto en Sec. 6.4
+kaiser2020simple,kaiser2020simple_m7,sugerido,sueño,,,ok,,sí,,5.2 (9.7),12.8 (17.2),Table 2 (Apéndice D); Fig. 8a
+kaiser2020simple,kaiser2020simple_m8,sugerido,sueño,,,ok,,sí,,762.8 (331.5),1480.0 (288.2),Table 2 (Apéndice D); Fig. 8a
+kaiser2020simple,kaiser2020simple_m9,sugerido,sueño,,,ok,,sí,,4539.9 (2470.4),2204.8 (776.5),Table 2 (Apéndice D); Fig. 8a
+kaiser2020simple,kaiser2020simple_m10,sugerido,sueño,dudoso,D2: ? — anclado_real,solo_figura,,sí,,solo figura,solo figura,Figura 9 (derecha); texto en Sec. 6.4 «Random starts» y Apéndice A «Random starts»
+kaiser2020simple,kaiser2020simple_m11,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7c; texto en Apéndice A «Model-based iterations»
+kaiser2020simple,kaiser2020simple_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7c; texto en Apéndice A «Model-based iterations»
+kaiser2020simple,kaiser2020simple_m13,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (derecha); texto en Sec. 6.1; Table 3 (Apéndice)
+kaiser2020simple,kaiser2020simple_m14,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (izquierda); texto en Sec. 6.1; Table 3 (Apéndice)
+kemker2018fearnet,kemker2018fearnet_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5; texto Sec. 6.2 «When should the model sleep?» (p. 8)
+kemker2018fearnet,kemker2018fearnet_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5; texto Sec. 6.2 (p. 8)
+kemker2018fearnet,kemker2018fearnet_m3,sugerido,sueño,,,ok,,sí,,0.942,0.781,"Tabla 6, Sec. 7 (p. 9)"
+kemker2018fearnet,kemker2018fearnet_m4,sugerido,sueño,,,ok,,sí,,0.805,0.877,"Tabla 6, Sec. 7 (p. 9)"
+kemker2018fearnet,kemker2018fearnet_m5,sugerido,sueño,,,ok,,sí,,0.959,0.800,"Tabla 6, Sec. 7 (p. 9)"
+kemker2018fearnet,kemker2018fearnet_m6,sugerido,vigilia,,,ok,,sí,,0.947,1.002,"Tabla 3, Sec. 6.2 «Novelty Detection with BLA» (p. 8)"
+kemker2018fearnet,kemker2018fearnet_m7,sugerido,sistema,,,ok,,sí,,0.923,0.782,"Tabla 2, Sec. 6.1 (p. 8)"
+kemker2018fearnet,kemker2018fearnet_m8,sugerido,sistema,,,ok,,sí,,0.947,0.749,"Tabla 2, Sec. 6.1 (p. 8)"
+kemker2018fearnet,kemker2018fearnet_m9,sugerido,sistema,,,ok,,sí,,0.891,0.864,"Tabla 2, Sec. 6.1 (p. 8)"
+kemker2018fearnet,kemker2018fearnet_m10,sugerido,sistema,,,ok,,sí,,0.932,0.733,"Tabla 2, Sec. 6.1 (p. 8)"
+kemker2018fearnet,kemker2018fearnet_m11,sugerido,sistema,,,ok,,sí,,0.923,0.825,"Tabla S5, Apéndice A.2 (p. 14)"
+kemker2018fearnet,kemker2018fearnet_m12,sugerido,sistema,,,ok,,sí,,0.923,0.729,"Tabla 2, Sec. 6.1 (p. 8)"
+ketz2019world,ketz2019world_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (arriba izquierda y arriba derecha), Sec. 5.1 (p. 7)"
+ketz2019world,ketz2019world_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (centro y derecha), Sec. 5.2 (p. 8)"
+ketz2019world,ketz2019world_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4, Sec. 5.2 (p. 8)"
+ketz2019world,ketz2019world_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4, Sec. 5.2 (p. 8)"
+ketz2019world,ketz2019world_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 7 (abajo izquierda), Sec. 7.3.1 (p. 13-14)"
+ketz2019world,ketz2019world_m6,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 8 y Figura 9, Sec. 7.4 (p. 15-16)"
+kidambi2020morel,kidambi2020morel_m1,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,2809.66,3595.60,"Tabla 7, filas 'Naive-MBRL' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7"
+kidambi2020morel,kidambi2020morel_m2,sugerido,sueño,,,ok,,sí,,2082.21,3595.60,"Tabla 7, filas '0.1 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7"
+kidambi2020morel,kidambi2020morel_m3,sugerido,sueño,,,ok,,sí,,3244.48,3595.60,"Tabla 7, filas '0.2 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7"
+kidambi2020morel,kidambi2020morel_m4,sugerido,sueño,,,ok,,sí,,3359.66,3595.60,"Tabla 7, filas '0.5 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7"
+kidambi2020morel,kidambi2020morel_m5,sugerido,sueño,,,ok,,sí,,3027.59,3595.60,"Tabla 7, filas '5.0 × discD' y '1.0 × discD' (columna 'Value in true MDP'); Apéndice C.7"
+kidambi2020morel,kidambi2020morel_m6,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 3 y texto 'Importance of Pessimistic MDP' (Sec. 5); Figura 6 (Apéndice C.6)
+kidambi2020morel,kidambi2020morel_m7,sugerido,vigilia,,,ok,,sí,,2354 ± 443,3642 ± 54,Tabla 3 (fila Hopper-v2) y Sec. 5 'Quality of logging policy'
+kidambi2020morel,kidambi2020morel_m8,sugerido,vigilia,,,ok,,sí,,2698 ± 230,6028 ± 192,Tabla 3 (fila HalfCheetah-v2) y Sec. 5 'Quality of logging policy'
+kidambi2020morel,kidambi2020morel_m9,sugerido,vigilia,,,ok,,sí,,1290 ± 325,3709 ± 159,Tabla 3 (fila Walker2d-v2) y Sec. 5 'Quality of logging policy'
+kidambi2020morel,kidambi2020morel_m10,sugerido,vigilia,,,ok,,sí,,1001 ± 3,3663 ± 247,Tabla 3 (fila Ant-v2) y Sec. 5 'Quality of logging policy'
+kim2025birstudy,kim2025birstudy_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (izquierda); texto sección 3.2.1, p. 3"
+kim2025birstudy,kim2025birstudy_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha); texto sección 3.2.1, p. 3"
+kim2025birstudy,kim2025birstudy_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (izquierda); texto sección 3.2.1, p. 3 («BIR+SI (w/ IR) model achieves the highest retention ratio and lowest forgetting score across all tasks»)"
+kim2025birstudy,kim2025birstudy_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha); texto sección 3.2.1, p. 3"
+kim2025birstudy,kim2025birstudy_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (derecha); Conclusión, sección 4, p. 5 (IR «helps mitigate catastrophic forgetting»)"
+kim2025birstudy,kim2025birstudy_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (izquierda); texto sección 3.2.1, p. 3 («both w/ IR models perform worse than w/o IR models»)"
+kim2025birstudy,kim2025birstudy_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (izquierda); texto sección 3.2.1, p. 3"
+kim2025birstudy,kim2025birstudy_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (izquierda); texto sección 3.2.2, p. 4"
+kim2025birstudy,kim2025birstudy_m9,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (derecha); texto sección 3.2.2, p. 4"
+kim2025birstudy,kim2025birstudy_m10,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4(a); texto sección 3.2.3, p. 4 («all models showed very low silhouette score (near 0)»)"
+kim2025birstudy,kim2025birstudy_m11,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (derecha); texto sección 3.2.1, p. 3-4"
+kim2025birstudy,kim2025birstudy_m12,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1; texto sección 3.2.1, p. 3 y Conclusión, p. 5"
+kim2025birstudy,kim2025birstudy_m13,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (izquierda); texto sección 3.2.1, p. 3"
+krishnan2019sleep,krishnan2019sleep_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2D (promedio de varios órdenes de tareas); texto de la Sección 3.3, primer párrafo"
+krishnan2019sleep,krishnan2019sleep_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"19 (tras T5, antes del sueño final)","69 (tras S5, después del sueño final)","Figura 2A, fila 'All tasks', columnas T/S de la 5.ª fase (valores impresos)"
+krishnan2019sleep,krishnan2019sleep_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 2E; texto de la Sección 3.3
+krishnan2019sleep,krishnan2019sleep_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,tarea 1 'decreased from its perfect level' tras entrenar la tarea 2 (sin cifra),tareas 1 y 2 al 100% tras el sueño,Figura 1B y texto de la Sección 3.1 (párrafo 1)
+krishnan2019sleep,krishnan2019sleep_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 1E (sueño tras cada tarea) frente a Figura 1F (un único sueño final); texto de la Sección 3.1, último párrafo"
+krishnan2019sleep,krishnan2019sleep_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,'no performance improvement on task 2' tras entrenar la tarea 1 (sin cifra),'about 50% of the time' tras el primer sueño,Sección 3.1 (párrafo 1 y 2.º sobre Figura 1E); Figura 1B y E
+krishnan2019sleep,krishnan2019sleep_m7,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4A-B (curvas azul antes del sueño, rojo después); texto de la Sección 3.5"
+krishnan2024unsup,krishnan2024unsup_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.32,0.60,"Sección III-A, párrafo sobre Figura 2 (matrices de confusión, A frente a B)"
+krishnan2024unsup,krishnan2024unsup_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.38,0.59,"Sección III-A, párrafo sobre Figura 3 (matrices de confusión, A frente a B)"
+krishnan2024unsup,krishnan2024unsup_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 1 (A y B), texto de Sección III-A: mejora en el rango 0.2-10% de datos"
+krishnan2024unsup,krishnan2024unsup_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sección III-A, párrafo tras Figura 3; Figura 1"
+krishnan2024unsup,krishnan2024unsup_m5,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Sección III-A, final; Figura 1 (naranja frente a verde)"
+krishnan2024unsup,krishnan2024unsup_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"aumento de 15-30% (texto) en el rango de datos probado, sin sueño como referencia",,"Sección III-C, párrafo sobre Figura 6A; Figura 5A"
+krishnan2024unsup,krishnan2024unsup_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"aumento de 5-15% (texto) en el rango de datos probado, sin sueño como referencia",,"Sección III-C, párrafo sobre Figura 6B; Figura 5B"
+krishnan2024unsup,krishnan2024unsup_m8,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sección III-C, párrafos sobre Figura 5 (fila T1)"
+krishnan2024unsup,krishnan2024unsup_m9,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sección III-B, párrafos sobre Figura 4"
+kubo2025eqprop,kubo2025eqprop_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,24.76 ± 3.03%,64.68 ± 4.35%,"Tabla 2, MNIST, MRNN-EP, filas «Sequential training» y «SRC»"
+kubo2025eqprop,kubo2025eqprop_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,21.17 ± 3.31%,45.73 ± 1.98%,"Tabla 2, FMNIST, MRNN-EP, filas «Sequential training» y «SRC»"
+kubo2025eqprop,kubo2025eqprop_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,19.94 ± 2.25%,48.39 ± 2.90%,"Tabla 2, KMNIST, MRNN-EP, filas «Sequential training» y «SRC»"
+kubo2025eqprop,kubo2025eqprop_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,33.56 ± 3.19%,81.30 ± 1.98%,"Tabla 2, CIFAR10, MRNN-EP, filas «Sequential training» y «SRC»"
+kubo2025eqprop,kubo2025eqprop_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,58.15 ± 3.78%,77.71 ± 2.91%,"Tabla 2, ImageNet, MRNN-EP, filas «Sequential training» y «SRC»"
+kubo2025eqprop,kubo2025eqprop_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,31.15 ± 1.99%,67.77 ± 3.98%,"Tabla 2, MNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,30.70 ± 4.09%,50.90 ± 2.10%,"Tabla 2, FMNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,22.57 ± 2.91%,50.27 ± 3.12%,"Tabla 2, KMNIST, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,43.53 ± 2.07%,83.49 ± 1.39%,"Tabla 2, CIFAR10, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,67.07 ± 3.27%,81.35 ± 2.10%,"Tabla 2, ImageNet, MRNN-EP, filas «Rehearsal (2% data)» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m11,sugerido,vigilia,,,ok,,sí,,24.76 ± 3.03%,31.15 ± 1.99%,"Tabla 2, MNIST, MRNN-EP, filas «Sequential training» y «Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m12,sugerido,vigilia,,,ok,,sí,,64.68 ± 4.35%,67.77 ± 3.98%,"Tabla 2, MNIST, MRNN-EP, filas «SRC» y «SRC + Rehearsal (2% data)»"
+kubo2025eqprop,kubo2025eqprop_m13,sugerido,sistema,,,ok,,sí,,64.68 ± 4.35%,65.41 ± 4.98%,"Tabla 2, MNIST, filas «SRC», columnas MRNN-EP y MRNN-BPTT"
+kubo2025eqprop,kubo2025eqprop_m14,sugerido,sistema,,,ok,,sí,,45.73 ± 1.98%,37.92 ± 5.77%,"Tabla 2, FMNIST, filas «SRC», columnas MRNN-EP y MRNN-BPTT"
+kubo2025eqprop,kubo2025eqprop_m15,sugerido,sistema,,,ok,,sí,,81.30 ± 1.98%,41.13 ± 2.93%,"Tabla 2, CIFAR10, filas «SRC», columnas MRNN-EP y MRNN-BPTT"
+kubo2025eqprop,kubo2025eqprop_m16,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5; texto en Results, Old data for rehearsal method with SRC"
+kurutach2018metrpo,kurutach2018metrpo_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto en Sección 6.3
+kurutach2018metrpo,kurutach2018metrpo_m7,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
+kurutach2018metrpo,kurutach2018metrpo_m8,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
+kurutach2018metrpo,kurutach2018metrpo_m9,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
+kurutach2018metrpo,kurutach2018metrpo_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
+kurutach2018metrpo,kurutach2018metrpo_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto en Apéndice D.1
+kurutach2018metrpo,kurutach2018metrpo_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m13,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m14,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m15,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 7; texto en Apéndice D.2
+kurutach2018metrpo,kurutach2018metrpo_m17,sugerido,sistema,,,ok,,sí,,≈ 100× menos datos que los métodos libres de modelo (texto),TRPO libre de modelo (referencia),Sección 6.2 (texto); Figura 2 (curvas)
+lai2020bmpo,lai2020bmpo_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(b); texto Sec. 6.3.2
+lai2020bmpo,lai2020bmpo_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(b); texto Sec. 6.3.2
+lai2020bmpo,lai2020bmpo_m3,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(b); texto Sec. 6.3.2
+lai2020bmpo,lai2020bmpo_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(a); texto Sec. 6.3.1
+lai2020bmpo,lai2020bmpo_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(c); texto Sec. 6.3.3
+lai2020bmpo,lai2020bmpo_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5(d); texto Sec. 6.3.3
+lai2020bmpo,lai2020bmpo_m7,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; texto Sec. 6.1
+lai2020bmpo,lai2020bmpo_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4(b); texto Sec. 6.2
+le2019rws,le2019rws_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 4.1, Figura 3 (fila inferior)"
+le2019rws,le2019rws_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 4.1, Figura 3 (fila superior)"
+le2019rws,le2019rws_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sec. 4.3, Figura 6 (pie)"
+le2019rws,le2019rws_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Apendice C.2, Figura 12 (pie) y texto de C.2"
+le2019rws,le2019rws_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Sec. 4.1 (parrafo de resultados) y Figura 3
+le2019rws,le2019rws_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Sec. 4.3 (parrafo sobre Figura 6) y Figura 6 (pie)
+le2019rws,le2019rws_m7,establecido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,Sec. 4.3 (parrafo de delta-WW) y Figura 6
+le2019rws,le2019rws_m8,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Sec. 4.1, Figura 3"
+le2019rws,le2019rws_m9,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Sec. 4.2, Figura 5"
+le2019rws,le2019rws_m10,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Sec. 4.3 y Figura 6; pie de Figura 7
+lee2026sleep,lee2026sleep_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,approximately 20%,about 10%,Sec. 6.1; Figura 2b
+lee2026sleep,lee2026sleep_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,above 30% (4 loops),about 10%,Sec. 6.1; Figura 2b
+lee2026sleep,lee2026sleep_m3,sugerido,sueño,,,ok,,sí,,above 30% (4 loops),approximately 20% (2 loops),Sec. 6.1; Figura 2b
+lee2026sleep,lee2026sleep_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sec. 6.2; Figura 3 (subgráfico 16-hop)
+lee2026sleep,lee2026sleep_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sec. 6.2; Figura 3 (subgráfico 4-hop)
+lee2026sleep,lee2026sleep_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Sec. 6.2; Figura 3 (subgráfico 8-hop)
+lee2026sleep,lee2026sleep_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.812,0.742,"Sec. 6.3; Figura 4a (op6, valores impresos)"
+lee2026sleep,lee2026sleep_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.388,0.351,"Sec. 6.3; Figura 4a (op8, valores impresos)"
+lee2026sleep,lee2026sleep_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.615,0.419,"Sec. 6.3; Figura 4b (op6, valores impresos)"
+lee2026sleep,lee2026sleep_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.272,0.210,"Sec. 6.3; Figura 4b (op8, valores impresos)"
+lee2026sleep,lee2026sleep_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.905,0.596,"Sec. 6.4; Figura 5 (op2, valores impresos)"
+lee2026sleep,lee2026sleep_m12,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.137,0.116,"Sec. 6.4; Figura 5 (op8, valores impresos)"
+lee2026sleep,lee2026sleep_m13,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sec. 6.5; Figura 6b
+lesort2019genmodels,lesort2019genmodels_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,18.43±4.85,95.81±0.31,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,38.98±5.57,79.38±4.40,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,20.82±4.69,81.52±0.87,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,18.60±4.24,54.49±3.24,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m5,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,95.81±0.31,82.69±18.21,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m6,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,79.38±4.40,92.99±0.64,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m7,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,81.52±0.87,65.34±21.3,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m8,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,54.49±3.24,76.03±1.77,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m9,sugerido,sueño,dudoso,D1: generada — real_guardada,solo_figura,,sí,,solo figura,solo figura,Figura 5; Sección V.B
+lesort2019genmodels,lesort2019genmodels_m10,sugerido,sueño,,,ok,,sí,,95.81±0.31 (GAN),79.38±4.40 (VAE),"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m11,sugerido,sueño,,,ok,,sí,,81.52±0.87 (GAN),54.49±3.24 (VAE),"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+lesort2019genmodels,lesort2019genmodels_m12,sugerido,sistema,,,ok,,sí,,20.34±2.39,95.81±0.31,"Table I (Fitting Capacity en %, última tarea de 10, 8 semillas)"
+li2026dreamersac,li2026dreamersac_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−2.6,371.4,"Sección 4.3, texto (H=0 y H=5); Figura 4"
+li2026dreamersac,li2026dreamersac_m2,sugerido,sueño,,,ok,,sí,,371.4,285.6,"Sección 4.3, texto; Figura 4"
+li2026dreamersac,li2026dreamersac_m3,sugerido,sueño,,,ok,,sí,,167.3,226.2,"Tabla 2 (A1 vs A2), Sección 4.4 «Effect of real and predicted data combination»"
+li2026dreamersac,li2026dreamersac_m4,sugerido,sueño,,,ok,,sí,,347.5,371.4,"Tabla 2 (A4 vs A3), Sección 4.4"
+li2026dreamersac,li2026dreamersac_m5,sugerido,sueño,,,ok,,sí,,331.6,371.4,"Tabla 2 (A7 vs A3), Sección 4.4 «Effect of temporal target estimation»"
+li2026dreamersac,li2026dreamersac_m6,sugerido,sueño,,,ok,,sí,,371.4,303.4,Tabla 2 (A3 vs A8) y nota; Sección 4.4 «Effect of stochastic latent representation»
+li2026dreamersac,li2026dreamersac_m7,sugerido,vigilia,,,ok,,sí,,−5.6,371.4,"Tabla 2 (A5 vs A3), Sección 4.4 «Effect of multi-objective world model learning»"
+li2026dreamersac,li2026dreamersac_m8,sugerido,vigilia,,,ok,,sí,,280.8,371.4,"Tabla 2 (A6 vs A3), Sección 4.4 «Effect of multi-objective world model learning»"
+li2026dreamersac,li2026dreamersac_m9,sugerido,sistema,,,ok,,sí,,189.2,371.4,"Sección 4.2, texto; Figura 3"
+li2026dreamersac,li2026dreamersac_m10,sugerido,sistema,,,ok,,sí,,134.5,371.4,"Sección 4.2, texto; Figura 3"
+lin2025sleeptime,lin2025sleeptime_m1,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,~5× más tokens de prueba,1× (referencia),Resumen; Sección 5.1; Figura 3 (cifra ~5× solo en texto)
+lin2025sleeptime,lin2025sleeptime_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sección 5.1; Figura 3
+lin2025sleeptime,lin2025sleeptime_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sección 5.1; Figura 4
+lin2025sleeptime,lin2025sleeptime_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,~1.5× más tokens de prueba para igual F1,~1.5× menos tokens de prueba,"Sección 6, Resultados; Figura 11"
+lin2025sleeptime,lin2025sleeptime_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Sección 6, Resultados; Figura 11"
+lin2025sleeptime,lin2025sleeptime_m6,sugerido,sueño,,,ok,,sí,,línea sleep-time k=1,hasta +13% de precisión,Resumen; Sección 5.2; Figura 7
+lin2025sleeptime,lin2025sleeptime_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Sección 5.2; Figura 7
+lin2025sleeptime,lin2025sleeptime_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Sección 5.2; Figura 8; Figuras 25 y 26 (por año)
+lin2025sleeptime,lin2025sleeptime_m9,sugerido,sueño,,,ok,,sí,,1× (referencia de una pregunta por contexto),hasta 2.5× menos costo por consulta,Resumen; Sección 5.3; Figura 9
+lin2025sleeptime,lin2025sleeptime_m10,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Sección 5.4; Figura 10
+lin2025sleeptime,lin2025sleeptime_m11,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Sección 5.1; Figuras 5 y 6
+lin2025sleeptime,lin2025sleeptime_m12,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Apéndice I; Figuras 21 y 22
+liu2024teach,liu2024teach_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"t(19) = 3.13, p = .006, d = .70 (no-objetivo peor que control)","t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)","Results, TEACH model results; Fig. 2B; Results, TEACH model results (párrafo «Without sleep…»)"
+liu2024teach,liu2024teach_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"t(19) = 5.57, p < .001, d = 1.25 (wake)","t(19) = 9.05, p < .001, d = 2.02 (sleep)","Results, TEACH model results; Fig. 2B"
+liu2024teach,liu2024teach_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"t(19) = 22.43, p < .001, d = 5.02 (wake)","t(19) = 24.21, p < .001, d = 5.41 (sleep)","Results, TEACH model results; Fig. 2B"
+liu2024teach,liu2024teach_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"t(19) = 24.71, p < .001, d = 5.53 (wake)","t(19) = 6.99, p < .001, d = 1.56 (sleep)","Results, TEACH model results; Fig. 2B"
+liu2024teach,liu2024teach_m5,sugerido,sueño,,,ok,,no,Fig. 4,"t(19) = 2.99, p = .007, d = .67 (no-objetivo peor que control)","t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)","Results, Alternative model results; Fig. 4"
+liu2024teach,liu2024teach_m6,sugerido,sueño,,,ok,,no,Fig. 4,"t(19) = 4.69, p < .001, d = 1.05 (no-objetivo peor que control)","t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)","Results, Alternative model results; Fig. 4"
+liu2024teach,liu2024teach_m7,sugerido,sueño,,,ok,,no,Fig. 4,"t(19) = .97, p = .35, d = .22 (sin efecto)","t(19) = 4.25, p < .001, d = .95 (no-objetivo mejor que control)","Results, Alternative model results; Fig. 4"
+llmdream2026,llmdream2026_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,76 ± 5,14 ± 4,"Tabla 2, fila No rewrite y Clean rewrite, columna Final recall; Sec. 4.1"
+llmdream2026,llmdream2026_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,64 ± 21,8 ± 8,"Sec. 4.3 (texto), Figura 4"
+llmdream2026,llmdream2026_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,53 ± 17,8 ± 14,"Sec. 4.3 (texto), Figura 4"
+llmdream2026,llmdream2026_m4,establecido,sueño,,,ok,,sí,,76 ± 5,76 ± 5,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m5,establecido,sueño,,,ok,,sí,,76 ± 5,71 ± 2,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m6,establecido,sueño,,,ok,,sí,,76 ± 5,69 ± 2,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m7,establecido,sueño,,,ok,,sí,,76 ± 5,60 ± 4,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m8,sugerido,sueño,,,ok,,sí,,76 ± 5,78 ± 4,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m9,sugerido,sueño,,,ok,,sí,,76 ± 5,77 ± 5,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m10,sugerido,sueño,,,ok,,sí,,76 ± 5,70 ± 5,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m11,sugerido,sueño,,,ok,,sí,,76 ± 5,76 ± 3,"Tabla 2, columna Final recall; Sec. 4.1; Figura 3"
+llmdream2026,llmdream2026_m12,establecido,sueño,,,ok,,sí,,71 ± 7,45 ± 5,"Tabla 2, columna Multi-session recall; Sec. 4.3"
+llmdream2026,llmdream2026_m13,sugerido,sueño,,,ok,,sí,,71 ± 7,73 ± 12,"Tabla 2, columna Multi-session recall; Sec. 4.3"
+llmdream2026,llmdream2026_m14,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; Sec. 4.3
+llmdream2026,llmdream2026_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; Sec. 4.3
+llmdream2026,llmdream2026_m16,establecido,sueño,,,ok,,sí,,8 ± 2,21 ± 2,"Tabla 2, columna Overnight loss; Sec. 4.2"
+llmdream2026,llmdream2026_m17,sugerido,sueño,,,ok,,sí,,8 ± 2,14 ± 3,"Tabla 2, columna Overnight loss; Sec. 4.2"
+llmdream2026,llmdream2026_m18,sugerido,sueño,,,ok,,sí,,"75% (reescritura limpia, mismo tipo de preguntas)",40% de 67 preguntas,"Sec. 4.2, párrafo «Many answers appear in more than one turn»"
+llmdream2026,llmdream2026_m19,sugerido,sueño,,,ok,,sí,,"75% (reescritura limpia, mismo tipo de preguntas)",79% de 57 preguntas,"Sec. 4.2, párrafo «Many answers appear in more than one turn»"
+lu2023synther,lu2023synther_m1,sugerido,sueño,,,ok,,sí,,27.1±2.1,45.9±0.9,"Tabla 1, Sec. 3.1"
+lu2023synther,lu2023synther_m2,sugerido,sueño,,,ok,,sí,,15.2±2.2,46.6±0.2,"Tabla 1, Sec. 3.1"
+lu2023synther,lu2023synther_m3,sugerido,sueño,,,ok,,sí,,24.3±1.9,45.9±0.9,"Tabla 1, Sec. 3.1"
+lu2023synther,lu2023synther_m4,sugerido,sueño,,,ok,,sí,,15.9±2.4,46.6±0.2,"Tabla 1, Sec. 3.1"
+lu2023synther,lu2023synther_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,59.0±4.9,60.0±5.1,"Tabla 2, fila «locomotion average»"
+lu2023synther,lu2023synther_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,62.1±3.5,63.7±3.5,"Tabla 2, fila «locomotion average»"
+lu2023synther,lu2023synther_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,92.9±2.4,92.6±2.1,"Tabla 2, fila «locomotion average»"
+lu2023synther,lu2023synther_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,59.5±5.5,65.9±3.7,"Tabla 3, fila «locomotion average»"
+lu2023synther,lu2023synther_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,51.7±5.7,56.5±5.4,"Tabla 4, fila «Average»"
+lu2023synther,lu2023synther_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,49.8±4.2,53.2±4.1,"Tabla 4, fila «Average»"
+lu2023synther,lu2023synther_m11,sugerido,sueño,dudoso,D1: generada — mezcla,ok,,sí,,60.0±5.1,59.2±3.7,"Tabla 12, fila «locomotion average»"
+lu2023synther,lu2023synther_m12,sugerido,sueño,dudoso,D1: generada — mezcla,ok,,sí,,63.7±3.5,62.7±5.1,"Tabla 12, fila «locomotion average»"
+lu2023synther,lu2023synther_m13,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (paneles TD3+BC e IQL), Sec. 4.1.1"
+lu2023synther,lu2023synther_m14,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 y Figura 1a, Sec. 4.1.1"
+lu2023synther,lu2023synther_m15,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 6 y Figura 1b, Sec. 4.2"
+lu2023synther,lu2023synther_m16,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 6, Sec. 4.2"
+lu2023synther,lu2023synther_m17,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 9, App. C.1"
+lu2023synther,lu2023synther_m19,sugerido,sueño,,,ok,,sí,,52.3±7.0,43.5±7.3,"Tabla 13, App. F.1"
+lu2023synther,lu2023synther_m20,sugerido,sueño,,,ok,,sí,,52.3±7.0,16.0±2.8,"Tabla 13, App. F.1"
+lu2026memdream,lu2026memdream_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,55.14,52.09,"Tabla 6, fila «w/o Dreamer», columna Average F1; Sec. 4.3"
+lu2026memdream,lu2026memdream_m2,sugerido,sueño,,,ok,,sí,,55.14,53.43,"Tabla 6, fila «w/o Analyst», columna Average F1; Sec. 4.3"
+lu2026memdream,lu2026memdream_m3,sugerido,sueño,,,ok,,sí,,55.14,52.98,"Tabla 6, fila «w/o Consolidator GRPO», columna Average F1; Sec. 4.3"
+lu2026memdream,lu2026memdream_m4,sugerido,sueño,,,ok,,sí,,55.14,41.04,"Tabla 6, fila «w/o Decay», columna Average F1; Sec. 4.3"
+lu2026memdream,lu2026memdream_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,53.89 (5 rondas),"48.72 (0 rondas, sin sueño)",Tabla 9 (Apéndice E.1)
+lu2026memdream,lu2026memdream_m6,sugerido,sueño,,,ok,,sí,,53.89 (5 rondas),53.52 (8 rondas),Tabla 9 (Apéndice E.1)
+lu2026memdream,lu2026memdream_m7,sugerido,sueño,,,ok,,sí,,0.15 (alineación 0.35; cobertura 4.8),0.36 (alineación 0.37; cobertura 5.0),"Tabla 10 (Apéndice E.2); Sec. 4.4, panel (d) de la Figura 3"
+lu2026memdream,lu2026memdream_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"0.241 (0.033), top-30%","0.198 (0.031), sin sueño",Tabla 11 (Apéndice E.3)
+lu2026memdream,lu2026memdream_m9,sugerido,sueño,dudoso,D7: filtro — filtro,ok,,sí,,"0.241 (0.033), top-30%","0.232 (0.035), top-50%",Tabla 11 (Apéndice E.3)
+lu2026memdream,lu2026memdream_m10,sugerido,sueño,,,ok,,sí,,"0.262 (0.038), oráculo","0.241 (0.033), top-30%",Tabla 11 (Apéndice E.3)
+lu2026memdream,lu2026memdream_m11,sugerido,sistema,,,ok,,sí,,55.14,51.16,"Tabla 2, columna Average F1"
+lu2026memdream,lu2026memdream_m12,sugerido,sistema,,,ok,,sí,,54.2,45.1,"Tabla 4, columna Overall"
+lu2026memdream,lu2026memdream_m13,sugerido,sistema,,,ok,,sí,,37.1,25.6,"Tabla 5, columna Overall"
+marinari2026dreaming,marinari2026dreaming_m1,sugerido,sueño,dudoso,D0: no — sí,sin_texto,,sin_ref,,ρ∞ = 0.043,ρ∞ = 0.139,"Figura 3(b), pie de figura y texto de Sec. III.B"
+marinari2026dreaming,marinari2026dreaming_m2,sugerido,sueño,dudoso,D0: no — sí,sin_texto,,sin_ref,,about 0.05,about three times more,Sec. III.B (texto sobre Fig. 2b)
+marinari2026dreaming,marinari2026dreaming_m3,sugerido,sueño,dudoso,D0: no — sí,sin_texto,,sin_ref,,αc ≈ 0.138,αc ≈ 0.8,Sec. III.A y III.B (texto sobre Fig. 1 y Fig. 3a)
+marinari2026dreaming,marinari2026dreaming_m4,sugerido,vigilia,,,sin_texto,,sin_ref,,solo figura,solo figura,Figura 3(a); texto Sec. III.B ('not as high as the one seen in the unclipped case')
+marinari2026dreaming,marinari2026dreaming_m5,sugerido,sueño,,,sin_texto,,sin_ref,,solo figura,solo figura,Figura 4 (paneles a y b); texto Sec. III.C
+marinari2026dreaming,marinari2026dreaming_m6,sugerido,sueño,,,sin_texto,,sin_ref,,solo figura,solo figura,Figura 5; texto Sec. III.C
+meo2025gitstorm,meo2025gitstorm_m1,sugerido,sueño,,,ok,,sí,,81,0,"Tabla 7, Apéndice E.3"
+meo2025gitstorm,meo2025gitstorm_m2,sugerido,sueño,,,ok,,sí,,13351,0,"Tabla 7, Apéndice E.3"
+meo2025gitstorm,meo2025gitstorm_m3,sugerido,sueño,,,ok,,sí,,1877,255,"Tabla 7, Apéndice E.3"
+meo2025gitstorm,meo2025gitstorm_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1 ('the removal of the MaskGIT head consistently results in poorer downstream performance')
+meo2025gitstorm,meo2025gitstorm_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 12 y texto del Apéndice E.1
+meo2025gitstorm,meo2025gitstorm_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 15 y Apéndice E.4.1; Sección 5 ('the simplest one (e.g., concatenation of zt and at) is the only one that works meaningfully')"
+meo2025gitstorm,meo2025gitstorm_m7,sugerido,sistema,,,ok,,sí,,0.522,0.426,"Tabla 5, Apéndice (fila IQM)"
+meo2025gitstorm,meo2025gitstorm_m8,sugerido,sistema,,,ok,,sí,,13,0,Tabla 5; Sección 5 (Discussion)
+meo2025gitstorm,meo2025gitstorm_m9,sugerido,sistema,,,ok,,sí,,442.1,214.5,"Tabla 6, fila Mean; Sección 4.3"
+meo2025gitstorm,meo2025gitstorm_m10,sugerido,sistema,,,ok,,sí,,80.33,105.45,Tabla 2 (Freeway); Sección 4.1 (protocolo FVD) y 4.2
+meo2025gitstorm,meo2025gitstorm_m11,sugerido,sistema,,,ok,,sí,,1000.91,3560.33,Tabla 3 (Quadruped Run); Sección 4.3
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m1,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,"3/3 semillas; 0.38→0.85, 0.66→0.92, 0.66→0.85 (a los 2,000/3,500/7,500 updates)","0/3 semillas; una llega a 0.84 y vuelve a 0.38, otra cae a 0.0 (con una tarea colateral en 0.08), otra no supera 0.57","§5 (viñetas de los dos profesores), Figura 1"
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m2,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,3/3,0/3,§6.1 y §4.1; Figura 2
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.868 / 0.751 / 0.825 (media 0.815),0.35 / 0.51 / 0.25,Tabla 2 (fila Dream rehearsal) y §4.1 (plain replay)
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m4,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: anclado_real — na ; D4: critico — recompensa_tarea ; D6.longitud: secuencia — un_paso,ok,,sí,,0.868 / 0.751 / 0.825 (media 0.815),0.630 / 0.678 / 0.743 (media 0.684),Tabla 2 y §6.2
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m5,sugerido,sistema,,,ok,,sí,,3/3 semillas; SimpleCrossing media 0.824 (corrida corregida: 0.868/0.751/0.825),3/5 semillas (lectura con router); tarea más difícil 0.62 ± 0.13,§4.4 y §6.1; Figura 2
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m6,sugerido,sueño,,,ok,,sí,,95% / 100% / 67%,27% / 19% / 42%,§7 (párrafo inicial) y leyenda de la Tabla 1
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m7,sugerido,sueño,,,ok,,sin_ref,,1.0 (pureza del cuartil superior 1.0),0.49–0.56,§7 (párrafos 1 y 3)
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m8,sugerido,sueño,,,ok,,sin_ref,,1.0,0.004,§7 (párrafos 2 y 3)
+nijjer2026dreamrehearsal,nijjer2026dreamrehearsal_m9,sugerido,sueño,,,ok,,sin_ref,,"2,000 updates",no reportado en cifra (1.75× más lento según el texto),§7 (párrafo 3)
+okada2022dreamingv2,okada2022dreamingv2_m1,sugerido,sistema,,,ok,,sí,,776±194,752±1178,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m2,sugerido,sistema,,,ok,,sí,,327±150,174±107,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m3,sugerido,sistema,,,ok,,sí,,484±434,858±210,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m4,sugerido,sistema,,,ok,,sí,,857±115,518±76,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m5,sugerido,sistema,,,ok,,sí,,149±62,5±11,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m6,sugerido,sistema,,,ok,,sí,,165±126,134±46,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m7,sugerido,sistema,,,ok,,sí,,498±469,665±430,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m8,sugerido,sistema,,,ok,,sí,,951±28,906±70,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m9,sugerido,vigilia,,,ok,,sí,,327±150,165±126,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m10,sugerido,vigilia,,,ok,,sí,,857±115,951±28,"Tabla I, Sec. IV-B"
+okada2022dreamingv2,okada2022dreamingv2_m11,establecido,vigilia,,,ok,,sí,,776±194,783±190,"Tabla II, Sec. IV-C.1"
+okada2022dreamingv2,okada2022dreamingv2_m12,establecido,vigilia,,,ok,,sí,,199±43,157±61,"Tabla II, Sec. IV-C.1"
+okada2022dreamingv2,okada2022dreamingv2_m13,establecido,vigilia,,,ok,,sí,,327±150,197±83,"Tabla II, Sec. IV-C.1"
+okada2022dreamingv2,okada2022dreamingv2_m14,establecido,vigilia,,,ok,,sí,,383±143,323±172,"Tabla II, Sec. IV-C.1"
+okada2022dreamingv2,okada2022dreamingv2_m15,establecido,vigilia,,,ok,,sí,,436±26,398±53,"Tabla II, Sec. IV-C.1"
+okada2022dreamingv2,okada2022dreamingv2_m16,sugerido,vigilia,,,ok,,sí,,834±194,788±154,"Tabla III, Sec. IV-C.2"
+okada2022dreamingv2,okada2022dreamingv2_m17,sugerido,vigilia,,,ok,,sí,,219±43,210±66,"Tabla III, Sec. IV-C.2"
+okada2022dreamingv2,okada2022dreamingv2_m18,sugerido,vigilia,,,ok,,sí,,396±150,319±151,"Tabla III, Sec. IV-C.2"
+okada2022dreamingv2,okada2022dreamingv2_m19,sugerido,vigilia,,,ok,,sí,,450±143,462±141,"Tabla III, Sec. IV-C.2"
+okada2022dreamingv2,okada2022dreamingv2_m20,sugerido,vigilia,,,ok,,sí,,430±26,437±50,"Tabla III, Sec. IV-C.2"
+palenicek2022revisitingmve,palenicek2022revisitingmve_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 1 fila superior; Sección 3.1 párrafo 3
+palenicek2022revisitingmve,palenicek2022revisitingmve_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 1 fila inferior; Sección 3.1 párrafo 2
+palenicek2022revisitingmve,palenicek2022revisitingmve_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1 (filas superior e inferior); Sección 3.2 párrafo 3
+palenicek2022revisitingmve,palenicek2022revisitingmve_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 2; Sección 3.2 párrafo 3
+palenicek2022revisitingmve,palenicek2022revisitingmve_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 2; Sección 3.1 párrafo 2; Sección 3.2 párrafo 2
+pan2019hillclimb,pan2019hillclimb_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4, Sec. 6.1 (Discrete Action)"
+pan2019hillclimb,pan2019hillclimb_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4, Sec. 6.1 (Discrete Action)"
+pan2019hillclimb,pan2019hillclimb_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (a)(b), Sec. 5"
+pan2019hillclimb,pan2019hillclimb_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (a)(b), Sec. 5"
+pan2019hillclimb,pan2019hillclimb_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4, Sec. 6.1 (Discrete Action)"
+pan2019hillclimb,pan2019hillclimb_m6,sugerido,sueño,dudoso,D2: anclado_real — libre,solo_figura,,sí,,solo figura,solo figura,"Figura 7(a), Sec. 6.2"
+pan2019hillclimb,pan2019hillclimb_m7,sugerido,sueño,dudoso,D2: anclado_real — libre,solo_figura,,sí,,solo figura,solo figura,"Figura 7(a), Sec. 6.2"
+pan2019hillclimb,pan2019hillclimb_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8(a), Sec. 6.2"
+pan2019hillclimb,pan2019hillclimb_m9,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 6, Sec. 6.1 (Continuous Control)"
+pan2020m2ac,pan2020m2ac_m1,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 1 izquierda; Sec. 1
+pan2020m2ac,pan2020m2ac_m2,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 1 derecha; Sec. 1
+pan2020m2ac,pan2020m2ac_m3,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,"Figura 4, fila HalfCheetah; Sec. 5.3"
+pan2020m2ac,pan2020m2ac_m4,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,"Figura 4, fila Walker2d; Sec. 5.3"
+pan2020m2ac,pan2020m2ac_m5,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 3 (Hmax = 1); Sec. 5.2
+pan2020m2ac,pan2020m2ac_m6,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,Figura 3 (Hmax > 1); Sec. 5.2
+pan2020m2ac,pan2020m2ac_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 arriba; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m8,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m9,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m10,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m12,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5 abajo; Sec. 5.4
+pan2020m2ac,pan2020m2ac_m13,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; Sec. 5.2
+pan2020m2ac,pan2020m2ac_m14,sugerido,sistema,,,sin_cifras,,sí,,comparable al mejor método sin modelo con unos 5× menos muestras,"mejor método sin modelo, con 5× más muestras","Sec. 5.2, primer párrafo; Figura 3"
+peng2018deepdynaq,peng2018deepdynaq_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.4260,.6056,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.4260,.6624,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.6480,.7372,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.6480,.7840,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,unos 180 epochs,50 epochs,"Sec. 3.3, texto bajo «Results» (p. 5)"
+peng2018deepdynaq,peng2018deepdynaq_m6,sugerido,sueño,,,ok,,sí,,0.6056,0.6624,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m7,sugerido,sueño,,,ok,,sí,,0.7372,0.7840,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto Sec. 3.3 («much more rapidly for larger values»)
+peng2018deepdynaq,peng2018deepdynaq_m9,establecido,sueño,,,ok,,sí,,.6624,.6132,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m10,establecido,sueño,,,ok,,sí,,.7840,.7628,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m11,establecido,sueño,,,ok,,sí,,0.6056,0.5904,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m12,establecido,sueño,,,ok,,sí,,.6624,.5884,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m13,establecido,sueño,,,ok,,sí,,.7840,.6412,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m14,establecido,sueño,,,ok,,sí,,«almost 10% better»,,"Sec. 3.3, párrafo sobre la Figura 5 (p. 6, «after 400 epochs»)"
+peng2018deepdynaq,peng2018deepdynaq_m15,sugerido,sistema,,,ok,,sí,,.6624,.7944,"Tabla 1, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m16,sugerido,sistema,,,ok,,sí,,.7840,.8356,"Tabla 1, columna Epoch = 300"
+peng2018deepdynaq,peng2018deepdynaq_m17,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.0000,.4620,"Tabla 2, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m18,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.0000,.5555,"Tabla 2, columna Epoch = 100"
+peng2018deepdynaq,peng2018deepdynaq_m19,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.4545,.6000,"Tabla 2, columna Epoch = 200"
+peng2018deepdynaq,peng2018deepdynaq_m20,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,.4545,.7332,"Tabla 2, columna Epoch = 200"
+peng2018deepdynaq,peng2018deepdynaq_m21,establecido,sueño,,,ok,,sí,,0.5555,0.5010,"Tabla 2, columna Epoch = 100"
+ramapuram2019gai,ramapuram2019gai_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,Rainbow DQN: referencia (Tm−1 = 6 en MountainCar; Ta−1 = 9 en Acrobot),"MLP-GAIRL: «more than twice as data efficient on both environments»; Tm+1 = 114, Ta+1 = 111","Sec. 7.2, pp. 38-39 (Figura 13 sin cifras)"
+ramapuram2019gai,ramapuram2019gai_m2,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,Rainbow DQN: referencia,GAIRL (WGAN-GP): «Both imaginative algorithms highly outperform imagination-free Rainbow DQN being more than twice as data efficient on both environments»; en Acrobot «over 6 times less than the current state-of-the-art»,"Sec. 7.2, pp. 38-39 (Figura 13 sin cifras)"
+ramapuram2019gai,ramapuram2019gai_m3,sugerido,sueño,,,ok,,sí,,Tm+2 = 82,Tm−2 = 38 (> ωc = 25: no significativo),"Sec. 7.2, p. 40"
+ramapuram2019gai,ramapuram2019gai_m4,sugerido,sueño,,,ok,,sí,,Ta+2 = 102,Ta−2 = 18 (< ωc = 25: significativo),"Sec. 7.2, pp. 39-40 (cifra de «over three times fewer» en p. 39)"
+ramapuram2019gai,ramapuram2019gai_m5,sugerido,sueño,,,ok,,sí,,MLP: «over 99.9% accuracy on MountainCar and 99.5% accuracy on Acrobot»,WGANGP: «over 97% accuracy for both environments»,"Sec. 7.1.2, p. 38 (Figura 12b-c)"
+ramapuram2019gai,ramapuram2019gai_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,MountainCar 40.171; Acrobot 19.175 (Rainbow DQN sin imaginación),MountainCar 258.959; Acrobot 137.777 (MLP imaginación),"Tabla 5, Apéndice B, p. 52"
+ramapuram2019gai,ramapuram2019gai_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,MountainCar 40.171; Acrobot 19.175 (Rainbow DQN sin imaginación),MountainCar 656.722; Acrobot 335.155 (WGANGP imaginación),"Tabla 5, Apéndice B, p. 52"
+robine2023twm,robine2023twm_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 18, Apéndice A.1 (Increasing the Sample Efficiency)"
+robine2023twm,robine2023twm_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8, Sec. 3.3 (No Rewards)"
+robine2023twm,robine2023twm_m3,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Figura 7, Sec. 3.3 (Uniform Sampling)"
+robine2023twm,robine2023twm_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 16, Apéndice A.1 (History Length)"
+robine2023twm,robine2023twm_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 17, Apéndice A.1 (Choice of Policy Input)"
+robine2023twm,robine2023twm_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 15, Apéndice A.1 (Thresholded Entropy Loss)"
+robine2023twm,robine2023twm_m7,sugerido,sistema,,,ok,,sí,,0.956,0.332,"Table 1, Sec. 3.1"
+robine2023twm,robine2023twm_m8,sugerido,sistema,,,ok,,sí,,0.956,0.616,"Table 1, Sec. 3.1"
+robinson2022sleep,robinson2022sleep_m1,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 2 (línea punteada vs líneas de color, con IC bootstrap al 95%); texto Sec. III"
+robinson2022sleep,robinson2022sleep_m2,establecido,sueño,limpio,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3 (panel superior); texto Sec. III («complete collapse on accuracy from previous tasks»)
+robinson2022sleep,robinson2022sleep_m3,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5; texto Sec. III («for later tasks, there is a trend for maximum accuracy to increase up to p = 0.75»)"
+robinson2022sleep,robinson2022sleep_m4,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5; texto Sec. III («decrease as downscaling levels increase further»)
+robinson2022sleep,robinson2022sleep_m5,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figuras 6 y 7; texto Sec. III («minimum KL_N(i) value ... with downscaling at p = 0.75»)
+robinson2022sleep,robinson2022sleep_m6,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figuras 9 y 10; texto Sec. III («larger amounts of downscaling resulting in larger recovery of accuracies»)
+robinson2022sleep,robinson2022sleep_m7,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3 (panel inferior), Figura 8; texto Sec. III y Sec. IV («performance on recently learned tasks began to be severely degraded»)"
+robinson2022sleep,robinson2022sleep_m8,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4; texto Sec. III («Without any downscaling or with lower levels of downscaling (p <= 0.5), the trajectory looks similar»)"
+schrittwieser2020muzero,schrittwieser2020muzero_m1,sugerido,sueño,dudoso,D0: no — sí ; D4: critico — na,solo_figura,,sí,,solo figura,solo figura,"Figura 3C y Sección 4, texto"
+schrittwieser2020muzero,schrittwieser2020muzero_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3D y Sección 4, texto"
+schrittwieser2020muzero,schrittwieser2020muzero_m3,sugerido,sistema,,,ok,,sí,,2041.1%,1920.6%,Tabla 1 (Sección 4)
+schrittwieser2020muzero,schrittwieser2020muzero_m4,sugerido,sistema,,,ok,,sí,,4999.2%,4024.9%,Tabla 1 (Sección 4)
+schrittwieser2020muzero,schrittwieser2020muzero_m5,sugerido,sistema,,,ok,,sí,,MuZero supera a R2D2 en 42 de 57 juegos,R2D2 supera a MuZero en 15 de 57 juegos (complemento calculado),"Sección 4, texto"
+schrittwieser2020muzero,schrittwieser2020muzero_m6,sugerido,sistema,,,ok,,sí,,731.1%,231.1%,Tabla 1 (Sección 4)
+schrittwieser2020muzero,schrittwieser2020muzero_m7,sugerido,sistema,,,ok,,sí,,731.1%,431%,Tabla 1 (Sección 4)
+sekar2020plan2explore,sekar2020plan2explore_m1,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,784.45,9.11,"Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3"
+sekar2020plan2explore,sekar2020plan2explore_m2,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,759.65,700.59,"Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3"
+sekar2020plan2explore,sekar2020plan2explore_m3,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,792.71,1.383,"Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3"
+sekar2020plan2explore,sekar2020plan2explore_m4,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,911.04,538.84,"Tabla 1 (Apéndice A, p. 12); Sec. 5.4, Figura 3"
+sekar2020plan2explore,sekar2020plan2explore_m5,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,643.73,258.78,"Tabla 2 (Apéndice A, p. 12), fila Task Average; Sec. 5.4, Figura 4"
+sekar2020plan2explore,sekar2020plan2explore_m6,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,697.80,79.90,"Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4"
+sekar2020plan2explore,sekar2020plan2explore_m7,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,307.16,29.97,"Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4"
+sekar2020plan2explore,sekar2020plan2explore_m8,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,771.51,21.23,"Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4"
+sekar2020plan2explore,sekar2020plan2explore_m9,sugerido,sueño,dudoso,D6.longitud: secuencia — un_paso,ok,,sí,,892.63,820.54,"Tabla 2 (Apéndice A, p. 12); Sec. 5.4, Figura 4"
+sekar2020plan2explore,sekar2020plan2explore_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,563.58,342.11,"Tabla 1 (Apéndice A, p. 12), fila Task Average"
+sekar2020plan2explore,sekar2020plan2explore_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,643.73,155.23,"Tabla 2 (Apéndice A, p. 12), fila Task Average"
+sekar2020plan2explore,sekar2020plan2explore_m12,sugerido,sistema,,,ok,,sí,,563.58,489.26,"Tabla 1 (Apéndice A, p. 12), fila Task Average"
+sekar2020plan2explore,sekar2020plan2explore_m13,sugerido,sistema,,,ok,,sí,,643.73,537.95,"Tabla 2 (Apéndice A, p. 12), fila Task Average"
+sekar2020plan2explore,sekar2020plan2explore_m14,sugerido,sistema,,,ok,,sí,,563.58,694.77,"Tabla 1 (Apéndice A, p. 12), fila Task Average"
+sekar2020plan2explore,sekar2020plan2explore_m15,sugerido,sistema,,,ok,,sí,,643.73,700.27,"Tabla 2 (Apéndice A, p. 12), fila Task Average"
+seslr2025,seslr2025_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,82.28,87.93,"Tabla IV (Ablation study), columnas NMNIST Acc(%)"
+seslr2025,seslr2025_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,41.50,54.60,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)"
+seslr2025,seslr2025_m3,sugerido,sueño,,,ok,,sí,,87.93,93.60,"Tabla IV (Ablation study), columnas NMNIST Acc(%)"
+seslr2025,seslr2025_m4,sugerido,sueño,,,ok,,sí,,54.60,57.60,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%)"
+seslr2025,seslr2025_m5,sugerido,vigilia,,,ok,,sí,,83.61,82.28,"Tabla IV (Ablation study), columnas NMNIST Acc(%) y Mem(KB)"
+seslr2025,seslr2025_m6,sugerido,vigilia,,,ok,,sí,,42.10,41.50,"Tabla IV (Ablation study), columnas CIFAR10-DVS Acc(%) y Mem(MB)"
+seslr2025,seslr2025_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,82.00 ± 2.10,91.50 ± 1.35,"Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna MNIST, buffer 50"
+seslr2025,seslr2025_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,36.00 ± 2.10,66.12 ± 1.56,"Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna CIFAR10, buffer 200"
+seslr2025,seslr2025_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,81.12 ± 2.15,94.55 ± 1.69,"Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna NMNIST, buffer 50"
+seslr2025,seslr2025_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,43.18 ± 1.87,54.80 ± 0.97,"Tabla I (Comparison with state-of-the-art), ER frente a ER+SESLR, columna CIFAR10-DVS, buffer 200"
+seslr2025,seslr2025_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,≈80% ('approaching 80%'),57%,"Sec. IV.D (Model Analysis), último bloque de texto sobre Figuras 2 y 4; Figura 2(a)-(b)"
+seslr2025,seslr2025_m12,sugerido,sueño,,,ok,,sí,,57%,30%,"Sec. IV.D (Model Analysis), último bloque de texto sobre Figuras 2 y 4; Figura 2(b)-(c)"
+shin2017dgr,shin2017dgr_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,98.81%,98.56%,"Tabla 1, Sec. 3.2"
+shin2017dgr,shin2017dgr_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 2(a)(b); texto Sec. 4.1
+shin2017dgr,shin2017dgr_m3,sugerido,sueño,dudoso,D1: generada — ruido,solo_figura,,sí,,solo figura,solo figura,Figura 2(b); texto Sec. 4.1 («Replaying random gaussian noises paired with recorded responses did not help»)
+shin2017dgr,shin2017dgr_m4,sugerido,sueño,dudoso,D1: generada — real_guardada,solo_figura,,sí,,solo figura,solo figura,"Figura 2(b), caption"
+shin2017dgr,shin2017dgr_m5,sugerido,sueño,dudoso,D0: no — sí ; D1: na — ruido,solo_figura,,sí,,solo figura,solo figura,Figura 2(b); texto Sec. 4.1 («did not help»)
+shin2017dgr,shin2017dgr_m6,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3(a); texto Sec. 4.2
+shin2017dgr,shin2017dgr_m7,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3(b); texto Sec. 4.2
+shin2017dgr,shin2017dgr_m8,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3 (curvas tenues); texto Sec. 4.2 («the model trained without any replay data achieved slightly better performance on new task»)
+shin2017dgr,shin2017dgr_m9,sugerido,sueño,dudoso,D1: generada — real_guardada,solo_figura,,sí,,solo figura,solo figura,Figura 3 caption y texto Sec. 4.2 («The results were no worse than replaying past real inputs paired with predicted responses»)
+shin2017dgr,shin2017dgr_m10,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 5; texto Sec. 4.2
+shin2017dgr,shin2017dgr_m11,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto Sec. 4.3
+shin2017dgr,shin2017dgr_m12,sugerido,sueño,dudoso,D0: no — sí ; D1: na — ruido,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto Sec. 4.3 («did not help retaining knowledge»)
+shin2017dgr,shin2017dgr_m13,sugerido,sueño,dudoso,D1: generada — ruido,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto Sec. 4.3
+shin2017dgr,shin2017dgr_m14,sugerido,sueño,dudoso,D1: generada — real_guardada,solo_figura,,sí,,solo figura,solo figura,Figura 6 caption («Only our networks achieved test performance close to the upper bound»); Sec. 4.3
+shinde2026scm,shinde2026scm_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,22/22 (100%),20/22 (90.9%),"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0/50,12/50,"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,22/22 (100%),22/22 (100%),"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0/50,2/50,"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m5,sugerido,sueño,dudoso,D5: no — poda,ok,,sí,,22/22 (100%),22/22 (100%),"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m6,sugerido,sueño,dudoso,D5: no — poda,ok,,sí,,0/50,50/50,"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m7,sugerido,vigilia,,,ok,,sí,,0/50,35/50,"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m8,sugerido,vigilia,,,ok,,sí,,22/22 (100%),18/22 (81.8%),"Tabla 4 (Sec. 4.4, p. 14)"
+shinde2026scm,shinde2026scm_m9,sugerido,sistema,,,ok,,sí,,22/22 (100%),8/22 (36.4%),"Tabla 2 (Sec. 4.2, p. 10)"
+shinde2026scm,shinde2026scm_m10,sugerido,sistema,,,ok,,sí,,22/22 (100%),19/22 (86.4%),"Tabla 2 (Sec. 4.2, p. 10)"
+singh2022cls,singh2022cls_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3B (Sec. 'Simulation 1'); texto de la Sec. 'Simulation 1'
+singh2022cls,singh2022cls_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"SI Apéndice, Fig. S1 (citada en Sec. 'Simulation 1'); no se leyó el SI"
+singh2022cls,singh2022cls_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 4C (Sec. 'Simulation 2')
+singh2022cls,singh2022cls_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 4C (Sec. 'Simulation 2')
+singh2022cls,singh2022cls_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"SI Apéndice, Fig. S2 (citada en Sec. 'Simulation 2'); no se leyó el SI"
+singh2022cls,singh2022cls_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"SI Apéndice, Fig. S3 y S4 (citadas en Sec. 'Simulation 2'); no se leyó el SI"
+sleephomeo2026,sleephomeo2026_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"mean = 43.20, min = 24.67, max = 54.67 (sin sueño)","mean = 94.93, min = 82.67, max = 100.00 (con sueño)","Sección 2.3.3, 1er párrafo; Figura 4b (solo gráfico)"
+sleephomeo2026,sleephomeo2026_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 5a-d; texto en Sección 2.3.3, párrafos 1 y 2"
+sleephomeo2026,sleephomeo2026_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0% de sueño: referencia (coeficiente 0 por construcción),βj=10 = 1.563 (error estándar .156; z = 10.026; p < .001),"Tabla 1, fila 'Main effect of sleep duration', βj=10; texto en Sección 3"
+sleephomeo2026,sleephomeo2026_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0% de sueño: referencia (coeficiente 0 por construcción),βj=20 = 1.592 (error estándar .156; z = 10.212; p < .001),"Tabla 1, fila 'Main effect of sleep duration', βj=20; texto en Sección 3"
+sleephomeo2026,sleephomeo2026_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0% de sueño: referencia (coeficiente 0 por construcción),βj=50 = .827 (error estándar .152; z = 5.444; p < .001),"Tabla 1, fila 'Main effect of sleep duration', βj=50; texto en Sección 3"
+sleephomeo2026,sleephomeo2026_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0% de sueño: referencia (coeficiente 0 por construcción),βj=100 = .778 (error estándar .152; z = 5.118; p < .001),"Tabla 1, fila 'Main effect of sleep duration', βj=100; texto en Sección 3"
+sleephomeo2026,sleephomeo2026_m7,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 9 (cuatro paneles); texto en Sección 3 ('peaking at moderate sleep (10%–20%) and declining at higher rates ... consistent across all four datasets')
+sleephomeo2026,sleephomeo2026_m8,sugerido,sueño,dudoso,D0: ? — no,parcial,0.003,sí,,0% de sueño: referencia (efecto 0 por construcción),"βj=10 = 1.563 (efecto de sueño, STDP-SNN) y sleep×model βj=10 = −1.566 (Tabla 1); suma −.003 calculada con las cifras copiadas","Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=10; texto en Sección 3 ('near-zero net effect')"
+sleephomeo2026,sleephomeo2026_m9,sugerido,sueño,dudoso,D0: ? — no,parcial,0.007,sí,,0% de sueño: referencia (efecto 0 por construcción),"βj=20 = 1.592 (efecto de sueño, STDP-SNN) y sleep×model βj=20 = −1.599 (Tabla 1); suma −.007 calculada con las cifras copiadas","Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=20; texto en Sección 3 ('near-zero net effect')"
+sleephomeo2026,sleephomeo2026_m10,sugerido,sueño,dudoso,D0: ? — no,parcial,0.015,sí,,0% de sueño: referencia (efecto 0 por construcción),"βj=100 = .778 (efecto de sueño, STDP-SNN) y sleep×model βj=100 = −.793 (Tabla 1); suma −.015 calculada con las cifras copiadas","Tabla 1, filas 'Main effect of sleep duration' y '(sleep×model)', βj=100; texto en Sección 3 ('near-zero net effect')"
+sleephomeo2026,sleephomeo2026_m11,sugerido,sistema,,,ok,,sí,,STDP-SNN: referencia (0 por construcción),Model: SG-SNN = 2.614 (error estándar .167; z = 15.657; p < .001),"Tabla 1, fila 'Main effect of model'; Sección 3, último párrafo ('retains higher absolute accuracy')"
+sorrenti2023wscl,sorrenti2023wscl_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,35.68,27.61,"Tabla 4, fila Wake + REM + NREM vs Wake + NREM"
+sorrenti2023wscl,sorrenti2023wscl_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,8.60,-0.67,"Tabla 4, fila Wake + REM + NREM vs Wake + NREM"
+sorrenti2023wscl,sorrenti2023wscl_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,35.68,25.68,"Tabla 4, fila Wake + REM + NREM vs Wake + REM"
+sorrenti2023wscl,sorrenti2023wscl_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,8.60,11.89,"Tabla 4, fila Wake + REM + NREM vs Wake + REM"
+sorrenti2023wscl,sorrenti2023wscl_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,35.68,4.70,"Tabla 4, fila Only Wake"
+sorrenti2023wscl,sorrenti2023wscl_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,8.60,-0.93,"Tabla 4, fila Only Wake"
+sorrenti2023wscl,sorrenti2023wscl_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,25.68,4.70,"Tabla 4, filas Wake + REM y Only Wake"
+sorrenti2023wscl,sorrenti2023wscl_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,27.61,4.70,"Tabla 4, filas Wake + NREM y Only Wake"
+sorrenti2023wscl,sorrenti2023wscl_m9,sugerido,sistema,,,ok,,sí,,71.15,59.98,"Tabla 1, fila ER-ACE y ,→WSCL"
+sorrenti2023wscl,sorrenti2023wscl_m10,sugerido,sistema,,,ok,,sí,,35.68,27.81,"Tabla 1, fila ER-ACE y ,→WSCL"
+sorrenti2023wscl,sorrenti2023wscl_m11,sugerido,sistema,,,ok,,sí,,12.51,9.42,"Tabla 1, fila ER-ACE y ,→WSCL"
+sorrenti2023wscl,sorrenti2023wscl_m12,sugerido,sistema,,,ok,,sí,,8.60,-0.73,"Tabla 1, fila ER-ACE y ,→WSCL"
+sorrenti2023wscl,sorrenti2023wscl_m13,sugerido,sistema,,,ok,,sí,,28.23,34.41,"Tabla 2, fila ER-ACE y ,→WSCL"
+sorrenti2023wscl,sorrenti2023wscl_m14,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2, izquierda (ruido)"
+sorrenti2023wscl,sorrenti2023wscl_m15,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,"Figura 2, derecha (resolución)"
+sorrenti2023wscl,sorrenti2023wscl_m16,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3 (tamaño del dataset de sueño)
+spens2025offline,spens2025offline_m1,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: condicionado — na ; D4: causa_conocida — etiqueta_real,ok,,sí,,0.171,0.307,"Tabla 1, columna Acc. (CL), p. 6"
+spens2025offline,spens2025offline_m2,sugerido,sueño,dudoso,D1: generada — real_guardada ; D2: condicionado — na ; D4: causa_conocida — etiqueta_real,ok,,sí,,0.411,0.355,"Tabla 1, columna Acc. (non-CL), p. 6"
+spens2025offline,spens2025offline_m3,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: mezcla — na ; D4: ? — etiqueta_real,ok,,sí,,0.171,0.307,"Tabla 1, columna Acc. (CL), p. 6"
+spens2025offline,spens2025offline_m4,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: mezcla — na ; D4: ? — etiqueta_real,ok,,sí,,0.411,0.411,"Tabla 1, columna Acc. (non-CL), p. 6"
+spens2025offline,spens2025offline_m5,sugerido,sueño,dudoso,D1: generada — mezcla ; D2: condicionado — mezcla ; D4: ? — causa_conocida,ok,,sí,,0.307,0.307,"Tabla 1, columna Acc. (CL), p. 6"
+spens2025offline,spens2025offline_m6,sugerido,sueño,dudoso,D1: generada — mezcla ; D2: condicionado — mezcla ; D4: ? — causa_conocida,ok,,sí,,0.355,0.411,"Tabla 1, columna Acc. (non-CL), p. 6"
+spens2025offline,spens2025offline_m7,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,0.307 (SEM 0.017),0.438 (SEM 0.007),"Tabla 2, columna Mean acc. (MR), p. 6; Figura 2c y 2f"
+spens2025offline,spens2025offline_m8,sugerido,sueño,,,ok,,sí,,0.378 (SEM 0.012),0.438 (SEM 0.007),"Tabla 2, columna Mean acc. (MR), p. 6"
+spens2025offline,spens2025offline_m9,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,0.290 (SEM 0.013),0.373 (SEM 0.007),"Tabla 2, columna Mean acc. (GR), p. 6; Figura 2c y 2f"
+spens2025offline,spens2025offline_m10,sugerido,sueño,,,ok,,sí,,0.273 (SEM 0.018),0.373 (SEM 0.007),"Tabla 2, columna Mean acc. (GR), p. 6"
+spens2025offline,spens2025offline_m11,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D2: condicionado — na,ok,,sí,,0.161 (SEM 0.005),0.822 (SEM 0.007),"Tabla 3, p. 8; Sec. 3.2.1"
+spens2025offline,spens2025offline_m12,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,0.822 (SEM 0.007),0.871 (SEM 0.010),"Tabla 4, p. 8"
+spens2025offline,spens2025offline_m13,sugerido,sueño,,,ok,,sí,,0.736 (SEM 0.013),0.871 (SEM 0.010),"Tabla 4, p. 8"
+sun2019lamol,sun2019lamol_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,44.8,74.9,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0GEN frente a LAMOL0.05GEN)"
+sun2019lamol,sun2019lamol_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,42.9,76.0,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0TASK frente a LAMOL0.05TASK)"
+sun2019lamol,sun2019lamol_m3,sugerido,sueño,,,ok,,sí,,74.9,79.7,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.2GEN)"
+sun2019lamol,sun2019lamol_m4,sugerido,sueño,,,ok,,sí,,76.0,79.5,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05TASK frente a LAMOL0.2TASK)"
+sun2019lamol,sun2019lamol_m5,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,74.9,76.0,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.05TASK)"
+sun2019lamol,sun2019lamol_m6,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,79.7,79.5,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0.2GEN frente a LAMOL0.2TASK)"
+sun2019lamol,sun2019lamol_m7,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,74.9,79.4,"Tabla 3 (Sec. 5.2), columna Average (LAMOL0.05GEN frente a LAMOL0.05REAL)"
+sun2019lamol,sun2019lamol_m8,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,69.6,74.5,Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.05REAL)
+sun2019lamol,sun2019lamol_m9,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,73.1,76.0,Tabla 4 (Sec. 5.3) (LAMOL0.2GEN frente a LAMOL0.2REAL)
+sun2019lamol,sun2019lamol_m10,sugerido,sueño,,,ok,,sí,,69.6,73.1,Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.2GEN)
+sun2019lamol,sun2019lamol_m11,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,69.6,71.5,Tabla 4 (Sec. 5.3) (LAMOL0.05GEN frente a LAMOL0.05TASK)
+sun2019lamol,sun2019lamol_m12,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,73.1,74.3,Tabla 4 (Sec. 5.3) (LAMOL0.2GEN frente a LAMOL0.2TASK)
+sun2019lamol,sun2019lamol_m13,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,63.2,75.9,"Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.05REAL)"
+sun2019lamol,sun2019lamol_m14,establecido,sueño,limpio,D1: generada — real_guardada,ok,,sí,,73.0,78.2,"Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.2GEN frente a LAMOL0.2REAL)"
+sun2019lamol,sun2019lamol_m15,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,63.2,75.3,"Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.05TASK)"
+sun2019lamol,sun2019lamol_m16,sugerido,sueño,dudoso,D2: condicionado — libre,ok,,sí,,73.0,76.9,"Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.2GEN frente a LAMOL0.2TASK)"
+sun2019lamol,sun2019lamol_m17,sugerido,sueño,,,ok,,sí,,63.2,73.0,"Tabla 6 (Apéndice C, orden inverso de las cinco tareas) (LAMOL0.05GEN frente a LAMOL0.2GEN)"
+sun2019lamol,sun2019lamol_m18,sugerido,sistema,,,ok,,sí,,51.5,73.1,Tabla 4 (Sec. 5.3) (Fine-tuned frente a LAMOL0.2GEN)
+tadros2022src,tadros2022src_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,19.49 ± 0.002,48.47 ± 5.03,"Tabla 1, fila Sequential training frente a SRC, columna Inc. MNIST; texto: Results, 'SRC algorithm reduces catastrophic forgetting on standard datasets'"
+tadros2022src,tadros2022src_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,19.67 ± 0.003,41.68 ± 5.04,"Tabla 1, fila Sequential training frente a SRC, columna Inc. Fashion MNIST; texto: Results, 'SRC algorithm reduces catastrophic forgetting on standard datasets'"
+tadros2022src,tadros2022src_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,19.01 ± 0.002,44.55 ± 1.45,"Tabla 1, fila Sequential training frente a SRC, columna Inc. CIFAR10; texto: Results, 'SRC algorithm reduces catastrophic forgetting on standard datasets'"
+tadros2022src,tadros2022src_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,47.18 ± 0.0020,61.33 ± 0.0150,"Tabla 1, fila Sequential training frente a SRC, columna Multi-modal MNIST; texto: Results, 'SRC algorithm reduces catastrophic forgetting on standard datasets'"
+tadros2022src,tadros2022src_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"5.32, 95.41","63.2, 45.4","Tabla 1, columna Inc. CUB-200 (se reporta tarea 1 y tarea 2 por separado); texto: Results, 'On CUB-200...'"
+tadros2022src,tadros2022src_m6,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 1B; texto: pie de Fig. 1 ('performance is significantly higher after SRC in the range of pixel overlap 12–16')
+tadros2022src,tadros2022src_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,79.91 ± 5.34,86.47 ± 1.061,"Tabla 1, filas Rehearsal (0.75% data) frente a Rehearsal (0.75% data) + SRC, columna Inc. MNIST; texto: Results, 'SRC is complementary to state-of-the-art rehearsal methods'"
+tadros2022src,tadros2022src_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,55.192 ± 7.74,67.818 ± 3.64,"Tabla 1, filas Rehearsal (0.75% data) frente a Rehearsal (0.75% data) + SRC, columna Inc. Fashion MNIST; texto: Results, 'SRC is complementary to state-of-the-art rehearsal methods'"
+tadros2022src,tadros2022src_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,39.39 ± 0.64,58.24 ± 0.561,"Tabla 1, filas Rehearsal (0.75% data) frente a Rehearsal (0.75% data) + SRC, columna Inc. CIFAR10; texto: Results, 'SRC is complementary to state-of-the-art rehearsal methods'"
+tadros2022src,tadros2022src_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,83.13 ± 0.89,83.18 ± 1.91,"Tabla 1, filas Rehearsal (0.75% data) frente a Rehearsal (0.75% data) + SRC, columna Multi-modal MNIST; texto: Results, 'SRC is complementary to state-of-the-art rehearsal methods'"
+tadros2022src,tadros2022src_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"42.32, 51.49","56.55, 38.05","Tabla 1, columna Inc. CUB-200, filas Rehearsal frente a Rehearsal + SRC"
+tadros2022src,tadros2022src_m12,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,65.502 ± 4.66,78.086 ± 3.16,"Tabla 2, filas iCaRL, MNIST frente a SRC + iCaRL, MNIST, columna K = 100; texto: Results, párrafo de iCaRL"
+tadros2022src,tadros2022src_m13,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,57.786 ± 3.13,61.916 ± 5.25,"Tabla 2, filas iCaRL, Fashion MNIST frente a SRC + iCaRL, Fashion MNIST, columna K = 100; texto: Results, párrafo de iCaRL"
+tadros2022src,tadros2022src_m14,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,43.244 ± 1.99,46.002 ± 2.07,"Tabla 2, filas iCaRL, CIFAR10 frente a SRC + iCaRL, CIFAR10, columna K = 100; texto: Results, párrafo de iCaRL"
+tadros2022src,tadros2022src_m15,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,92.850 ± 0.44,92.742 ± 0.41,"Tabla 2, filas iCaRL, MNIST frente a SRC + iCaRL, MNIST, columna K = 2000; texto: Results, párrafo de iCaRL"
+tadros2022src,tadros2022src_m16,sugerido,sistema,,,ok,,sí,,48.47 ± 5.03,77.038 ± 2.91,"Tabla 1, filas SRC frente a OWM, columna Inc. MNIST; texto: Results, párrafo 'Among methods operating without access to old data'"
+tadros2022src,tadros2022src_m17,sugerido,sistema,,,ok,,sí,,48.47 ± 5.03,20.37 ± 0.24,"Tabla 1, filas SRC frente a EWC, columna Inc. MNIST; texto: Results, párrafo 'Among methods operating without access to old data'"
+tadros2022src,tadros2022src_m18,sugerido,sistema,,,ok,,sí,,48.47 ± 5.03,21.38 ± 1.34,"Tabla 1, filas SRC frente a SI, columna Inc. MNIST; texto: Results, párrafo 'Among methods operating without access to old data'"
+tadros2022src,tadros2022src_m19,sugerido,sistema,,,ok,,sí,,79.91 ± 5.34,48.47 ± 5.03,"Tabla 1, filas Rehearsal (0.75% data) frente a SRC, columna Inc. MNIST"
+tadros2022src,tadros2022src_m20,sugerido,sistema,,,ok,,sí,,39.39 ± 0.64,44.55 ± 1.45,"Tabla 1, filas Rehearsal (0.75% data) frente a SRC, columna Inc. CIFAR10"
+thiele2017spikingws,thiele2017spikingws_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4a (caption), Sec. 3.2; texto de Sec. 3.2"
+thiele2017spikingws,thiele2017spikingws_m2,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4b (caption), Sec. 3.2 y 3.3"
+thiele2017spikingws,thiele2017spikingws_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4c (caption), Sec. 3.2"
+thiele2017spikingws,thiele2017spikingws_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3a (caption), Sec. 3.1"
+thiele2017spikingws,thiele2017spikingws_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3b (caption), Sec. 3.1"
+trappe2026phasor,trappe2026phasor_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,43.0%,88.5%,"§5.3.6 (texto, 1er párrafo de resultados); Figura 12"
+trappe2026phasor,trappe2026phasor_m2,establecido,sueño,limpio,D0: no — sí,ok,,sí,,igual que wake-only (43.0%) según el texto ('match wake-only exactly'),88.5%,§5.3.6; Figura 12
+trappe2026phasor,trappe2026phasor_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,54.1%,8.8%,§5.3.6; Figura 12 (pie)
+trappe2026phasor,trappe2026phasor_m4,sugerido,sueño,dudoso,D1: generada — real_guardada,ok,,sí,,88.5%,99.98%,§5.3.6; Figura 12 (pie)
+trappe2026phasor,trappe2026phasor_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.55,0.92,"§5.3.6 (s3-07), 2º párrafo de resultados; Figura 11"
+trappe2026phasor,trappe2026phasor_m6,establecido,sueño,,,ok,,sí,,+6.9%,+12.7%,§5.3.3 (s3-02); Figura 9
+trappe2026phasor,trappe2026phasor_m7,sugerido,sueño,,,ok,,sí,,92.8% de las corridas colapsan,4.4%,§5.3.4 (s3-03); Figura 10B y texto
+trappe2026phasor,trappe2026phasor_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,313.4,288.2,"§5.3.7 (s3-05), 'The key finding'; Figura 13"
+trappe2026phasor,trappe2026phasor_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,5 ensayos (2%),25 ensayos (8%),§5.3.7; Figura 13
+trappe2026phasor,trappe2026phasor_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,6.5% ± 3.4,39.4% ± 11.3,"§5.3.8 (s3-06), 1er párrafo de resultados; Figura 14"
+trappe2026phasor,trappe2026phasor_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,32.3% ± 13.5,39.4% ± 11.3,§5.3.8; Figura 14
+tziafas2024lrll,tziafas2024lrll_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,88.1,80.6,"Tabla II (fila Average, columnas LRLL FT y LRLL-no-sleep FT)"
+tziafas2024lrll,tziafas2024lrll_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,93.5,89.6,"Tabla II (fila Average, columnas BT)"
+tziafas2024lrll,tziafas2024lrll_m3,sugerido,sueño,dudoso,D0: no — sí,sin_cifras,,sí,,reducción ×8 (con sueño),sin reducción,"Sec. IV-C, Effect of Abstraction (texto); Figura 4 izquierda sin cifras impresas"
+tziafas2024lrll,tziafas2024lrll_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 4 (derecha)
+tziafas2024lrll,tziafas2024lrll_m5,sugerido,vigilia,,,ok,,sí,,88.1,51.3,"Tabla II (fila Average, columnas LRLL FT y LRLL-no-wake FT)"
+tziafas2024lrll,tziafas2024lrll_m6,sugerido,vigilia,,,ok,,sí,,93.5,50.5,"Tabla II (fila Average, columnas BT)"
+tziafas2024lrll,tziafas2024lrll_m7,sugerido,sistema,,,ok,,sí,,86.6,76.8,"Tabla I (fila Average, columna UI de cada sistema)"
+tziafas2024lrll,tziafas2024lrll_m8,sugerido,sistema,,,ok,,sí,,80.6,65.1,"Tabla II (fila Average, FT); texto Sec. IV-C, Forward/Backward Transfer"
+vandeven2018rtf,vandeven2018rtf_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,85.15 (± 1.00),99.47 (± 0.03),"Tabla 3, columna Task-IL"
+vandeven2018rtf,vandeven2018rtf_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,57.33 (± 1.66),95.74 (± 0.23),"Tabla 3, columna Domain-IL"
+vandeven2018rtf,vandeven2018rtf_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,19.90 (± 0.02),91.24 (± 0.33),"Tabla 3, columna Class-IL"
+vandeven2018rtf,vandeven2018rtf_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,81.79 (± 0.48),92.52 (± 0.08),"Tabla 4, columna Task-IL"
+vandeven2018rtf,vandeven2018rtf_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,78.51 (± 0.24),95.09 (± 0.04),"Tabla 4, columna Domain-IL"
+vandeven2018rtf,vandeven2018rtf_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,17.26 (± 0.19),92.19 (± 0.09),"Tabla 4, columna Class-IL"
+vandeven2018rtf,vandeven2018rtf_m7,establecido,sueño,,,ok,,sí,,99.47 (± 0.03),99.59 (± 0.03),"Tabla 3, columna Task-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m8,establecido,sueño,,,ok,,sí,,95.74 (± 0.23),96.94 (± 0.14),"Tabla 3, columna Domain-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m9,establecido,sueño,,,ok,,sí,,91.24 (± 0.33),91.84 (± 0.27),"Tabla 3, columna Class-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m10,establecido,sueño,,,ok,,sí,,92.52 (± 0.08),97.51 (± 0.01),"Tabla 4, columna Task-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m11,establecido,sueño,,,ok,,sí,,95.09 (± 0.04),97.35 (± 0.02),"Tabla 4, columna Domain-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m12,establecido,sueño,,,ok,,sí,,92.19 (± 0.09),96.38 (± 0.03),"Tabla 4, columna Class-IL; sección 5"
+vandeven2018rtf,vandeven2018rtf_m13,sugerido,sistema,,,ok,,sí,,99.59 (± 0.03),99.66 (± 0.03),"Tabla 3, columna Task-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m14,sugerido,sistema,,,ok,,sí,,96.94 (± 0.14),97.31 (± 0.11),"Tabla 3, columna Domain-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m15,sugerido,sistema,,,ok,,sí,,91.84 (± 0.27),92.56 (± 0.21),"Tabla 3, columna Class-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m16,sugerido,sistema,,,ok,,sí,,97.51 (± 0.01),97.31 (± 0.01),"Tabla 4, columna Task-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m17,sugerido,sistema,,,ok,,sí,,97.35 (± 0.02),97.06 (± 0.02),"Tabla 4, columna Domain-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m18,sugerido,sistema,,,ok,,sí,,96.38 (± 0.03),96.23 (± 0.04),"Tabla 4, columna Class-IL; sección 6.2"
+vandeven2018rtf,vandeven2018rtf_m19,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; sección 6.2 («for most experiments almost halved»)
+vandeven2018rtf,vandeven2018rtf_m20,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 5; sección 6.2 («for most experiments almost halved»)
+vandeven2020bir,vandeven2020bir_m1,sugerido,sueño,,,ok,,sí,,0.904 ± 0.005,0.892 ± 0.004,Sección «Lesion experiments» (texto); Fig. 8a
+vandeven2020bir,vandeven2020bir_m2,sugerido,sueño,,,ok,,sí,,0.344 ± 0.002,0.334 ± 0.002,Sección «Lesion experiments» (texto); Fig. 8c
+vandeven2020bir,vandeven2020bir_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Fig. 3c; texto de «Class-incremental learning might require replay»
+vandeven2020bir,vandeven2020bir_m4,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Fig. 6b; texto de «Scaling up to more challenging problems»
+vandeven2020bir,vandeven2020bir_m5,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 4a; texto de «Efficiency and robustness of generative replay»
+vandeven2020bir,vandeven2020bir_m6,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Fig. 4b, 4c; texto de «Efficiency and robustness of generative replay»"
+vandeven2020bir,vandeven2020bir_m7,sugerido,vigilia,,,solo_figura,,sí,,solo figura,solo figura,"Fig. 4a, 4b (líneas marrones); texto de «Efficiency and robustness of generative replay»"
+vandeven2020bir,vandeven2020bir_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8c (barra «−int»)
+vandeven2020bir,vandeven2020bir_m9,sugerido,sueño,dudoso,D2: condicionado — libre,solo_figura,,sí,,solo figura,solo figura,Fig. 8c (barra «−con»)
+vandeven2020bir,vandeven2020bir_m10,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8c (barra «−gat»)
+vandeven2020bir,vandeven2020bir_m11,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8c (barra «−dis»)
+vandeven2020bir,vandeven2020bir_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8c (barra «−rtf»)
+vandeven2020bir,vandeven2020bir_m13,sugerido,sueño,dudoso,D2: condicionado — libre,solo_figura,,sí,,solo figura,solo figura,Fig. 8a (barra «−con»)
+vandeven2020bir,vandeven2020bir_m14,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8a (barra «−gat»)
+vandeven2020bir,vandeven2020bir_m15,establecido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8a (barra «−dis»)
+vandeven2020bir,vandeven2020bir_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Fig. 8a (barra «−rtf»)
+wang2020dmve,wang2020dmve_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto Sec. 5.2 «Fixed Horizon»
+wang2020dmve,wang2020dmve_m2,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; texto Sec. 5.1
+wang2020dmve,wang2020dmve_m3,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figura 4; texto Sec. 5.2 «Fixed Horizon»
+wang2020dmve,wang2020dmve_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1; texto Sec. 1 y pie de Figura 1
+wang2020dmve,wang2020dmve_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 5; texto Sec. 5.2 «Hyperparameters Study»
+wang2020dmve,wang2020dmve_m6,sugerido,sistema,,,solo_figura,,sí,,solo figura,solo figura,Figuras 1 y 5; texto Sec. 5.2 «Hyperparameters Study»
+wang2020dmve,wang2020dmve_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6; texto Sec. 5.2 «Hyperparameters Study»
+wang2024ad3,wang2024ad3_m1,sugerido,vigilia,,,ok,,sí,,658 ± 104,276 ± 176,"Tabla 1, Sec. 5.4 (columna Cheetah Run + NBV; filas AD3 y No Categorical Variables)"
+wang2024ad3,wang2024ad3_m2,sugerido,vigilia,,,ok,,sí,,435 ± 85,245 ± 159,"Tabla 1, Sec. 5.4 (columna Walker Run + AS; filas AD3 y No Categorical Variables)"
+wang2024ad3,wang2024ad3_m3,sugerido,vigilia,,,ok,,sí,,491 ± 189,381 ± 81,"Tabla 1, Sec. 5.4 (columna Finger Spin + NBV; filas AD3 y No Categorical Variables)"
+wang2024ad3,wang2024ad3_m4,sugerido,vigilia,,,ok,,sí,,99 ± 31,3 ± 4,"Tabla 1, Sec. 5.4 (columna Hopper Hop + AS; filas AD3 y No Categorical Variables)"
+wang2024ad3,wang2024ad3_m5,sugerido,vigilia,,,ok,,sí,,658 ± 104,559 ± 135,"Tabla 1, Sec. 5.4 (columna Cheetah Run + NBV; filas AD3 y No Agent Action)"
+wang2024ad3,wang2024ad3_m6,sugerido,vigilia,,,ok,,sí,,435 ± 85,240 ± 122,"Tabla 1, Sec. 5.4 (columna Walker Run + AS; filas AD3 y No Agent Action)"
+wang2024ad3,wang2024ad3_m7,sugerido,vigilia,,,ok,,sí,,491 ± 189,418 ± 67,"Tabla 1, Sec. 5.4 (columna Finger Spin + NBV; filas AD3 y No Agent Action)"
+wang2024ad3,wang2024ad3_m8,sugerido,vigilia,,,ok,,sí,,99 ± 31,59 ± 45,"Tabla 1, Sec. 5.4 (columna Hopper Hop + AS; filas AD3 y No Agent Action)"
+wang2024ad3,wang2024ad3_m9,sugerido,sistema,,,ok,,sí,,658 ± 104,151 ± 78,"Tabla 2, Apéndice D.1 (columna Cheetah Run NBV; filas AD3 (Ours) y Dreamer)"
+wang2024ad3,wang2024ad3_m10,sugerido,sistema,,,ok,,sí,,435 ± 85,330 ± 51,"Tabla 2, Apéndice D.1 (columna Walker Run AS; filas AD3 (Ours) y Dreamer)"
+wang2024ad3,wang2024ad3_m11,sugerido,sistema,,,ok,,sí,,491 ± 189,191 ± 122,"Tabla 2, Apéndice D.1 (columna Finger Spin NBV; filas AD3 (Ours) y Dreamer)"
+wang2024ad3,wang2024ad3_m12,sugerido,sistema,,,ok,,sí,,99 ± 31,92 ± 54,"Tabla 2, Apéndice D.1 (columna Hopper Hop AS; filas AD3 (Ours) y Dreamer)"
+weber2017i2a,weber2017i2a_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 4 izquierda (Sec. 4.1, p. 5; Sec. 4.3, p. 6)"
+weber2017i2a,weber2017i2a_m2,sugerido,sistema,,,ok,,sí,,"85% (I2A, rollouts de longitud 5)",máximo menor a 60% (agente estándar),"Sec. 4.1, p. 5; Figura 4 izquierda"
+weber2017i2a,weber2017i2a_m3,sugerido,sistema,,,ok,,sí,,85%,70%,"Sec. 4.1, p. 5; Figura 4 izquierda"
+weber2017i2a,weber2017i2a_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 derecha; texto Sec. 4.1, p. 5"
+weber2017i2a,weber2017i2a_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 derecha; texto Sec. 4.1, p. 5"
+weber2017i2a,weber2017i2a_m6,sugerido,sueño,,,ok,,sí,,más de 90% (H=15),85% (H=5),"Sec. 4.1, p. 5; Figura 4 derecha"
+weber2017i2a,weber2017i2a_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5 derecha; texto Sec. 4.2, pp. 5-6"
+weber2017i2a,weber2017i2a_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 izquierda y Sec. 4.3, p. 6; Figura 11 y Apéndice D.2"
+weber2017i2a,weber2017i2a_m9,sugerido,sueño,dudoso,D6.cierre: truncado — valor_aprendido,solo_figura,,sí,,solo figura,solo figura,"Figura 5 derecha; texto Sec. 4.2, p. 6"
+weber2017i2a,weber2017i2a_m10,sugerido,sueño,dudoso,D6.cierre: truncado — valor_aprendido,solo_figura,,sí,,solo figura,solo figura,"Figura 5 derecha; texto Sec. 4.2, p. 6"
+weber2017i2a,weber2017i2a_m11,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5 derecha; texto Sec. 4.2, p. 6"
+weber2017i2a,weber2017i2a_m12,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,859,919,"Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10"
+weber2017i2a,weber2017i2a_m13,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,23,3,"Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10"
+weber2017i2a,weber2017i2a_m14,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,334,33,"Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10"
+weber2017i2a,weber2017i2a_m15,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,294,-30,"Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10"
+weber2017i2a,weber2017i2a_m16,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,214,178,"Figura 6 derecha (valores impresos), Sec. 5, p. 8; curvas en Apéndice C, Figura 10"
+weber2017i2a,weber2017i2a_m17,sugerido,sistema,,,ok,,sí,,I2A@87: ~1400,MCTS@87: ~25000,"Tabla 1, Sec. 4.4, p. 7"
+wong2026probdream,wong2026probdream_m1,sugerido,sueño,,,ok,,sí,,-8.79 (±0.68),-9.74 (±0.79),"Tabla 1, Sec. 3.1 (texto Sec. 3.1: mejora en 4 de 5 semillas)"
+wong2026probdream,wong2026probdream_m2,sugerido,sueño,dudoso,D6.longitud: ? — ?,ok,,sí,,-8.79 (±0.68),-9.21 (±0.80),"Tabla 1 y Sec. 3.1 (4.5% de mejora, 28% menos varianza)"
+wong2026probdream,wong2026probdream_m3,sugerido,sueño,dudoso,D6.longitud: ? — ?,ok,,sí,,-9.43 (±1.57),-9.21 (±0.80),Tabla 1; Sec. 3.2 (Particle Saturation)
+wong2026probdream,wong2026probdream_m4,sugerido,sueño,dudoso,D7: filtro — ninguna,ok,,sí,,-53.78 (±12.14),-9.74 (±0.79),"Tabla 1, Sec. 3.1; Sec. 3.2 (Ineffective Pruning Mechanism)"
+wong2026probdream,wong2026probdream_m5,sugerido,sueño,dudoso,D7: ? — ninguna ; D6.longitud: ? — ?,ok,,sí,,-26.84 (±23.03),-9.21 (±0.80),Tabla 1; Sec. 3.2
+wu2018memoryreplaygan,wu2018memoryreplaygan_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,10.06,97.00,"Tabla 1, fila MNIST, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,10.10,66.50,"Tabla 1, fila SVHN, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,15.02,79.19,"Tabla 2, fila Acc.(%), tras la 4a tarea"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,110.12,49.69,"Tabla 2, fila FID, tras la 4a tarea"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,10.06,97.01,"Tabla 1, fila MNIST, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,15.02,81.03,"Tabla 2, fila Acc.(%), tras la 4a tarea"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m7,sugerido,sueño,dudoso,D4: ? — maestro,ok,,sí,,97.00,97.01,"Tabla 1, fila MNIST, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m8,sugerido,sueño,dudoso,D4: ? — maestro,ok,,sí,,66.50,66.78,"Tabla 1, fila SVHN, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m9,sugerido,sueño,dudoso,D4: ? — maestro,ok,,sí,,79.19,81.03,"Tabla 2, fila Acc.(%), tras la 4a tarea"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m10,sugerido,sueño,dudoso,D4: ? — maestro,ok,,sí,,70.00,83.62,"Tabla 2, fila Rev acc.(%)"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m11,sugerido,sueño,dudoso,D4: ? — maestro,ok,,sí,,49.69,37.73,"Tabla 2, fila FID"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m12,sugerido,sistema,,,ok,,sí,,85.40,97.00,"Tabla 1, fila MNIST, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m13,sugerido,sistema,,,ok,,sí,,47.28,66.50,"Tabla 1, fila SVHN, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m14,sugerido,sistema,,,ok,,sí,,15.40,79.19,"Tabla 2, fila Acc.(%)"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m15,sugerido,sistema,,,ok,,sí,,93.70,49.69,"Tabla 2, fila FID"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m16,sugerido,sistema,,,ok,,sí,,77.03,97.00,"Tabla 1, fila MNIST, columna 10 tasks"
+wu2018memoryreplaygan,wu2018memoryreplaygan_m17,sugerido,sistema,,,ok,,sí,,178.05,49.69,"Tabla 2, fila FID"
+xie2026sleepgate,xie2026sleepgate_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,99.0 / 0.5,12.5 / 7.0,Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2
+xie2026sleepgate,xie2026sleepgate_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,99.5 / 0.0,7.0 / 22.0,Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2
+xie2026sleepgate,xie2026sleepgate_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,97.0 / 3.5,7.5 / 23.0,Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2
+xie2026sleepgate,xie2026sleepgate_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,16.5 / 62.0,4.5 / 22.5,Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2
+xie2026sleepgate,xie2026sleepgate_m5,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,99.5 / 0.0,3.5 / 21.0,Tabla 2 (Sec. 6.3); texto en Sec. 7.1-7.2
+ye2021efficientzero,ye2021efficientzero_m1,sugerido,sueño,,,ok,,sí,,1.943,1.475,Tabla 3 (Sección 5.3); detalle en Tabla 7 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m2,sugerido,sueño,,,ok,,sí,,1.090,0.836,Tabla 3 (Sección 5.3); detalle en Tabla 7 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m3,sugerido,sueño,,,ok,,sí,,0.569,0.657,"Tabla 4 (Sección 5.3); por etapas, Tabla 5"
+ye2021efficientzero,ye2021efficientzero_m4,sugerido,sueño,,,ok,,sí,,6218.8,3263.0,Tabla 9 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m5,sugerido,sueño,,,ok,,sí,,15268.8,7945,Tabla 9 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m6,sugerido,sueño,,,ok,,sí,,19.8,14.5,Tabla 9 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m7,sugerido,sueño,,,ok,,sí,,1321.0,876.0,Tabla 9 (Apéndice A.2)
+ye2021efficientzero,ye2021efficientzero_m8,sugerido,vigilia,,,ok,,sí,,1.943,0.881,Tabla 3 (Sección 5.3)
+ye2021efficientzero,ye2021efficientzero_m9,sugerido,vigilia,,,ok,,sí,,1.943,1.482,Tabla 3 (Sección 5.3)
+ye2026autodreamer,ye2026autodreamer_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"60.2 (10,954 tok)","48.0 (50,735 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m2,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"41.1 (6,947 tok)","29.6 (61,679 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m3,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,52.3 (927 tok),"44.2 (6,421 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m4,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"59.2 (6,900 tok)","48.0 (50,735 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m5,sugerido,sueño,dudoso,D4: na — recompensa_tarea,ok,,sí,,"41.1 (6,947 tok)","31.4 (5,700 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m6,sugerido,sueño,dudoso,D4: na — recompensa_tarea,ok,,sí,,"60.2 (10,954 tok)","59.2 (6,900 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m7,sugerido,sueño,dudoso,D4: na — recompensa_tarea,ok,,sí,,52.3 (927 tok),"46.6 (1,067 tok)","Tabla 2 (Sec. 5.4, 'Ablating offline consolidation')"
+ye2026autodreamer,ye2026autodreamer_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3c-d (Sec. 5.4, 'Ablating counterfactual utility reward')"
+ye2026autodreamer,ye2026autodreamer_m9,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 3f (Sec. 5.4, 'Ablating consolidation cadence')"
+yu2020mopo,yu2020mopo_m1,sugerido,sueño,,,ok,,sí,,4016.6 ± 144,−980.8 ± 5625,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m2,sugerido,sueño,,,ok,,sí,,2530.9 ± 137,18.6 ± 49,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m3,sugerido,sueño,,,ok,,sí,,6405.8 ± 35,6409.1 ± 429,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m4,sugerido,sueño,,,ok,,sí,,1916.4 ± 611,1421.2 ± 359,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m5,sugerido,sueño,,,ok,,sí,,4016.6 ± 144,3577.3 ± 461,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m6,sugerido,sueño,,,ok,,sí,,2530.9 ± 137,2256.0 ± 288,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m7,sugerido,sueño,,,ok,,sí,,4016.6 ± 144,3818.6 ± 136,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m8,sugerido,sueño,,,ok,,sí,,6405.8 ± 35,6984.0 ± 148,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m9,sugerido,sueño,,,ok,,sin_ref,,4140.6 ± 88,4166.3 ± 228.8,"Apéndice D, último párrafo (texto)"
+yu2020mopo,yu2020mopo_m10,sugerido,sueño,,,ok,,sí,,2971.4 ± 1262,−68.7 ± 1936,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m11,sugerido,sueño,,,ok,,sí,,5598.4 ± 1285,2247.2 ± 581,Tabla 3 (Apéndice D)
+yu2020mopo,yu2020mopo_m12,sugerido,sueño,dudoso,D1: generada — mezcla,ok,,sin_ref,,MBPO sin datos reales supera a MBPO con 5% real en 6 de 12 tareas y queda dentro de una desviación estándar en 9 de 12,MBPO con 5% real,"Apéndice G.2, último párrafo (texto, sin tabla)"
+yu2021combo,yu2021combo_m1,sugerido,sistema,,,ok,,sí,,5392.7 ± 575.5,4053.4 ± 176.9,Tabla 8 (Apéndice C)
+yu2021combo,yu2021combo_m2,sugerido,sistema,,,ok,,sí,,2764.8 ± 43.6,809.2 ± 135.4,Tabla 8 (Apéndice C)
+yu2021combo,yu2021combo_m3,sugerido,sistema,,,ok,,sí,,100% ± 0.0%,62.7% ± 24.8%,Tabla 8 (Apéndice C)
+yu2021combo,yu2021combo_m4,sugerido,sistema,,,ok,,sí,,5308.7 ± 575.5,4016.6,Tabla 1 (Sección 5.1)
+yu2021combo,yu2021combo_m5,sugerido,sistema,,,ok,,sí,,2776.9 ± 43.6,2530.9,Tabla 1 (Sección 5.1)
+yu2021combo,yu2021combo_m6,sugerido,sistema,,,ok,,sí,,98.3% ± 3.0%,65.8%,Tabla 1 (Sección 5.1)
+yu2021combo,yu2021combo_m7,sugerido,sueño,,,ok,,sí,,97.2,93.8,Tabla 7 (Apéndice B.2)
+yu2021combo,yu2021combo_m8,sugerido,sueño,,,ok,,sí,,70.9,81.9,Tabla 7 (Apéndice B.2)
+yu2021combo,yu2021combo_m9,sugerido,sueño,,,ok,,sí,,97.2,52.6,Tabla 5 (Apéndice B.2)
+yu2021combo,yu2021combo_m10,sugerido,sueño,,,ok,,sí,,7.9,81.9,Tabla 5 (Apéndice B.2)
+zahn2026dreaming,zahn2026dreaming_m1,establecido,sueño,limpio,D0: no — sí,ok,,sí,,"+5.64 ± 2.31 pp (5/5 semillas positivas, p = 0.0055; IC bootstrap 95% [+3.56, +6.81])",0 (referencia no_consolidation),Tabla 2 (Sec. 3.4); texto Sec. 3.4
+zahn2026dreaming,zahn2026dreaming_m2,establecido,sueño,limpio,D0: no — sí,ok,,sí,,"+10.30 ± 3.53 pp (t = 6.53, IC [+7.68, +13.33])",0 (referencia no_consolidation),"Sec. 3.4 (texto, 'Per-task means'); con juez Sonnet 4.6 +8.22 pp"
+zahn2026dreaming,zahn2026dreaming_m3,establecido,sueño,limpio,D0: no — sí,ok,,sí,,"+14.53 ± 5.64 pp (p ≈ 0.005; IC bootstrap 95% [+9.8, +18.7]; 5/5 semillas positivas)",0 (referencia no_consolidation),Tabla 3 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m4,establecido,sueño,limpio,D0: no — sí,ok,,sí,,+3.40 ± 2.30 pp (p ≈ 0.030),0 (referencia no_consolidation),Tabla 3 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m5,establecido,sueño,limpio,D0: no — sí,ok,,sí,,+1.17 ± 3.06 pp (p > 0.5),0 (referencia no_consolidation),Tabla 1; Tabla 2 (Sec. 3.3-3.4)
+zahn2026dreaming,zahn2026dreaming_m6,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp (r=256),+1.17 ± 3.06 pp (r=128),Tabla 2 (Sec. 3.4); Figura 3; Figura 9
+zahn2026dreaming,zahn2026dreaming_m7,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp (r=256),"+2.09 ± 1.93 pp, p ≈ 0.06 (r=192)",Tabla 2 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m8,sugerido,sueño,,,ok,,sí,,"+6.75 ± 5.43 pp, p ≈ 0.13 (r=512, 3 semillas)","+5.64 ± 2.31 pp (r=256, 5 semillas)",Tabla 2 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m9,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp (n=5),+1.74 ± 0.89 pp (n=3),"Tabla 4; Figura 5 (Sec. 3.4, 'Adversarial null')"
+zahn2026dreaming,zahn2026dreaming_m10,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp,+0.00 ± 0.00 pp,"Tabla 5 (Sec. 3.4, 'Bridge-structure ablation tree')"
+zahn2026dreaming,zahn2026dreaming_m11,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp,+1.84 ± 1.49 pp,Tabla 5 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m12,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp,+2.27 ± 1.94 pp,Tabla 5 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m13,sugerido,sueño,,,ok,,sí,,+5.64 ± 2.31 pp,+5.52 ± 4.97 pp,Tabla 5 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m14,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−1.8 ± 4.4 pp (IC 95% cruzan cero en todas las condiciones; p > 0.30),0 (referencia no_consolidation),"Sec. 3.2 (texto, 'Headline result')"
+zahn2026dreaming,zahn2026dreaming_m15,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,−0.72 ± 1.38 pp (p ≈ 0.46),0 (referencia no_consolidation),Tabla 2 (Sec. 3.4)
+zahn2026dreaming,zahn2026dreaming_m16,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"+2.56 pp medio (9 de 9 celdas positivas, sign-test p = 0.004)",0 (referencia no_consolidation),Sec. 3.4 ('Cross-architecture replication at r=256')
+zahn2026dreaming,zahn2026dreaming_m17,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,"−4.29 pp medio (0 de 9 celdas positivas, sign-test p = 0.004)",0 (referencia no_consolidation),Sec. 3.4 ('Cross-architecture replication at r=256')
+zahn2026dreaming,zahn2026dreaming_m18,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,52.2%,34.4%,"Sec. 4.3 ('Functional synthesis test', McNemar 18 frente a 2, p = 0.0004; a nivel de plantilla 7 frente a 0, p = 0.016)"
+zhang2022genGap,zhang2022genGap_m1,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('sleep phase out-performs the wake phase')"
+zhang2022genGap,zhang2022genGap_m2,sugerido,sueño,dudoso,D4: autosupervisada — causa_conocida,solo_figura,,sí,,solo figura,solo figura,"Figura 3 y Sec. 3.2, texto bajo la Figura 3 ('reverse sleep inference achieves the best BPD')"
+zhang2022genGap,zhang2022genGap_m3,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 3 y Sec. 3.2 ('the reverse sleep inference achieves the best BPD')
+zhang2022genGap,zhang2022genGap_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 y Sec. 3.3, texto bajo la Figura 4 ('outperforms the reversed sleep method (α = 1)')"
+zhang2022genGap,zhang2022genGap_m5,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,Figura 4 y Sec. 3.3 ('standard amortized inference training in VAE (α = 0) leads to overfitting')
+zhang2022genGap,zhang2022genGap_m6,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.200,0.187,"Tabla 1 (columnas 'VAE' y 'Ours'), p. 8"
+zhang2022genGap,zhang2022genGap_m7,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,1.543,1.513,"Tabla 1 (columnas 'VAE' y 'Ours'), p. 8"
+zhang2022genGap,zhang2022genGap_m8,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,4.592,4.572,"Tabla 1 (columnas 'VAE' y 'Ours'), p. 8"
+zhang2022genGap,zhang2022genGap_m9,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.191,0.187,"Tabla 1, p. 8"
+zhang2022genGap,zhang2022genGap_m10,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,1.515,1.513,"Tabla 1, p. 8"
+zhang2022genGap,zhang2022genGap_m11,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,4.591,4.572,"Tabla 1, p. 8"
+zhang2022genGap,zhang2022genGap_m12,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,5.288,5.275,"Sec. 4, último párrafo (solo texto, p. 7)"
+zhang2022genGap,zhang2022genGap_m13,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,0.185,0.179,"Figura 8 (tabla impresa en la figura; el texto la llama 'Table 8'), Sec. 5, p. 10"
+zhang2022genGap,zhang2022genGap_m14,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,4.602,4.585,"Figura 8 (tabla impresa en la figura; el texto la llama 'Table 8'), Sec. 5, p. 10"
+zhang2022genGap,zhang2022genGap_m15,sugerido,sueño,dudoso,D0: no — sí,solo_figura,,sí,,solo figura,solo figura,"Figura 10, Ap. B; texto 'consistently improves the classification accuracy'"
+zhang2022genGap,zhang2022genGap_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 12, Ap. D"
+zhang2026dreamprover,zhang2026dreamprover_m1,sugerido,sueño,dudoso,D5: no — refactoriza,ok,,sí,,104 (55 + 33 + 16),55 (23 + 24 + 8),"Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')"
+zhang2026dreamprover,zhang2026dreamprover_m2,sugerido,sueño,,,ok,,sí,,104 (55 + 33 + 16),76 (31 + 30 + 15),"Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')"
+zhang2026dreamprover,zhang2026dreamprover_m3,sugerido,sueño,,,ok,,sí,,76 (31 + 30 + 15),53 (21 + 23 + 9),"Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')"
+zhang2026dreamprover,zhang2026dreamprover_m4,sugerido,sistema,,,ok,,sí,,104 (55 + 33 + 16),61 (27 + 25 + 9),"Tabla 3 (Sec. 4.3, 'RQ3: Effectiveness of Learned Lemmas')"
+zhang2026dreamprover,zhang2026dreamprover_m5,sugerido,sistema,,,ok,,sí,,57 (62.0%),51 (55.4%),"Tabla 1 (Sec. 4.1, 'RQ1')"
+zhang2026dreamprover,zhang2026dreamprover_m6,sugerido,sistema,,,ok,,sí,,19 (28.8%),8 (12.1%),"Tabla 1 (Sec. 4.1, 'RQ1')"
+zhang2026dreamprover,zhang2026dreamprover_m7,sugerido,sistema,,,ok,,sí,,27 (62.8%),17 (39.5%),"Tabla 1 (Sec. 4.1, 'RQ1')"
+zhang2026dreamprover,zhang2026dreamprover_m8,sugerido,sistema,,,ok,,sí,,93 (76.2%),33 (27.0%),"Tabla 4 (Sec. 4.4, 'RQ4')"
+zhao2024ssr,zhao2024ssr_m1,sugerido,sueño,dudoso,D0: no — sí,ok,,sí,,52.16,19.03,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m2,sugerido,sueño,dudoso,D1: generada — real_guardada ; D7: filtro — ninguna,ok,,sí,,52.16,50.32,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m3,sugerido,sueño,dudoso,D1: generada — real_guardada ; D7: filtro — ninguna,ok,,sí,,-0.79,-3.02,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m4,establecido,sueño,,,ok,,sí,,50.32,49.67,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m5,establecido,sueño,limpio,D7: filtro — ninguna,ok,,sí,,50.31,50.32,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m6,establecido,sueño,limpio,D7: filtro — ninguna,ok,,sí,,50.02,49.67,"Tabla 1, Llama-2-7b, columna Avg."
+zhao2024ssr,zhao2024ssr_m7,sugerido,sueño,dudoso,D1: generada — real_guardada ; D7: filtro — ninguna,ok,,sí,,63.23,61.49,Tabla 2
+zhao2024ssr,zhao2024ssr_m8,sugerido,sueño,dudoso,D1: generada — real_guardada ; D7: filtro — ninguna,ok,,sí,,37.1,36.4,Tabla 3
+zhao2024ssr,zhao2024ssr_m9,sugerido,sueño,dudoso,D1: generada — real_guardada ; D7: filtro — ninguna,ok,,sí,,19.68,20.06,Tabla 3
+zhao2024ssr,zhao2024ssr_m10,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (Sec. 5.5, «Effect of synthetic output refinement»)"
+zhao2024ssr,zhao2024ssr_m11,sugerido,sueño,dudoso,D7: filtro — ninguna,solo_figura,,sí,,solo figura,solo figura,"Figura 5 (Sec. 5.5, «Effect of K-means clustering»)"
+zhao2024ssr,zhao2024ssr_m12,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 5 (Sec. 5.5, «Effect of K-means clustering»)"
+zhao2024ssr,zhao2024ssr_m13,sugerido,sueño,dudoso,D1: mezcla — real_guardada ; D4: etiqueta_real — maestro,solo_figura,,sí,,solo figura,solo figura,"Figura 6 (Sec. 5.5, «Real instances vs. synthetic instances»)"
+zhao2024ssr,zhao2024ssr_m14,establecido,sueño,,,ok,,sí,,52.61; -0.23,52.71; -0.36,Tabla 4
+zhao2024ssr,zhao2024ssr_m15,establecido,sueño,,,ok,,sí,,52.61; -0.23,52.07; -0.78,Tabla 4
+zhao2024ssr,zhao2024ssr_m16,establecido,sueño,limpio,D2: anclado_real — condicionado,ok,,sí,,52.61; -0.23,52.54; -0.44,Tabla 4
+zhao2024ssr,zhao2024ssr_m17,establecido,sueño,,,ok,,sí,,52.61; -0.23,52.61; -0.34,Tabla 4
+zhao2024ssr,zhao2024ssr_m18,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 8 (Sec. 5.5, «Effect of synthetic instance quantity»)"
+zhao2024ssr,zhao2024ssr_m19,sugerido,sistema,,,ok,,sí,,52.61; -0.23,29.22; -28.45,Tabla 5
+zhao2024ssr,zhao2024ssr_m20,sugerido,sistema,,,ok,,sí,,52.61; -0.23,15.94; -46.30,Tabla 5
+zheng2023ensemble,zheng2023ensemble_m1,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1a; Sec. 3.1 (texto: 'the agent trained from an ensemble of the probabilistic dynamics model indeed achieves much better performance')
+zheng2023ensemble,zheng2023ensemble_m2,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1a; Sec. 3.1
+zheng2023ensemble,zheng2023ensemble_m3,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1a; Sec. 3.1; Sec. 6 (Chua et al. 2018 reportó mejora del ensamble probabilístico sobre el determinista)
+zheng2023ensemble,zheng2023ensemble_m4,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1c; Sec. 3.1 ('significantly smaller Lipschitz constant and value-aware model error')
+zheng2023ensemble,zheng2023ensemble_m5,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1d; Sec. 3.1
+zheng2023ensemble,zheng2023ensemble_m6,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 1b; Sec. 3.1 ('achieve similar mean squared errors')
+zheng2023ensemble,zheng2023ensemble_m7,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; Sec. 5.1 ('comparable and even better performance across all five tasks'; Humanoid: 'same final performance … with only about 60% of the environment interaction steps')
+zheng2023ensemble,zheng2023ensemble_m8,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; Sec. 5.1; Sec. 5.3
+zheng2023ensemble,zheng2023ensemble_m9,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 3; Sec. 5.1 ('spectral normalization shows little improvement over a single deterministic model on these three tasks')
+zheng2023ensemble,zheng2023ensemble_m10,sugerido,sueño,,,ok,,sí,,60.0 h,45.4 h,Tabla 1; Sec. 5.1 ('robust regularization only takes about 70% of the computational time')
+zheng2023ensemble,zheng2023ensemble_m11,sugerido,sueño,,,ok,,sí,,62.3 h,48.3 h,Tabla 1; Sec. 5.1 ('robust regularization only takes about 70% of the computational time')
+zheng2023ensemble,zheng2023ensemble_m12,sugerido,sueño,,,ok,,sí,,60.0 h,54.2 h,Tabla 1; Sec. 5.1 ('spectral normalization takes slightly less the amount of time than probabilistic ensemble')
+zheng2023ensemble,zheng2023ensemble_m13,sugerido,sueño,,,ok,,sí,,62.3 h,57.1 h,Tabla 1; Sec. 5.1 ('spectral normalization takes slightly less the amount of time than probabilistic ensemble')
+zheng2023ensemble,zheng2023ensemble_m14,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4 (primera); Sec. 5.2 ('robust regularization has a much smaller value-aware model error than all other methods')
+zheng2023ensemble,zheng2023ensemble_m15,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4 (segunda); Sec. 5.2 ('slightly better performance than a single deterministic model but is still far worse than robust regularization')
+zheng2023ensemble,zheng2023ensemble_m16,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 4 (segunda); Sec. 5.2
+zheng2023ensemble,zheng2023ensemble_m17,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,"Figura 4 (últimas dos); Sec. 5.3 ('to reduce the value-aware model error so that it is about the same as robust regularization, we need … β as small as 10. However, … significantly worse performance than robust regularization')"
+zheng2023ensemble,zheng2023ensemble_m18,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6a-b; App. D.2 ('using a probabilistic model also helps improve the algorithm's value-aware model error and performance')
+zheng2023ensemble,zheng2023ensemble_m19,sugerido,sueño,,,solo_figura,,sí,,solo figura,solo figura,Figura 6a-b; App. D.2 ('spectral normalization with a probabilistic model achieves much better performance and even outperforms MBPO with an ensemble of probabilistic models')

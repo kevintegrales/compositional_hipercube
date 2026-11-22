@@ -1,0 +1,631 @@
+{
+ "paper_id": "wong2026probdream",
+ "titulo": "Probabilistic Dreaming for World Models",
+ "enlace": "https://arxiv.org/abs/2603.04715",
+ "version_leida": "v1 (arXiv:2603.04715v1, 5 Mar 2026; ICLR 2026 Workshop on World Models)",
+ "condiciones": [
+  {
+   "id": "wong2026probdream_base",
+   "descripcion": "BaseDreamer: Dreamer-v3 con latente z_t gaussiano (como Dreamer-v1/v2) en vez de categorico; imaginacion con una sola muestra de z por paso (K=1, N=1); perdidas de dinamica/representacion = KL (gaussiano).",
+   "locus": "estado",
+   "bits": "000000",
+   "dudas": {
+    "1": "KL gaussiano estandar; el paper no lo presenta como control de capacidad",
+    "2": "vector gaussiano continuo entregado a la red siguiente",
+    "3": "KL entre gaussianas (prior/posterior) = regresion",
+    "4": "gaussiana unimodal muestreada una vez por paso -> 0",
+    "5": "latente continuo, sin proyeccion",
+    "6": "sin comparaciones exactas sobre el estado"
+   },
+   "fase": "sueño",
+   "rol_locus": "sueño"
+  },
+  {
+   "id": "wong2026probdream_lite",
+   "descripcion": "ProbDreamer Lite: BaseDreamer + filtro de particulas (K en {2,4} particulas {h_t^k, z_t^k} propagadas en paralelo, remuestreo), sin latent beam search (N=1). Cada transicion de particula sigue siendo gaussiana; la creencia es una distribucion empirica que puede aproximar multimodalidad.",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "latente gaussiano continuo; K es numero de particulas, no presupuesto de bits",
+    "2": "vectores continuos",
+    "3": "pierde igual que la base (KL gaussiano; Sec. 2.3)",
+    "4": "decision de criterio: cada transicion es gaussiana (unimodal), pero el sistema conserva K>1 hipotesis aguas abajo (K suenos paralelos, creencia empirica multimodal, Sec. 2.2 'Particle Filter', Sec. 1); se codifica 1 por 'conserva mas de una alternativa'. Caso limite frente a 'gaussiana muestreada -> 0': el paper no aclara si el agente/critico consume las K particulas como mezcla o solo las promedia en la perdida del actor",
+    "5": "continuo; remuestrear particulas selecciona entre particulas continuas, no proyecta a un conjunto finito de valores",
+    "6": "el remuestreo de particulas no usa igualdad exacta sobre el estado"
+   },
+   "fase": "sueño",
+   "rol_locus": "sueño"
+  },
+  {
+   "id": "wong2026probdream_full",
+   "descripcion": "ProbDreamer Full: Lite + latent beam search (cada particula se ramifica en N acciones del actor, K*N ramas) + poda por 'free energy' (valor del critico + beta * varianza de ensemble de priors).",
+   "locus": "estado",
+   "bits": "000100",
+   "dudas": {
+    "1": "igual que Lite",
+    "2": "igual que Lite",
+    "3": "igual que Lite",
+    "4": "igual que Lite; la ramificacion es sobre acciones muestreadas del actor, no sobre modos del locus",
+    "5": "la poda selecciona trayectorias continuas; no redondea el estado",
+    "6": "la poda por valor/incertidumbre no es identidad exacta"
+   },
+   "fase": "sueño",
+   "rol_locus": "sueño"
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "wong2026probdream_c1",
+   "eje": "piezas",
+   "a": "wong2026probdream_lite",
+   "b": "wong2026probdream_base",
+   "contexto_a": "ProbDreamer Lite 1 (K=2, N=1, T=10)",
+   "contexto_b": "BaseDreamer 2 (K=1, N=1, T=10)",
+   "tarea": "MPE SimpleTag con depredadores que alternan estocasticamente CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+   "dominio": "RL basado en modelo",
+   "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto, mas alto es mejor)",
+   "valor_a": "-8.79 (±0.68)",
+   "valor_b": "-9.74 (±0.79)",
+   "resultado": "a mejor que b",
+   "magnitud": "+0.95 (9.8% menos negativo: 0.95/9.74); diferencia algo mayor que una desviacion tipica, sin prueba estadistica",
+   "ubicacion": "Tabla 1, Sec. 3.1",
+   "solo_figura": false,
+   "confusores": [
+    "hiperparametros distintos tras barrido bayesiano (tasas de aprendizaje no reportadas)",
+    "numero de particulas K=2 vs 1 (es la propia manipulacion)",
+    "n=5 semillas, dos configuraciones elegidas como finalistas de 150 corridas (seleccion posterior)",
+    "solo un dominio, depredadores bimodales por diseno"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mejor pareo posible: mismo T=10. Cambia solo el bit 4 segun mi codificacion (dudosa, ver dudas de la condicion Lite). Las dos configuraciones son finalistas de un barrido, no un par controlado."
+  },
+  {
+   "id": "wong2026probdream_c2",
+   "eje": "piezas",
+   "a": "wong2026probdream_lite",
+   "b": "wong2026probdream_base",
+   "contexto_a": "ProbDreamer Lite 1 (K=2, N=1, T=10)",
+   "contexto_b": "BaseDreamer 1 (K=1, N=1, T=16)",
+   "tarea": "MPE SimpleTag, 100 episodios fijos, 5 semillas",
+   "dominio": "RL basado en modelo",
+   "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto)",
+   "valor_a": "-8.79 (±0.68)",
+   "valor_b": "-9.21 (±0.80)",
+   "resultado": "a ≈ b",
+   "magnitud": "+0.42 (4.6% calculado con 0.42/9.21; el paper reporta 4.5%), dentro de las desviaciones reportadas",
+   "ubicacion": "Tabla 1 y texto de Sec. 3.1 (4 de 5 semillas, 4.5% de mejora, 28% menos varianza)",
+   "solo_figura": false,
+   "confusores": [
+    "horizonte de imaginacion T=10 vs 16",
+    "hiperparametros distintos tras barrido bayesiano",
+    "n=5 semillas"
+   ],
+   "certeza": "sugerido",
+   "nota": "El paper afirma mejora consistente (mejor en 4 de 5 semillas); por la regla del campo, la diferencia de medias queda dentro del error reportado, por eso a ≈ b. La varianza: 0.68^2/0.80^2 = 0.72, es decir 28% menos varianza, coincide con lo que dice el texto."
+  },
+  {
+   "id": "wong2026probdream_c3",
+   "eje": "piezas",
+   "a": "wong2026probdream_lite",
+   "b": "wong2026probdream_base",
+   "contexto_a": "ProbDreamer Lite 2 (K=4, N=1, T=22)",
+   "contexto_b": "BaseDreamer 1 (K=1, N=1, T=16)",
+   "tarea": "MPE SimpleTag, 100 episodios fijos, 5 semillas",
+   "dominio": "RL basado en modelo",
+   "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto)",
+   "valor_a": "-9.43 (±1.57)",
+   "valor_b": "-9.21 (±0.80)",
+   "resultado": "a ≈ b",
+   "magnitud": "-0.22 (a peor en media, dentro del error); std de a casi el doble",
+   "ubicacion": "Tabla 1, Sec. 3.1 y 'Particle Saturation' en Sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "T=22 vs 16",
+    "K=4 (el paper sugiere que K>2 empieza a ajustar ruido)",
+    "hiperparametros distintos"
+   ],
+   "certeza": "sugerido",
+   "nota": "Con K=4 desaparece la ventaja que el paper atribuye a K=2. T=22 aparece en la Tabla 1 para Lite 2 y Full 2; Sec. 2.4 solo declara T en {10,16} para la base y no menciona T=22."
+  },
+  {
+   "id": "wong2026probdream_c4",
+   "eje": "piezas",
+   "a": "wong2026probdream_full",
+   "b": "wong2026probdream_base",
+   "contexto_a": "ProbDreamer Full 1 (K=2, N=4, T=10, poda por free energy)",
+   "contexto_b": "BaseDreamer 2 (K=1, N=1, T=10)",
+   "tarea": "MPE SimpleTag, 100 episodios fijos, 5 semillas",
+   "dominio": "RL basado en modelo",
+   "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto)",
+   "valor_a": "-53.78 (±12.14)",
+   "valor_b": "-9.74 (±0.79)",
+   "resultado": "b mejor que a",
+   "magnitud": "-44.04 (a mucho peor)",
+   "ubicacion": "Tabla 1, Sec. 3.2 ('Ineffective Pruning Mechanism')",
+   "solo_figura": false,
+   "confusores": [
+    "latent beam search N=4 (ramificacion sobre acciones)",
+    "poda por free energy con critico ruidoso y ensemble colapsado",
+    "hiperparametros distintos"
+   ],
+   "certeza": "sugerido",
+   "nota": "Mismo vector de bits que Lite: la caida se atribuye a beam search y poda, que no son piezas. Contraste con eje piezas respecto de la base, pero la causa es un confusor del paper."
+  },
+  {
+   "id": "wong2026probdream_c5",
+   "eje": "piezas",
+   "a": "wong2026probdream_full",
+   "b": "wong2026probdream_base",
+   "contexto_a": "ProbDreamer Full 2 (K=8, N=1 segun tabla, T=22)",
+   "contexto_b": "BaseDreamer 1 (K=1, N=1, T=16)",
+   "tarea": "MPE SimpleTag, 100 episodios fijos, 5 semillas",
+   "dominio": "RL basado en modelo",
+   "metrica": "Performance (media +- std sobre 5 semillas; 0 es perfecto)",
+   "valor_a": "-26.84 (±23.03)",
+   "valor_b": "-9.21 (±0.80)",
+   "resultado": "b mejor que a",
+   "magnitud": "-17.63 (a mucho peor); std de a unas 29 veces mayor",
+   "ubicacion": "Tabla 1, Sec. 3.2",
+   "solo_figura": false,
+   "confusores": [
+    "K=8 particulas (saturacion)",
+    "poda por free energy",
+    "T=22 vs 16",
+    "inconsistencia: Sec. 2.4 dice que Full usa N en {2,4}, pero la Tabla 1 pone N=1 en Full 2"
+   ],
+   "certeza": "sugerido",
+   "nota": "La fila Full 2 con N=1 contradice la definicion de Full (N en {2,4}); no se puede decidir si hay beam search en esa configuracion."
+  }
+ ],
+ "notas_generales": "Un unico locus (estado latente z_t del RSSM) y una unica pieza candidata en juego: bit 4 (K particulas conservan hipotesis multiples) frente a una sola muestra gaussiana. Todo lo demas es 0 en ambas ramas (gaussiano continuo, KL gaussiano, sin redondeo ni identidad). El paper presenta explicitamente la hipotesis como 'conservar propiedades de gradiente de latentes continuos' frente a categoricos, pero NO incluye una condicion con latentes categoricos de Dreamer-v3 (la base es gaussiana por construccion), asi que no hay contraste de las piezas 1,2,3,5 en este paper. Limitaciones de evidencia: un solo dominio (MPE SimpleTag), 5 semillas, 6 finalistas elegidos de un barrido de 150 corridas, hiperparametros (T, tasas de aprendizaje) que difieren entre filas, 'Performance' sin definir con mas detalle (0 es perfecto). Mencion de ablacion sin cifras: al quitar el termino de curiosidad (varianza del ensemble) 'minimal difference' (Sec. 3.2, Ensemble Collapse); no se registra como comparacion por no tener cifra. La codificacion del bit 4 de ProbDreamer es una decision de criterio (cada transicion es gaussiana unimodal; la multimodalidad solo emerge de la creencia empirica de particulas). | Fase: todas las condiciones se codifican como sueño porque lo que cambia (partículas) solo opera en la imaginación (Sec. 2.2). Bloque sv: sin archivo de calibración previo, codificado desde cero con la v2. Tabla 1 tiene solo 6 filas y se registran las 5 comparaciones contra la base. Ablación sin cifra de la curiosidad (Sec. 3.2, Ensemble Collapse: 'minimal difference') no entra a cmo. Cierre de D6 y ancla D2 quedan en ? o asumidos por Dreamer, sin verificación en el texto.",
+ "nivel": "imaginacion",
+ "sv": {
+  "roles": {
+   "fuente": "RSSM aprendido (modelo del mundo gaussiano de Dreamer-v3 modificado) que genera trayectorias latentes imaginadas",
+   "aprendiz": [
+    "actor (política) y crítico, optimizados contra el modelo (Sec. 2.3)"
+   ],
+   "vigilia": "recoge 10^3 pasos reales en el buffer y entrena el modelo del mundo (reconstrucción, dinámica, representación; Sec. 2.3)",
+   "ciclo": "cada iteración: 10^3 pasos reales y luego 2·10^4 pasos de imaginación latente (Sec. 2.3)"
+  },
+  "variantes": [
+   {
+    "id": "base1",
+    "descripcion": "BaseDreamer 1: Dreamer-v3 con latente gaussiano, K=1, N=1, T=16 (Tabla 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=16 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K=1 partículas (sueños paralelos por paso de entrenamiento), N=1 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "Lite remuestrea partículas, pero el paper no dice con qué pesos ni si descarta sueños; se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "base2",
+    "descripcion": "BaseDreamer 2: K=1, N=1, T=10 (Tabla 1)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=10 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K=1 partículas (sueños paralelos por paso de entrenamiento), N=1 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "Lite remuestrea partículas, pero el paper no dice con qué pesos ni si descarta sueños; se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lite1",
+    "descripcion": "ProbDreamer Lite 1: filtro de partículas K=2, N=1, T=10",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=10 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K=2 partículas (sueños paralelos por paso de entrenamiento), N=1 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "Lite remuestrea partículas, pero el paper no dice con qué pesos ni si descarta sueños; se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lite2",
+    "descripcion": "ProbDreamer Lite 2: K=4, N=1, T=22",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=22 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "K=4 partículas (sueños paralelos por paso de entrenamiento), N=1 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "Lite remuestrea partículas, pero el paper no dice con qué pesos ni si descarta sueños; se codifica ninguna"
+      }
+     }
+    ]
+   },
+   {
+    "id": "full1",
+    "descripcion": "ProbDreamer Full 1: K=2, N=4, T=10, latent beam search y poda por energía libre",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=10 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "K=2 partículas (sueños paralelos por paso de entrenamiento), N=4 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "poda por energía libre F = V_phi + beta*sigma^2_ens (Sec. 2.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "full2",
+    "descripcion": "ProbDreamer Full 2: K=8, N=1, T=22 según Tabla 1",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación latente",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "T=22 pasos de imaginación",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "K=8 partículas (sueños paralelos por paso de entrenamiento), N=1 acciones por partícula; 2·10^4 pasos de imaginación por iteración",
+       "frecuencia": "tras cada 10^3 pasos reales del entorno (Sec. 2.3)"
+      },
+      "dudas": {
+       "D2": "el paper no dice desde dónde arranca cada imaginación; se asume el estado real del buffer como en Dreamer (Sec. 2.2: 'standard' Dreamer-v3), no verificado en el texto",
+       "D6.cierre": "el paper nombra un crítico V_phi pero no dice si cierra el horizonte con valor tipo V_lambda; se asume Dreamer sin verificar",
+       "D4": "crítico del actor-crítico estándar (Sec. 2.3); en Full además puntúa ramas para la poda",
+       "D7": "Sec. 2.4 define Full con beam search (N en {2,4}) y poda, pero la Tabla 1 pone N=1 en Full 2; no se puede decidir si hay poda. Se codifica filtro por la definición de clase"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "wong2026probdream_m1",
+    "eje_b": "sueño",
+    "a": "lite1",
+    "b": "base2",
+    "mecanismo": [
+     "D8: dosis K 1 → 2 (serie)",
+     "sin_dimension: K partículas con remuestreo (creencia empírica multimodal) en lugar de una sola muestra gaussiana por paso"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MPE SimpleTag, depredadores que alternan CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (media ± std sobre 5 semillas; 0 es perfecto)",
+    "valor_a": "-8.79 (±0.68)",
+    "valor_b": "-9.74 (±0.79)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 3.1 (texto Sec. 3.1: mejora en 4 de 5 semillas)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros (tasas de aprendizaje) distintos tras barrido bayesiano, no reportados",
+     "actualizaciones_no_igualadas",
+     "n=5 semillas; finalistas elegidos de 150 corridas",
+     "un solo dominio",
+     "K es la propia manipulación"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mantener hipótesis distintas y competidoras (Chase/Intercept) evita que el gaussiano promedie futuros mutuamente excluyentes (Sec. 3.1; Intro punto 1) [Sec. 3.1]",
+    "nota": "Mismo T=10. Dos finalistas de un barrido, no un par controlado; sin prueba estadística."
+   },
+   {
+    "id": "wong2026probdream_m2",
+    "eje_b": "sueño",
+    "a": "lite1",
+    "b": "base1",
+    "mecanismo": [
+     "D8: dosis K 1 → 2 (serie)",
+     "D6: H 16 → 10 (serie)",
+     "sin_dimension: K partículas con remuestreo (creencia empírica multimodal) en lugar de una sola muestra gaussiana por paso"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MPE SimpleTag, depredadores que alternan CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (media ± std sobre 5 semillas; 0 es perfecto)",
+    "valor_a": "-8.79 (±0.68)",
+    "valor_b": "-9.21 (±0.80)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1 y Sec. 3.1 (4.5% de mejora, 28% menos varianza)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros (tasas de aprendizaje) distintos tras barrido bayesiano, no reportados",
+     "actualizaciones_no_igualadas",
+     "n=5 semillas; finalistas elegidos de 150 corridas",
+     "un solo dominio",
+     "horizonte T=10 vs 16"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Mantener hipótesis distintas y competidoras (Chase/Intercept) evita que el gaussiano promedie futuros mutuamente excluyentes (Sec. 3.1; Intro punto 1) [Sec. 3.1]",
+    "nota": "El paper afirma mejora (4.5%); la diferencia de medias queda dentro de las std reportadas, de ahí a ≈ b."
+   },
+   {
+    "id": "wong2026probdream_m3",
+    "eje_b": "sueño",
+    "a": "lite2",
+    "b": "base1",
+    "mecanismo": [
+     "D8: dosis K 1 → 4 (serie)",
+     "D6: H 16 → 22 (serie)",
+     "sin_dimension: K partículas con remuestreo (creencia empírica multimodal) en lugar de una sola muestra gaussiana por paso"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MPE SimpleTag, depredadores que alternan CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (media ± std sobre 5 semillas; 0 es perfecto)",
+    "valor_a": "-9.43 (±1.57)",
+    "valor_b": "-9.21 (±0.80)",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1; Sec. 3.2 (Particle Saturation)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros (tasas de aprendizaje) distintos tras barrido bayesiano, no reportados",
+     "actualizaciones_no_igualadas",
+     "n=5 semillas; finalistas elegidos de 150 corridas",
+     "un solo dominio",
+     "horizonte T=22 vs 16"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con K mayor que el número de modos (2) el modelo empieza a ajustar ruido (Sec. 3.2, Particle Saturation; hipótesis, no probada)",
+    "nota": "Desaparece la ventaja de K=2. T=22 no aparece declarado en Sec. 2.4 (solo T en {10,16} para la base)."
+   },
+   {
+    "id": "wong2026probdream_m4",
+    "eje_b": "sueño",
+    "a": "full1",
+    "b": "base2",
+    "mecanismo": [
+     "D7: ninguna → filtro",
+     "D8: dosis K 1 → 2, N 1 → 4 (serie)",
+     "sin_dimension: K partículas con remuestreo (creencia empírica multimodal) en lugar de una sola muestra gaussiana por paso; ramificación en N acciones (beam search)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MPE SimpleTag, depredadores que alternan CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (media ± std sobre 5 semillas; 0 es perfecto)",
+    "valor_a": "-53.78 (±12.14)",
+    "valor_b": "-9.74 (±0.79)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, Sec. 3.1; Sec. 3.2 (Ineffective Pruning Mechanism)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros (tasas de aprendizaje) distintos tras barrido bayesiano, no reportados",
+     "actualizaciones_no_igualadas",
+     "n=5 semillas; finalistas elegidos de 150 corridas",
+     "un solo dominio",
+     "beam search N=4 ramificando acciones"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Un crítico ruidoso asigna valores falsamente altos a trayectorias irreales que la poda selecciona; sin observaciones reales no hay corrección (Sec. 3.2, Ineffective Pruning Mechanism)",
+    "nota": "Contraste que cambia D7 junto con beam search y K."
+   },
+   {
+    "id": "wong2026probdream_m5",
+    "eje_b": "sueño",
+    "a": "full2",
+    "b": "base1",
+    "mecanismo": [
+     "D7: ninguna → ? (ver dudas de la variante)",
+     "D8: dosis K 1 → 8 (serie)",
+     "D6: H 16 → 22 (serie)",
+     "sin_dimension: K partículas con remuestreo (creencia empírica multimodal) en lugar de una sola muestra gaussiana por paso"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "MPE SimpleTag, depredadores que alternan CHASE/INTERCEPT; 100 episodios de prueba fijos, 5 semillas",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (media ± std sobre 5 semillas; 0 es perfecto)",
+    "valor_a": "-26.84 (±23.03)",
+    "valor_b": "-9.21 (±0.80)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1; Sec. 3.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "hiperparámetros (tasas de aprendizaje) distintos tras barrido bayesiano, no reportados",
+     "actualizaciones_no_igualadas",
+     "n=5 semillas; finalistas elegidos de 150 corridas",
+     "un solo dominio",
+     "horizonte T=22 vs 16",
+     "inconsistencia N=1 en Tabla 1 vs N en {2,4} en Sec. 2.4"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Saturación de partículas y poda por valor ruidoso (Sec. 3.2, Particle Saturation e Ineffective Pruning)",
+    "nota": "Si Full 2 no poda, no cambia D7; se deja dudoso."
+   }
+  ]
+ }
+}

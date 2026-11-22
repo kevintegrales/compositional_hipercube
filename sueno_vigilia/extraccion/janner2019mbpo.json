@@ -1,0 +1,499 @@
+{
+ "paper_id": "janner2019mbpo",
+ "titulo": "When to Trust Your Model: Model-Based Policy Optimization",
+ "enlace": "https://arxiv.org/abs/1906.08253",
+ "version_leida": "arXiv:1906.08253v3 (29 Nov 2021), NeurIPS 2019",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "janner2019mbpo_estado",
+   "descripcion": "Modelo de dinámica: ensemble bootstrap de B=7 redes probabilísticas con salida gaussiana de covarianza diagonal sobre (s_{t+1}, r); estados continuos entregados a SAC (Sec. 5 «Predictive model»; Tabla 1).",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "vector continuo, sin cuello de botella explícito",
+    "2": "vector continuo",
+    "3": "entrenamiento por máxima verosimilitud gaussiana (Alg. 1 y 2), no CE",
+    "4": "gaussiana unimodal; el ensemble elige un miembro al azar por paso (muestreo de alternativas sobre epistemia), pero cada predicción es unimodal",
+    "5": "sin proyección a retícula",
+    "6": "sin comparación exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador aprendido: ensemble de modelos de dinámica que despliega k pasos desde estados de D_env (Alg. 2, líneas 7-8; Sec. 5 «Model usage»)",
+   "sueño": "transiciones (s, a, r, s') de rollouts de k pasos ramificados desde estados reales, guardadas en D_model (Alg. 2)",
+   "aprendiz": [
+    "política SAC (actor)",
+    "Q-funciones de SAC (crítico); ambas se actualizan con datos del modelo (Alg. 2 y nota 1)"
+   ],
+   "vigilia": "recolección de un paso de entorno con la política y entrenamiento del modelo con D_env por máxima verosimilitud (Alg. 2, líneas 3 y 5)",
+   "ciclo": "por época: entrenar el modelo; por cada paso de entorno, M=400 rollouts de k pasos y G actualizaciones de política (Alg. 2; Tabla 1). Online, sin fase de sueño separada en el tiempo; se codifica como sueño porque la entrada del aprendiz es generada por el modelo."
+  },
+  "variantes": [
+   {
+    "id": "mbpo",
+    "descripcion": "MBPO completo en Hopper: SAC entrenado con rollouts del modelo (ensemble de 7 redes gaussianas) ramificados desde estados de D_env; k crece linealmente de 1 a 15 entre las épocas 20 y 100 (Alg. 2; Tabla 1; Sec. 6.2 «Rollout horizon»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "medida: error del modelo frente al cambio de política (Fig. 1) y precisión de rollouts frente al entorno real (Fig. 4a-b); no manipulada en esta variante",
+    "sueños": [
+     {
+      "nombre": "rollouts cortos del modelo ramificados desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1 → 15 (Hopper, sobre épocas 20→100); 1 → 25 en Ant y Walker2d; 1 → 25 en Humanoid (épocas 20→300) (Tabla 1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 rollouts de modelo por paso de entorno, de longitud k desde estados muestreados uniformemente de D_env; G actualizaciones de política por paso de entorno (Hopper: G=20, inferido de la columna de Tabla 1 con N=125 y k 1→15); razón real:soñado en el lote no reportada (Alg. 2; Tabla 1, Apéndice C)",
+       "frecuencia": "el modelo se reentrena en cada época de E=1000 pasos de entorno; los rollouts y las actualizaciones ocurren en cada paso de entorno (Alg. 2; Tabla 1)"
+      },
+      "dudas": {
+       "D4": "el dato soñado trae transición y recompensa del modelo; SAC lo evalúa con su Q aprendida (crítico); no hay etiqueta externa",
+       "D3": "SAC entrena política y Q-funciones con los datos del modelo (Alg. 2, nota 1); ambas son de función actuar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sac_G",
+    "descripcion": "SAC sin datos del modelo pero con los mismos valores de G (actualizaciones por paso de entorno) que MBPO, Hopper («No model», Fig. 3)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "sac_estandar",
+    "descripcion": "SAC estándar (model-free) de las curvas de la Fig. 2; G no reportado en el texto",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "mbpo_k1",
+    "descripcion": "MBPO con longitud de rollout fija k=1 en Hopper (Fig. 3, «Rollout Length»)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "un paso: modelo preciso (Sec. 6.2 «Rollout horizon»)",
+    "sueños": [
+     {
+      "nombre": "rollouts cortos del modelo ramificados desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1 (fijo)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 rollouts de modelo por paso de entorno, de longitud k desde estados muestreados uniformemente de D_env; G actualizaciones de política por paso de entorno (Hopper: G=20, inferido de la columna de Tabla 1 con N=125 y k 1→15); razón real:soñado en el lote no reportada (Alg. 2; Tabla 1, Apéndice C)",
+       "frecuencia": "el modelo se reentrena en cada época de E=1000 pasos de entorno; los rollouts y las actualizaciones ocurren en cada paso de entorno (Alg. 2; Tabla 1)"
+      },
+      "dudas": {
+       "D4": "el dato soñado trae transición y recompensa del modelo; SAC lo evalúa con su Q aprendida (crítico); no hay etiqueta externa",
+       "D3": "SAC entrena política y Q-funciones con los datos del modelo (Alg. 2, nota 1); ambas son de función actuar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo_k200",
+    "descripcion": "MBPO con k=200 fijo en Hopper (Fig. 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "«our model is accurate enough for 200-step rollouts» (Sec. 6.2 «Rollout horizon»)",
+    "sueños": [
+     {
+      "nombre": "rollouts cortos del modelo ramificados desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "200 (fijo)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 rollouts de modelo por paso de entorno, de longitud k desde estados muestreados uniformemente de D_env; G actualizaciones de política por paso de entorno (Hopper: G=20, inferido de la columna de Tabla 1 con N=125 y k 1→15); razón real:soñado en el lote no reportada (Alg. 2; Tabla 1, Apéndice C)",
+       "frecuencia": "el modelo se reentrena en cada época de E=1000 pasos de entorno; los rollouts y las actualizaciones ocurren en cada paso de entorno (Alg. 2; Tabla 1)"
+      },
+      "dudas": {
+       "D4": "el dato soñado trae transición y recompensa del modelo; SAC lo evalúa con su Q aprendida (crítico); no hay etiqueta externa",
+       "D3": "SAC entrena política y Q-funciones con los datos del modelo (Alg. 2, nota 1); ambas son de función actuar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mbpo_k500",
+    "descripcion": "MBPO con k=500 fijo en Hopper (Fig. 3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "«500-step rollouts are too inaccurate for effective learning» (Sec. 6.2 «Rollout horizon»)",
+    "sueños": [
+     {
+      "nombre": "rollouts cortos del modelo ramificados desde estados reales",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "500 (fijo)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "M=400 rollouts de modelo por paso de entorno, de longitud k desde estados muestreados uniformemente de D_env; G actualizaciones de política por paso de entorno (Hopper: G=20, inferido de la columna de Tabla 1 con N=125 y k 1→15); razón real:soñado en el lote no reportada (Alg. 2; Tabla 1, Apéndice C)",
+       "frecuencia": "el modelo se reentrena en cada época de E=1000 pasos de entorno; los rollouts y las actualizaciones ocurren en cada paso de entorno (Alg. 2; Tabla 1)"
+      },
+      "dudas": {
+       "D4": "el dato soñado trae transición y recompensa del modelo; SAC lo evalúa con su Q aprendida (crítico); no hay etiqueta externa",
+       "D3": "SAC entrena política y Q-funciones con los datos del modelo (Alg. 2, nota 1); ambas son de función actuar"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sac_mve_H1",
+    "descripcion": "SAC con expansión de valor por modelo (MVE, Feinberg et al. 2018), H=1: el modelo solo mejora los objetivos Q de muestras reales; la política no se entrena con datos del modelo (Sec. 6.2 «Value expansion», Fig. 3) Codificado D0=sí con duda (ver dudas del sueño).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "objetivos Q expandidos con el modelo",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "1 (H de la expansión del objetivo Q; H=5 y 10 también en Fig. 3)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "valor no reportado",
+       "frecuencia": "valor no reportado"
+      },
+      "dudas": {
+       "D0": "duda: el modelo solo produce objetivos para estados reales; no se entrena con trayectorias soñadas completas (frontera según la regla vigilia/sueño de la rúbrica)",
+       "D4": "el objetivo es un retorno a H pasos más Q aprendida"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pets",
+    "descripcion": "PETS (Chua et al. 2018): usa el modelo para planificar en línea, sin aprendizaje explícito de política (Sec. 6.1)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "janner2019mbpo_m1",
+    "eje_b": "sueño",
+    "a": "mbpo",
+    "b": "sac_G",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper (MuJoCo, 1000 pasos, 5 semillas)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno promedio frente a pasos de entorno (Fig. 3, «No Model»)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (panel «No Model»); Sec. 6.2 «No model»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "una sola tarea (Hopper)",
+     "el paper no reporta cómputo total: el modelo añade entrenamiento y rollouts"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sec. 6.2 «No model», p. 8: «The ratio between the number of gradient updates and environment samples, G, is much higher in MBPO ... because the model-generated data reduces the risk of overfitting»",
+    "nota": "Texto: «While increasing the number of gradient updates per sample taken in SAC does marginally speed up learning, we cannot match the sample-efficiency of our method without using the model». G igualado en rango (SAC G=10,20,30 en leyenda); sin cifras. Hopper G=20 en Tabla 1 por columna inferida. Apagar el sueño tira también la ramificación; el control usa su réplica real de SAC (no se codifica como sueño)."
+   },
+   {
+    "id": "janner2019mbpo_m2",
+    "eje_b": "sueño",
+    "a": "mbpo",
+    "b": "sac_estandar",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Ant (MuJoCo)",
+    "resultado_tipo": "eficiencia",
+    "metrica": "pasos de entorno para igualar un mismo rendimiento (Fig. 2, pie)",
+    "valor_a": "300 thousand steps (MBPO)",
+    "valor_b": "3 million steps (SAC)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2, pie; Sec. 6.1 (texto «MBPO’s performance on the Ant task at 300 thousand steps is the same as that of SAC at 3 million steps»)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "G de MBPO (20-40 por paso) mucho mayor que el de SAC estándar (no reportado)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1, p. 8: MBPO aprende «an order of magnitude faster on some tasks» (sin explicación causal adicional); Sec. 6.2 atribuye la ventaja al uso del modelo con G alto.",
+    "nota": "Comparación de rendimiento a presupuestos distintos (300k frente a 3M pasos). Comparación de la Fig. 2 en las 6 tareas, solo curvas."
+   },
+   {
+    "id": "janner2019mbpo_m3",
+    "eje_b": "sueño",
+    "a": "mbpo",
+    "b": "mbpo_k1",
+    "mecanismo": [
+     "serie D6.H: 1 → 15 sobre épocas → 1 fijo (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio frente a pasos (Fig. 3, «Rollout Length»)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (pie); Sec. 6.2 «Rollout horizon»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "el cambio es de calendario (creciente) a fijo, no un solo valor de H"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2 «Rollout horizon», p. 8: «This result agrees with our theoretical analysis which prescribes short model-based rollouts to mitigate compounding modeling errors»",
+    "nota": "Pie de Fig. 3: «increasing rollout length k over time yields the best performance for MBPO (Appendix C), single-step rollouts provide a baseline that is difficult to beat». Texto: k=1 «retains much of the benefit»."
+   },
+   {
+    "id": "janner2019mbpo_m4",
+    "eje_b": "sueño",
+    "a": "mbpo_k1",
+    "b": "mbpo_k200",
+    "mecanismo": [
+     "serie D6.H: 1 → 200 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio frente a pasos (Fig. 3)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (panel «Rollout Length»); Sec. 6.2 «Rollout horizon»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2: «our model is accurate enough for 200-step rollouts, although this performs worse than shorter values when used for policy optimization»",
+    "nota": "Dirección tomada del texto; sin cifras. Certeza sugerido porque el paper no detalla si k=200 es fijo desde la época 0 ni iguala G."
+   },
+   {
+    "id": "janner2019mbpo_m5",
+    "eje_b": "sueño",
+    "a": "mbpo_k1",
+    "b": "mbpo_k500",
+    "mecanismo": [
+     "serie D6.H: 1 → 500 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "retorno promedio frente a pasos (Fig. 3)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (panel «Rollout Length»); Sec. 6.2 «Rollout horizon»",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2: «500-step rollouts are too inaccurate for effective learning»",
+    "nota": "Dirección tomada del texto («too inaccurate for effective learning»); sin cifras."
+   },
+   {
+    "id": "janner2019mbpo_m6",
+    "eje_b": "sistema",
+    "a": "mbpo",
+    "b": "sac_mve_H1",
+    "mecanismo": [
+     "sin_dimension: el modelo entrega objetivos Q expandidos H pasos (valor) para muestras reales, en vez de datos de entrenamiento para la política"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Hopper",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno promedio frente a pasos (Fig. 3, «Value Expansion»)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 3 (panel «Value Expansion»); Sec. 6.2 «Value expansion»",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo de aprendizaje de política distinto en los trabajos originales (MVE/STEVE frente a MBPO); aquí MVE se reimplementa sobre SAC",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.2 «Value expansion», p. 8-9: «To better determine the relationship between training on model-generated data and using model predictions to improve target values, we augment SAC with the H-step Q-target objective»",
+    "nota": "Texto: «MBPO outperforms both of these approaches [MVE, STEVE]» y «single-step model rollouts (H = 1) provide a surprisingly effective baseline». Dirección tomada del texto y de Fig. 3 sin cifras; el paper dice que la comparación directa tiene confusores."
+   },
+   {
+    "id": "janner2019mbpo_m7",
+    "eje_b": "sistema",
+    "a": "mbpo",
+    "b": "pets",
+    "mecanismo": [
+     "sin_dimension: PETS no entrena nada con datos del modelo; planifica con el modelo al actuar (D0 sí → no con otro generador, otro algoritmo de política)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "estado"
+    },
+    "tarea": "Ant, Humanoid y otras 4 tareas MuJoCo",
+    "resultado_tipo": "eficiencia",
+    "metrica": "retorno promedio frente a pasos (Fig. 2)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 2 y pie; Sec. 6.1 («More crucially, MBPO learns on some of the higher-dimensional tasks, such as Ant, which pose problems for purely model-based approaches such as PETS»)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (MPC con CEM frente a SAC)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1 y Sec. 1: acotar los rollouts «avoiding model exploitation and failure on long-horizon tasks» (Introducción).",
+    "nota": "Comparación entre sistemas; resultado por tarea solo en curvas; PETS no tiene aprendizaje de política."
+   }
+  ]
+ },
+ "notas_generales": "Fase 1 incluyó solo el contraste «sin modelo» y longitud de rollout (Fig. 3); la lectura añade MVE (H), comparaciones entre sistemas (Fig. 2) y el texto de Ant (300k frente a 3M). No hay cifras numéricas por contraste en las ablaciones (solo curvas en la Fig. 3). Los barridos de H (k=1, 200, 500) son serie, no aristas. SLBO (rollouts desde el estado inicial, política con datos del modelo) y STEVE no se codifican como variantes por falta de contraste textual cuantificado. La Tabla 1 sale desordenada en el texto extraído; la asignación de G=20 y k 1→15 a Hopper se infiere (N=125 y la afirmación de k=1→15 en Sec. 6.2). Comparaciones (A): ninguna, el paper no manipula los bits del locus."
+}

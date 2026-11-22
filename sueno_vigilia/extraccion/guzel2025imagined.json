@@ -1,0 +1,687 @@
+{
+ "paper_id": "guzel2025imagined",
+ "titulo": "Imagined Autocurricula",
+ "enlace": "https://arxiv.org/abs/2509.13341",
+ "version_leida": "arXiv v2 (28 Sep 2025), 14 páginas; texto en papers/guzel2025imagined.txt",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "guzel2025imagined_wm_difusion",
+   "descripcion": "Modelo de mundo de difusión (EDM, U-Net 2D, 5 pasos de Euler) sobre observaciones 64×64×3 como imagen completa, no latente discreto; genera los siguientes cuadros en los que entrena el agente.",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "el paper dice usar imágenes completas «rather than discrete latent space representations» (Sec. 3.1): sin cuello de botella",
+    "2": "entrada continua al U-Net (cuadros concatenados por canales)",
+    "3": "pérdida de difusión: MSE sobre el cuadro/ruido (Ec. 5, Algoritmo 1); regla de la rúbrica: 0",
+    "4": "la difusión muestrea una distribución multimodal (regla de la rúbrica: 1); el paper no lo discute",
+    "5": "sin proyección a un conjunto finito",
+    "6": "sin comparaciones exactas sobre el locus; PLR indexa estados iniciales pero el score es continuo (TD-error)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo de mundo de difusión congelado (Dθ) más cabezas de recompensa/terminación (Rψ), ambos entrenados con el dataset offline de 1 M de transiciones (Sec. 3.1-3.2, Algoritmo 1). D1 = generada.",
+   "sueño": "Trayectorias imaginadas de estados, recompensas y terminaciones de longitud H, generadas con la política del agente desde un s0 del dataset (Sec. 3.2).",
+   "aprendiz": [
+    "actor-critic con backbone CNN-LSTM compartido (πϕ y Vϕ), entrenado con A2C y λ-returns (Sec. 3.2)"
+   ],
+   "vigilia": "No hay vigilia con aprendizaje del agente: no interactúa con el entorno en el entrenamiento. Los datos externos solo entrenan antes el modelo de mundo y Rψ, luego congelados (Algoritmo 1, fases 1-2). Por eso nivel = frontera.",
+   "ciclo": "Secuencial, sin alternancia: fase 1 difusión, fase 2 recompensa/terminación, fase 3 agente en imaginación con modelos congelados (Algoritmo 1). Dentro de la fase 3, PLR alterna entre actualizar el buffer y entrenar desde él (Algoritmo 2)."
+  },
+  "variantes": [
+   {
+    "id": "iMac",
+    "descripcion": "iMac: PLR sobre estados iniciales imaginados (score = TD-errors positivos, Ec. 7) con horizonte aleatorio [5-22]; entrena A2C solo en rollouts del modelo de difusión congelado.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo de mundo congelado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Random: [5-22] (Tabla 4); PLR favorece episodios más largos tras ~4 M pasos (Sec. 4.2; hasta 2.4× en algunos entornos, App. E.1)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "1000 épocas × 100 pasos de entrenamiento por época, batch 32 (Tabla 4); 5 M pasos totales por semilla (Sec. 4.1)",
+       "frecuencia": "no hay alternancia con vigilia: todo el entrenamiento del agente es imaginado. Con prob. 0.5 se actualiza el buffer PLR (Algoritmo 2; la Sec. 3.3 lo describe al revés: 0.5 entrenar desde el buffer y 0.5 muestrear estado y horizonte aleatorios)"
+      },
+      "dudas": {
+       "D2": "el estado inicial s0 se muestrea del dataset offline y desde ahí se imagina (Sec. 3.2)",
+       "D4": "A2C con λ-returns, recompensa y terminación predichas por Rψ (ensamble de cabezas) y valor Vϕ (Sec. 3.2); no hay verificador externo",
+       "D6": "cierre valor_aprendido: el advantage usa λ-returns y Vϕ(x_t..x_{t+H}) (Algoritmo 1, update_actor_critic; Sec. 3.2); el texto no dice explícitamente que se bootstrapee tras H",
+       "D7": "filtro: selección priorizada por score de TD-error positivo medio, buffer de 2500 entradas, staleness 0.1 (Tabla 4, Ec. 6-7); el buffer guarda s0 y h en la Sec. 2.4 pero la trayectoria entera en el Algoritmo 2"
+      }
+     }
+    ]
+   },
+   {
+    "id": "WM_Random",
+    "descripcion": "Baseline «WM Random»: mismo modelo de mundo y agente, estado inicial aleatorio del dataset y longitud imaginada aleatoria [5-22], muestreo uniforme sin PLR.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo de mundo congelado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Random: [5-22] (Tabla 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1000 épocas × 100 pasos de entrenamiento por época, batch 32 (Tabla 4); 5 M pasos totales por semilla (Sec. 4.1)",
+       "frecuencia": "igual que iMac sin buffer PLR; frecuencia de actualización no detallada para este baseline"
+      },
+      "dudas": {
+       "D2": "el estado inicial s0 se muestrea del dataset offline y desde ahí se imagina (Sec. 3.2)",
+       "D4": "A2C con λ-returns, recompensa y terminación predichas por Rψ (ensamble de cabezas) y valor Vϕ (Sec. 3.2); no hay verificador externo",
+       "D6": "cierre valor_aprendido: el advantage usa λ-returns y Vϕ(x_t..x_{t+H}) (Algoritmo 1, update_actor_critic; Sec. 3.2); el texto no dice explícitamente que se bootstrapee tras H",
+       "D7": "el baseline usa estados y longitudes aleatorios sin priorizar (Sec. 4.1, Sec. 3.3); no se describe un filtro"
+      }
+     }
+    ]
+   },
+   {
+    "id": "WM_Fixed",
+    "descripcion": "Baseline «WM Fixed»: mismo modelo de mundo y agente con horizonte imaginado fijo de 15 pasos, sin PLR (como DIAMOND).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "imaginación en el modelo de mundo congelado",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Fixed: 15 (Tabla 4)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1000 épocas × 100 pasos de entrenamiento por época, batch 32 (Tabla 4); 5 M pasos totales por semilla (Sec. 4.1)",
+       "frecuencia": "igual que iMac sin buffer PLR; frecuencia no detallada para este baseline"
+      },
+      "dudas": {
+       "D2": "el estado inicial s0 se muestrea del dataset offline y desde ahí se imagina (Sec. 3.2)",
+       "D4": "A2C con λ-returns, recompensa y terminación predichas por Rψ (ensamble de cabezas) y valor Vϕ (Sec. 3.2); no hay verificador externo",
+       "D6": "cierre valor_aprendido: el advantage usa λ-returns y Vϕ(x_t..x_{t+H}) (Algoritmo 1, update_actor_critic; Sec. 3.2); el texto no dice explícitamente que se bootstrapee tras H",
+       "D7": "estados iniciales del dataset sin priorizar; no se describe un filtro (Sec. 3.2, 4.1)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "BC",
+    "descripcion": "Behavior Cloning, baseline model-free offline; sin modelo de mundo ni sueño (Sec. 4.1, App. F).",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "DT",
+    "descripcion": "Decision Transformer, baseline offline model-free; sin modelo de mundo ni sueño (Sec. 4.1, App. F).",
+    "D0": "no",
+    "D5": {
+     "valor": "na",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "guzel2025imagined_m1",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "WM_Random",
+    "mecanismo": [
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen CoinRun, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.76 ± 0.19",
+    "valor_b": "5.36 ± 0.15",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna CoinRun, filas WM Fixed y WM Random",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia (Fixed: 19, Random: 9-26)",
+     "el muestreo de estados iniciales es aleatorio en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el horizonte aleatorio «creates diversity in training experiences, preventing the agent from exploiting fixed-length dynamics»; App. E.2 igual.",
+    "nota": "Cambio de H: es serie, no genera arista. Se registran 4 de 7 entornos (CoinRun, Jumper, Maze, Miner); los demás están en la tabla. Figura 2 (derecha) agrega los siete pero solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m2",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "WM_Random",
+    "mecanismo": [
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Jumper, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.71 ± 0.19",
+    "valor_b": "4.11 ± 0.11",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Fixed y WM Random",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia (Fixed: 19, Random: 9-26)",
+     "el muestreo de estados iniciales es aleatorio en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el horizonte aleatorio «creates diversity in training experiences, preventing the agent from exploiting fixed-length dynamics»; App. E.2 igual.",
+    "nota": "Cambio de H: es serie, no genera arista. Se registran 4 de 7 entornos (CoinRun, Jumper, Maze, Miner); los demás están en la tabla. Figura 2 (derecha) agrega los siete pero solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m3",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "WM_Random",
+    "mecanismo": [
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Maze, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.92 ± 0.32",
+    "valor_b": "4.62 ± 0.15",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Fixed y WM Random",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia (Fixed: 19, Random: 9-26)",
+     "el muestreo de estados iniciales es aleatorio en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el horizonte aleatorio «creates diversity in training experiences, preventing the agent from exploiting fixed-length dynamics»; App. E.2 igual.",
+    "nota": "Cambio de H: es serie, no genera arista. Se registran 4 de 7 entornos (CoinRun, Jumper, Maze, Miner); los demás están en la tabla. Figura 2 (derecha) agrega los siete pero solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m4",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "WM_Random",
+    "mecanismo": [
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Miner, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.18 ± 0.10",
+    "valor_b": "4.55 ± 0.15",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Miner, filas WM Fixed y WM Random",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia (Fixed: 19, Random: 9-26)",
+     "el muestreo de estados iniciales es aleatorio en ambos"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3: el horizonte aleatorio «creates diversity in training experiences, preventing the agent from exploiting fixed-length dynamics»; App. E.2 igual.",
+    "nota": "Cambio de H: es serie, no genera arista. Se registran 4 de 7 entornos (CoinRun, Jumper, Maze, Miner); los demás están en la tabla. Figura 2 (derecha) agrega los siete pero solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m5",
+    "eje_b": "sueño",
+    "a": "WM_Random",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen CoinRun, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "5.36 ± 0.15",
+    "valor_b": "6.20 ± 0.14",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna CoinRun, filas WM Random y iMac",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "PLR reutiliza trayectorias del buffer, así que cambia también la dosis efectiva por rollout (D8)",
+     "App. E.2 lo presenta como «prioritized initial state selection»"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Dimensión que cambia: D7. 4 de 7 entornos registrados; Figura 2 (derecha) solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m6",
+    "eje_b": "sueño",
+    "a": "WM_Random",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Jumper, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.11 ± 0.11",
+    "valor_b": "5.78 ± 0.21",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Random y iMac",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "PLR reutiliza trayectorias del buffer, así que cambia también la dosis efectiva por rollout (D8)",
+     "App. E.2 lo presenta como «prioritized initial state selection»"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Dimensión que cambia: D7. 4 de 7 entornos registrados; Figura 2 (derecha) solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m7",
+    "eje_b": "sueño",
+    "a": "WM_Random",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Maze, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.62 ± 0.15",
+    "valor_b": "5.41 ± 0.19",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Random y iMac",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "PLR reutiliza trayectorias del buffer, así que cambia también la dosis efectiva por rollout (D8)",
+     "App. E.2 lo presenta como «prioritized initial state selection»"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Dimensión que cambia: D7. 4 de 7 entornos registrados; Figura 2 (derecha) solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m8",
+    "eje_b": "sueño",
+    "a": "WM_Random",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Miner, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.55 ± 0.15",
+    "valor_b": "5.61 ± 0.13",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Miner, filas WM Random y iMac",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "PLR reutiliza trayectorias del buffer, así que cambia también la dosis efectiva por rollout (D8)",
+     "App. E.2 lo presenta como «prioritized initial state selection»"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Dimensión que cambia: D7. 4 de 7 entornos registrados; Figura 2 (derecha) solo como gráfico."
+   },
+   {
+    "id": "guzel2025imagined_m9",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro",
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Jumper, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.71 ± 0.19",
+    "valor_b": "5.78 ± 0.21",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Jumper, filas WM Fixed y iMac; el texto cita +56% (Jumper) y +38% (Maze), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambian a la vez D7 y la serie H",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Cifras del texto (56%, 38%) coinciden con 5.78/3.71 y 5.41/3.92. Conserva las dos manipulaciones juntas; las filas m1-m8 las separan."
+   },
+   {
+    "id": "guzel2025imagined_m10",
+    "eje_b": "sueño",
+    "a": "WM_Fixed",
+    "b": "iMac",
+    "mecanismo": [
+     "D7: ninguna → filtro",
+     "D6.H: 15 → aleatorio [5-22] (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Maze, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.92 ± 0.32",
+    "valor_b": "5.41 ± 0.19",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2 (Sec. 4.2, p. 7), columna Maze, filas WM Fixed y iMac; el texto cita +56% (Jumper) y +38% (Maze), Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "cambian a la vez D7 y la serie H",
+     "Tabla 4: la secuencia de entrenamiento de Rψ también cambia"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 3.3 y App. E.2: la priorización por TD-error enfoca el cómputo en trayectorias informativas y produce un currículo emergente.",
+    "nota": "Cifras del texto (56%, 38%) coinciden con 5.78/3.71 y 5.41/3.92. Conserva las dos manipulaciones juntas; las filas m1-m8 las separan."
+   },
+   {
+    "id": "guzel2025imagined_m11",
+    "eje_b": "sistema",
+    "a": "BC",
+    "b": "iMac",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen CoinRun, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "5.31 ± 0.31",
+    "valor_b": "6.20 ± 0.14",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Sec. 4.2, p. 7), columna CoinRun, filas BC e iMac",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (A2C en imaginación frente a BC offline)",
+     "el baseline no usa modelo de mundo",
+     "hiperparámetros de los baselines por grid search (App. F, Tabla 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 4.2: el modelo de mundo genera mundos imaginados diversos y PLR los prioriza; no atribuye el efecto a una dimensión.",
+    "nota": "Mejor baseline model-free de la columna según la tabla. 4 de 7 entornos."
+   },
+   {
+    "id": "guzel2025imagined_m12",
+    "eje_b": "sistema",
+    "a": "BC",
+    "b": "iMac",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Jumper, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "3.92 ± 0.42",
+    "valor_b": "5.78 ± 0.21",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Sec. 4.2, p. 7), columna Jumper, filas BC e iMac",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (A2C en imaginación frente a BC offline)",
+     "el baseline no usa modelo de mundo",
+     "hiperparámetros de los baselines por grid search (App. F, Tabla 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 4.2: el modelo de mundo genera mundos imaginados diversos y PLR los prioriza; no atribuye el efecto a una dimensión.",
+    "nota": "Mejor baseline model-free de la columna según la tabla. 4 de 7 entornos."
+   },
+   {
+    "id": "guzel2025imagined_m13",
+    "eje_b": "sistema",
+    "a": "DT",
+    "b": "iMac",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Maze, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.32 ± 0.11",
+    "valor_b": "5.41 ± 0.19",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Sec. 4.2, p. 7), columna Maze, filas DT e iMac",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (A2C en imaginación frente a DT offline)",
+     "el baseline no usa modelo de mundo",
+     "hiperparámetros de los baselines por grid search (App. F, Tabla 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 4.2: el modelo de mundo genera mundos imaginados diversos y PLR los prioriza; no atribuye el efecto a una dimensión.",
+    "nota": "El texto (Sec. 4.2) dice +35% en Maze frente al mejor baseline model-free, pero 5.41/4.32 es +25%; +35% corresponde a BC (4.03, 5.41/4.03). Inconsistencia del paper."
+   },
+   {
+    "id": "guzel2025imagined_m14",
+    "eje_b": "sistema",
+    "a": "BC",
+    "b": "iMac",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "largo",
+     "observacion": "imagen"
+    },
+    "tarea": "Procgen Miner, niveles de prueba (201+)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "retorno medio en niveles de prueba no vistos, media de 3 semillas ± desv. estándar (más es mejor)",
+    "valor_a": "4.68 ± 0.11",
+    "valor_b": "5.61 ± 0.13",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1 (Sec. 4.2, p. 7), columna Miner, filas BC e iMac",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "algoritmo distinto (A2C en imaginación frente a BC offline)",
+     "el baseline no usa modelo de mundo",
+     "hiperparámetros de los baselines por grid search (App. F, Tabla 5)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y 4.2: el modelo de mundo genera mundos imaginados diversos y PLR los prioriza; no atribuye el efecto a una dimensión.",
+    "nota": "Mejor baseline model-free de la columna según la tabla. 4 de 7 entornos."
+   }
+  ]
+ },
+ "notas_generales": "Fase 1 marcó D7;D6 y sin piezas: confirmado. No hay comparación sobre los 6 bits (la Sec. 3.1 menciona que DIAMOND superó a modelos de latente discreto, pero solo como cita, sin cifras en este paper), así que comparaciones = []. Tabla 2: WM Fixed/Random/iMac (7 entornos; se registran 4). Tabla 1: iMac frente a 6 baselines offline (eje sistema; se registran 4). Inconsistencias del paper: (i) Sec. 4.1 dice «seven environments» pero lista cinco y la Tabla 1 trae siete (Heist y Miner sin dataset descrito en App. D, que habla de cinco); (ii) la Sec. 3.3 y el Algoritmo 2 invierten el papel de la prob. 0.5; (iii) Maze: +35% del texto frente a +25% de la tabla (ver m13). No se mide ni se manipula la fidelidad del modelo de mundo."
+}

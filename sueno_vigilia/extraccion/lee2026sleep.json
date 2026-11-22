@@ -1,0 +1,629 @@
+{
+ "paper_id": "lee2026sleep",
+ "titulo": "Do Language Models Need Sleep? Offline Recurrence for Improved Online Inference",
+ "enlace": "https://arxiv.org/abs/2605.26099",
+ "version_leida": "v3 (5 Jun 2026)",
+ "nivel": "replay_real",
+ "condiciones": [
+  {
+   "id": "lee2026sleep_pesos_rapidos",
+   "descripcion": "Pesos rápidos S de los bloques SSM (GDN / Jet), matriz de estado continua actualizada por una regla Hebbiana con puerta y corrección delta (Ec. 3); en el sueño se refinan con N pasadas.",
+   "locus": "pesos_rapidos",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "na: estado continuo de tamaño fijo sin cuello de bits explícito ni ruido calibrado (el paper habla de capacidad como memoria, no como control)",
+    "2": "na: S no es un código; se entrega como matriz continua",
+    "3": "na: S no se predice con CE; se actualiza con regla local",
+    "4": "na: no hay predictor categórico del locus",
+    "5": "na: no hay proyección a un conjunto finito",
+    "6": "na: sin comparaciones exactas sobre S"
+   }
+  },
+  {
+   "id": "lee2026sleep_tokens",
+   "descripcion": "Tokens de entrada y de respuesta (binarios a nivel de carácter en el autómata, nodos en Depo, texto en GSM-Infinite); predicción de la respuesta con CE enmascarada (Algoritmo 1, línea 11).",
+   "locus": "tokens_entrada",
+   "bits": "?11??0",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "el tamaño del vocabulario no se da para todas las tareas (autómata: K=2; GSM: vocabulario del LM preentrenado); no es control de capacidad",
+    "2": "tokens entran por tabla de embeddings: 1",
+    "3": "masked cross entropy sobre tokens de respuesta (Algoritmo 1)",
+    "4": "no se dice si se muestrea o se toma argmax al evaluar",
+    "5": "no se dice cómo se decodifica en la evaluación",
+    "6": "no hay operación de igualdad exacta en el algoritmo; la exactitud la mide el evaluador: 0"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Memoria de datos reales: el contexto acumulado en la ventana (tokens reales recientes) que se repite en N pasadas antes de evictar la caché KV (Sec. 5)",
+   "sueño": "Los mismos tokens del contexto acumulado, reprocesados N veces por todos los bloques sin tokens externos nuevos (Sec. 5, Algoritmo 1 líneas 5-8)",
+   "aprendiz": [
+    "pesos rápidos S de los bloques SSM, por una regla local aprendida (Ec. 3; Abstract); los pesos lentos se entrenan end-to-end a través del sueño con la CE de la fase de predicción (Algoritmo 1)"
+   ],
+   "vigilia": "Procesamiento de los tokens de la ventana y predicción de la respuesta en un solo pase hacia adelante con S y la caché actuales; la CE enmascarada se calcula en esta fase (Algoritmo 1, líneas 9-12)",
+   "ciclo": "Cuando la ventana L se llena: N pasadas offline, luego se evicta la caché KV y se siguen procesando los siguientes L tokens; tras el contexto completo se predice la respuesta (Sec. 5, Figura 1). Con N=1 es un híbrido SSM-atención normal."
+  },
+  "variantes": [
+   {
+    "id": "lee2026sleep_N1",
+    "descripcion": "Baseline «no loop»: N=1, híbrido SSM-atención sin pasadas extra antes de evictar la caché (Sec. 5: «with N = 1, it reduces to a vanilla SSM-attention hybrid model»). Se codifica D0 = no porque el paper lo llama baseline sin sueño. (en la ventana deslizante, N=1 es el híbrido SWA-SSM, Sec. 6.4)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "lee2026sleep_N2",
+    "descripcion": "Sueño con N=2 pasadas recurrentes sobre el contexto antes de evictar la caché KV",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño de consolidación (N pasadas recurrentes)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "N pasadas sobre el contexto acumulado (N = número de bucles)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "N = 2 pasadas",
+       "frecuencia": "cada vez que la ventana de contexto L se llena, antes de evictar la caché KV (L=24 autómata, L=75 Depo, L=2000 GSM-Infinite con evicción total, L=512 con ventana deslizante) (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D1": "el contexto acumulado de la propia ventana (tokens reales recientes) se repite N veces; el paper lo presenta como sueño (Abstract, Sec. 1, Sec. 5) -> camino (b) de la rúbrica, replay_real",
+       "D3": "incorporar: fija el contexto reciente en pesos rápidos de largo plazo (Sec. 1)",
+       "D4": "los pesos rápidos S cambian por una regla local aprendida, Ec. 3 con corrección delta (Abstract; Sec. 3.1, Sec. 5); no hay pérdida durante el sueño. Los pesos lentos se entrenan por CE de la fase de predicción retropropagando a través del sueño (Algoritmo 1, líneas 11 y 14), pero esa CE es de la fase de vigilia/predicción. Duda: ¿regla_local o autosupervisada? se elige regla_local",
+       "D6": "no hay entorno ni modelo dinámico: cada pasada reprocesa los mismos tokens; se codifica un_paso con H = N, por analogía con la regla de texto de la rúbrica. Duda: secuencia es defendible por el bucle recurrente",
+       "D7": "el Algoritmo 1 pasa todo el trozo de contexto sin filtro; en GSM-Infinite la pregunta antes del contexto permite consolidar selectivamente (Sec. 6.3), pero es aprendido, no un filtro explícito"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lee2026sleep_N4",
+    "descripcion": "Sueño con N=4 pasadas recurrentes",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño de consolidación (N pasadas recurrentes)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "N pasadas sobre el contexto acumulado (N = número de bucles)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "N = 4 pasadas",
+       "frecuencia": "cada vez que la ventana de contexto L se llena, antes de evictar la caché KV (L=24 autómata, L=75 Depo, L=2000 GSM-Infinite con evicción total, L=512 con ventana deslizante) (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D1": "el contexto acumulado de la propia ventana (tokens reales recientes) se repite N veces; el paper lo presenta como sueño (Abstract, Sec. 1, Sec. 5) -> camino (b) de la rúbrica, replay_real",
+       "D3": "incorporar: fija el contexto reciente en pesos rápidos de largo plazo (Sec. 1)",
+       "D4": "los pesos rápidos S cambian por una regla local aprendida, Ec. 3 con corrección delta (Abstract; Sec. 3.1, Sec. 5); no hay pérdida durante el sueño. Los pesos lentos se entrenan por CE de la fase de predicción retropropagando a través del sueño (Algoritmo 1, líneas 11 y 14), pero esa CE es de la fase de vigilia/predicción. Duda: ¿regla_local o autosupervisada? se elige regla_local",
+       "D6": "no hay entorno ni modelo dinámico: cada pasada reprocesa los mismos tokens; se codifica un_paso con H = N, por analogía con la regla de texto de la rúbrica. Duda: secuencia es defendible por el bucle recurrente",
+       "D7": "el Algoritmo 1 pasa todo el trozo de contexto sin filtro; en GSM-Infinite la pregunta antes del contexto permite consolidar selectivamente (Sec. 6.3), pero es aprendido, no un filtro explícito"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lee2026sleep_N6",
+    "descripcion": "Sueño con N=6 pasadas (solo Jet-Nemotron, que itera 14 de 28 bloques; Sec. 6.3)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño de consolidación (N pasadas recurrentes)",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "regla_local"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "N pasadas sobre el contexto acumulado (N = número de bucles)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "N = 6 pasadas",
+       "frecuencia": "cada vez que la ventana de contexto L se llena, antes de evictar la caché KV (L=24 autómata, L=75 Depo, L=2000 GSM-Infinite con evicción total, L=512 con ventana deslizante) (Sec. 5, Sec. 6)"
+      },
+      "dudas": {
+       "D1": "el contexto acumulado de la propia ventana (tokens reales recientes) se repite N veces; el paper lo presenta como sueño (Abstract, Sec. 1, Sec. 5) -> camino (b) de la rúbrica, replay_real",
+       "D3": "incorporar: fija el contexto reciente en pesos rápidos de largo plazo (Sec. 1)",
+       "D4": "los pesos rápidos S cambian por una regla local aprendida, Ec. 3 con corrección delta (Abstract; Sec. 3.1, Sec. 5); no hay pérdida durante el sueño. Los pesos lentos se entrenan por CE de la fase de predicción retropropagando a través del sueño (Algoritmo 1, líneas 11 y 14), pero esa CE es de la fase de vigilia/predicción. Duda: ¿regla_local o autosupervisada? se elige regla_local",
+       "D6": "no hay entorno ni modelo dinámico: cada pasada reprocesa los mismos tokens; se codifica un_paso con H = N, por analogía con la regla de texto de la rúbrica. Duda: secuencia es defendible por el bucle recurrente",
+       "D7": "el Algoritmo 1 pasa todo el trozo de contexto sin filtro; en GSM-Infinite la pregunta antes del contexto permite consolidar selectivamente (Sec. 6.3), pero es aprendido, no un filtro explícito"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "lee2026sleep_m1",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N2",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Autómata Rule 110, t=32, L=24, 4 estados de 24 bits",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exact accuracy tras ~5B tokens de entrenamiento",
+    "valor_a": "approximately 20%",
+    "valor_b": "about 10%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.1; Figura 2b",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1: «the improvement comes from additional consolidation-time computation during sleep»",
+    "nota": "Cifras aproximadas del texto de la Sec. 6.1 (no valores impresos en la figura). La curva se mide frente a tokens de entrenamiento; también mejora la velocidad de aprendizaje."
+   },
+   {
+    "id": "lee2026sleep_m2",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Autómata Rule 110, t=32, L=24",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exact accuracy tras ~5B tokens",
+    "valor_a": "above 30% (4 loops)",
+    "valor_b": "about 10%",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.1; Figura 2b",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.1: «the improvement comes from additional consolidation-time computation during sleep»",
+    "nota": "Tres bucles también «above 30%» (Sec. 6.1)."
+   },
+   {
+    "id": "lee2026sleep_m3",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N2",
+    "mecanismo": [
+     "D8.dosis: N=2 → N=4 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Autómata Rule 110, t=32, L=24",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "exact accuracy tras ~5B tokens",
+    "valor_a": "above 30% (4 loops)",
+    "valor_b": "approximately 20% (2 loops)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.1; Figura 2b",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Variación de dosis: serie D8, no genera arista."
+   },
+   {
+    "id": "lee2026sleep_m4",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Depo, consulta 16-hop (k=16), L=75",
+    "resultado_tipo": "eficiencia",
+    "metrica": "test loss durante el entrenamiento (menor es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.2; Figura 3 (subgráfico 16-hop)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Texto: «only the 4-loop model begins to improve on the hardest 16-hop task» (Sec. 6.2). Sin cifras."
+   },
+   {
+    "id": "lee2026sleep_m5",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N2",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Depo, consulta 4-hop, L=75",
+    "resultado_tipo": "eficiencia",
+    "metrica": "test loss durante el entrenamiento (menor es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.2; Figura 3 (subgráfico 4-hop)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Texto: «The 1-loop model makes little progress on 4-hop and harder queries» (Sec. 6.2). Sin cifras."
+   },
+   {
+    "id": "lee2026sleep_m6",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N2",
+    "mecanismo": [
+     "D8.dosis: N=2 → N=4 (serie, no arista)"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "simbolica"
+    },
+    "tarea": "Depo, consulta 8-hop, L=75",
+    "resultado_tipo": "eficiencia",
+    "metrica": "test loss durante el entrenamiento (menor es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.2; Figura 3 (subgráfico 8-hop)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Texto: «the 2-loop model similarly stalls on 8-hop and harder queries» (Sec. 6.2). Sin cifras."
+   },
+   {
+    "id": "lee2026sleep_m7",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N6",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 6 operaciones, Jet-Nemotron 2B, L=2000 (evicción total)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final (1,600 ejemplos de evaluación)",
+    "valor_a": "0.812",
+    "valor_b": "0.742",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.3; Figura 4a (op6, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Representativo: op6 y op8 de op2/op4/op6/op8; en op2 y op4 la precisión satura sin importar los bucles (Sec. 6.3). Sin fila agregada."
+   },
+   {
+    "id": "lee2026sleep_m8",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N6",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 8 operaciones, Jet-Nemotron 2B, L=2000",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final",
+    "valor_a": "0.388",
+    "valor_b": "0.351",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.3; Figura 4a (op8, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": ""
+   },
+   {
+    "id": "lee2026sleep_m9",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 6 operaciones, Ouro 1.4B + 6 capas Jet, L=2000",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final",
+    "valor_a": "0.615",
+    "valor_b": "0.419",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.3; Figura 4b (op6, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Ouro con capas Jet insertadas (+<10% parámetros)."
+   },
+   {
+    "id": "lee2026sleep_m10",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 8 operaciones, Ouro 1.4B + 6 capas Jet, L=2000",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final",
+    "valor_a": "0.272",
+    "valor_b": "0.210",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.3; Figura 4b (op8, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": ""
+   },
+   {
+    "id": "lee2026sleep_m11",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 2 operaciones, Ouro 1.4B, ventana deslizante L=512",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final",
+    "valor_a": "0.905",
+    "valor_b": "0.596",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.4; Figura 5 (op2, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Aquí «no loop» es el baseline híbrido SWA-SSM con N=1. El paper dice «using loops» (N∈{1,2,4}); el 0.905 corresponde a N=4 por el rótulo de mejora de 52% (Figura 5). Confusor adicional: calentamiento solo de capas Jet con evicción dura, una época (Sec. 6.4)."
+   },
+   {
+    "id": "lee2026sleep_m12",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "GSM-Infinite, 8 operaciones, Ouro 1.4B, ventana deslizante L=512",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "accuracy final",
+    "valor_a": "0.137",
+    "valor_b": "0.116",
+    "direccion": "a mejor que b",
+    "ubicacion": "Sec. 6.4; Figura 5 (op8, valores impresos)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas: el coste de entrenamiento crece ~linealmente con N (Sec. 6.5, Figura 6b) y solo se iguala el presupuesto de tokens"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1: convertir tokens observados en memoria de pesos «is itself a nontrivial computation, and need not be achievable in a single pass»; más recurrencia al formar los pesos rápidos da más pasos para transformar el contexto (Sec. 1, p. 2)",
+    "nota": "Asignación N=4 y N=1 inferida de los valores impresos y del rótulo «18% improvement» (0.137/0.116); la figura imprime también 0.118 (N=2 presumible)."
+   },
+   {
+    "id": "lee2026sleep_m13",
+    "eje_b": "sueño",
+    "a": "lee2026sleep_N4",
+    "b": "lee2026sleep_N1",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "lenguaje",
+     "presupuesto": "restringido",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "texto"
+    },
+    "tarea": "Throughput de entrenamiento, Ouro 1.4B, secuencia 12,000, 1 GPU H200",
+    "resultado_tipo": "computo",
+    "metrica": "tokens/s de entrenamiento (mayor es menos coste)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sec. 6.5; Figura 6b",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 6.5: «training cost grows roughly linearly with the number of recurrent steps N»",
+    "nota": "Coste del sueño: el throughput es «roughly inversely proportional to N». a es la variante con sueño; b rinde más tokens/s."
+   }
+  ]
+ },
+ "notas_generales": "Sin comparaciones de bits (Tarea A): ningún experimento manipula discretización; el paper varía N (dosis del sueño) y el baseline N=1. D0 de N=1 es una decisión de criterio: el paper lo llama «no loop» pero sigue actualizando S en vigilia con una pasada. Si se lee N=1 como sueño de dosis 1, las filas con mecanismo D0 serían D8.dosis. Las ablaciones están solo en las Figuras 2-5 (sin apéndice con tablas en la v3 leída); en Depo la Figura 3 no tiene cifras. Las cifras de la Sec. 6.1 son aproximaciones del texto."
+}
