@@ -15,8 +15,7 @@
     "3": "L_KL = D_KL(q || p) entre posterior y prior (Sec. 3.2, Ec. 13); por la rubrica, KL entre categoricas -> CE (1). El paper no dice explicitamente que q y p sean categoricas, pero el estado es categorico.",
     "4": "Sec. 3.2: z_t se muestrea de la prior durante los rollouts latentes (modelo de DreamerV3), y la categorica se conserva aguas abajo (se muestrea) -> 1.",
     "5": "Muestrear un codigo categorico cuenta como redondeo segun la rubrica (el estado propagado es un codigo valido).",
-    "6": "Sin tablas, conteos ni comparaciones exactas sobre el estado latente.",
-    "fase": "El mismo estado z_t es posterior con observaciones reales (vigilia: entrenamiento del RSSM) y prior en los rollouts latentes (sueño); Sec. 3.2, Ec. 12."
+    "6": "Sin tablas, conteos ni comparaciones exactas sobre el estado latente."
    },
    "fase": "ambas",
    "rol_locus": "generador"
@@ -32,8 +31,7 @@
     "3": "El paper no detalla la perdida de A8; se asume KL gaussiano (regresion) por defecto, no esta dicho.",
     "4": "Gaussiana muestreada: estocastica pero unimodal -> 0 (rubrica).",
     "5": "Sin proyeccion a un conjunto finito.",
-    "6": "Sin igualdad exacta.",
-    "fase": "El mismo estado z_t es posterior con observaciones reales (vigilia: entrenamiento del RSSM) y prior en los rollouts latentes (sueño); Sec. 3.2, Ec. 12."
+    "6": "Sin igualdad exacta."
    },
    "fase": "ambas",
    "rol_locus": "generador"
@@ -89,7 +87,7 @@
    "nota": "Firma de acumulacion de error del horizonte (pieza 5), horizonte de solo 5 pasos. Tambien: error absoluto medio de recompensa 0.855 (paso 1) -> 3.698 (paso 5), misma ubicacion. No es la 'rollout horizon H' de la Sec. 4.3 (esa varia cuantas muestras sinteticas recibe SAC)."
   }
  ],
- "notas_generales": "Tareas A copiadas de extraccion/li2026dreamersac.json (c1 y c2 sin cambios); se agregó fase y rol_locus. Duda principal de la Tarea B: la parte real del lote de SAC se trató como parte de la dosis (rúbrica D8 «proporción real:soñado en el lote») y no como D1 = mezcla; si se leyera como vigilia del aprendiz, m3 y m4 pasarían a eje vigilia. Los barridos de H (Figura 4) solo tienen cifras en texto para H = 0, 5 y 20; el resto no se leyó de la figura.",
+ "notas_generales": "Fase = ambas: el mismo z_t es posterior con observaciones reales (vigilia) y prior en los rollouts (sueño), Sec. 3.2 Ec. 12. Tareas A copiadas de extraccion/li2026dreamersac.json (c1 y c2 sin cambios); se agregó fase y rol_locus. Duda principal de la Tarea B: la parte real del lote de SAC se trató como parte de la dosis (rúbrica D8 «proporción real:soñado en el lote») y no como D1 = mezcla; si se leyera como vigilia del aprendiz, m3 y m4 pasarían a eje vigilia. Los barridos de H (Figura 4) solo tienen cifras en texto para H = 0, 5 y 20; el resto no se leyó de la figura.",
  "nivel": "imaginacion",
  "sv": {
   "roles": {
