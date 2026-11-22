@@ -1,0 +1,313 @@
+{
+ "paper_id": "caselles2018continual",
+ "titulo": "Continual State Representation Learning for Reinforcement Learning using Generative Replay",
+ "enlace": "https://arxiv.org/abs/1810.03880",
+ "version_leida": "v3 (11 Dec 2018, NeurIPS 2018 Workshop on Continual Learning)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "caselles2018continual_vae",
+   "descripcion": "VAE gaussiano de 64 dimensiones (latente continuo) como representación de estados para PPO; entrenado con MSE de reconstrucción + KL gaussiano con recocido inverso del peso KL. Misma condición en fine-tuning y en Generative Replay (el replay solo añade muestras generadas a los datos).",
+   "locus": "representacion",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "VAE gaussiano con KL; el paper fija la dimensión 64 (App. A.3) y recuece el peso KL a 0, sin presentarlo como control de capacidad -> 0 por la rúbrica",
+    "2": "latente continuo entregado como vector a PPO",
+    "3": "MSE de reconstrucción y KL gaussiano (Sec. 2, 4.2) -> regresión",
+    "4": "posterior/prior gaussiana unimodal; las muestras de replay vienen del espacio latente gaussiano",
+    "5": "na: no hay discretización; todo continuo",
+    "6": "na: no hay comparaciones exactas sobre el locus; el paper no discretiza nada. Bits 000000 por la versión trivial del locus; el paper no es un contraste de piezas"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "El propio VAE entrenado en los entornos previos: genera estados muestreando su espacio latente (generador aprendido; no hay memoria de datos reales)",
+   "aprendiz": [
+    "VAE (codificador + decodificador): es también el generador (doble rol, replay generativo)"
+   ],
+   "vigilia": "Entrenamiento del VAE con estados reales recogidos por una política aleatoria en el entorno actual (1000 episodios x 500 pasos = 500000 estados); después PPO se entrena con las features del VAE congeladas (no es sueño)",
+   "ciclo": "Al detectarse un cambio de entorno (test de Welch sobre el error de reconstrucción, Sec. 3.2), se generan estados del VAE previo, se añaden a los estados nuevos y se reentrena el VAE sobre la unión (Sec. 3.1). Una sola alternancia en los experimentos."
+  },
+  "variantes": [
+   {
+    "id": "caselles2018continual_gr",
+    "descripcion": "VAE con Generative Replay: entrenado en entorno 1, luego sobre estados reales del entorno 2 + estados generados por el VAE anterior",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No medida sistemáticamente; solo evaluación cualitativa (Fig. 2) y MSE (Tabla 1)",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "mismo número de estados generados que reales: 500000 muestreados del espacio latente del VAE entrenado en el entorno 1, añadidos a los 500000 estados recogidos en el entorno 2 (App. A.3)",
+       "frecuencia": "una vez por cambio de entorno detectado (Sec. 3.1); en los experimentos, una vez, al pasar del entorno 1 al 2"
+      },
+      "dudas": {
+       "D2": "las muestras salen del espacio latente sin etiqueta ni ejemplo real (Sec. 3.1, 'generate states using the latent space of the VAE'); no se dice si del prior N(0,I)",
+       "D4": "el aprendiz reconstruye la muestra generada (ELBO); podría leerse también como maestro (el VAE anterior genera el dato), no se afirma en el paper"
+      }
+     }
+    ]
+   },
+   {
+    "id": "caselles2018continual_ft",
+    "descripcion": "VAE con fine-tuning ingenuo sobre el entorno 2 (sin datos generados)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   },
+   {
+    "id": "caselles2018continual_src",
+    "descripcion": "VAE entrenado solo en el entorno 1 (fuente), usado para ambas tareas sin seguir entrenando",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "na",
+    "sueños": []
+   }
+  ],
+  "cmo": [
+   {
+    "id": "caselles2018continual_m1",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Reconstrucción de estados del entorno 1 tras entrenar en el 2 (500 muestras)",
+    "resultado_tipo": "olvido",
+    "metrica": "MSE de reconstrucción en entorno 1 (menos es mejor)",
+    "valor_a": "3.3e10−4",
+    "valor_b": "1.3e10−3",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, Sec. 5 (Reconstruction evaluation)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "Valores copiados como se imprimen (el paper escribe «e10−4», probablemente 10^-4). El texto dice «one order of magnitude better» en el entorno 1. a = GR, b = fine-tuning."
+   },
+   {
+    "id": "caselles2018continual_m2",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Reconstrucción de estados del entorno 2 (500 muestras)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "MSE de reconstrucción en entorno 2 (menos es mejor)",
+    "valor_a": "6.4e10−4",
+    "valor_b": "9.3e10−4",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, Sec. 5 (Reconstruction evaluation)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "El paper dice que el MSE es «similar for the two method on environment 2»; a = GR, b = fine-tuning."
+   },
+   {
+    "id": "caselles2018continual_m3",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Tarea 1 (aprender política PPO con features del VAE secuencial)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa media final PPO (más es mejor), media ± error, 5 corridas",
+    "valor_a": "112.85 ± 13.2",
+    "valor_b": "96.55 ± 5.1",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, Apéndice A.4; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "Los intervalos ± se solapan (el pie de Fig. 3 dice error estándar; Tabla 2 no declara qué es ±); a = GR, b = fine-tuning. El texto dice que GR «completes this gap» respecto al VAE de la fuente."
+   },
+   {
+    "id": "caselles2018continual_m4",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_ft",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Tarea 2 (aprender política PPO con features del VAE secuencial)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa media final PPO (más es mejor), media ± error, 5 corridas",
+    "valor_a": "256.95 ± 10.3",
+    "valor_b": "172.5 ± 11.5",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Apéndice A.4; Figura 3",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "El texto atribuye la ventaja a transferencia hacia delante (Sec. 5); también se reporta en Fig. 5 con un entorno 3 (solo figura, no registrada)."
+   },
+   {
+    "id": "caselles2018continual_m5",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_src",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Tarea 1 (política PPO con features de VAE)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa media final PPO (más es mejor), media ± error, 5 corridas",
+    "valor_a": "112.85 ± 13.2",
+    "valor_b": "121.25 ± 5.3",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 2, Apéndice A.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)",
+     "el VAE de la fuente nunca se entrena en el entorno 2 (distinta cantidad de datos y entrenamiento, no solo ausencia de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "a = GR, b = VAE entrenado solo en el entorno 1. Diferencia dentro de los ± reportados."
+   },
+   {
+    "id": "caselles2018continual_m6",
+    "eje_b": "sueño",
+    "a": "caselles2018continual_gr",
+    "b": "caselles2018continual_src",
+    "mecanismo": [
+     "D0: sí → no"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "2",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Tarea 2 (política PPO con features de VAE)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa media final PPO (más es mejor), media ± error, 5 corridas",
+    "valor_a": "256.95 ± 10.3",
+    "valor_b": "111.75 ± 11.9",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 2, Apéndice A.4",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "el replay duplica el tamaño del conjunto de entrenamiento (500000 reales + 500000 generados) y el paper no iguala actualizaciones o cómputo (App. A.3)",
+     "el VAE de la fuente nunca se entrena en el entorno 2 (distinta cantidad de datos y entrenamiento, no solo ausencia de sueño)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "«use the generative ability of VAEs to remember and re-use past knowledge» (Sec. 1 y 3.1); el aprendizaje en ambos entornos da «representations more suited for policy learning, a form of forward transfer» (Sec. 5, RL evaluation)",
+    "nota": "a = GR, b = VAE entrenado solo en el entorno 1."
+   }
+  ]
+ },
+ "notas_generales": "No hay comparación de bits (Tarea A): el único locus es un latente gaussiano continuo y nada se discretiza; comparaciones=[]. El paper no se presenta como sueño (corpus: replay_generado, hereda de Shin et al. 2017). Las curvas de Fig. 3 y Fig. 5 (eficiencia, entorno 3) no traen cifras y no se registran. Raw pixels y la detección de cambios (Welch, Sec. 5) no entran como filas CMO."
+}
