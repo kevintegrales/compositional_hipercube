@@ -98,6 +98,7 @@ ul.inc li:hover{color:var(--accent)}
   <button class="tog" id="modo" aria-pressed="true">Color: por estado</button>
   <span class="sep"></span>
   <label class="hint" for="selLocus">Locus:</label><select id="selLocus" class="tog" style="width:auto"></select>
+  <span id="filtroCorpus" hidden><label class="hint" for="selCorpus">Corpus:</label><select id="selCorpus" class="tog" style="width:auto"></select></span>
   <span class="hint" style="margin-left:auto">Pasa el cursor para resaltar · clic para ver detalles</span>
  </div>
  <div class="hint" id="ayudaLocus" style="padding:0 16px"></div>
@@ -128,17 +129,19 @@ const AYUDA_LOCUS={todos:"Se juntan todos los locus. Ojo: un contraste solo es v
  tokens_entrada:"Los tokens de entrada que recibe el modelo.",
  accion:"La acción latente.",
  otros:"Locus con pocos contrastes: representación, programa, clave de conteo, audio, etc. (se ve cuál en cada tarjeta)."};
-let locus="todos";
+let locus="todos",corpus="todos";
+const NOMBRE_CORPUS={todos:"Todos los papers",sv:"Solo sueño-vigilia",general:"Solo corpus general"};
+const enCorpus=c=>corpus=="todos"||(corpus=="sv"?c.sv:!c.sv);
 const aristas=[];V.forEach(u=>{for(let i=0;i<6;i++)if(u[i]=="0"){const v=u.slice(0,i)+"1"+u.slice(i+1);
  const id=[u,v].sort().join("-");aristas.push({id,u,v,p:i,todos:D.aristas[id]||[]})}});
-function recalcular(){for(const a of aristas){a.cs=locus=="todos"?a.todos:a.todos.filter(c=>c.grupo==locus);
+function recalcular(){for(const a of aristas){a.cs=a.todos.filter(c=>(locus=="todos"||c.grupo==locus)&&enCorpus(c));
  a.est=a.cs.some(c=>c.tipo=="limpia")?"rev":a.cs.length?"dud":"no"}
  const cnt=k=>aristas.filter(a=>a.est==k).length;
  document.getElementById("stats").innerHTML=[["rev","revisadas"],["dud","dudosas"],["no","no revisadas"]].map(([k,t])=>
   `<div class="stat"><b style="color:var(--${k})">${cnt(k)}</b><span>${t} de 192</span></div>`).join("");
  document.getElementById("ayudaLocus").textContent=AYUDA_LOCUS[locus]}
-const infoV=v=>(locus=="todos"?D.vertices[v]:D.vlocus[locus]?.[v])||{evidencia:"ninguna",firmes:0,ambiguas:0,papers:[]};
-const nLoc=g=>new Set(Object.values(D.aristas).flat().filter(c=>g=="todos"||c.grupo==g).map(c=>c.comparacion_id)).size;
+const infoV=v=>(D.vfiltro?D.vfiltro[locus+"|"+corpus]?.[v]:locus=="todos"?D.vertices[v]:D.vlocus[locus]?.[v])||{evidencia:"ninguna",firmes:0,ambiguas:0,papers:[]};
+const nLoc=g=>new Set(Object.values(D.aristas).flat().filter(c=>(g=="todos"||c.grupo==g)&&enCorpus(c)).map(c=>c.comparacion_id)).size;
 const vis={rev:true,dud:true,no:true};let porPieza=false,sel=null;
 
 // bits con resaltado: piezas activas sombreadas; la pieza que cambia, con su color
@@ -191,7 +194,7 @@ function tarjeta(c,pieza){const p=D.papers[c.paper_id]||{},{gana,txt}=resultado(
  const tag=c.tipo=="limpia"?badge("rev").replace("Revisada","Ablación limpia"):badge("dud").replace("Dudosa",c.n_candidatas>1?`Dudosa · «?» (${c.n_candidatas} aristas posibles)`:"Dudosa · sugerido");
  return `<div class="c ${c.tipo}">
  <h4><a href="${esc(p.enlace)}" target="_blank" rel="noopener">${esc(p.titulo||c.paper_id)}</a></h4>
- <div class="hint mono" style="font-size:11.5px">${esc(c.comparacion_id)} · certeza: ${esc(c.certeza)} · locus: <b>${esc(c.locus)}</b></div>
+ <div class="hint mono" style="font-size:11.5px">${esc(c.comparacion_id)} · certeza: ${esc(c.certeza)} · locus: <b>${esc(c.locus)}</b>${c.sv?` · <b>sueño-vigilia</b>${c.fase_a||c.fase_b?` · fase: ${esc(c.fase_a||"?")} / ${esc(c.fase_b||"?")}`:""}`:""}</div>
  <div style="margin-top:6px">${tag}</div>
  <div class="ab">
   <b class="${gana=="a"?"win":""}">a</b><div>${bits(c.bits_a,pieza)}<div class="hint">${esc(c.contexto_a)}</div></div><div class="val ${gana=="a"?"win":""}">${esc(c.valor_a)}</div>
@@ -241,6 +244,10 @@ document.getElementById("modo").onclick=e=>{porPieza=!porPieza;e.currentTarget.t
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",dibujar);
 const sl=document.getElementById("selLocus");
 sl.innerHTML=["todos",...D.grupos].map(g=>`<option value="${g}">${NOMBRE_LOCUS[g]||g} (${nLoc(g)})</option>`).join("");
+const opcLocus=()=>{sl.innerHTML=["todos",...D.grupos].map(g=>`<option value="${g}">${NOMBRE_LOCUS[g]||g} (${nLoc(g)})</option>`).join("");sl.value=locus};
 sl.onchange=()=>{locus=sl.value;recalcular();const a=aristas.find(a=>a.id==sel);if(a)mostrarArista(a);dibujar()};
+if(D.vfiltro){const sc=document.getElementById("selCorpus");document.getElementById("filtroCorpus").hidden=false;
+ sc.innerHTML=["todos","sv","general"].map(k=>`<option value="${k}">${NOMBRE_CORPUS[k]}</option>`).join("");
+ sc.onchange=()=>{corpus=sc.value;opcLocus();recalcular();const a=aristas.find(a=>a.id==sel);if(a)mostrarArista(a);dibujar()}}
 recalcular();inicio();dibujar();
 </script></body></html>
