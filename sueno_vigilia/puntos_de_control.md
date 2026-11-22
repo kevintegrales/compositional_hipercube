@@ -67,3 +67,18 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
 - **Armonizar en la Fase 3:** SRC en `bazhenov2026src` quedó como `?00010` y en `kubo2025eqprop` como `?00110`
   (difieren en el bit 4). Las espigas son un umbral determinista sobre entrada de Poisson; según la rúbrica el
   bit 4 debería ser 0 (no se conserva más de una alternativa). Revisar antes del cruce.
+
+---
+
+## Pausa a pedido del usuario (22-11-2026, ~19:40 UTC)
+
+- **Fase 2:** 86 de 101 papers con extracción validada (`sueno_vigilia/extraccion/`). Los 15 pendientes están
+  en `sueno_vigilia/cola_fase2_pendiente.txt`; se lanzan con `sueno_vigilia/instrucciones_fase2.md`, uno por
+  subagente Sonnet.
+- **Cruce B preliminar** (`python3 sueno_vigilia/cruce/construir_b.py`; **sin verificar**, no citar todavía):
+  1047 filas CMO (808 de sueño), 43 aristas observadas, 7 con al menos una ablación «establecida». Los
+  `establecido` deben revisarse en la Fase 5: varios son «solo figura», y en `feinberg2018mve` la dirección de
+  D0 parece invertida (hay que comprobar la orientación de a/b).
+- **Pendiente antes del cruce final:** armonizar el bit 4 de SRC (ver arriba), D3 de dream2learn2026 →
+  `anticipar` y D4 de WSCL y SESLR → `etiqueta_real`, decidir si los casos frontera entran al mapa (filtro
+  por nivel en el grafo) y revisar las 265 filas `sin_dimension` como candidatas a dimensiones nuevas.
