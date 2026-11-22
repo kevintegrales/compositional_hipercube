@@ -1,0 +1,1016 @@
+{
+ "paper_id": "spens2025offline",
+ "titulo": "Modelling the Control of Offline Processing with Reinforcement Learning",
+ "enlace": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/d7e5870810331da5a8ac8bd16d42e074-Abstract-Conference.html",
+ "version_leida": "NeurIPS 2025, versión de las actas (39th Conference on Neural Information Processing Systems); sin versión arXiv consultada",
+ "nivel": "nucleo",
+ "condiciones": [
+  {
+   "id": "spens2025offline_gmm_imagen",
+   "descripcion": "Generador de imágenes del sueño: mezcla de gaussianas (GMM, EM, scikit-learn) por clase, de la que se muestrean imágenes de una clase dada (Sec. 3.1, Acción 0 y 2; Apéndice A.1.4).",
+   "locus": "tokens_imagen",
+   "bits": "000100",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "píxeles continuos; no hay cuello de botella explícito",
+    "2": "na: la muestra es una imagen continua entregada al clasificador",
+    "3": "EM sobre mezcla de gaussianas (Apéndice A.1.4) → verosimilitud gaussiana, no CE",
+    "4": "se muestrea de una mezcla de gaussianas (rúbrica, bit 4: mezcla muestreada → 1); el paper no discute modos",
+    "5": "na: lo propagado es la imagen continua, sin proyección a retícula",
+    "6": "na: sin comparaciones exactas en el algoritmo"
+   }
+  },
+  {
+   "id": "spens2025offline_mundo_laberinto",
+   "descripcion": "Modelo del mundo del laberinto 6x6: red simple que predice el siguiente estado dado estado y acción, usada para simular episodios epsilon-greedy del DQN (Sec. 3.2, Acciones 0 y 2). El DQN recibe posiciones actual y meta en one-hot (Sec. 3.2).",
+   "locus": "estado",
+   "bits": "01???0",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: la retícula 6x6 la impone el entorno, no hay límite de información deliberado",
+    "3": "el texto solo dice «simple network for predicting the next state»; no dice si usa CE o regresión",
+    "4": "no se dice si la predicción se muestrea o es determinista",
+    "5": "no se dice si el estado predicho se redondea a una celda antes de propagarse",
+    "6": "na: no hay comparaciones exactas reportadas (la caché del modelo solo se menciona como posibilidad en un entorno determinista)"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "mezcla elegida por un meta-controlador: hipocampo (lista de imágenes, trayectorias o relaciones recientes de la vigilia) y generador aprendido (GMM por clase en imágenes, Sec. 3.1; modelo del mundo en el laberinto, Sec. 3.2)",
+   "sueño": "lotes de 50 imágenes (reales o generadas) en la tarea de imágenes; 50 episodios reales sobremuestreados a 200 o 200 episodios simulados en el laberinto; en la tarea relacional, aristas del grafo (Sec. 3.1-3.3)",
+   "aprendiz": [
+    "clasificador de imágenes (Sec. 3.1)",
+    "DQN del laberinto (Sec. 3.2)",
+    "GMM y modelo del mundo, que se actualizan con memorias del hipocampo (Acción 0 de Sec. 3.1 y 3.2); en el sueño relacional, el autoencoder de grafos (Sec. 3.3)",
+    "estimador de valor (regresión lineal en imágenes), que se ajusta en cada selección (Sec. 2, 3.1)",
+    "el meta-controlador PPO recurrente aprende el calendario con la recompensa de la vigilia (Sec. 2); es un meta-nivel, no aprendiz del sueño"
+   ],
+   "vigilia": "el agente se evalúa en la tarea (recompensa R_n) y almacena observaciones en el hipocampo; con R_n se actualiza el meta-controlador (Sec. 2)",
+   "ciclo": "cada ciclo n: sueño de T acciones offline elegidas por el meta-controlador, luego vigilia con evaluación y nueva codificación; T = 3 en imágenes y laberinto, hasta 10 meta-pasos con parada aleatoria 0.05 en la tarea relacional (Sec. 2, 3.1-3.3)"
+  },
+  "variantes": [
+   {
+    "id": "img_meta",
+    "descripcion": "Meta-controlador PPO recurrente que elige entre actualizar el generador GMM, entrenar el clasificador con 50 imágenes reales del hipocampo o con 50 imágenes generadas, seleccionadas con estimador de valor y MMR (Sec. 2, 3.1). Variante principal.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper dice que las muestras del GMM son de menor calidad (Sec. 4, Discusión)",
+    "sueños": [
+     {
+      "nombre": "sueño offline con acciones elegidas",
+      "D1": "mezcla",
+      "D2": "mezcla",
+      "D3": [
+       "incorporar",
+       "recordar"
+      ],
+      "D4": [
+       "etiqueta_real",
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "50 imágenes por acción de replay (memoria o generativo), 3 acciones por sueño; la proporción real:generada la decide el meta-controlador (Sec. 3.1; Figura 2a-b)",
+       "frecuencia": "un sueño de 3 acciones tras cada episodio de vigilia (Sec. 3.1)"
+      },
+      "dudas": {
+       "D1": "real del hipocampo y generadas por GMM, según la acción elegida",
+       "D2": "las generadas se condicionan en la clase (Sec. 3.1, Acción 2); las reales no tienen ancla",
+       "D4": "las imágenes reales traen su etiqueta real; las generadas, la clase que condicionó el GMM. La rúbrica no tiene valor para etiqueta real: se usa 'etiqueta_real', aceptado por el validador",
+       "D7": "estimador de valor (Shapley) más MMR eligen los 50 ítems (Sec. 2, 3.1); Sec. 2 dice que se entrena aparte y que con el meta-controlador congelado se actualiza en cada selección"
+      }
+     }
+    ]
+   },
+   {
+    "id": "img_mr",
+    "descripcion": "Línea base «Memory replay only»: solo se entrena el clasificador con imágenes reales del hipocampo (Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "50 imágenes reales por acción en Sec. 3.1; número de acciones de la línea base no declarado",
+       "frecuencia": "un sueño de 3 acciones tras cada episodio de vigilia (Sec. 3.1)"
+      },
+      "dudas": {
+       "D7": "no se dice si la línea base de Tabla 1 usa el estimador de valor y MMR (Sec. 2 lo describe solo para el meta-controlador y la Tabla 2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "img_gr",
+    "descripcion": "Línea base «Generative replay only»: se entrena el clasificador solo con imágenes generadas por el GMM (Tabla 1).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "50 imágenes generadas por acción en Sec. 3.1; número de acciones de la línea base y si actualiza el GMM no declarados",
+       "frecuencia": "un sueño de 3 acciones tras cada episodio de vigilia (Sec. 3.1)"
+      },
+      "dudas": {
+       "D7": "no se dice si la línea base de Tabla 1 usa el estimador de valor y MMR (Sec. 2 lo describe solo para el meta-controlador y la Tabla 2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "img_mr_val",
+    "descripcion": "Selección de los ítems por estimador de valor (Shapley) más MMR (Tabla 2, «Data valuation network»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay de memoria, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "img_mr_rand",
+    "descripcion": "Selección aleatoria de los ítems (Tabla 2, «Random selection»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay de memoria, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "img_mr_divrand",
+    "descripcion": "MMR con valores aleatorios: diversidad sin valor (Tabla 2, «Diverse random selection»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "incorporar"
+      ],
+      "D4": [
+       "etiqueta_real"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay de memoria, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {
+       "D7": "filtro solo por diversidad (MMR con valores aleatorios), sin señal de valor"
+      }
+     }
+    ]
+   },
+   {
+    "id": "img_gr_val",
+    "descripcion": "Selección de los ítems por estimador de valor (Shapley) más MMR (Tabla 2, «Data valuation network»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay generativo, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "img_gr_rand",
+    "descripcion": "Selección aleatoria de los ítems (Tabla 2, «Random selection»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay generativo, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {}
+     }
+    ]
+   },
+   {
+    "id": "img_gr_divrand",
+    "descripcion": "MMR con valores aleatorios: diversidad sin valor (Tabla 2, «Diverse random selection»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay generativo",
+      "D1": "generada",
+      "D2": "condicionado",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "causa_conocida"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "tres etapas consecutivas de replay generativo, 50 ítems por etapa (Sec. 3.1, 3.1.1)",
+       "frecuencia": "3 etapas por sueño con acciones fijadas a mano (Sec. 3.1.1)"
+      },
+      "dudas": {
+       "D7": "filtro solo por diversidad (MMR con valores aleatorios), sin señal de valor"
+      }
+     }
+    ]
+   },
+   {
+    "id": "maze_meta_rand",
+    "descripcion": "Meta-controlador con selección aleatoria de datos (base de Tablas 3 y 4): el calendario aprendido actualiza el modelo del mundo y luego entrena el DQN con episodios simulados.",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no manipulada; el paper dice que el modelo del laberinto genera muestras de mejor calidad que el de imágenes (Sec. 3.2.1)",
+    "sueños": [
+     {
+      "nombre": "sueño offline con acciones elegidas",
+      "D1": "mezcla",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado",
+       "cierre": "?"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "el meta-controlador mezcla actualizar el modelo, replay real y replay en el modelo (Sec. 3.2); el calendario aprendido es mundo luego simulación (Figura 3a)",
+       "D2": "episodios simulados desde pares inicio-meta, sin episodio real concreto (Sec. 3.2)",
+       "D4": "el DQN aprende con valores Q sobre transiciones simuladas; el texto no detalla el objetivo",
+       "cierre": "el DQN usa objetivo Q con bootstrap, pero el paper no reporta H ni el cierre; queda '?'"
+      }
+     }
+    ]
+   },
+   {
+    "id": "maze_mr",
+    "descripcion": "Línea base de solo replay de memoria con selección aleatoria (Tabla 3).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "replay de memoria",
+      "D1": "real_guardada",
+      "D2": "na",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "na",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "50 episodios del hipocampo sobremuestreados a 200 (Sec. 3.2); acciones de la línea base no declaradas",
+       "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
+      },
+      "dudas": {
+       "D4": "el DQN aprende con valores Q; el texto no detalla el objetivo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "maze_meta_val",
+    "descripcion": "Meta-controlador con estimador de valor (Shapley sobre pares inicio-meta, estimado con el modelo del mundo) y MMR (Tabla 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño offline con acciones elegidas",
+      "D1": "mezcla",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "el meta-controlador mezcla actualizar el modelo, replay real y replay en el modelo (Sec. 3.2); el calendario aprendido es mundo luego simulación (Figura 3a)",
+       "D2": "episodios simulados desde pares inicio-meta, sin episodio real concreto (Sec. 3.2)",
+       "D4": "el DQN aprende con valores Q sobre transiciones simuladas; el texto no detalla el objetivo",
+       "cierre": "el DQN usa objetivo Q con bootstrap, pero el paper no reporta H ni el cierre; queda '?'",
+       "D7": "valor de pares inicio-meta (Shapley con el modelo del mundo) más MMR (Sec. 3.2)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "maze_meta_longest",
+    "descripcion": "Meta-controlador que elige los pares inicio-meta de camino más largo (Tabla 4, «Longest paths»).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "sueño offline con acciones elegidas",
+      "D1": "mezcla",
+      "D2": "condicionado",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "no reportado",
+       "cierre": "?"
+      },
+      "D7": "filtro",
+      "D8": {
+       "dosis": "hipocampo con 50 trayectorias por vigilia; 3 acciones offline por sueño; replay real: 50 episodios sobreMuestreados a 200; replay generado: 200 episodios simulados (Sec. 3.2)",
+       "frecuencia": "un sueño de 3 acciones tras cada vigilia; el laberinto cambia una casilla por vigilia (Sec. 3.2)"
+      },
+      "dudas": {
+       "D1": "el meta-controlador mezcla actualizar el modelo, replay real y replay en el modelo (Sec. 3.2); el calendario aprendido es mundo luego simulación (Figura 3a)",
+       "D2": "episodios simulados desde pares inicio-meta, sin episodio real concreto (Sec. 3.2)",
+       "D4": "el DQN aprende con valores Q sobre transiciones simuladas; el texto no detalla el objetivo",
+       "cierre": "el DQN usa objetivo Q con bootstrap, pero el paper no reporta H ni el cierre; queda '?'",
+       "D7": "filtro por longitud del camino más corto"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "spens2025offline_m1",
+    "eje_b": "sueño",
+    "a": "img_mr",
+    "b": "img_gr",
+    "mecanismo": [
+     "D1: real_guardada → generada",
+     "D2: na → condicionado",
+     "D4: etiqueta_real → causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; CL (2 clases por vigilia)",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.171",
+    "valor_b": "0.307",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Acc. (CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "composición de las líneas base no descrita (Tabla 1)",
+     "D7 no declarado en las líneas base"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El replay generativo reduce el olvido catastrófico cuando hace falta (Sec. 3.1.1, p. 4; Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición."
+   },
+   {
+    "id": "spens2025offline_m2",
+    "eje_b": "sueño",
+    "a": "img_mr",
+    "b": "img_gr",
+    "mecanismo": [
+     "D1: real_guardada → generada",
+     "D2: na → condicionado",
+     "D4: etiqueta_real → causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; no CL (clases balanceadas)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.411",
+    "valor_b": "0.355",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 1, columna Acc. (non-CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "composición de las líneas base no descrita (Tabla 1)",
+     "D7 no declarado en las líneas base"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con experiencia balanceada, replay desde el hipocampo es óptimo y el replay generativo ya no compensa (Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición."
+   },
+   {
+    "id": "spens2025offline_m3",
+    "eje_b": "sueño",
+    "a": "img_mr",
+    "b": "img_meta",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → mezcla",
+     "D4: etiqueta_real → etiqueta_real; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; CL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.171",
+    "valor_b": "0.307",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Acc. (CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "calendario aprendido frente a fijo",
+     "composición de la línea base no descrita (Tabla 1)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El replay generativo reduce el olvido catastrófico cuando hace falta (Sec. 3.1.1, p. 4; Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición. El meta-controlador iguala exactamente al replay generativo solo en CL."
+   },
+   {
+    "id": "spens2025offline_m4",
+    "eje_b": "sueño",
+    "a": "img_mr",
+    "b": "img_meta",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → mezcla",
+     "D4: etiqueta_real → etiqueta_real; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; no CL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.411",
+    "valor_b": "0.411",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, columna Acc. (non-CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "calendario aprendido frente a fijo",
+     "composición de la línea base no descrita (Tabla 1)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con experiencia balanceada, replay desde el hipocampo es óptimo y el replay generativo ya no compensa (Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición."
+   },
+   {
+    "id": "spens2025offline_m5",
+    "eje_b": "sueño",
+    "a": "img_gr",
+    "b": "img_meta",
+    "mecanismo": [
+     "D1: generada → mezcla",
+     "D2: condicionado → mezcla",
+     "D4: causa_conocida → etiqueta_real; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; CL",
+    "resultado_tipo": "olvido",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.307",
+    "valor_b": "0.307",
+    "direccion": "a ≈ b",
+    "ubicacion": "Tabla 1, columna Acc. (CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "calendario aprendido frente a fijo",
+     "composición de la línea base no descrita (Tabla 1)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El replay generativo reduce el olvido catastrófico cuando hace falta (Sec. 3.1.1, p. 4; Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición."
+   },
+   {
+    "id": "spens2025offline_m6",
+    "eje_b": "sueño",
+    "a": "img_gr",
+    "b": "img_meta",
+    "mecanismo": [
+     "D1: generada → mezcla",
+     "D2: condicionado → mezcla",
+     "D4: causa_conocida → etiqueta_real; causa_conocida"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, clasificación tras 3 acciones offline; no CL",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión sobre las 10 clases",
+    "valor_a": "0.355",
+    "valor_b": "0.411",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1, columna Acc. (non-CL), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "calendario aprendido frente a fijo",
+     "composición de la línea base no descrita (Tabla 1)"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con experiencia balanceada, replay desde el hipocampo es óptimo y el replay generativo ya no compensa (Sec. 4, p. 10)",
+    "nota": "Tabla 1 (p. 6) da SEM solo para la media de ambas condiciones. Tarea de Tabla 1 con 25 meta-episodios por condición."
+   },
+   {
+    "id": "spens2025offline_m7",
+    "eje_b": "sueño",
+    "a": "img_mr_rand",
+    "b": "img_mr_val",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, replay de memoria, selección aleatoria frente a valoración",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media",
+    "valor_a": "0.307 (SEM 0.017)",
+    "valor_b": "0.438 (SEM 0.007)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Mean acc. (MR), p. 6; Figura 2c y 2f",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Shapley y ajuste del estimador; Sec. 4, p. 10)",
+     "conjunto de validación pequeño solo para la valoración (Sec. 3.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los ejemplos novedosos son menos útiles al principio por ser demasiado difíciles y más útiles después; el valor depende del estado del modelo (Sec. 2, p. 3; Sec. 3.1.1, p. 5)",
+    "nota": "Tabla 2 (p. 6): 10 meta-episodios por caso. La Tabla 2 no repite el montaje; se asume el de Sec. 3.1.1 (acciones fijadas a tres etapas), sin confirmar."
+   },
+   {
+    "id": "spens2025offline_m8",
+    "eje_b": "sueño",
+    "a": "img_mr_divrand",
+    "b": "img_mr_val",
+    "mecanismo": [
+     "sin_dimension: criterio del filtro D7 (MMR con valores aleatorios → valor Shapley más MMR)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, replay de memoria, diversidad aleatoria frente a valoración",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media",
+    "valor_a": "0.378 (SEM 0.012)",
+    "valor_b": "0.438 (SEM 0.007)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Mean acc. (MR), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Shapley y ajuste del estimador; Sec. 4, p. 10)",
+     "conjunto de validación pequeño solo para la valoración (Sec. 3.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los ejemplos novedosos son menos útiles al principio por ser demasiado difíciles y más útiles después; el valor depende del estado del modelo (Sec. 2, p. 3; Sec. 3.1.1, p. 5)",
+    "nota": "Tabla 2 (p. 6): 10 meta-episodios por caso. La Tabla 2 no repite el montaje; se asume el de Sec. 3.1.1 (acciones fijadas a tres etapas), sin confirmar. Quedan sin registrar las líneas «Most/Least challenging» de la Tabla 2."
+   },
+   {
+    "id": "spens2025offline_m9",
+    "eje_b": "sueño",
+    "a": "img_gr_rand",
+    "b": "img_gr_val",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, replay generativo, selección aleatoria frente a valoración",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media",
+    "valor_a": "0.290 (SEM 0.013)",
+    "valor_b": "0.373 (SEM 0.007)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Mean acc. (GR), p. 6; Figura 2c y 2f",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Shapley y ajuste del estimador; Sec. 4, p. 10)",
+     "conjunto de validación pequeño solo para la valoración (Sec. 3.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los ejemplos novedosos son menos útiles al principio por ser demasiado difíciles y más útiles después; el valor depende del estado del modelo (Sec. 2, p. 3; Sec. 3.1.1, p. 5)",
+    "nota": "Tabla 2 (p. 6): 10 meta-episodios por caso. La Tabla 2 no repite el montaje; se asume el de Sec. 3.1.1 (acciones fijadas a tres etapas), sin confirmar."
+   },
+   {
+    "id": "spens2025offline_m10",
+    "eje_b": "sueño",
+    "a": "img_gr_divrand",
+    "b": "img_gr_val",
+    "mecanismo": [
+     "sin_dimension: criterio del filtro D7 (MMR con valores aleatorios → valor Shapley más MMR)"
+    ],
+    "contexto": {
+     "dominio": "percepcion",
+     "presupuesto": "",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "Fashion-MNIST, replay generativo, diversidad aleatoria frente a valoración",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "precisión media",
+    "valor_a": "0.273 (SEM 0.018)",
+    "valor_b": "0.373 (SEM 0.007)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 2, columna Mean acc. (GR), p. 6",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Shapley y ajuste del estimador; Sec. 4, p. 10)",
+     "conjunto de validación pequeño solo para la valoración (Sec. 3.1)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los ejemplos novedosos son menos útiles al principio por ser demasiado difíciles y más útiles después; el valor depende del estado del modelo (Sec. 2, p. 3; Sec. 3.1.1, p. 5)",
+    "nota": "Tabla 2 (p. 6): 10 meta-episodios por caso. La Tabla 2 no repite el montaje; se asume el de Sec. 3.1.1 (acciones fijadas a tres etapas), sin confirmar."
+   },
+   {
+    "id": "spens2025offline_m11",
+    "eje_b": "sueño",
+    "a": "maze_mr",
+    "b": "maze_meta_rand",
+    "mecanismo": [
+     "D1: real_guardada → mezcla",
+     "D2: na → condicionado"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "laberinto 6x6 cambiante, DQN, 10 actualizaciones incrementales del laberinto",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito",
+    "valor_a": "0.161 (SEM 0.005)",
+    "valor_b": "0.822 (SEM 0.007)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, p. 8; Sec. 3.2.1",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "calendario aprendido frente a fijo",
+     "el meta-controlador añade la actualización del modelo del mundo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Con pocas secuencias almacenadas conviene aprender la estructura del laberinto y simular; el agente RL rinde mal con datos muy limitados (Sec. 3.2.1, p. 7)",
+    "nota": "Tres semillas, promedio sobre 10 actualizaciones incrementales (pie de la Tabla 3). Ambas con selección aleatoria de datos."
+   },
+   {
+    "id": "spens2025offline_m12",
+    "eje_b": "sueño",
+    "a": "maze_meta_rand",
+    "b": "maze_meta_val",
+    "mecanismo": [
+     "D7: ninguna → filtro"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "laberinto 6x6 cambiante, DQN, selección de pares inicio-meta con meta-controlador",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito",
+    "valor_a": "0.822 (SEM 0.007)",
+    "valor_b": "0.871 (SEM 0.010)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Sec. 4, p. 10)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Los pares inicio-meta cuyo camino más corto cambió en la última actualización tienen más valor (Sec. 3.2.1, p. 7; Figura 3c)",
+    "nota": "Promedio sobre laberintos y semillas como en la Tabla 3."
+   },
+   {
+    "id": "spens2025offline_m13",
+    "eje_b": "sueño",
+    "a": "maze_meta_longest",
+    "b": "maze_meta_val",
+    "mecanismo": [
+     "sin_dimension: criterio del filtro D7 (caminos más largos → valor Shapley más MMR)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "restringido",
+     "no_estacionario": "sí",
+     "n_tareas": "",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "estado"
+    },
+    "tarea": "laberinto 6x6 cambiante, DQN, selección de pares inicio-meta",
+    "resultado_tipo": "eficiencia",
+    "metrica": "tasa de éxito",
+    "valor_a": "0.736 (SEM 0.013)",
+    "valor_b": "0.871 (SEM 0.010)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, p. 8",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "cómputo de valoración extra (Sec. 4, p. 10)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La relación entre longitud del camino y valor cambia con el aprendizaje (Sec. 3.2.1, p. 7; Figura 3d)",
+    "nota": ""
+   }
+  ]
+ },
+ "notas_generales": "Nivel 'nucleo' por la fila del corpus, con duda: el paper llama «sleep» y «generative replay» a una fase con replay real (replay_real) y generado, y el laberinto es de tipo Dyna. Tabla A: sin comparación de bits (los contrastes son de calendario, selección y fuente del sueño), por eso comparaciones = []; se dejan dos condiciones para describir los generadores. No se registra la tarea relacional (Sec. 3.3, Figura 4): solo figura, sin comparación numérica de dimensiones. Sin figuras leídas a ojo. Las filas de Tabla 1 son ablacion_multiple y control_descrito 'no': el pie no define las líneas base. Ninguna fila es 'establecido': el paper no iguala cómputo entre selección por valor y selección aleatoria y declara que la valoración es costosa (Sec. 4). La rúbrica no tiene valor de D4 para etiqueta real: se usó 'etiqueta_real', aceptado por el validador; conviene decidirlo en la v2.1. Faltan en los comparados: Tabla 2 líneas Most/Least challenging; columna Mean acc. de la Tabla 1; Figuras 2c y 2f (barras sin cifras leídas). No se verificó versión arXiv."
+}
