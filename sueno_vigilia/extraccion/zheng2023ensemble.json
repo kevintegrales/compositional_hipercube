@@ -1,0 +1,1113 @@
+{
+ "paper_id": "zheng2023ensemble",
+ "titulo": "Is Model Ensemble Necessary? Model-based RL via a Single Model with Lipschitz Regularized Value Function",
+ "enlace": "https://arxiv.org/abs/2302.01244",
+ "version_leida": "v1 (arXiv 2 feb 2023; ICLR 2023)",
+ "nivel": "imaginacion",
+ "condiciones": [
+  {
+   "id": "zheng2023ensemble_single_det",
+   "descripcion": "MBPO con un único modelo dinámico determinista (predicción puntual del siguiente estado) (Sec. 3.1, Fig. 1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "na: estado continuo sin límite de información",
+    "2": "na: vector continuo",
+    "3": "regresión (punto); el paper no describe la pérdida del modelo determinista, solo la NLL del probabilístico (Sec. 2)",
+    "4": "predicción puntual",
+    "5": "no se proyecta a un conjunto finito",
+    "6": "sin comparaciones exactas"
+   }
+  },
+  {
+   "id": "zheng2023ensemble_single_prob",
+   "descripcion": "MBPO con un único modelo dinámico probabilístico (gaussiana con covarianza diagonal) (Sec. 3.1, Fig. 1)",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "3": "NLL gaussiana (Sec. 2) = regresión, bit 3 = 0",
+    "4": "gaussiana unimodal muestreada: 0",
+    "1": "na",
+    "2": "na",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "zheng2023ensemble_det_ensemble",
+   "descripcion": "MBPO con un ensamble de 7 modelos deterministas (Sec. 3.1, Fig. 1)",
+   "locus": "estado",
+   "bits": "000?00",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "4": "el paper no describe cómo se generan los rollouts con el ensamble determinista; si elige una red al azar por paso (como en el probabilístico, Sec. 2) habría varias alternativas conservadas, pero son puntos, no una categórica explícita",
+    "1": "na",
+    "2": "na",
+    "3": "regresión; pérdida no descrita",
+    "5": "na",
+    "6": "na"
+   }
+  },
+  {
+   "id": "zheng2023ensemble_prob_ensemble",
+   "descripcion": "MBPO con un ensamble de 7 modelos gaussianos probabilísticos; en cada rollout elige una red al azar y muestrea el siguiente estado de su gaussiana (Sec. 2, 'During model rollouts…'; App. C: tamaño 7)",
+   "locus": "estado",
+   "bits": "000100",
+   "fase": "sueño",
+   "rol_locus": "generador",
+   "dudas": {
+    "4": "elegir una red al azar y luego muestrear equivale a muestrear una mezcla de 7 gaussianas (mezcla muestreada, bit 4 = 1 según la rúbrica); lectura nuestra, el paper no habla de modos",
+    "1": "na",
+    "2": "na",
+    "3": "NLL gaussiana: regresión",
+    "5": "el estado propagado sigue siendo continuo",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "modelo dinámico aprendido (un modelo, o un ensamble de 7) que genera transiciones simuladas (Sec. 2, 3.1, App. C)",
+   "sueño": "transición simulada (s, a, r̂, ŝ') producida por el modelo; no se describe la longitud del rollout salvo H=1 en la comparación SN/RR (App. C)",
+   "aprendiz": [
+    "crítico Q y política de SAC, entrenados con las transiciones generadas (Sec. 1; App. C)"
+   ],
+   "vigilia": "?: el paper no detalla la vigilia; el modelo dinámico se ajusta a transiciones reales con NLL (Sec. 2) y se sigue MBPO (Janner et al. 2019)",
+   "ciclo": "?: no descrito en este paper; se implementa sobre el MBPO de PyTorch de Lin (2022) (Sec. 5.1; App. C)"
+  },
+  "variantes": [
+   {
+    "id": "pe",
+    "descripcion": "MBPO con ensamble probabilístico de 7 redes (línea base; Sec. 2, App. C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "MSE del modelo similar entre ensamble probabilístico y determinista único (Fig. 1b, solo figura); error consciente del valor distinto (Fig. 1c)",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sp",
+    "descripcion": "MBPO con un único modelo probabilístico (Fig. 1; Fig. 3; Fig. 6)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sd",
+    "descripcion": "MBPO con un único modelo determinista, sin regularización del valor (Fig. 1; Fig. 3; Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "MSE del modelo similar entre ensamble probabilístico y determinista único (Fig. 1b, solo figura); error consciente del valor distinto (Fig. 1c)",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "de",
+    "descripcion": "MBPO con ensamble de 7 modelos deterministas (Fig. 1 solamente)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rr_det",
+    "descripcion": "Modelo único determinista + regularización robusta del valor (FGSM, ε=0.1, λ por búsqueda en {0.01,0.1,1.0}) (Sec. 4.2, App. C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "VAME mucho menor que el resto (Fig. 4 izq., solo figura)",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sn_det",
+    "descripcion": "Modelo único determinista + normalización espectral de cada capa del crítico (β por búsqueda en {15,20,25,30,35}) (Sec. 4.1, App. C)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rr_unif",
+    "descripcion": "Modelo único determinista + regularización con ruido uniforme aleatorio en lugar de perturbación adversaria (Sec. 5.2, Fig. 4)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "VAME algo menor que sd, mucho mayor que rr_det (Fig. 4, solo figura)",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rr_prob",
+    "descripcion": "Modelo único probabilístico + regularización robusta (Fig. 6, App. D.2, Ant)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sn_prob",
+    "descripcion": "Modelo único probabilístico + normalización espectral (Fig. 6, App. D.2, Ant)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "transiciones simuladas por el modelo dinámico usadas para entrenar política y valor (SAC)",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "1 en la comparación SN/RR (App. C: 'rollout horizon … 1 in all environments'); no declarado para Fig. 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "?",
+      "D8": {
+       "dosis": "valor no reportado en este paper (rollouts por paso de entorno, razón real:soñado)",
+       "frecuencia": "valor no reportado en este paper"
+      },
+      "dudas": {
+       "D2": "el paper no describe desde dónde se inician los rollouts; la Sec. 3.2 (Ec. 4) y la Sec. 3.1 usan (s,a) muestreados de la distribución empírica ρ, lo que sugiere anclado_real (así lo hace MBPO, Janner et al. 2019, pero eso no está en este paper)",
+       "D7": "el paper no menciona ningún filtro de los rollouts; no se puede decidir entre ninguna y filtro",
+       "D3": "las transiciones generadas entrenan 'policies and critics' (Sec. 1); SAC con política y valor",
+       "D4": "el aprendiz evalúa la transición simulada con el valor aprendido (blanco de Bellman con V); no hay etiqueta externa"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "zheng2023ensemble_m1",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: calidad/diversidad de las transiciones generadas (modelo único determinista → ensamble probabilístico de 7); no cabe en D0–D8; es mediador de fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1a; Sec. 3.1 (texto: 'the agent trained from an ensemble of the probabilistic dynamics model indeed achieves much better performance')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño del ensamble (7 frente a 1)",
+     "salida probabilística frente a determinista",
+     "cómputo/actualizaciones no igualados: el ensamble entrena 7 redes (Tabla 1: 60.0 h frente a 29.6 h en Walker)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "Dirección tomada del texto de la Sec. 3.1, que no nombra explícitamente a cada línea base; 8 semillas. El texto añade 'a similar observation is found across all the other MuJoCo environments' sin mostrar cifras."
+   },
+   {
+    "id": "zheng2023ensemble_m2",
+    "eje_b": "sueño",
+    "a": "sp",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: calidad/diversidad de las transiciones generadas (modelo único probabilístico → ensamble probabilístico de 7); no cabe en D0–D8; es mediador de fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1a; Sec. 3.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño del ensamble (7 frente a 1)",
+     "cómputo no igualado",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "El texto dice que el ensamble probabilístico logra 'much better performance' entre los cuatro tipos de modelo; la comparación específica sp frente a pe no se enuncia aparte."
+   },
+   {
+    "id": "zheng2023ensemble_m3",
+    "eje_b": "sueño",
+    "a": "de",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: calidad/diversidad de las transiciones generadas (ensamble determinista → ensamble probabilístico de 7); no cabe en D0–D8; es mediador de fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1a; Sec. 3.1; Sec. 6 (Chua et al. 2018 reportó mejora del ensamble probabilístico sobre el determinista)",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "salida probabilística frente a determinista",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "La comparación de/pe no se enuncia aparte en el texto; la dirección sale de la frase general de la Sec. 3.1."
+   },
+   {
+    "id": "zheng2023ensemble_m4",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: calidad/diversidad de las transiciones generadas (modelo único determinista → ensamble probabilístico de 7); no cabe en D0–D8; es mediador de fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid, error consciente del valor (VAME, escala log)",
+    "resultado_tipo": "otro",
+    "metrica": "Value-aware model error (log)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1c; Sec. 3.1 ('significantly smaller Lipschitz constant and value-aware model error')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño del ensamble (7 frente a 1)",
+     "salida probabilística frente a determinista",
+     "cómputo/actualizaciones no igualados: el ensamble entrena 7 redes (Tabla 1: 60.0 h frente a 29.6 h en Walker)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "Métrica mediadora, no resultado de la tarea. Menor VAME = mejor."
+   },
+   {
+    "id": "zheng2023ensemble_m5",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: calidad/diversidad de las transiciones generadas (modelo único determinista → ensamble probabilístico de 7); no cabe en D0–D8; es mediador de fidelidad"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid, cota superior de la constante de Lipschitz del crítico (escala log)",
+    "resultado_tipo": "otro",
+    "metrica": "Constante de Lipschitz estimada (cota superior, log)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 1d; Sec. 3.1",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño del ensamble (7 frente a 1)",
+     "salida probabilística frente a determinista",
+     "cómputo/actualizaciones no igualados: el ensamble entrena 7 redes (Tabla 1: 60.0 h frente a 29.6 h en Walker)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "Métrica mediadora. Menor constante = lo que la hipótesis del paper predice."
+   },
+   {
+    "id": "zheng2023ensemble_m6",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "pe",
+    "mecanismo": [
+     "sin_dimension: ninguna (cambio de fidelidad/diversidad del generador; el MSE no cambia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Humanoid, error cuadrático medio del modelo",
+    "resultado_tipo": "otro",
+    "metrica": "Model mean squared error",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 1b; Sec. 3.1 ('achieve similar mean squared errors')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "tamaño del ensamble (7 frente a 1)",
+     "salida probabilística frente a determinista",
+     "cómputo/actualizaciones no igualados: el ensamble entrena 7 redes (Tabla 1: 60.0 h frente a 29.6 h en Walker)",
+     "actualizaciones_no_igualadas"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "El ensamble probabilístico regulariza implícitamente la condición de Lipschitz del crítico mediante un aumento diverso de las transiciones generadas (Sec. 3.1, 'Value function Lipschitz regulates value-aware model error').",
+    "nota": "El paper dice que el ensamble probabilístico y el determinista único logran MSE similar; esto separa la fidelidad en MSE de la mejora de rendimiento."
+   },
+   {
+    "id": "zheng2023ensemble_m7",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "rr_det",
+    "mecanismo": [
+     "sin_dimension: regularización de Lipschitz del valor (aprendiz) + modelo único determinista en vez de ensamble probabilístico"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker2d, Ant, Humanoid, Hopper, HalfCheetah (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 3; Sec. 5.1 ('comparable and even better performance across all five tasks'; Humanoid: 'same final performance … with only about 60% of the environment interaction steps')",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido",
+     "hiperparámetros (λ o β) elegidos por búsqueda por entorno",
+     "tamaño del modelo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Agregado en 5 tareas, 8 semillas, IC 95% (pie de Fig. 3); el texto dice 'comparable y aún mejor', así que la dirección es b ≥ a, no estricta en todas las tareas."
+   },
+   {
+    "id": "zheng2023ensemble_m8",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "sn_det",
+    "mecanismo": [
+     "sin_dimension: normalización espectral del crítico + modelo único determinista en vez de ensamble probabilístico"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker2d, Ant, Humanoid, Hopper, HalfCheetah (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 3; Sec. 5.1; Sec. 5.3",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido",
+     "hiperparámetros (λ o β) elegidos por búsqueda por entorno",
+     "tamaño del modelo"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La normalización espectral acota la constante de Lipschitz global, demasiado restrictiva para la expresividad del valor (Sec. 5.3).",
+    "nota": "El texto dice que SN logra 'comparable' con PE en las cinco tareas (Sec. 5.1) pero 'little improvement over a single deterministic model' en Humanoid, Ant y Walker, y peor que RR (Sec. 5.3); el sentido frente a pe no es uniforme."
+   },
+   {
+    "id": "zheng2023ensemble_m9",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "sn_det",
+    "mecanismo": [
+     "sin_dimension: normalización espectral del crítico (acota Lipschitz global), mismo modelo único determinista"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker2d, Ant, Humanoid (MuJoCo), MBPO",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 3; Sec. 5.1 ('spectral normalization shows little improvement over a single deterministic model on these three tasks')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "β elegido por búsqueda de cuadrícula solo en SN (App. C, Tabla 3)",
+     "horizonte de rollout fijado en 1 (App. C)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La normalización espectral acota la constante de Lipschitz global, demasiado restrictiva para la expresividad del valor (Sec. 5.3).",
+    "nota": "Control descrito: Sec. 5.1 y App. C. Sugerido por el ajuste de β solo en la variante regularizada."
+   },
+   {
+    "id": "zheng2023ensemble_m10",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "rr_det",
+    "mecanismo": [
+     "sin_dimension: regularización de Lipschitz + modelo único en vez de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker, 200 000 pasos de entorno, media de 8 semillas",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de reloj (h) para 200 000 pasos de entorno (menos es mejor)",
+    "valor_a": "60.0 h",
+    "valor_b": "45.4 h",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1; Sec. 5.1 ('robust regularization only takes about 70% of the computational time')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Cifras de la Tabla 1."
+   },
+   {
+    "id": "zheng2023ensemble_m11",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "rr_det",
+    "mecanismo": [
+     "sin_dimension: regularización de Lipschitz + modelo único en vez de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Ant, 200 000 pasos de entorno, media de 8 semillas",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de reloj (h) para 200 000 pasos de entorno (menos es mejor)",
+    "valor_a": "62.3 h",
+    "valor_b": "48.3 h",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1; Sec. 5.1 ('robust regularization only takes about 70% of the computational time')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Cifras de la Tabla 1."
+   },
+   {
+    "id": "zheng2023ensemble_m12",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "sn_det",
+    "mecanismo": [
+     "sin_dimension: normalización espectral + modelo único en vez de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker, 200 000 pasos de entorno, media de 8 semillas",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de reloj (h) para 200 000 pasos de entorno (menos es mejor)",
+    "valor_a": "60.0 h",
+    "valor_b": "54.2 h",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1; Sec. 5.1 ('spectral normalization takes slightly less the amount of time than probabilistic ensemble')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La normalización espectral acota la constante de Lipschitz global, demasiado restrictiva para la expresividad del valor (Sec. 5.3).",
+    "nota": "Cifras de la Tabla 1."
+   },
+   {
+    "id": "zheng2023ensemble_m13",
+    "eje_b": "sueño",
+    "a": "pe",
+    "b": "sn_det",
+    "mecanismo": [
+     "sin_dimension: normalización espectral + modelo único en vez de ensamble"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Ant, 200 000 pasos de entorno, media de 8 semillas",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de reloj (h) para 200 000 pasos de entorno (menos es mejor)",
+    "valor_a": "62.3 h",
+    "valor_b": "57.1 h",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 1; Sec. 5.1 ('spectral normalization takes slightly less the amount of time than probabilistic ensemble')",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "modelo único frente a ensamble",
+     "regularizador del crítico añadido"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La normalización espectral acota la constante de Lipschitz global, demasiado restrictiva para la expresividad del valor (Sec. 5.3).",
+    "nota": "Cifras de la Tabla 1."
+   },
+   {
+    "id": "zheng2023ensemble_m14",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "rr_det",
+    "mecanismo": [
+     "sin_dimension: regularización robusta (perturbación adversaria FGSM) del valor"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker (MuJoCo)",
+    "resultado_tipo": "otro",
+    "metrica": "Value-aware model error (log)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (primera); Sec. 5.2 ('robust regularization has a much smaller value-aware model error than all other methods')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "λ elegido por búsqueda de cuadrícula solo en RR (App. C, Tabla 2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Métrica mediadora."
+   },
+   {
+    "id": "zheng2023ensemble_m15",
+    "eje_b": "sueño",
+    "a": "rr_unif",
+    "b": "rr_det",
+    "mecanismo": [
+     "sin_dimension: perturbación del regularizador: ruido uniforme → adversaria (FGSM)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker (MuJoCo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (segunda); Sec. 5.2 ('slightly better performance than a single deterministic model but is still far worse than robust regularization')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "λ del ruido uniforme no descrito"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Control descrito en Sec. 5.2; no se dice si el ruido uniforme tiene la misma magnitud ni el mismo λ."
+   },
+   {
+    "id": "zheng2023ensemble_m16",
+    "eje_b": "sueño",
+    "a": "sd",
+    "b": "rr_unif",
+    "mecanismo": [
+     "sin_dimension: regularización con ruido uniforme del valor"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker (MuJoCo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (segunda); Sec. 5.2",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "magnitud y λ del ruido uniforme no descritos"
+    ],
+    "control_descrito": "no",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La regularización robusta controla la constante de Lipschitz local del valor alrededor de la región de incertidumbre del modelo, que es lo que el ensamble logra implícitamente (Sec. 4.2; Sec. 5.2).",
+    "nota": "Mejora 'slightly better' según el texto."
+   },
+   {
+    "id": "zheng2023ensemble_m17",
+    "eje_b": "sueño",
+    "a": "rr_det",
+    "b": "sn_det",
+    "mecanismo": [
+     "sin_dimension: regularización de Lipschitz local (adversaria) → global (espectral)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Walker (MuJoCo), β=10 frente a RR",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a mejor que b",
+    "ubicacion": "Figura 4 (últimas dos); Sec. 5.3 ('to reduce the value-aware model error so that it is about the same as robust regularization, we need … β as small as 10. However, … significantly worse performance than robust regularization')",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "β y λ por búsqueda de cuadrícula en cada método"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "La normalización espectral acota la constante de Lipschitz global, demasiado restrictiva para la expresividad del valor (Sec. 5.3).",
+    "nota": "A igual VAME, SN (β=10) rinde peor que RR."
+   },
+   {
+    "id": "zheng2023ensemble_m18",
+    "eje_b": "sueño",
+    "a": "rr_det",
+    "b": "rr_prob",
+    "mecanismo": [
+     "sin_dimension: modelo determinista → probabilístico bajo regularización robusta"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Ant (MuJoCo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6a-b; App. D.2 ('using a probabilistic model also helps improve the algorithm's value-aware model error and performance')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "salida probabilística frente a determinista"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Las regularizaciones explícita (SN, RR) e implícita (modelo probabilístico) son complementarias (App. D.2).",
+    "nota": "Una sola tarea (Ant)."
+   },
+   {
+    "id": "zheng2023ensemble_m19",
+    "eje_b": "sueño",
+    "a": "sn_det",
+    "b": "sn_prob",
+    "mecanismo": [
+     "sin_dimension: modelo determinista → probabilístico bajo normalización espectral"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "?",
+     "n_tareas": "",
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Ant (MuJoCo)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Performance (retorno) frente a interacciones",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 6a-b; App. D.2 ('spectral normalization with a probabilistic model achieves much better performance and even outperforms MBPO with an ensemble of probabilistic models')",
+    "solo_figura": true,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "salida probabilística frente a determinista"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Las regularizaciones explícita (SN, RR) e implícita (modelo probabilístico) son complementarias (App. D.2).",
+    "nota": "Una sola tarea (Ant)."
+   }
+  ]
+ },
+ "notas_generales": "Paper de SV nivel imaginacion (MBPO). Lo que se manipula son el tipo de modelo dinámico (ensamble o único, determinista o probabilístico) y la regularización de Lipschitz del crítico (aprendiz), no ninguna de las 6 piezas ni D0–D8; por eso comparaciones (Tarea A) = [] y los CMO son sin_dimension. No hay control sin sueño (D0 no varía; el experimento model-free de App. F, Fig. 9, no es una ablación del sueño y no se registró). Las cifras de las Tablas 2 y 3 (apéndice C) se omitieron: el texto extraído del PDF mezcla columnas (la fila Humanoid de Tabla 2 muestra 468 para el ensamble, y las filas Walker y Ant de Tabla 3 son idénticas), así que no se puede asignar cada cifra a su columna con seguridad. Casi todo el rendimiento está solo en figura."
+}
