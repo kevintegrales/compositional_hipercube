@@ -1,0 +1,341 @@
+{
+ "paper_id": "ketz2019world",
+ "titulo": "Continual Learning Using World Models for Pseudo-Rehearsal",
+ "enlace": "https://arxiv.org/abs/1903.02647",
+ "version_leida": "arXiv v2 (11 jun 2019)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "ketz2019world_pr",
+   "descripcion": "Locus: latente z (32 dim) del VAE y su predicción por la LSTM+MDN de M, con pseudo-rehearsal: se muestrea z_sim de la mezcla de gaussianas y se retroalimenta en rollouts (Sec. 3.1-3.2, p. 4-5).",
+   "locus": "estado",
+   "bits": "000100",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "VAE gaussiano con KL estándar, no presentado como control de capacidad (rúbrica: 0)",
+    "2": "na: M recibe z como vector continuo",
+    "3": "M se optimiza con log-verosimilitud de una mezcla de gaussianas (L_GMM, Sec. 7.2, p. 11-12): regresión, no CE sobre clases",
+    "4": "el MDN es una mezcla de G gaussianas por dimensión y z_sim se muestrea de ella (Sec. 3.1, 3.2); el paper no dice cuántos modos se usan ni si importan; G sin valor en el texto leído",
+    "5": "na: z_sim muestreado es continuo, sin proyección a un conjunto finito",
+    "6": "na: no hay igualdad exacta sobre z"
+   }
+  },
+  {
+   "id": "ketz2019world_nopr",
+   "descripcion": "Mismo locus y arquitectura sin pseudo-rehearsal (sufijo _nosim en Fig. 2 y Fig. 4): M y C se entrenan solo con la tarea actual.",
+   "locus": "estado",
+   "bits": "000100",
+   "fase": "vigilia",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "1": "VAE gaussiano con KL estándar (rúbrica: 0)",
+    "2": "na: z continuo",
+    "3": "L_GMM, regresión (Sec. 7.2)",
+    "4": "M conserva el MDN, pero sin sueño no se muestrea z_sim en rollouts; sí se muestrea el z del VAE en vigilia; se deja igual que la otra condición",
+    "5": "na",
+    "6": "na"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "generador: las redes guardadas M* (LSTM+MDN) y C* (actor-crítico); un rollout parte de z0 ~ N(0, I) (prior del VAE), estado oculto en cero y acción aleatoria, y se encadena con M* y C* (Sec. 3.2, p. 5)",
+   "sueño": "rollout simulado [z_t^sim, a_t^sim, r_t^sim, d_t^sim, π_t^sim] de hasta T_max pasos (Sec. 3.2, p. 5); 1,000 rollouts por exposición (Sec. 4, p. 6-7)",
+   "aprendiz": [
+    "red M (VAE fijo previamente; D3 recordar; mismo update que con datos reales, Sec. 3.2)",
+    "red C (actor-crítico A2C; D3 recordar; destilación de política con CE y temperatura τ = 0.01, Sec. 3.2)"
+   ],
+   "vigilia": "M se optimiza con rollouts reales de la tarea actual recolectados con política aleatoria o con M* y C*; C se entrena con 1e6 frames reales por exposición con A2C (Sec. 3.2, Sec. 4)",
+   "ciclo": "Secuencia aleatoria de exposiciones a 3 juegos Atari (30 épocas por tarea repartidas en 3 intervalos): en cada una, M se entrena intercalando 1 rollout simulado por cada real y luego C aprende la tarea y por cada 30,000 frames reales entrena 30,000 simulados con destilación; al final se guardan M* y C*. No hay etiquetas de tarea ni fase de sueño separada en el tiempo del lote (Sec. 3.2, Sec. 4, p. 5-7)."
+  },
+  "variantes": [
+   {
+    "id": "sin_pseudo_rehearsal",
+    "descripcion": "Mismo entrenamiento secuencial sin intercalar rollouts simulados (baseline de olvido catastrófico, sufijo _nosim; Sec. 4, p. 7).",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "pseudo_rehearsal",
+    "descripcion": "Pseudo-rehearsal con rollouts de M* y C* intercalados con experiencia real (Sec. 3.2, Sec. 4).",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "no se manipula ni se mide con una métrica; solo calidad cualitativa en Figura 3 y Figura 5 (reconstrucciones) y proporción de pseudo-muestras por tarea en Figura 7 (inferior derecha)",
+    "sueños": [
+     {
+      "nombre": "pseudo-rehearsal de M",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts simulados guardados hasta T_max = 1,000 pasos (Sec. 3.2, p. 5); M se entrena con segmentos de longitud 32 (Sec. 4, p. 6)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "1 rollout simulado por 1 real durante la exposición (Sec. 4, p. 7); 1,000 rollouts simulados por exposición; proporción de pseudo-muestras por tarea no controlada (Sec. 7.3.1, p. 14)",
+       "frecuencia": "en cada exposición a una tarea salvo la primera (que no tiene pseudo-rehearsal); al final de cada exposición M y C se guardan como M* y C* y generan 1,000 rollouts simulados (Sec. 3.2, p. 5; Sec. 4, p. 6-7)"
+      },
+      "dudas": {
+       "D4": "el target es el siguiente z del propio rollout generado por M* (copia anterior → maestro) y el update es 'exactamente el mismo' que con datos reales (Sec. 3.2); se listan ambos valores"
+      }
+     },
+     {
+      "nombre": "destilación de política de C",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar"
+      ],
+      "D4": [
+       "maestro"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "rollouts simulados guardados hasta T_max = 1,000 pasos (Sec. 3.2, p. 5); M se entrena con segmentos de longitud 32 (Sec. 4, p. 6)",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "30,000 frames simulados por cada 30,000 frames reales de la tarea actual (Sec. 4, p. 7)",
+       "frecuencia": "en cada exposición a una tarea salvo la primera (que no tiene pseudo-rehearsal); al final de cada exposición M y C se guardan como M* y C* y generan 1,000 rollouts simulados (Sec. 3.2, p. 5; Sec. 4, p. 6-7)"
+      },
+      "dudas": {
+       "D4": "CE entre softmax(π/τ) de C y de C* con τ = 0.01 (policy distillation, Sec. 3.2, p. 5)"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "ketz2019world_m1",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari riverraid, tutankham, crazy_climber (3 tareas, 10 réplicas con orden aleatorio de exposiciones)",
+    "resultado_tipo": "olvido",
+    "metrica": "pérdida media por unidad de salida de M en el conjunto de prueba; porcentaje de la pérdida integrada total (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 2 (arriba izquierda y arriba derecha), Sec. 5.1 (p. 7)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "Texto: 'each task significantly more preserved when using pseudo-rehearsal' (Sec. 5.1). Sin cifras impresas. Barras de error: EEM y IC 95% (leyenda Fig. 2)."
+   },
+   {
+    "id": "ketz2019world_m2",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari riverraid, recompensa de C (10 réplicas)",
+    "resultado_tipo": "olvido",
+    "metrica": "porcentaje de la recompensa integrada total (mediana de recompensa por episodio sobre 30,000 frames; más es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4 (centro y derecha), Sec. 5.2 (p. 8)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "Texto: mayor porcentaje de recompensa con pseudo-rehearsal, 'in large part due to a performance drop in later training for non-interleaved training' (Sec. 5.2)."
+   },
+   {
+    "id": "ketz2019world_m3",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari tutankham, recompensa de C",
+    "resultado_tipo": "olvido",
+    "metrica": "porcentaje de la recompensa integrada total",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 4, Sec. 5.2 (p. 8)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "El paper dice que no se observó recompensa en este nivel de exposición, así que las diferencias 'were unmeasureable'; el texto también las llama 'inconclusive'."
+   },
+   {
+    "id": "ketz2019world_m4",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 3,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "Atari crazy_climber, recompensa de C",
+    "resultado_tipo": "olvido",
+    "metrica": "porcentaje de la recompensa integrada total",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "a ≈ b",
+    "ubicacion": "Figura 4, Sec. 5.2 (p. 8)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "Texto: 'no significant difference between training conditions' (Sec. 5.2)."
+   },
+   {
+    "id": "ketz2019world_m5",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 6,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "6 juegos Atari en secuencia (riverraid, tutankham, crazy_climber, road_runner, up_n_down, jamesbond), una sola exposición por juego, solo M, política aleatoria",
+    "resultado_tipo": "olvido",
+    "metrica": "pérdida mínima tras aprender cada tarea, como cambio porcentual respecto del mínimo en esa tarea (escala log)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 7 (abajo izquierda), Sec. 7.3.1 (p. 13-14)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "Texto: catastrophic forgetting sin intercalar y 'relatively little reduction in loss' con pseudo-rehearsal. Aparte, serie de dosis: correlación de Spearman r = -0.58, p = 0.02 entre el porcentaje de pseudo-muestras dentro de una tarea y el aumento de pérdida (Sec. 7.3.1, p. 14); no es contraste entre variantes."
+   },
+   {
+    "id": "ketz2019world_m6",
+    "eje_b": "sueño",
+    "a": "sin_pseudo_rehearsal",
+    "b": "pseudo_rehearsal",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "?",
+     "no_estacionario": "sí",
+     "n_tareas": 13,
+     "estocastico": "?",
+     "horizonte": "?",
+     "observacion": "imagen"
+    },
+    "tarea": "13 juegos Atari, dos exposiciones por juego (30 épocas en total), solo M, política aleatoria",
+    "resultado_tipo": "olvido",
+    "metrica": "diferencia por tarea (con menos sin pseudo-rehearsal) del porcentaje de pérdida integrada, en cuatro ventanas de integración",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "mixto",
+    "ubicacion": "Figura 8 y Figura 9, Sec. 7.4 (p. 15-16)",
+    "solo_figura": true,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "no se dice si los rollouts reales de la tarea nueva también pasan por M* y C* en la condición sin pseudo-rehearsal (Sec. 4, p. 7)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 1 y Sec. 6: intercalar rollouts generados por el propio modelo con las observaciones nuevas hace que la distribución de entrada refleje experiencias pasadas y presentes, y así preserva lo aprendido sin etiquetas de tarea (Sec. 3.2, p. 4-5; Sec. 6, p. 8).",
+    "nota": "Texto: 'most tasks are learned as well as the 3 task experiment', mayor pérdida acumulada en tareas cuya primera exposición es tardía, y varias tareas con Reconsolidation Loss comparable a no usar pseudo-rehearsal. Sin cifras impresas."
+   }
+  ]
+ },
+ "notas_generales": "No hay ninguna cifra impresa en el texto ni en las figuras leídas; todas las filas CMO son 'solo figura'. Sin comparación de bits: pseudo-rehearsal frente a su ausencia es distancia 0 en la Tarea A y solo toca D0. No existía extraccion/ketz2019world.json ni calibración v1. Se codifica el locus z (estado latente del VAE y su predicción por M); el locus acción de C (distribución categórica sobre 6 acciones, muestreada) no se codificó. La versión del PDF es la v2 (arXiv:1903.02647v2, 11 jun 2019). Los hiperparámetros G (número de gaussianas) y la longitud de los rollouts simulados usados en el entrenamiento no aparecen en el texto leído."
+}
