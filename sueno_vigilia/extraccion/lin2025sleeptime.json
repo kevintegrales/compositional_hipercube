@@ -506,7 +506,7 @@
     "tarea": "SWE-Features (agente de ingeniería de software), Claude 3.7 Sonnet, predecir archivos modificados",
     "resultado_tipo": "eficiencia",
     "metrica": "F1 frente a tokens de prueba (presupuesto bajo)",
-    "valor_a": "menor precisión a igual F1; ~1.5× más tokens de prueba",
+    "valor_a": "~1.5× más tokens de prueba para igual F1",
     "valor_b": "~1.5× menos tokens de prueba",
     "direccion": "b mejor que a",
     "ubicacion": "Sección 6, Resultados; Figura 11",

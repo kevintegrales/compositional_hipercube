@@ -493,7 +493,7 @@
     "control_descrito": "sí",
     "certeza": "sugerido",
     "mecanismo_declarado": "GAN con replay se beneficia de la calidad y estabilidad de sus muestras (Sección V.A.2)",
-    "nota": "Fidelidad no medida con una escala; solo se compara la familia de modelo. Las variantes a y b son la misma; ver tarea."
+    "nota": "Fidelidad no medida con una escala; solo se compara la familia de modelo."
    },
    {
     "id": "lesort2019genmodels_m11",

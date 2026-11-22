@@ -269,7 +269,7 @@
     "resultado_tipo": "rendimiento_final",
     "metrica": "exactitud",
     "valor_a": "solo figura",
-    "valor_b": "'slight (10-15%) decrease' (texto)",
+    "valor_b": "solo figura",
     "direccion": "a mejor que b",
     "ubicacion": "Sección III-A, párrafo tras Figura 3; Figura 1",
     "solo_figura": true,
@@ -282,7 +282,7 @@
     "control_descrito": "sí",
     "certeza": "sugerido",
     "mecanismo_declarado": "El sueño reduce la actividad de la red y debilita la mayoría de las sinapsis (algunas se refuerzan), dando respuestas más ralas y contrastantes que suprimen rasgos irrelevantes y sensibilidad a atípicos; en varias tareas reduce pesos sesgados a la tarea reciente (Sección III-D, Figuras 7-9; Sección IV, Discussion).",
-    "nota": "Con muchos datos el sueño perjudica. El valor del texto es una cifra aproximada sin unidades claras (puntos o relativa); por eso valor_b también queda 'solo figura'."
+    "nota": "Con muchos datos el sueño perjudica. Texto: 'slight (10-15%) decrease', cifra aproximada sin unidades claras (puntos o relativa)."
    },
    {
     "id": "krishnan2024unsup_m5",
