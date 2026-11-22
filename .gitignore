@@ -3,3 +3,4 @@ __pycache__/
 sueno_vigilia/**/*.pdf
 sueno_vigilia/corpus/parcial/*.txt
 sueno_vigilia/papers/
+sueno_vigilia/corpus/papers/

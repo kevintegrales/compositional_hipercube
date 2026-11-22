@@ -72,7 +72,7 @@ nada para D3 (función del aprendiz), D4 (señal) y D5 (reestructuración).
 
 ## Pausa a pedido del usuario (22-11-2026, ~19:40 UTC)
 
-- **Fase 2:** 86 de 101 papers con extracción validada (`sueno_vigilia/extraccion/`). Los 15 pendientes están
+- **Fase 2 (cerrada después):** 86 de 101 papers con extracción validada (`sueno_vigilia/extraccion/`). Los 15 pendientes están
   en `sueno_vigilia/cola_fase2_pendiente.txt`; se lanzan con `sueno_vigilia/instrucciones_fase2.md`, uno por
   subagente Sonnet.
 - **Cruce B preliminar** (`python3 sueno_vigilia/cruce/construir_b.py`; **sin verificar**, no citar todavía):
@@ -88,3 +88,12 @@ Los 15 papers restantes de la Fase 2 se extraen con **3 subagentes Sonnet de 5 p
 tema) en vez de uno por paper, para no repetir 15 veces la lectura de rúbricas e instrucciones. Se aparta de
 la regla «un subagente por unidad» de `CLAUDE.md` por decisión explícita del usuario (costo). Cada subagente
 escribe un JSON por paper y no acumula contenido entre papers más allá de lo necesario.
+
+## Fase 2 · Extracción (cerrada)
+Los 100 papers incluidos tienen extracción validada (101 JSON: incluye la calibración). Los últimos 15 se
+hicieron en 3 lotes de 5. Hallazgos que conviene recordar para la Fase 3:
+- Muchos papers de RL offline (MOPO, COMBO, EfficientZero, MOReL) cambian **cómo se corrige o penaliza lo
+  soñado**, algo que no cabe en D0–D8: candidato a dimensión nueva.
+- `zhang2026dreamprover` tiene bit 6 = 1 (Lean verifica cada prueba de forma exacta), igual que DreamCoder y
+  MWS: la identidad exacta aparece en el sueño-vigilia simbólico (H-A1), aunque sin contraste propio.
+- `zahn2026dreaming` retracta su propio régimen histórico (Sec. 3.5); solo se registró el régimen emparejado.
