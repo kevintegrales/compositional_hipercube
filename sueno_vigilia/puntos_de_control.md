@@ -131,4 +131,4 @@ alfabético, y la orientación se toma de las variantes.
 
 **Advertencia.** Ninguna cifra de la Fase 3 está verificada todavía. Los «establecidos» incluyen filas de
 solo figura (`feinberg2018mve`, `robinson2022sleep`, `fachechi2019dream`) y casos frontera. La Fase 5 debe
-revisar primero las 44 filas `establecido` de la Tarea B, porque de ellas depende el color verde del grafo.
+revisar primero las 123 filas de sueño marcadas `establecido` en la Tarea B, porque de ellas depende el color verde del grafo.
