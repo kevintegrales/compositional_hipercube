@@ -41,7 +41,7 @@
  "sv": {
   "roles": {
    "fuente": "modelo aprendido (representación, dinámica, predicción) con MCTS sobre él; replay de las trayectorias reales más recientes (1 millón de juegos en mesa; 125 mil secuencias de 200 pasos en Atari) (Apéndice A, D)",
-   "sueño": "objetivo de política (visitas de MCTS) y de valor producidos por la búsqueda en el modelo, alineados con secuencias reales guardadas desplegadas K = 5 pasos (Sec. 3; Apéndice F; Reanalyze: Apéndice H)",
+   "sueño": "objetivo de política (visitas de MCTS) y de valor producidos por la búsqueda en el modelo, alineados con secuencias reales guardadas desplegadas K = 5 pasos (Sec. 3; Apéndice G; Reanalyze: Apéndice H)",
    "aprendiz": [
     "red completa (representación, dinámica y predicción de política, valor y recompensa), entrenada de extremo a extremo; la búsqueda no entrena nada por sí sola"
    ],
@@ -71,7 +71,7 @@
       ],
       "D6": {
        "longitud": "secuencia",
-       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice F)",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
        "cierre": "valor_aprendido"
       },
       "D7": "ninguna",
@@ -110,7 +110,7 @@
       ],
       "D6": {
        "longitud": "secuencia",
-       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice F)",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
        "cierre": "valor_aprendido"
       },
       "D7": "ninguna",
@@ -193,7 +193,7 @@
       ],
       "D6": {
        "longitud": "secuencia",
-       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice F)",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
        "cierre": "valor_aprendido"
       },
       "D7": "ninguna",
@@ -232,7 +232,7 @@
       ],
       "D6": {
        "longitud": "secuencia",
-       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice F)",
+       "H": "profundidad del árbol de búsqueda: mediana, percentiles 25-75 y 5-95 desde la raíz en Figura S3A-B (solo figura); el modelo se despliega K = 5 pasos hipotéticos en el entrenamiento (Sec. 4; Apéndice G)",
        "cierre": "valor_aprendido"
       },
       "D7": "ninguna",
