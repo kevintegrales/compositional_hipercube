@@ -1,0 +1,1053 @@
+{
+ "paper_id": "hamrick2021planning",
+ "titulo": "On the role of planning in model-based deep reinforcement learning",
+ "enlace": "https://arxiv.org/abs/2011.04021",
+ "version_leida": "v2 (17 mar 2021; ICLR 2021)",
+ "nivel": "frontera",
+ "condiciones": [
+  {
+   "id": "hamrick2021planning_estado_oculto",
+   "descripcion": "MuZero: estado oculto aprendido, valor-equivalente (se entrena solo para predecir recompensa, valor y política; no reconstruye observaciones, Sec. 2), dinámica determinista; cabezas de recompensa, valor y política con pérdida de entropía cruzada (Apéndice A).",
+   "locus": "estado",
+   "bits": "?00000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "el paper no usa el tamaño del estado oculto como control de capacidad",
+    "2": "el estado oculto es un vector continuo; solo las cabezas (acción, soporte de valor/recompensa) son categóricas, y son otro locus",
+    "3": "el estado oculto no se entrena con CE; la CE se aplica a las cabezas (Apéndice A)",
+    "4": "la función de dinámica es determinista (Sec. 2)",
+    "5": "sin redondeo del estado",
+    "6": "sin identidad exacta"
+   }
+  }
+ ],
+ "comparaciones": [],
+ "sv": {
+  "roles": {
+   "fuente": "Modelo aprendido de MuZero (dinámica en espacio oculto) desplegado por MCTS desde observaciones reales del buffer de repetición",
+   "aprendiz": [
+    "política a priori y valor (cabeza de predicción f_θ)",
+    "modelo de dinámica y recompensa (entrenado a K = 5 pasos; 1 paso en One-Step)"
+   ],
+   "vigilia": "Los actores interactúan con el entorno (actuando con π_MCTS o con la política a priori según la variante) y los datos van al buffer; el modelo también aprende de la recompensa real",
+   "ciclo": "Asíncrono y continuo: actores y aprendiz en paralelo sobre un buffer de repetición (Apéndice A, Algoritmo 1); no hay fase de sueño separada"
+  },
+  "variantes": [
+   {
+    "id": "mz_1s",
+    "descripcion": "One-Step: Dtree = 1 para aprender, actúa con la política a priori, modelo entrenado a 1 paso",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "lookahead de un paso",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "Dtree = 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "D0 = ? en las variantes con Dtree = 1: el paper las describe como 'as close as possible to a model-free version of MuZero' (Apéndice B.2), pero siguen usando el modelo un paso para formar objetivos; no permite decidir si hay sueño."
+    }
+   },
+   {
+    "id": "mz_learn",
+    "descripcion": "Learn: Dtree = ∞ para aprender, actúa con la política a priori",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞ (acotado por el presupuesto B)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_data",
+    "descripcion": "Data: Dtree = 1 para aprender, actúa en entrenamiento con π_MCTS (Dtree = ∞), en test con la política a priori",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "lookahead de un paso",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "Dtree = 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "D0 = ? en las variantes con Dtree = 1: el paper las describe como 'as close as possible to a model-free version of MuZero' (Apéndice B.2), pero siguen usando el modelo un paso para formar objetivos; no permite decidir si hay sueño."
+    }
+   },
+   {
+    "id": "mz_learn_data",
+    "descripcion": "Learn+Data: búsqueda para aprender y para actuar en entrenamiento; sin búsqueda en test (Tabla 9)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞ (acotado por el presupuesto B)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_full",
+    "descripcion": "Learn+Data+Eval: MuZero completo, con búsqueda también en test (Tabla 7)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞ (acotado por el presupuesto B)",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_depth_shallow",
+    "descripcion": "Learn+Data con Dtree = DUCT = 1 (extremo bajo del barrido de la Fig. 4a)",
+    "D0": "?",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "lookahead de un paso",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "Dtree = 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ],
+    "dudas": {
+     "D0": "D0 = ? en las variantes con Dtree = 1: el paper las describe como 'as close as possible to a model-free version of MuZero' (Apéndice B.2), pero siguen usando el modelo un paso para formar objetivos; no permite decidir si hay sueño."
+    }
+   },
+   {
+    "id": "mz_depth_deep",
+    "descripcion": "Learn+Data con Dtree = DUCT = ∞ (extremo alto del barrido de la Fig. 4a)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_duct_low",
+    "descripcion": "Learn+Data, Dtree = ∞, DUCT = 1 (exploración pUCT solo en la raíz, Monte-Carlo después)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞; DUCT = 1",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_duct_high",
+    "descripcion": "Learn+Data, Dtree = ∞, DUCT = ∞ (pUCT en todo el árbol)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞; DUCT = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_budget_low",
+    "descripcion": "Learn+Data, Dtree = ∞, DUCT = 1, presupuesto de entrenamiento B pequeño (extremo bajo de {2,3,5,10,20,50}, Fig. 4c)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B = 2 simulaciones (extremo bajo de Fig. 4c); objetivo con actualización estilo MPO",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_budget_high",
+    "descripcion": "Igual con B grande (extremo alto de {2,3,5,10,20,50}, Fig. 4c)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B = 50 simulaciones (extremo alto de Fig. 4c); objetivo con actualización estilo MPO",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_eval_modelo",
+    "descripcion": "MuZero completo evaluado con MCTS sobre el modelo aprendido (Fig. 5a)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "modelo aprendido",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   },
+   {
+    "id": "mz_eval_simulador",
+    "descripcion": "MuZero completo evaluado con MCTS sobre el simulador del entorno (Fig. 5b)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "simulador exacto del entorno",
+    "sueños": [
+     {
+      "nombre": "búsqueda MCTS para objetivos",
+      "D1": "generada",
+      "D2": "anclado_real",
+      "D3": [
+       "actuar"
+      ],
+      "D4": [
+       "critico"
+      ],
+      "D6": {
+       "longitud": "secuencia",
+       "H": "Dtree = ∞",
+       "cierre": "valor_aprendido"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "B simulaciones por estado raíz; baseline B = 10 (Minipacman), 25 (Sokoban), 150 (9x9 Go), 50 (resto) (Sec. 4.1)",
+       "frecuencia": "continua: aprendiz y actores asíncronos sobre un buffer de repetición (Apéndice A, Algoritmo 1)"
+      },
+      "dudas": {
+       "D1": "la búsqueda despliega estados ocultos con un modelo aprendido (valor-equivalente, no reconstruye observaciones, Sec. 2) a partir de una observación real del buffer; el paper no lo llama sueño: es planificación en segundo plano (Dyna-like, Sec. 1). Nivel frontera."
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "id": "hamrick2021planning_m1",
+    "eje_b": "sueño",
+    "a": "mz_1s",
+    "b": "mz_learn",
+    "mecanismo": [
+     "D0: ? → sí",
+     "D6.longitud: un_paso → secuencia",
+     "D6.H (serie): Dtree = 1 → ∞"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana de 8 entornos (Acrobot, Cheetah, Humanoid, Hero, Ms. Pacman, Minipacman, Sokoban, 9x9 Go), N = 80",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa normalizada (0 = política inicial aleatoria, 100 = MuZero completo)",
+    "valor_a": "46.7% (N = 80)",
+    "valor_b": "68.5% (N = 80)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, Figura 3; Tabla 11 (mediana, columna Learn); texto de Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el modelo se entrena a 1 paso en One-Step y a 5 pasos en Learn (Apéndice B.2)",
+     "One-Step usa también 1 paso para el modelo: no solo cambia la búsqueda"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: 'an important benefit of search is for policy learning' (la búsqueda da objetivos de política mejores); hipótesis de Sec. 3: comparar el resultado de acciones por búsqueda da una asignación de crédito más fina",
+    "nota": "One-Step no figura en la Tabla 11; su 46.7% sale del texto de la Sec. 4.2. Por entorno solo hay las columnas Learn, Data y Learn+Data."
+   },
+   {
+    "id": "hamrick2021planning_m2",
+    "eje_b": "vigilia",
+    "a": "mz_1s",
+    "b": "mz_data",
+    "mecanismo": [
+     "sin_dimension: elegir las acciones del entrenamiento con búsqueda (cambia la distribución de datos de la vigilia; el aprendizaje sigue con Dtree = 1)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana de 8 entornos, N = 80",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa normalizada (0 = política inicial aleatoria, 100 = MuZero completo)",
+    "valor_a": "46.7% (N = 80)",
+    "valor_b": "66.7% (N = 80)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, Figura 3; Tabla 11 (mediana, columna Data); texto de Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "el modelo se entrena a 1 paso en One-Step y a 5 pasos en Data (Apéndice B.2)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: la búsqueda al actuar 'enabl[es] the agent to learn from a different state distribution resulting from better actions'",
+    "nota": ""
+   },
+   {
+    "id": "hamrick2021planning_m3",
+    "eje_b": "sueño",
+    "a": "mz_data",
+    "b": "mz_learn_data",
+    "mecanismo": [
+     "D0: ? → sí",
+     "D6.longitud: un_paso → secuencia",
+     "D6.H (serie): Dtree = 1 → ∞"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana de 8 entornos, N = 80",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa normalizada (0 = política inicial aleatoria, 100 = MuZero completo)",
+    "valor_a": "66.7%",
+    "valor_b": "90.3%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, Figura 3; Tabla 11 (mediana, columnas Data y Learn+Data)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: 'an important benefit of search is for policy learning' (la búsqueda da objetivos de política mejores); hipótesis de Sec. 3: comparar el resultado de acciones por búsqueda da una asignación de crédito más fina",
+    "nota": "Ambas actúan con búsqueda en entrenamiento; solo cambia la profundidad de la búsqueda usada para los objetivos. Dtree = 1 deja D0 en ?, por eso la fila no es limpia."
+   },
+   {
+    "id": "hamrick2021planning_m4",
+    "eje_b": "vigilia",
+    "a": "mz_learn",
+    "b": "mz_learn_data",
+    "mecanismo": [
+     "sin_dimension: elegir las acciones del entrenamiento con búsqueda (distribución de datos de la vigilia)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana de 8 entornos, N = 80",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa normalizada (0 = política inicial aleatoria, 100 = MuZero completo)",
+    "valor_a": "68.5%",
+    "valor_b": "90.3%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, Figura 3; Tabla 11 (mediana)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: la búsqueda al actuar 'enabl[es] the agent to learn from a different state distribution resulting from better actions'",
+    "nota": "Es ablación de una sola pieza, pero la pieza cambiada es de vigilia; el eje la saca del mapa."
+   },
+   {
+    "id": "hamrick2021planning_m5",
+    "eje_b": "vigilia",
+    "a": "mz_learn_data",
+    "b": "mz_full",
+    "mecanismo": [
+     "sin_dimension: búsqueda en el momento de evaluar (planificación al actuar sin entrenar nada)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana de 8 entornos, N = 80",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa normalizada (0 = política inicial aleatoria, 100 = MuZero completo)",
+    "valor_a": "90.3%",
+    "valor_b": "100%",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.2, Figura 3; Tabla 11 y texto de Sec. 4.2",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: 'Search at evaluation time only provides a small boost in most environments, though it occasionally proves to be crucial, as in Acrobot and Go'",
+    "nota": "El 100% es 100 por construcción de la normalización (MuZero completo)."
+   },
+   {
+    "id": "hamrick2021planning_m6",
+    "eje_b": "vigilia",
+    "a": "mz_learn_data",
+    "b": "mz_full",
+    "mecanismo": [
+     "sin_dimension: búsqueda en el momento de evaluar"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot (Sparse Swingup)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Recompensa (mediana de 10 semillas, último 10% del entrenamiento)",
+    "valor_a": "202.66",
+    "valor_b": "620.07",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 9 (sin búsqueda en evaluación) y Tabla 7 (MuZero completo)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: la búsqueda en evaluación es crucial en Acrobot y Go",
+    "nota": ""
+   },
+   {
+    "id": "hamrick2021planning_m7",
+    "eje_b": "vigilia",
+    "a": "mz_learn_data",
+    "b": "mz_full",
+    "mecanismo": [
+     "sin_dimension: búsqueda en el momento de evaluar"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "9x9 Go",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Proporción de partidas ganadas a Pachi 10k (mediana entre semillas, último 10% del entrenamiento)",
+    "valor_a": "0.4",
+    "valor_b": "0.72",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 9 y Tabla 7",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.2, p. 6: la búsqueda en evaluación es crucial en Acrobot y Go",
+    "nota": ""
+   },
+   {
+    "id": "hamrick2021planning_m8",
+    "eje_b": "sueño",
+    "a": "mz_depth_shallow",
+    "b": "mz_depth_deep",
+    "mecanismo": [
+     "D6.H (serie): Dtree 1 → ∞ (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "8 entornos, barrido de Dtree (N = 375)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ANOVA Reward ~ Environment * log(Dtree)",
+    "valor_a": "serie Dtree ∈ {1, 2, 3, 5, ∞}",
+    "valor_b": "log(Dtree): F(1, 359) = 22.95, p < 0.001; Environment:log(Dtree): F(7, 359) = 12.99, p < 0.001",
+    "direccion": "mixto",
+    "ubicacion": "Tabla 13 (parte superior)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DUCT se varía junto con Dtree (DUCT = Dtree)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: 'deep tree search may not be necessary for learning a strong policy prior, even in the most difficult reasoning domains'",
+    "nota": "Efecto principal significativo e interacción con el entorno: el signo depende del entorno (filas siguientes). El texto dice que Dtree 'does not make much of a difference in most environments' (Sec. 4.3)."
+   },
+   {
+    "id": "hamrick2021planning_m9",
+    "eje_b": "sueño",
+    "a": "mz_depth_shallow",
+    "b": "mz_depth_deep",
+    "mecanismo": [
+     "D6.H (serie): Dtree 1 → ∞ (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "no",
+     "horizonte": "?",
+     "observacion": "estado"
+    },
+    "tarea": "Acrobot, barrido de Dtree",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Correlación de Spearman entre recompensa y log(Dtree)",
+    "valor_a": "serie Dtree ∈ {1, 2, 3, 5, ∞}",
+    "valor_b": "ρ = 0.55, p < 0.001, N = 50",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 13 (parte inferior); Figura 4a (sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DUCT se varía junto con Dtree (DUCT = Dtree)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: 'deep tree search may not be necessary for learning a strong policy prior, even in the most difficult reasoning domains'",
+    "nota": ""
+   },
+   {
+    "id": "hamrick2021planning_m10",
+    "eje_b": "sueño",
+    "a": "mz_depth_shallow",
+    "b": "mz_depth_deep",
+    "mecanismo": [
+     "D6.H (serie): Dtree 1 → ∞ (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Minipacman, barrido de Dtree",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Correlación de Spearman entre recompensa y log(Dtree)",
+    "valor_a": "serie Dtree ∈ {1, 2, 3, 5, ∞}",
+    "valor_b": "ρ = −0.88, p < 0.001, N = 50",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 13 (parte inferior); Figura 4a (sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DUCT se varía junto con Dtree (DUCT = Dtree)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: 'deep tree search may not be necessary for learning a strong policy prior, even in the most difficult reasoning domains'",
+    "nota": "Profundidad mayor empeora."
+   },
+   {
+    "id": "hamrick2021planning_m11",
+    "eje_b": "sueño",
+    "a": "mz_depth_shallow",
+    "b": "mz_depth_deep",
+    "mecanismo": [
+     "D6.H (serie): Dtree 1 → ∞ (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Sokoban, barrido de Dtree",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Correlación de Spearman entre recompensa y log(Dtree)",
+    "valor_a": "serie Dtree ∈ {1, 2, 3, 5, ∞}",
+    "valor_b": "ρ = 0.59, p < 0.001, N = 50",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 13 (parte inferior); Figura 4a (sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DUCT se varía junto con Dtree (DUCT = Dtree)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: 'deep tree search may not be necessary for learning a strong policy prior, even in the most difficult reasoning domains'",
+    "nota": ""
+   },
+   {
+    "id": "hamrick2021planning_m12",
+    "eje_b": "sueño",
+    "a": "mz_depth_shallow",
+    "b": "mz_depth_deep",
+    "mecanismo": [
+     "D6.H (serie): Dtree 1 → ∞ (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "9x9 Go, barrido de Dtree",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Correlación de Spearman entre recompensa y log(Dtree)",
+    "valor_a": "serie Dtree ∈ {1, 2, 3, 5, ∞}",
+    "valor_b": "ρ = 0.96, p < 0.001, N = 25",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 13 (parte inferior); Figura 4a (sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "DUCT se varía junto con Dtree (DUCT = Dtree)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 6: 'deep tree search may not be necessary for learning a strong policy prior, even in the most difficult reasoning domains'",
+    "nota": "Cinco semillas en Go; N = 25."
+   },
+   {
+    "id": "hamrick2021planning_m13",
+    "eje_b": "sueño",
+    "a": "mz_duct_low",
+    "b": "mz_duct_high",
+    "mecanismo": [
+     "sin_dimension: profundidad de exploración-explotación pUCT dentro del árbol (DUCT)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "9x9 Go, barrido DUCT ∈ {1, 2, 3, 6, ∞} con Dtree = ∞",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "Correlación de Spearman entre recompensa y log(DUCT)",
+    "valor_a": "serie DUCT ∈ {1, 2, 3, 6, ∞}",
+    "valor_b": "ρ = 0.52, p = 0.06, N = 25",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 14 (parte inferior); Figura 4b (sin cifras)",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: 'exploration-exploitation deep within the search tree does not seem to matter at all except in the most challenging settings'",
+    "nota": "Significancia marginal tras Bonferroni (p = 0.06); el paper dice que el efecto global lo impulsa Go. En los otros 7 entornos |ρ| ≤ 0.26, ningún p < 0.05 (Tabla 14)."
+   },
+   {
+    "id": "hamrick2021planning_m14",
+    "eje_b": "sueño",
+    "a": "mz_budget_low",
+    "b": "mz_budget_high",
+    "mecanismo": [
+     "D8.dosis (serie): B 2 → 50 simulaciones (no es arista)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "8 entornos, barrido del presupuesto de entrenamiento B (N = 450), Dtree = ∞, DUCT = 1 (DUCT = ∞ en Go)",
+    "resultado_tipo": "rendimiento_final",
+    "metrica": "ANOVA Reward ~ Environment * log(B) + log(B)^2",
+    "valor_a": "serie B ∈ {2, 3, 5, 10, 20, 50}",
+    "valor_b": "log(B): F(1, 433) = 593.90, p < 0.001; log(B)^2: F(1, 433) = 121.70, p < 0.001",
+    "direccion": "mixto",
+    "ubicacion": "Tabla 15 (parte superior); Figura 4c",
+    "solo_figura": false,
+    "tipo": "ablacion_multiple",
+    "confusores": [
+     "objetivo de política con actualización estilo MPO en lugar de los conteos de visitas (Apéndice B.3)",
+     "DUCT = 1 fijo, distinto del baseline"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.3, p. 7: más simulaciones ayudan, pero 'too many simulations have a detrimental effect in many environments'",
+    "nota": "Efecto positivo en los 8 entornos (ρ de 0.48 en Go, p = 0.05, a 0.88 en Humanoid) con término cuadrático negativo: demasiadas simulaciones perjudican. Ms. Pacman aprende bien con 2 simulaciones (texto)."
+   },
+   {
+    "id": "hamrick2021planning_m15",
+    "eje_b": "vigilia",
+    "a": "mz_learn_data",
+    "b": "mz_full",
+    "mecanismo": [
+     "sin_dimension: búsqueda en evaluación con el modelo aprendido (mejora de la política a priori)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "mixto",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Mediana entre entornos, agentes baseline evaluados con hasta 625 simulaciones",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Diferencia de rendimiento entre MuZero completo y agentes sin búsqueda (puntos porcentuales)",
+    "valor_a": "sin búsqueda",
+    "valor_b": "7.4 puntos porcentuales por encima (t = −5.84, p < 0.001, N = 70)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Sección 4.4, p. 8, párrafo 'Model generalization to new search budgets'; Figura 5a",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4: 'a small but significant improvement'; con 625 simulaciones el rendimiento cae 4.7 puntos bajo el baseline, 'possibly indicating an effect of compounding model errors'",
+    "nota": "Los dos valores no son medias directas: el paper reporta solo la diferencia."
+   },
+   {
+    "id": "hamrick2021planning_m16",
+    "eje_b": "vigilia",
+    "a": "mz_eval_modelo",
+    "b": "mz_eval_simulador",
+    "mecanismo": [
+     "fidelidad: modelo aprendido → simulador exacto (usado en evaluación)"
+    ],
+    "contexto": {
+     "dominio": "rl",
+     "presupuesto": "amplio",
+     "no_estacionario": "no",
+     "n_tareas": "",
+     "estocastico": "sí",
+     "horizonte": "?",
+     "observacion": "mixto"
+    },
+    "tarea": "Minipacman en distribución (agentes evaluados con presupuesto de búsqueda variable)",
+    "resultado_tipo": "generalizacion",
+    "metrica": "Correlación de Spearman entre recompensa y presupuesto de búsqueda B",
+    "valor_a": "ρ = −0.54, p < 0.001, N = 180",
+    "valor_b": "ρ = 0.25, p = 0.002, N = 180",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 18, fila 'In-distribution'; Figura 5, Figura 6",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sec. 4.4, p. 9: la caída con el modelo aprendido refleja 'compounding model errors in longer trajectories'; el simulador filtra información del estado no observado (nota al pie 2)",
+    "nota": "Mismo patrón fuera de distribución: ρ = −0.54 con el modelo aprendido y ρ = 0.33 con el simulador (Tabla 18). Es planificación al evaluar, no sueño."
+   }
+  ]
+ },
+ "notas_generales": "Caso frontera: la búsqueda sobre el modelo aprendido entrena la política y el valor en estados reales (aprendizaje por política aproximada, Dyna-like); no hay fase offline separada y el paper no lo llama sueño (D1 generada, D2 anclado_real). La Tarea A queda sin comparaciones: el paper no contrasta piezas del paquete. Las intervenciones centrales (usar la búsqueda para aprender, para actuar en entrenamiento y para actuar en evaluación) se descomponen en la Figura 3 / Tabla 11; la parte de actuar no es sueño y va como eje_b = vigilia. Profundidad (Dtree, D6.H), DUCT y presupuesto B son series, no aristas. Correcciones del orquestador: profundidad de búsqueda en D6.H (no D5); D5 = no en todas las variantes. Table 11 no incluye la columna One-Step; su mediana sale del texto de la Sec. 4.2. Experimentos de generalización (Figuras 5-6, Tablas 16-19) solo se registran en dos filas representativas. Los efectos de las Tablas 13-15 son ANOVA y correlaciones de rango; no hay cifras por nivel de la serie salvo figuras sin números."
+}
