@@ -1,0 +1,1067 @@
+{
+ "paper_id": "vandeven2018rtf",
+ "titulo": "Generative replay with feedback connections as a general strategy for continual learning",
+ "enlace": "https://arxiv.org/abs/1809.10635",
+ "version_leida": "v2 (17 abr 2019)",
+ "nivel": "replay_generado",
+ "condiciones": [
+  {
+   "id": "vandeven2018rtf_sin_replay",
+   "descripcion": "None: ajuste fino secuencial, sin replay; el locus «objetivo de replay» no existe",
+   "locus": "objetivo",
+   "bits": "000000",
+   "fase": "vigilia",
+   "dudas": {
+    "1": "na: no hay objetivo de replay",
+    "2": "na: no hay objetivo de replay",
+    "3": "na: no hay objetivo de replay",
+    "4": "na: no hay objetivo de replay",
+    "5": "na: no hay objetivo de replay",
+    "6": "na: no hay objetivo de replay"
+   }
+  },
+  {
+   "id": "vandeven2018rtf_objetivo_duro",
+   "descripcion": "DGR: imágenes generadas por un VAE separado, etiquetadas con la clase más probable (hard target, argmax) de una copia del modelo previo; pérdida CE",
+   "locus": "objetivo",
+   "bits": "111010",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "1": "Código discreto de K clases (10; 2 en Task-IL), log2 K <= 16, así que 1 por la regla literal; el paper no lo presenta como control de capacidad",
+    "2": "Etiqueta one-hot sobre los K indicadores",
+    "4": "reduccion: argmax (la copia del modelo previo se reduce a su clase más probable)",
+    "6": "na: no hay comparación exacta entre valores del locus"
+   }
+  },
+  {
+   "id": "vandeven2018rtf_objetivo_blando",
+   "descripcion": "DGR+distill: mismas imágenes generadas, etiquetadas con probabilidades de todas las clases (soft target, T=2) de la copia del modelo previo; pérdida de destilación (CE contra el soft target)",
+   "locus": "objetivo",
+   "bits": "011100",
+   "fase": "sueño",
+   "rol_locus": "sueño",
+   "dudas": {
+    "2": "Vector de probabilidades sobre los K indicadores (one-hot blando)",
+    "4": "Se entrega la distribución completa como objetivo, sin reducirla; caso intermedio: el sistema no muestrea ni ramifica",
+    "6": "na: no hay comparación exacta entre valores del locus"
+   }
+  },
+  {
+   "id": "vandeven2018rtf_rtf_objetivo",
+   "descripcion": "RtF: soft targets como en DGR+distill, pero el generador (VAE) está integrado en el modelo principal mediante conexiones de retroalimentación",
+   "locus": "objetivo",
+   "bits": "011100",
+   "fase": "sueño",
+   "rol_locus": "aprendiz",
+   "dudas": {
+    "2": "Igual que DGR+distill",
+    "4": "Igual que DGR+distill",
+    "6": "na: no hay comparación exacta entre valores del locus"
+   }
+  },
+  {
+   "id": "vandeven2018rtf_generador_vae",
+   "descripcion": "Generador de replay: VAE simétrico, latente gaussiano de 100 unidades con prior N(0,I); en RtF es el mismo modelo que el clasificador",
+   "locus": "estado",
+   "bits": "000000",
+   "fase": "ambas",
+   "rol_locus": "generador",
+   "dudas": {
+    "1": "VAE gaussiano con KL estándar, no presentado como control de capacidad",
+    "3": "Pérdida de reconstrucción BCE sobre píxeles y KL gaussiano: no es CE sobre un conjunto finito de clases",
+    "4": "Gaussiana muestreada: unimodal",
+    "5": "Latente continuo, no hay redondeo",
+    "6": "Sin comparaciones exactas"
+   }
+  }
+ ],
+ "comparaciones": [
+  {
+   "id": "vandeven2018rtf_c1",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "split MNIST (5 tareas), escenario Task-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "99.47 (± 0.03)",
+   "valor_b": "99.59 (± 0.03)",
+   "resultado": "b mejor que a",
+   "magnitud": "+0.12 puntos porcentuales",
+   "ubicacion": "Tabla 3; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  },
+  {
+   "id": "vandeven2018rtf_c2",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "split MNIST (5 tareas), escenario Domain-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "95.74 (± 0.23)",
+   "valor_b": "96.94 (± 0.14)",
+   "resultado": "b mejor que a",
+   "magnitud": "+1.20 puntos porcentuales",
+   "ubicacion": "Tabla 3; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  },
+  {
+   "id": "vandeven2018rtf_c3",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "split MNIST (5 tareas), escenario Class-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "91.24 (± 0.33)",
+   "valor_b": "91.84 (± 0.27)",
+   "resultado": "b mejor que a",
+   "magnitud": "+0.60 puntos porcentuales",
+   "ubicacion": "Tabla 3; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  },
+  {
+   "id": "vandeven2018rtf_c4",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "permuted MNIST (10 tareas), escenario Task-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "92.52 (± 0.08)",
+   "valor_b": "97.51 (± 0.01)",
+   "resultado": "b mejor que a",
+   "magnitud": "+4.99 puntos porcentuales",
+   "ubicacion": "Tabla 4; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  },
+  {
+   "id": "vandeven2018rtf_c5",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "permuted MNIST (10 tareas), escenario Domain-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "95.09 (± 0.04)",
+   "valor_b": "97.35 (± 0.02)",
+   "resultado": "b mejor que a",
+   "magnitud": "+2.26 puntos porcentuales",
+   "ubicacion": "Tabla 4; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  },
+  {
+   "id": "vandeven2018rtf_c6",
+   "eje": "piezas",
+   "a": "vandeven2018rtf_objetivo_duro",
+   "b": "vandeven2018rtf_objetivo_blando",
+   "contexto_a": "DGR, hard targets",
+   "contexto_b": "DGR+distill, soft targets (T=2)",
+   "tarea": "permuted MNIST (10 tareas), escenario Class-IL",
+   "dominio": "aprendizaje continuo (clasificación de imágenes)",
+   "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+   "valor_a": "92.19 (± 0.09)",
+   "valor_b": "96.38 (± 0.03)",
+   "resultado": "b mejor que a",
+   "magnitud": "+4.19 puntos porcentuales",
+   "ubicacion": "Tabla 4; sección 5 («DGR+distill outperformed DGR in all scenarios»)",
+   "solo_figura": false,
+   "confusores": [
+    "pérdida de destilación con temperatura T=2 y factor T^2 en b frente a CE en a (parte del método)"
+   ],
+   "certeza": "establecido",
+   "nota": "Mismo generador VAE, mismo clasificador, mismos hiperparámetros y mismo número de ejemplos de replay; cambia el tipo de objetivo. Distancia de Hamming 3 (bits 1, 4, 5), no es ablación limpia en el hipercubo."
+  }
+ ],
+ "sv": {
+  "roles": {
+   "fuente": "VAE simétrico (generador aprendido; separado en DGR y DGR+distill, integrado en el modelo en RtF), muestreo de la prior N(0,I)",
+   "aprendiz": [
+    "clasificador MLP (2 capas ocultas de 400 o 1000 unidades)",
+    "VAE generador (se entrena con replay de su copia previa)"
+   ],
+   "vigilia": "Entrenamiento con los datos de la tarea actual (CE, y pérdida VAE en RtF); datos reales no se guardan",
+   "ciclo": "Replay intercalado en cada iteración desde la segunda tarea: 128 ejemplos actuales + 128 generados, ponderados por 1/N_tareas (sección 4.2); no hay fase offline separada"
+  },
+  "variantes": [
+   {
+    "id": "vandeven2018rtf_none",
+    "descripcion": "None: ajuste fino secuencial, sin replay (cota inferior)",
+    "D0": "no",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "",
+    "sueños": []
+   },
+   {
+    "id": "vandeven2018rtf_dgr",
+    "descripcion": "DGR: VAE separado como generador, hard targets de una copia del modelo previo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada. Figura 6 muestra muestras generadas en permuted MNIST con calidad «far from perfect» tras varias tareas; sin cifra de fidelidad",
+    "sueños": [
+     {
+      "nombre": "replay generado con targets duros",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "128 ejemplos de replay por iteración (divididos por igual entre las tareas previas), junto a 128 de la tarea actual; no crece con el número de tareas (sección 4.2)",
+       "frecuencia": "en cada iteración de entrenamiento de cada tarea desde la segunda (2000 iteraciones por tarea en split MNIST, 5000 en permuted MNIST), intercalado con los datos reales; no hay fase offline separada (sección 4.2)"
+      },
+      "dudas": {
+       "D2": "Se muestrea de la prior N(0,I) del VAE; el paper dice que los ejemplos se dividen por igual entre tareas previas pero no que se condicione el muestreo por clase o tarea, así que se codifica libre",
+       "D3": "Dos aprendices: el clasificador (recordar) y el generador, que se entrena con replay de su propia copia previa (generar)",
+       "D4": "Clasificador: etiqueta de una copia del modelo previo (maestro). Generador: pérdida VAE sobre muestras de su copia previa (autosupervisada)",
+       "D1": "Los datos externos de la tarea actual y las muestras generadas se mezclan en el mismo lote: sueño intercalado, no offline"
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2018rtf_dgr_distill",
+    "descripcion": "DGR+distill: igual que DGR pero con soft targets (probabilidades, T=2)",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada (igual que DGR)",
+    "sueños": [
+     {
+      "nombre": "replay generado con targets blandos",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "128 ejemplos de replay por iteración (divididos por igual entre las tareas previas), junto a 128 de la tarea actual; no crece con el número de tareas (sección 4.2)",
+       "frecuencia": "en cada iteración de entrenamiento de cada tarea desde la segunda (2000 iteraciones por tarea en split MNIST, 5000 en permuted MNIST), intercalado con los datos reales; no hay fase offline separada (sección 4.2)"
+      },
+      "dudas": {
+       "D2": "Se muestrea de la prior N(0,I) del VAE; el paper dice que los ejemplos se dividen por igual entre tareas previas pero no que se condicione el muestreo por clase o tarea, así que se codifica libre",
+       "D3": "Dos aprendices: el clasificador (recordar) y el generador, que se entrena con replay de su propia copia previa (generar)",
+       "D4": "Clasificador: etiqueta de una copia del modelo previo (maestro). Generador: pérdida VAE sobre muestras de su copia previa (autosupervisada)",
+       "D1": "Los datos externos de la tarea actual y las muestras generadas se mezclan en el mismo lote: sueño intercalado, no offline"
+      }
+     }
+    ]
+   },
+   {
+    "id": "vandeven2018rtf_rtf",
+    "descripcion": "RtF: generador integrado en el modelo principal (VAE con capa softmax de clasificación); un solo modelo",
+    "D0": "sí",
+    "D5": {
+     "valor": "no",
+     "objeto": "na"
+    },
+    "fidelidad": "No manipulada",
+    "sueños": [
+     {
+      "nombre": "replay generado por el propio modelo con targets blandos",
+      "D1": "generada",
+      "D2": "libre",
+      "D3": [
+       "recordar",
+       "generar"
+      ],
+      "D4": [
+       "maestro",
+       "autosupervisada"
+      ],
+      "D6": {
+       "longitud": "un_paso",
+       "H": "",
+       "cierre": "na"
+      },
+      "D7": "ninguna",
+      "D8": {
+       "dosis": "128 ejemplos de replay por iteración (divididos por igual entre las tareas previas), junto a 128 de la tarea actual; no crece con el número de tareas (sección 4.2)",
+       "frecuencia": "en cada iteración de entrenamiento de cada tarea desde la segunda (2000 iteraciones por tarea en split MNIST, 5000 en permuted MNIST), intercalado con los datos reales; no hay fase offline separada (sección 4.2)"
+      },
+      "dudas": {
+       "D2": "Se muestrea de la prior N(0,I) del VAE; el paper dice que los ejemplos se dividen por igual entre tareas previas pero no que se condicione el muestreo por clase o tarea, así que se codifica libre",
+       "D3": "Dos aprendices: el clasificador (recordar) y el generador, que se entrena con replay de su propia copia previa (generar)",
+       "D4": "Clasificador: etiqueta de una copia del modelo previo (maestro). Generador: pérdida VAE sobre muestras de su copia previa (autosupervisada)",
+       "D1": "Los datos externos de la tarea actual y las muestras generadas se mezclan en el mismo lote: sueño intercalado, no offline"
+      }
+     }
+    ]
+   }
+  ],
+  "cmo": [
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "85.15 (± 1.00)",
+    "valor_b": "99.47 (± 0.03)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Task-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m1"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "57.33 (± 1.66)",
+    "valor_b": "95.74 (± 0.23)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Domain-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m2"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "19.90 (± 0.02)",
+    "valor_b": "91.24 (± 0.33)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Class-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m3"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "81.79 (± 0.48)",
+    "valor_b": "92.52 (± 0.08)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Task-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m4"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "78.51 (± 0.24)",
+    "valor_b": "95.09 (± 0.04)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Domain-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m5"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_none",
+    "b": "vandeven2018rtf_dgr",
+    "mecanismo": [
+     "D0: no → sí"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "17.26 (± 0.19)",
+    "valor_b": "92.19 (± 0.09)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Class-IL",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "actualizaciones_no_igualadas",
+     "+128 ejemplos de replay por iteración",
+     "Lcurrent ponderada por 1/N_tareas en la variante con replay"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 3, intro: el olvido se alivia «modifying the training data to make it more representative for previous tasks» (replay); sección 7: incluso con muestras de calidad muy degradada (Figura 6) el replay evita el olvido.",
+    "nota": "Apagar el sueño (D0) es una dimensión; el confusor es que soñar añade datos y gradiente por iteración, y el paper no iguala cómputo.",
+    "id": "vandeven2018rtf_m6"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "99.47 (± 0.03)",
+    "valor_b": "99.59 (± 0.03)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Task-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m7"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "95.74 (± 0.23)",
+    "valor_b": "96.94 (± 0.14)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Domain-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m8"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "91.24 (± 0.33)",
+    "valor_b": "91.84 (± 0.27)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Class-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m9"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "92.52 (± 0.08)",
+    "valor_b": "97.51 (± 0.01)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Task-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m10"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "95.09 (± 0.04)",
+    "valor_b": "97.35 (± 0.02)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Domain-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m11"
+   },
+   {
+    "eje_b": "sueño",
+    "a": "vandeven2018rtf_dgr",
+    "b": "vandeven2018rtf_dgr_distill",
+    "mecanismo": [
+     "sin_dimension: objetivo del sueño duro (argmax del maestro) → blando (probabilidades T=2)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "92.19 (± 0.09)",
+    "valor_b": "96.38 (± 0.03)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 4, columna Class-IL; sección 5",
+    "solo_figura": false,
+    "tipo": "ablacion",
+    "confusores": [
+     "pérdida de destilación con T=2 y factor T^2 frente a CE (parte del método)"
+    ],
+    "control_descrito": "sí",
+    "certeza": "establecido",
+    "mecanismo_declarado": "Sección 7: «We hypothesize that the use of distillation is especially important to make generative replay more robust to the quality of the replayed inputs» (hipótesis, sin experimento propio).",
+    "nota": "Misma D4 = maestro en ambas; lo que cambia es la forma del objetivo, que no cabe en ninguna dimensión. Candidata a dimensión nueva (rigidez del objetivo). Mismo generador, mismo número de ejemplos de replay.",
+    "id": "vandeven2018rtf_m12"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "99.59 (± 0.03)",
+    "valor_b": "99.66 (± 0.03)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Task-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m13"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "96.94 (± 0.14)",
+    "valor_b": "97.31 (± 0.11)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Domain-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m14"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST (5 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "91.84 (± 0.27)",
+    "valor_b": "92.56 (± 0.21)",
+    "direccion": "b mejor que a",
+    "ubicacion": "Tabla 3, columna Class-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m15"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Task-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "97.51 (± 0.01)",
+    "valor_b": "97.31 (± 0.01)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, columna Task-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m16"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Domain-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "97.35 (± 0.02)",
+    "valor_b": "97.06 (± 0.02)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, columna Domain-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m17"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST (10 tareas), escenario Class-IL",
+    "resultado_tipo": "olvido",
+    "metrica": "Precisión media de test sobre todas las tareas, media ± SEM de 20 semillas (más es mejor)",
+    "valor_a": "96.38 (± 0.03)",
+    "valor_b": "96.23 (± 0.04)",
+    "direccion": "a mejor que b",
+    "ubicacion": "Tabla 4, columna Class-IL; sección 6.2",
+    "solo_figura": false,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF",
+     "Lcurrent incluye Lgenerative en RtF",
+     "regularización por el objetivo generativo en el clasificador"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6.1: «it is possible that regularization provided by the added generative objective helps to train a more robust classifier» (posibilidad, sin experimento).",
+    "nota": "El paper describe la diferencia como pequeña: RtF algo mejor en split MNIST y algo peor en permuted MNIST (sección 6.2).",
+    "id": "vandeven2018rtf_m18"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "5",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "split MNIST, tiempo total de entrenamiento en GPU GTX 1080 (tres escenarios)",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de entrenamiento total (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 4; sección 6.2 («for most experiments almost halved»)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6: el coste de DGR viene de entrenar un modelo generativo separado.",
+    "nota": "Dirección tomada del texto de la sección 6.2; no se leen valores del gráfico. Intro: DGR y DGR+distill tardan aprox. el doble que SI.",
+    "id": "vandeven2018rtf_m19"
+   },
+   {
+    "eje_b": "sistema",
+    "a": "vandeven2018rtf_dgr_distill",
+    "b": "vandeven2018rtf_rtf",
+    "mecanismo": [
+     "sin_dimension: generador separado → generador fusionado en el modelo principal (conexiones de retroalimentación)"
+    ],
+    "contexto": {
+     "dominio": "continuo",
+     "presupuesto": "",
+     "no_estacionario": "sí",
+     "n_tareas": "10",
+     "estocastico": "",
+     "horizonte": "",
+     "observacion": "imagen"
+    },
+    "tarea": "permuted MNIST, tiempo total de entrenamiento en GPU GTX 1080 (tres escenarios)",
+    "resultado_tipo": "computo",
+    "metrica": "Tiempo de entrenamiento total (menos es mejor)",
+    "valor_a": "solo figura",
+    "valor_b": "solo figura",
+    "direccion": "b mejor que a",
+    "ubicacion": "Figura 5; sección 6.2 («for most experiments almost halved»)",
+    "solo_figura": true,
+    "tipo": "entre_sistemas",
+    "confusores": [
+     "clasificador y generador comparten pesos en RtF"
+    ],
+    "control_descrito": "sí",
+    "certeza": "sugerido",
+    "mecanismo_declarado": "Sección 6: el coste de DGR viene de entrenar un modelo generativo separado.",
+    "nota": "Dirección tomada del texto de la sección 6.2; no se leen valores del gráfico. Intro: DGR y DGR+distill tardan aprox. el doble que SI.",
+    "id": "vandeven2018rtf_m20"
+   }
+  ]
+ },
+ "notas_generales": "Tarea A: no existía extraccion/vandeven2018rtf.json, se extrajo desde cero. Locus «objetivo» (objetivo de replay): hard target = argmax, soft target = distribución completa. LwF (replay de imágenes de la tarea actual con soft targets) y EWC/SI/XdG no se registran: LwF reutiliza datos externos presentes, no son sueño según rubrica_sv §0. El paper no tiene ablaciones de H, dosis ni fidelidad. Se registran 6 de 6 contrastes DGR vs DGR+distill y 6 de 6 None vs DGR (Tablas 3 y 4, todos los escenarios); None vs DGR+distill y None vs RtF no se registran para limitar filas. Máximo ~20 filas CMO: 20."
+}
