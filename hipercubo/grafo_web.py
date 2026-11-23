@@ -127,6 +127,7 @@ def main():
     datos = {"vfiltro": vfiltro, "piezas": PIEZAS, "def_piezas": DEF_PIEZAS, "papers": papers, "aristas": aristas,
              "vertices": vertices, "vlocus": vlocus, "grupos": LOCUS_PRINCIPALES + ["otros"]}
     plantilla = (RAIZ / "hipercubo" / "grafo_plantilla.html").read_text(encoding="utf-8")
+    plantilla = plantilla.replace("/*ESTILO_VISOR*/", (RAIZ / "hipercubo" / "visor.css").read_text(encoding="utf-8"))
     html = plantilla.replace("/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
     (RAIZ / args.salida).write_text(html, encoding="utf-8")
     n_rev = sum(any(c["tipo"] == "limpia" for c in v) for v in aristas.values())

@@ -62,14 +62,17 @@ table.mapa td.v{cursor:pointer;min-width:62px}
 .cell small{font-weight:400;color:var(--mute)}
 @media (max-width:1100px){body{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
  aside,#panel{border:none}svg#g{height:75vh}}
+/*ESTILO_VISOR*/
 </style></head><body>
 <header>
- <div><h1>Mapa del sueño</h1>
- <p>Cada columna es una dimensión de la fase de sueño y cada nodo, uno de sus valores. Un arco une dos valores de la misma dimensión: es la comparación que aísla el efecto de esa dimensión. El mapa muestra qué comparaciones ha estudiado la literatura de sueño-vigilia del corpus.</p></div>
+ <div><nav aria-label="Exploradores"><a href="../../hipercubo/grafo.html">Hipercubo</a><a href="grafo.html" aria-current="page">Sueño-vigilia</a></nav><h1>Mapa de sueño-vigilia</h1><p>Explora cómo se han comparado las alternativas de cada dimensión del sueño.</p></div>
  <div class="stats" id="stats"></div>
 </header>
 
-<aside>
+
+
+<main>
+ <details class="guia"><summary>Guía de lectura, dimensiones y series</summary><aside>
  <h2>Cómo leer un nodo</h2>
  <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--node)"/></svg><div>Valor observado<small>al menos un algoritmo del corpus sueña con este valor (el número es cuántos sueños)</small></div></div>
  <div class="ley"><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="var(--card)" stroke="var(--mute)"/></svg><div>Valor no observado<small>ningún sueño del corpus tiene este valor</small></div></div>
@@ -83,9 +86,7 @@ table.mapa td.v{cursor:pointer;min-width:62px}
  <p class="hint">Definiciones completas en <code>sueno_vigilia/rubrica_sv.md</code>. El horizonte, la dosis, la frecuencia y la fidelidad no son arcos: se listan como series.</p>
  <h2>Fuera del mapa</h2>
  <ul class="inc" id="fuera"></ul>
-</aside>
-
-<main>
+</aside></details>
  <div class="ctrl">
   <button class="tog" data-k="rev" aria-pressed="true"><span class="dot" style="background:var(--rev)"></span>Revisados</button>
   <button class="tog" data-k="dud" aria-pressed="true"><span class="dot" style="background:var(--dud)"></span>Dudosos</button>
@@ -98,10 +99,15 @@ table.mapa td.v{cursor:pointer;min-width:62px}
    <option value="todas">Con y sin cifras</option><option value="cifras">Solo con cifras</option></select>
   <span class="sep"></span>
   <button class="tog" id="vista" aria-pressed="true">Vista: grafo</button>
-  <span class="hint" style="margin-left:auto">Pasa el cursor para resaltar · clic para ver detalles</span>
+
  </div>
- <svg id="g"></svg>
- <div id="mapa" hidden></div>
+ <section class="capa" aria-label="Factibilidad conjeturada">
+ <label><input type="checkbox" id="activarFactibilidad"> Ver conjeturas en rojo</label>
+ <p>Abre el hipercubo de los artículos de sueño-vigilia. La clasificación de factibilidad se aplica a sus configuraciones de seis bits.</p>
+ </section>
+ <iframe id="visorConjeturas" title="Factibilidad en el hipercubo de sueño-vigilia" hidden></iframe>
+ <div class="lienzo"><svg id="g" aria-label="Dimensiones del sueño"></svg>
+ <div id="mapa" hidden></div></div>
 </main>
 
 <div id="panel"></div>
@@ -142,7 +148,7 @@ function recalcular(){for(const a of arcos){a.cs=a.todos.filter(filtra);
 function arcoPath(a){const [x1,y1]=pos[a.dim+"|"+a.x],[x2,y2]=pos[a.dim+"|"+a.y];
  const k=Math.abs(y2-y1)/70,bulge=14+k*5;return `M${x1},${y1} C${x1+bulge},${y1} ${x2+bulge},${y2} ${x2},${y2}`}
 
-function dibujar(){svg.innerHTML="";
+function dibujar(){svg.classList.remove("dim");svg.innerHTML="";
  DIMS.forEach(d=>{const [x]=pos[d.id+"|"+d.valores[0]];
   el("text",{x,y:28,"text-anchor":"middle","font-size":13,"font-weight":650,fill:css("--ink")}).textContent=d.corto;
   el("text",{x,y:46,"text-anchor":"middle","font-size":11,fill:css("--mute")}).textContent=d.nombre;
@@ -252,5 +258,14 @@ document.getElementById("selFig").onchange=e=>{fig=e.target.value;recalcular();c
 document.getElementById("vista").onclick=e=>{vista=vista=="grafo"?"mapa":"grafo";e.currentTarget.textContent="Vista: "+vista;
  svg.style.display=vista=="mapa"?"none":"block";document.getElementById("mapa").hidden=vista=="grafo";if(vista=="mapa")mapa()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",dibujar);
+document.getElementById("activarFactibilidad").onchange=event=>{
+ const activo=event.target.checked,visor=document.getElementById("visorConjeturas");
+ if(activo && !visor.hasAttribute("src"))visor.src="../../hipercubo/grafo.html?corpus=sv&conjeturas=1&integrado=1";
+ visor.hidden=!activo;
+ document.body.classList.toggle("vista-factibilidad",activo);
+};
 recalcular();inicio();dibujar();
+svg.addEventListener("click",event=>{
+ if(matchMedia("(max-width:830px)").matches && event.target.closest(".vx,.e"))panel.scrollIntoView({block:"start"});
+});
 </script></body></html>

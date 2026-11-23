@@ -60,14 +60,54 @@ ul.inc li:hover{color:var(--accent)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:6px;display:none;z-index:9}
 @media (max-width:1100px){body{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
  aside,#panel{border:none}svg#g{height:70vh}}
+:root{--risk:#bd293c;--accent:#19645d}
+@media(prefers-color-scheme:dark){:root{--risk:#ff8490;--accent:#89d6c9}}
+body{grid-template-columns:minmax(0,1fr) clamp(300px,29vw,440px);grid-template-rows:auto minmax(0,1fr);height:100dvh}
+header{background:var(--card);padding:18px clamp(16px,3vw,44px);gap:15px 32px;border-top:4px solid var(--accent)}
+header h1{font:600 clamp(24px,3vw,36px)/1.15 Georgia,serif;letter-spacing:-.035em}
+nav{display:flex;gap:18px;margin-bottom:8px;font-size:13px}
+nav a,.capa a{color:var(--accent);text-underline-offset:3px}
+nav [aria-current]{font-weight:700;color:var(--ink);text-decoration:none}
+.stats{flex-wrap:wrap;gap:6px}.stat{padding:7px 12px;min-width:72px}.stat b{font-variant-numeric:tabular-nums}
+main{overflow:auto;padding:14px clamp(10px,1.6vw,26px);gap:8px}
+.ctrl,.capa,.guia{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ctrl{padding:10px}.tog{min-height:34px}.tog[aria-pressed=false]{opacity:.8;text-decoration:line-through}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.capa{padding:10px 14px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px}
+.capa label,.capa summary{font-weight:650;cursor:pointer}.capa input{accent-color:var(--risk)}
+.capa p{margin:2px 0}.capa select{font:inherit;color:var(--ink);background:var(--card);padding:4px}
+.guia{margin:0;padding:8px 14px}.guia>summary{font-weight:600;color:var(--accent)}
+.guia aside{border:0;max-height:40vh;padding:14px 0}
+.lienzo{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;flex:1;min-height:230px}
+svg#g{display:block;margin:auto}.lienzo.hip svg{width:100%;min-width:760px;height:100%;min-height:440px}
+#panel{padding:22px;overflow-wrap:anywhere}.ab .val{white-space:normal;overflow-wrap:anywhere}
+#panel h2:first-child{color:var(--accent)}
+.riesgo{border-left:3px solid var(--risk);padding:4px 10px;margin:10px 0;font-size:13px}.riesgo b{color:var(--risk)}
+[hidden]{display:none!important}
+@media(max-width:830px){body{display:block;height:auto}header{padding:12px 16px}.stats{margin:0}
+main{overflow:visible}.lienzo{flex:none;height:52vh}.lienzo.hip svg{height:auto;min-height:0}
+#panel{border:0;border-top:1px solid var(--line)}.ctrl .sep{display:none}.guia aside{max-height:45vh}}
+
+body.vista-factibilidad{grid-template-columns:minmax(0,1fr)}
+.vista-factibilidad #panel,.vista-factibilidad main>.guia,.vista-factibilidad main>.ctrl,.vista-factibilidad main>.lienzo{display:none}
+#visorConjeturas{width:100%;flex:1;min-height:580px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+
+:root{--risk:#ac0926;--risk-paper:#663b15}
+@media(prefers-color-scheme:dark){:root{--risk:#ff5265;--risk-paper:#c68c54}}
+.clave-capa{display:flex;gap:14px;flex-wrap:wrap}
+.clave-capa span{display:inline-flex;align-items:center;gap:5px}
+.clave-capa i{width:20px;border-top:3px solid var(--risk);border-radius:2px}
+.clave-capa .con-paper{border-color:var(--risk-paper)}
 </style></head><body>
 <header>
- <div><h1>El hipercubo del paquete</h1>
- <p>Cada vértice es una combinación de las 6 piezas de «discretizar». Cada arista une dos combinaciones que difieren en <b>una sola pieza</b>: es la comparación ideal para aislar el efecto de esa pieza. El grafo muestra qué aristas ha estudiado la literatura del corpus.</p></div>
+ <div><nav aria-label="Exploradores"><a href="grafo.html" aria-current="page">Hipercubo</a><a href="../sueno_vigilia/cruce/grafo.html">Sueño-vigilia</a></nav><h1>Hipercubo de discretización</h1><p>Explora las 64 combinaciones de seis decisiones de discretización. Cada arista cambia una pieza.</p></div>
  <div class="stats" id="stats"></div>
 </header>
 
-<aside>
+
+
+<main>
+ <details class="guia"><summary>Guía de lectura y seis piezas</summary><aside>
  <h2>Cómo leer un vértice</h2>
  <div class="box">Un vértice es un string de 6 bits, uno por pieza, en orden 1→6. <span class="mono">1</span> = la pieza está presente, <span class="mono">0</span> = ausente.<br>
  Ej.: <span class="bits" id="ejemplo"></span> = Capacidad + Redondeo.<br>
@@ -87,9 +127,7 @@ ul.inc li:hover{color:var(--accent)}
  <h2>Las 6 piezas (bit = 1 si…)</h2>
  <div id="piezas"></div>
  <p class="hint">Con «color: por pieza» cada arista se pinta según la pieza que cambia. Definiciones completas en <code>rubrica/rubrica.md</code>.</p>
-</aside>
-
-<main>
+</aside></details>
  <div class="ctrl">
   <button class="tog" data-k="rev" aria-pressed="true"><span class="dot" style="background:var(--rev)"></span>Revisadas</button>
   <button class="tog" data-k="dud" aria-pressed="true"><span class="dot" style="background:var(--dud)"></span>Dudosas</button>
@@ -99,10 +137,16 @@ ul.inc li:hover{color:var(--accent)}
   <span class="sep"></span>
   <label class="hint" for="selLocus">Locus:</label><select id="selLocus" class="tog" style="width:auto"></select>
   <span id="filtroCorpus" hidden><label class="hint" for="selCorpus">Corpus:</label><select id="selCorpus" class="tog" style="width:auto"></select></span>
-  <span class="hint" style="margin-left:auto">Pasa el cursor para resaltar · clic para ver detalles</span>
+
  </div>
  <div class="hint" id="ayudaLocus" style="padding:0 16px"></div>
- <svg id="g"></svg>
+ <section class="capa" aria-label="Factibilidad conjeturada">
+  <label><input type="checkbox" id="conjeturas"> Resaltar conjeturas en rojo</label>
+  <select id="nivelConjetura" aria-label="Nivel de la conjetura" disabled><option value="todos">Ambos niveles</option><option value="1">Excesivamente improbables</option><option value="2">Improbables</option></select>
+  <div id="claveCapa" class="clave-capa" hidden><span><i></i>Sin contraste</span><span><i class="con-paper"></i>Con contraste, incluso dudoso</span></div>
+  <p id="estadoCapa" aria-live="polite"></p>
+ </section>
+ <div class="lienzo hip"><svg id="g" aria-label="Hipercubo de seis bits"></svg></div>
 </main>
 
 <div id="panel"></div>
@@ -144,6 +188,43 @@ const infoV=v=>(D.vfiltro?D.vfiltro[locus+"|"+corpus]?.[v]:locus=="todos"?D.vert
 const nLoc=g=>new Set(Object.values(D.aristas).flat().filter(c=>(g=="todos"||c.grupo==g)&&enCorpus(c)).map(c=>c.comparacion_id)).size;
 const vis={rev:true,dud:true,no:true};let porPieza=false,sel=null;
 
+// Patrones de la sección 3 del informe «El hipercubo del paquete» (noviembre de 2026).
+// Los comodines de los patrones describen familias, no bits inciertos de un artículo.
+const familias = [
+ {patron:"0????1",nivel:1,motivo:"Identidad sin límite de capacidad. La conjetura predice pocas coincidencias exactas entre estados."},
+ {patron:"11??01",nivel:1,motivo:"Indicadores blandos e identidad exacta. Haría falta una clave dura auxiliar mientras se propagan probabilidades."},
+ {patron:"11??00",nivel:2,motivo:"Indicadores blandos con capacidad limitada. Puede construirse con probabilidades por grupos y ruido o temperatura."},
+ {patron:"01??00",nivel:2,motivo:"Indicadores blandos sin límite de capacidad. Puede construirse con una softmax por grupos."},
+ {patron:"10??01",nivel:2,motivo:"Identidad sobre una clave auxiliar. Un hash permite contar repeticiones de un estado continuo."},
+ {patron:"00??10",nivel:2,motivo:"Redondeo sin cuello de botella. Una retícula muy fina o no acotada permite propagar un vector."},
+ {patron:"01??10",nivel:2,motivo:"Retícula fina con indicadores. Un índice puede seleccionar un embedding en un diccionario muy grande."}
+];
+const familiaPorVertice=new Map(V.map(v=>[v,familias.find(f=>[...f.patron].every((bit,i)=>bit==="?"||bit===v[i]))]));
+const capa=document.getElementById("conjeturas"),nivel=document.getElementById("nivelConjetura");
+function marcado(v){
+ const f=familiaPorVertice.get(v);
+ return capa.checked && f && (nivel.value==="todos" || String(f.nivel)===nivel.value);
+}
+function notaRiesgo(v){
+ const f=familiaPorVertice.get(v);
+ return marcado(v)?`<div class="riesgo"><b>${v} · ${f.nivel===1?"Excesivamente improbable":"Improbable"}</b><br>${f.motivo}</div>`:"";
+}
+function actualizarCapa(){
+ nivel.disabled=!capa.checked;
+ const n=V.filter(marcado).length;
+ const visibles=aristas.filter(a=>(marcado(a.u)||marcado(a.v))&&vis[a.est]);
+ const conPaper=visibles.filter(a=>a.cs.length>0).length;
+ document.getElementById("claveCapa").hidden=!capa.checked;
+ document.getElementById("estadoCapa").textContent=capa.checked?
+  `${n} nodos con anillo rojo · ${visibles.length-conPaper} aristas en rojo sin contraste · ${conPaper} en café con al menos un contraste según los filtros actuales.`:
+  "Dos niveles conjeturados en el informe original (sección 3). La rúbrica amplia admite las 64 configuraciones.";
+}
+function refrescarDetalle(){
+ if(V.includes(sel))mostrarVertice(sel);
+ else {const a=aristas.find(a=>a.id===sel);if(a)mostrarArista(a)}
+}
+capa.onchange=nivel.onchange=()=>{dibujar();refrescarDetalle()};
+
 // bits con resaltado: piezas activas sombreadas; la pieza que cambia, con su color
 function bits(b,cambia=-1){return `<span class="bits">${[...b].map((c,i)=>
  `<span class="ch ${c=="1"?"on":""} ${i==cambia?"cambia":""}" title="${i+1} ${D.piezas[i]}" ${i==cambia?`style="background:${COLP[i]}"`:""}>${c}</span>`).join("")}</span>`}
@@ -157,7 +238,7 @@ const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e
 const showTip=(ev,h)=>{tip.innerHTML=h;tip.style.display="block";tip.style.left=ev.clientX+14+"px";tip.style.top=ev.clientY+10+"px"};
 const hideTip=()=>tip.style.display="none";
 
-function dibujar(){svg.innerHTML="";
+function dibujar(){actualizarCapa();svg.classList.remove("dim");svg.innerHTML="";
  for(let k=0;k<=6;k++){const y=H-50-k*122;
   el("line",{x1:70,x2:W-10,y1:y,y2:y,stroke:css("--line"),"stroke-dasharray":"2 6"});
   el("text",{x:8,y:y+4,"font-size":12,fill:css("--mute")}).textContent=k==0?"0 · continuo":k==6?"6 · todo":k==1?"1 pieza":k+" piezas"}
@@ -165,8 +246,9 @@ function dibujar(){svg.innerHTML="";
  for(const est of ["no","dud","rev"])for(const a of aristas){if(a.est!=est||!vis[est])continue;
   const [x1,y1]=pos[a.u],[x2,y2]=pos[a.v];
   const col=porPieza&&est!="no"?COLP[a.p]:css("--"+est);
-  const w=est=="no"?1.2:est=="dud"?1.8+Math.min(a.cs.length,8)*.35:3.5+Math.min(a.cs.length,10)*.45;
-  if(sel==a.id)el("line",{x1,y1,x2,y2,stroke:css("--ink"),"stroke-width":w+5,"stroke-linecap":"round",opacity:.25},gE);
+  const w=est=="no"?0.75:est=="dud"?1.1+Math.min(a.cs.length,8)*.18:2+Math.min(a.cs.length,10)*.23;
+  if(sel==a.id)el("line",{x1,y1,x2,y2,stroke:css("--ink"),"stroke-width":w+4,"stroke-linecap":"round",opacity:.25},gE);
+  if(marcado(a.u)||marcado(a.v))el("line",{x1,y1,x2,y2,stroke:css(a.cs.length?"--risk-paper":"--risk"),"stroke-width":w+2.2,"stroke-linecap":"round",class:"e halo","data-u":a.u,"data-v":a.v,"pointer-events":"none"},gE);
   const l=el("line",{x1,y1,x2,y2,stroke:col,"stroke-width":w,"stroke-linecap":"round",class:"e","data-u":a.u,"data-v":a.v,
    "stroke-dasharray":est=="dud"?"7 5":""},gE);
   // zona de clic más ancha
@@ -176,6 +258,7 @@ function dibujar(){svg.innerHTML="";
    t.onmouseleave=hideTip;t.onclick=()=>{sel=a.id;mostrarArista(a);dibujar()}}}
  for(const v of V){const [x,y]=pos[v],ev=infoV(v).evidencia;
   const g=el("g",{class:"vx","data-v":v},gV);
+  if(marcado(v))el("circle",{cx:x,cy:y,r:13,fill:"none",stroke:css("--risk"),"stroke-width":4,class:"anillo"},g);
   el("circle",{cx:x,cy:y,r:9.5,fill:ev=="firme"?css("--node"):ev=="ambigua"?css("--amb"):css("--card"),
    stroke:ev=="ninguna"?css("--mute"):css("--node"),"stroke-width":1.3,"stroke-dasharray":ev=="ambigua"?"2 2":""},g);
   const t=el("text",{x,y:y+24,"text-anchor":"middle","font-size":10.5,fill:css("--ink"),"font-family":"ui-monospace,Menlo,monospace"},g);t.textContent=v;
@@ -214,12 +297,12 @@ function mostrarArista(a){const cs=[...a.cs].sort((x,y)=>(y.tipo=="limpia")-(x.t
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${bits(a.u,a.p)} <span>—</span> ${bits(a.v,a.p)} ${badge(a.est)}</div>
  <div class="box"><b style="color:${COLP[a.p]}">Pieza ${a.p+1} · ${D.piezas[a.p]}</b>: es lo único que cambia entre los dos vértices.<br><small class="hint">${esc(D.def_piezas[a.p])}</small></div>
  <p class="hint">${cs.length?`${cs.length} contraste(s): ${nl} limpio(s), ${cs.length-nl} dudoso(s). En cada tarjeta, <b>a</b> y <b>b</b> son las dos condiciones comparadas; el valor ganador va en verde. Los bits «?» son los que el paper no permite decidir.`:"Ningún contraste del corpus cae en esta arista."}</p>
- ${aviso}${cs.map(c=>tarjeta(c,a.p)).join("")}`;panel.scrollTop=0}
+ ${notaRiesgo(a.u)}${notaRiesgo(a.v)}${aviso}${cs.map(c=>tarjeta(c,a.p)).join("")}`;panel.scrollTop=0}
 
-function mostrarVertice(v){const inc=aristas.filter(a=>a.u==v||a.v==v),info=infoV(v);
+function mostrarVertice(v){sel=v;const inc=aristas.filter(a=>a.u==v||a.v==v),info=infoV(v);
  const act=[...v].map((c,i)=>c=="1"?D.piezas[i]:null).filter(Boolean);
  panel.innerHTML=`<h2>Vértice</h2>${bits(v)}
- <div class="box">Piezas activas: <b>${act.length?act.join(", "):"ninguna (continuo puro)"}</b><br>
+ ${notaRiesgo(v)}<div class="box">Piezas activas: <b>${act.length?act.join(", "):"ninguna (continuo puro)"}</b><br>
  ${locus=="todos"?"":`En el locus <b>${NOMBRE_LOCUS[locus]}</b>: `}Condiciones: ${info.firmes||0} firmes, ${info.ambiguas||0} ambiguas · ${info.papers.length} paper(s)</div>
  <h2>Sus 6 aristas</h2><ul class="inc">${inc.map(a=>{const o=a.u==v?a.v:a.u;
   return `<li data-id="${a.id}"><i style="width:10px;height:10px;border-radius:3px;background:${COLP[a.p]}"></i>
@@ -245,9 +328,18 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",dibujar);
 const sl=document.getElementById("selLocus");
 sl.innerHTML=["todos",...D.grupos].map(g=>`<option value="${g}">${NOMBRE_LOCUS[g]||g} (${nLoc(g)})</option>`).join("");
 const opcLocus=()=>{sl.innerHTML=["todos",...D.grupos].map(g=>`<option value="${g}">${NOMBRE_LOCUS[g]||g} (${nLoc(g)})</option>`).join("");sl.value=locus};
-sl.onchange=()=>{locus=sl.value;recalcular();const a=aristas.find(a=>a.id==sel);if(a)mostrarArista(a);dibujar()};
+sl.onchange=()=>{locus=sl.value;recalcular();refrescarDetalle();dibujar()};
 if(D.vfiltro){const sc=document.getElementById("selCorpus");document.getElementById("filtroCorpus").hidden=false;
  sc.innerHTML=["todos","sv","general"].map(k=>`<option value="${k}">${NOMBRE_CORPUS[k]}</option>`).join("");
- sc.onchange=()=>{corpus=sc.value;opcLocus();recalcular();const a=aristas.find(a=>a.id==sel);if(a)mostrarArista(a);dibujar()}}
+ sc.onchange=()=>{corpus=sc.value;opcLocus();recalcular();refrescarDetalle();dibujar()}}
+const parametros=new URLSearchParams(location.search);
+if(parametros.get("integrado")==="1")document.querySelector("header nav").hidden=true;
+if(D.vfiltro && parametros.get("corpus")==="sv"){
+ corpus="sv";document.getElementById("selCorpus").value=corpus;opcLocus();
+}
+capa.checked=parametros.get("conjeturas")==="1";
 recalcular();inicio();dibujar();
+svg.addEventListener("click",event=>{
+ if(matchMedia("(max-width:830px)").matches && event.target.closest(".vx,.e"))panel.scrollIntoView({block:"start"});
+});
 </script></body></html>
