@@ -87,6 +87,7 @@ def main():
     html = (AQUI / "grafo_plantilla.html").read_text(encoding="utf-8").replace(
         "/*DATOS*/null", json.dumps(datos, ensure_ascii=False))
     html = html.replace("/*ESTILO_VISOR*/", (AQUI.parents[1] / "hipercubo" / "visor.css").read_text(encoding="utf-8"))
+    html = html.replace("/*FLECHAS_VISOR*/", (AQUI.parents[1] / "hipercubo" / "flechas.js").read_text(encoding="utf-8"))
     (AQUI / "grafo.html").write_text(html, encoding="utf-8")
     n_arcos = sum(len(v) * (len(v) - 1) // 2 for _, _, v, _ in DIMS)
     obs = [k for k in aristas if any(k == f"{i}: {' — '.join(sorted([a, b]))}" for i, _, v, _ in DIMS

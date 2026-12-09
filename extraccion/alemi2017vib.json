@@ -1,0 +1,59 @@
+{
+  "paper_id": "alemi2017vib",
+  "titulo": "Deep Variational Information Bottleneck",
+  "enlace": "https://arxiv.org/abs/1612.00410",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "alemi2017vib_vib",
+      "descripcion": "VIB (β=10⁻³): encoder gaussiano con término KL ponderado que controla explícitamente tasa/capacidad del locus latente",
+      "locus": "representacion",
+      "bits": "100000",
+      "dudas": {
+        "1": "KL ponderada con β=10⁻³ usada explícitamente como control de tasa/capacidad (bit 1 = 1 según rúbrica)",
+        "2": "vector continuo con métrica",
+        "3": "na: el locus latente no se predice con CE",
+        "4": "gaussiana unimodal muestreada -> 0 según rúbrica",
+        "5": "sin redondeo",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "alemi2017vib_det",
+      "descripcion": "Baseline determinista sin cuello de botella variacional",
+      "locus": "representacion",
+      "bits": "000000",
+      "dudas": {
+        "2": "vector continuo con métrica",
+        "3": "na",
+        "4": "na",
+        "6": "na"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "alemi2017vib_c1",
+      "eje": "piezas",
+      "a": "alemi2017vib_vib",
+      "b": "alemi2017vib_det",
+      "contexto_a": "β=10⁻³",
+      "contexto_b": "baseline determinista",
+      "tarea": "Clasificación en MNIST permutación invariante",
+      "dominio": "representaciones latentes / compresión de información",
+      "metrica": "tasa de error (%, menos es mejor)",
+      "valor_a": "1.13%",
+      "valor_b": "1.38%",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.25 puntos porcentuales",
+      "ubicacion": "Tabla 1",
+      "solo_figura": false,
+      "confusores": [
+        "encoder estocástico gaussiano vs determinista; detalles de entrenamiento no verificados en PDF completo"
+      ],
+      "certeza": "sugerido",
+      "nota": "Arista 000000-100000 (bit 1, capacidad)."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22)."
+}

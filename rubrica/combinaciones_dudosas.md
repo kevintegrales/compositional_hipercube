@@ -35,7 +35,7 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 
 | Vértice | Piezas activas | Otras familias | Evidencia en el corpus |
 |---|---|---|---|
-| `000001` | 6 Identidad | — | ninguna |
+| `000001` | 6 Identidad | — | con «?»: 1 papers |
 | `000101` | 4 Modos · 6 Identidad | — | ninguna |
 | `001001` | 3 Pérdida · 6 Identidad | — | ninguna |
 | `001101` | 3 Pérdida · 4 Modos · 6 Identidad | — | ninguna |
@@ -43,7 +43,7 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 | `010101` | 2 Geometría · 4 Modos · 6 Identidad | A | ninguna |
 | `011001` | 2 Geometría · 3 Pérdida · 6 Identidad | A | ninguna |
 | `011101` | 2 Geometría · 3 Pérdida · 4 Modos · 6 Identidad | A | ninguna |
-| `100001` | 1 Capacidad · 6 Identidad | — | firme: tang2017simhash; con «?»: 1 papers |
+| `100001` | 1 Capacidad · 6 Identidad | — | firme: tang2017simhash; con «?»: 2 papers |
 | `100101` | 1 Capacidad · 4 Modos · 6 Identidad | — | con «?»: 1 papers |
 | `101001` | 1 Capacidad · 3 Pérdida · 6 Identidad | — | con «?»: 1 papers |
 | `101101` | 1 Capacidad · 3 Pérdida · 4 Modos · 6 Identidad | — | con «?»: 1 papers |
@@ -60,8 +60,8 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 
 | Vértice | Piezas activas | Otras familias | Evidencia en el corpus |
 |---|---|---|---|
-| `000010` | 5 Redondeo | — | con «?»: 10 papers |
-| `000011` | 5 Redondeo · 6 Identidad | — | ninguna |
+| `000010` | 5 Redondeo | — | con «?»: 11 papers |
+| `000011` | 5 Redondeo · 6 Identidad | — | con «?»: 1 papers |
 | `000110` | 4 Modos · 5 Redondeo | — | con «?»: 9 papers |
 | `000111` | 4 Modos · 5 Redondeo · 6 Identidad | — | ninguna |
 | `001010` | 3 Pérdida · 5 Redondeo | — | con «?»: 7 papers |
@@ -81,5 +81,5 @@ Generado por `hipercubo/listas.py`. Con la **lectura amplia** de la rúbrica (la
 
 - Vértices en alguna familia dudosa: **40** de 64 (A ∪ B ∪ C).
 - No definidos con la lectura estricta (A ∪ B): **24**.
-- De los dudosos, con evidencia firme en el corpus: `011110`, `100001`; solo ambigua: 22; sin evidencia: 16.
+- De los dudosos, con evidencia firme en el corpus: `011110`, `100001`; solo ambigua: 24; sin evidencia: 14.
 - Que un vértice dudoso tenga evidencia firme muestra que la construcción no es solo teórica.

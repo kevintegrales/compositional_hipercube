@@ -3,6 +3,16 @@
 Cada fila es una búsqueda (web, arXiv, Semantic Scholar, lista de citas, etc.).
 «Útil» = aportó al menos un paper candidato al corpus.
 
+### Ampliación del 22 de noviembre de 2026
+
+| Línea de búsqueda | Artículos añadidos | Registro de fuentes y comparaciones |
+|---|---:|---|
+| Capacidad, cuantización e identidad exacta | 6 | [Detalle por artículo](parcial/ampliacion20_cuant.md) |
+| Clasificación frente a regresión | 7 | [Detalle por artículo](parcial/ampliacion20_perdida.md) |
+| Predicción de trayectorias y evaluación con varias hipótesis | 7 | [Detalle por artículo](parcial/ampliacion20_modos.md) |
+
+### Búsquedas previas
+
 | Fecha | Fase | Consulta / fuente | Resultado | ¿Útil? |
 |---|---|---|---|---|
 | 2026-11-08 | 0 | Lectura de `docs/main.pdf` (caps. I.2, III, IV, V, VI) para la rúbrica | Definiciones y ejemplos de la rúbrica; sin búsquedas externas | sí |

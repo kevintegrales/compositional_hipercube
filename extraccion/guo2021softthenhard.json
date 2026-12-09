@@ -1,0 +1,82 @@
+{
+  "paper_id": "guo2021softthenhard",
+  "titulo": "Soft then Hard: Rethinking the Quantization in Neural Image Compression",
+  "enlace": "https://arxiv.org/abs/2104.05168",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "guo2021softthenhard_hard",
+      "descripcion": "Compresión neuronal de imágenes con redondeo duro sobre el locus latente (λ=192)",
+      "locus": "tokens_imagen",
+      "bits": "100010",
+      "dudas": {
+        "1": "objetivo explícito tasa-distorsión (λ=192) controla capacidad del latente; inferido del dominio sin verificar bits por unidad en el PDF completo",
+        "2": "latente con métrica continua/entera entregado al decodificador, no one-hot",
+        "3": "pérdida tasa-distorsión (MSE/PSNR); el modelo de entropía usa verosimilitud sobre enteros, posible matiz",
+        "4": "decodificación puntual determinista",
+        "6": "na: sin igualdad exacta en el algoritmo"
+      }
+    },
+    {
+      "id": "guo2021softthenhard_soft",
+      "descripcion": "Mismo locus latente con cuantización suave en lugar de redondeo duro (λ=192)",
+      "locus": "tokens_imagen",
+      "bits": "100000",
+      "dudas": {
+        "1": "mismo objetivo tasa-distorsión (λ=192) que la variante dura",
+        "2": "latente continuo con métrica",
+        "3": "pérdida tasa-distorsión",
+        "4": "decodificación puntual determinista",
+        "5": "cuantización suave, sin proyección dura propagada",
+        "6": "na: sin igualdad exacta en el algoritmo"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "guo2021softthenhard_c1",
+      "eje": "piezas",
+      "a": "guo2021softthenhard_hard",
+      "b": "guo2021softthenhard_soft",
+      "contexto_a": "baseline 1, λ=192",
+      "contexto_b": "baseline 1, λ=192",
+      "tarea": "Compresión neuronal de imágenes en Kodak (baseline 1, λ=192)",
+      "dominio": "compresión neuronal de imágenes",
+      "metrica": "PSNR (dB, más es mejor; brecha entre cuantización suave y redondeo duro)",
+      "valor_a": "brecha −0.26 dB respecto de cuantización suave",
+      "valor_b": "referencia (cuantización suave)",
+      "resultado": "b mejor que a",
+      "magnitud": "0.26 dB",
+      "ubicacion": "Apéndice, Tabla 2",
+      "solo_figura": false,
+      "confusores": [
+        "registro de Fase 1 reporta solo la brecha PSNR y no las cifras absolutas ni posibles detalles de optimización"
+      ],
+      "certeza": "sugerido",
+      "nota": "Cambia el redondeo (bit 5) sobre el mismo locus latente. Marcado como sugerido hasta verificar el PDF completo."
+    },
+    {
+      "id": "guo2021softthenhard_c2",
+      "eje": "piezas",
+      "a": "guo2021softthenhard_hard",
+      "b": "guo2021softthenhard_soft",
+      "contexto_a": "baseline 2, λ=192",
+      "contexto_b": "baseline 2, λ=192",
+      "tarea": "Compresión neuronal de imágenes en Kodak (baseline 2, λ=192)",
+      "dominio": "compresión neuronal de imágenes",
+      "metrica": "PSNR (dB, más es mejor; brecha entre cuantización suave y redondeo duro)",
+      "valor_a": "brecha −0.14 dB respecto de cuantización suave",
+      "valor_b": "referencia (cuantización suave)",
+      "resultado": "b mejor que a",
+      "magnitud": "0.14 dB",
+      "ubicacion": "Apéndice, Tabla 2",
+      "solo_figura": false,
+      "confusores": [
+        "registro de Fase 1 reporta solo la brecha PSNR y no las cifras absolutas ni posibles detalles de optimización"
+      ],
+      "certeza": "sugerido",
+      "nota": "Misma ablación de redondeo en baseline 2."
+    }
+  ],
+  "notas_generales": "Extraído desde el registro verificado en corpus/parcial/ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22). Arista 100000-100010 (bit 5, redondeo) marcada como sugerido por falta de PDF local completo."
+}

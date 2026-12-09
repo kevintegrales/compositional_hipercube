@@ -1,0 +1,45 @@
+{
+  "paper_id": "ye2023misc",
+  "titulo": "Bootstrap Motion Forecasting With Self-Consistent Constraints",
+  "enlace": "https://openaccess.thecvf.com/content/ICCV2023/papers/Ye_Bootstrap_Motion_Forecasting_With_Self-Consistent_Constraints_ICCV_2023_paper.pdf",
+  "version_leida": "ICCV 2023 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "ye2023misc_modelo",
+      "descripcion": "Predictor de trayectorias con restricciones autoconsistentes (última fila de Tabla 3)",
+      "locus": "objetivo",
+      "bits": "00?100",
+      "dudas": {
+        "2": "na: salida final",
+        "3": "pérdida exacta de entrenamiento no verificada en el registro de Fase 1",
+        "5": "trayectorias continuas",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "ye2023misc_c1",
+      "eje": "tamaño",
+      "a": "ye2023misc_modelo",
+      "b": "ye2023misc_modelo",
+      "contexto_a": "evaluación best-of-K con K=6",
+      "contexto_b": "evaluación single-shot con K=1",
+      "tarea": "Predicción multimodal de trayectorias en Argoverse",
+      "dominio": "predicción multimodal de trayectorias (Argoverse)",
+      "metrica": "minADE / minFDE (m, menos es mejor)",
+      "valor_a": "0.640 / 0.929 m",
+      "valor_b": "1.19 / 2.60 m",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.550 / −1.671 m",
+      "ubicacion": "Tabla 3; Sec. 4.2.1",
+      "solo_figura": false,
+      "confusores": [
+        "K cambia solo el protocolo de evaluación, no el número de modos entrenados"
+      ],
+      "certeza": "sugerido",
+      "nota": "Clasificado como eje (no piezas): no se atribuye el salto al predictor."
+    }
+  ],
+  "notas_generales": "Incluido como eje en ampliacion20_modos.csv. Registrado con eje='tamaño' para no generar aristas."
+}

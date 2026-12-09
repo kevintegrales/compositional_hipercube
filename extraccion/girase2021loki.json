@@ -1,0 +1,45 @@
+{
+  "paper_id": "girase2021loki",
+  "titulo": "LOKI: Long Term and Key Intentions for Trajectory Prediction",
+  "enlace": "https://openaccess.thecvf.com/content/ICCV2021/papers/Girase_LOKI_Long_Term_and_Key_Intentions_for_Trajectory_Prediction_ICCV_2021_paper.pdf",
+  "version_leida": "ICCV 2021 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "girase2021loki_ours",
+      "descripcion": "LOKI (Ours): predictor multimodal de trayectorias para vehículos y peatones",
+      "locus": "objetivo",
+      "bits": "00?100",
+      "dudas": {
+        "2": "na: salida final",
+        "3": "pérdida exacta de entrenamiento no verificada en el registro de Fase 1",
+        "5": "trayectorias continuas",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "girase2021loki_c1",
+      "eje": "tamaño",
+      "a": "girase2021loki_ours",
+      "b": "girase2021loki_ours",
+      "contexto_a": "evaluación best-of-20 (N=20)",
+      "contexto_b": "evaluación single-shot (N=1)",
+      "tarea": "Predicción multimodal de trayectorias (peatones)",
+      "dominio": "predicción multimodal de trayectorias (vehículos y peatones)",
+      "metrica": "ADE / FDE (m, menos es mejor)",
+      "valor_a": "0.36 / 0.70 m",
+      "valor_b": "0.61 / 1.38 m",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.25 / −0.68 m",
+      "ubicacion": "Tablas 2–3; Sec. 5",
+      "solo_figura": false,
+      "confusores": [
+        "cambio de evaluación best-of-20 frente a single-shot sobre las mismas salidas"
+      ],
+      "certeza": "sugerido",
+      "nota": "Clasificado como eje (no piezas): no es una ablación del predictor."
+    }
+  ],
+  "notas_generales": "Incluido como eje en ampliacion20_modos.csv. Registrado con eje='tamaño' para no generar aristas."
+}

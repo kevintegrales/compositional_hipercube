@@ -1,0 +1,80 @@
+{
+  "paper_id": "niu2016ordinalcnn",
+  "titulo": "Ordinal Regression With Multiple Output CNN for Age Estimation",
+  "enlace": "https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/Niu_Ordinal_Regression_With_CVPR_2016_paper.pdf",
+  "version_leida": "CVPR 2016 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "niu2016ordinalcnn_or",
+      "descripcion": "OR-CNN: clasificación ordinal binaria (subproblemas de clasificación con CE binaria), mismo backbone convolucional",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: salida escalar final de edad",
+        "2": "na: salida final",
+        "3": "clasificación ordinal binaria cuenta como CE sobre clases/umbrales discretos (nota de criterio del log)",
+        "4": "reduccion: suma de salidas binarias a una edad escalar",
+        "5": "na: salida final sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "niu2016ordinalcnn_mr",
+      "descripcion": "MR-CNN: regresión con pérdida L2 sobre edad, mismo backbone convolucional",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "niu2016ordinalcnn_c1",
+      "eje": "piezas",
+      "a": "niu2016ordinalcnn_or",
+      "b": "niu2016ordinalcnn_mr",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de edad en MORPH II",
+      "dominio": "estimación de edad",
+      "metrica": "MAE (años, menos es mejor)",
+      "valor_a": "3.27",
+      "valor_b": "3.42",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.15 años",
+      "ubicacion": "Tabla 2; sección 5.3; pp. 5-6",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: preserva capas convolucionales"
+      ],
+      "certeza": "establecido",
+      "nota": "Ablación controlada de la pieza 3 (clasificación ordinal binaria vs L2)."
+    },
+    {
+      "id": "niu2016ordinalcnn_c2",
+      "eje": "piezas",
+      "a": "niu2016ordinalcnn_or",
+      "b": "niu2016ordinalcnn_mr",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de edad en AFAD",
+      "dominio": "estimación de edad",
+      "metrica": "MAE (años, menos es mejor)",
+      "valor_a": "3.34",
+      "valor_b": "3.51",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.17 años",
+      "ubicacion": "Tabla 2; sección 5.3; pp. 5-6",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: preserva capas convolucionales"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}

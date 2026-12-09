@@ -1,0 +1,79 @@
+{
+  "paper_id": "fu2018dorn",
+  "titulo": "Deep Ordinal Regression Network for Monocular Depth Estimation",
+  "enlace": "https://openaccess.thecvf.com/content_cvpr_2018/papers/Fu_Deep_Ordinal_Regression_CVPR_2018_paper.pdf",
+  "version_leida": "CVPR 2018 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "fu2018dorn_mccud",
+      "descripcion": "MCC-UD: clasificación multiclase con CE sobre profundidad discretizada",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins de profundidad como soporte de pérdida en salida final",
+        "2": "na: salida final de profundidad",
+        "4": "reduccion: mapa de profundidad único",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "fu2018dorn_mse",
+      "descripcion": "Regresión MSE sobre profundidad continua, misma arquitectura base",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "fu2018dorn_c1",
+      "eje": "piezas",
+      "a": "fu2018dorn_mccud",
+      "b": "fu2018dorn_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación monocular de profundidad en KITTI",
+      "dominio": "estimación monocular de profundidad",
+      "metrica": "Abs Rel (menos es mejor)",
+      "valor_a": "0.093",
+      "valor_b": "0.109",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.016",
+      "ubicacion": "Tabla 5; §4.2.1 Depth Discretization; pp. 2007-2008",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: ablación de pérdidas sobre el mismo locus de profundidad"
+      ],
+      "certeza": "establecido",
+      "nota": "La Tabla 5 también incluye la variante ordinal DORN."
+    },
+    {
+      "id": "fu2018dorn_c2",
+      "eje": "piezas",
+      "a": "fu2018dorn_mccud",
+      "b": "fu2018dorn_mse",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación monocular de profundidad en KITTI",
+      "dominio": "estimación monocular de profundidad",
+      "metrica": "RMSE (menos es mejor)",
+      "valor_a": "3.438",
+      "valor_b": "3.660",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.222",
+      "ubicacion": "Tabla 5; §4.2.1 Depth Discretization; pp. 2007-2008",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}

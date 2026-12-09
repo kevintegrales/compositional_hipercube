@@ -34,6 +34,7 @@ y **mandan sobre cualquier intuición**; si hace falta una decisión de criterio
 `hipercubo/construir.py` (determinista, sin LLM) · `fichas/<bits>.md` · `verificacion/verificacion.csv` ·
 `logs/busquedas.md` · `informe.md` · `resumen.md`.
 
-## Extensión «Sueño-Vigilia» (en curso)
-Estado, cómo reconstruir y qué falta: **`sueno_vigilia/ESTADO.md`** (leer primero). Rúbrica: `sueno_vigilia/rubrica_sv.md`.
+## Extensión «Sueño-Vigilia» (cerrada)
+Tarea A en el informe final; Tarea B como propuesta de experimento (`sueno_vigilia/PROPUESTA_TAREA_B.md`).
+Estado y cómo reconstruir: **`sueno_vigilia/ESTADO.md`** (leer primero). Rúbrica: `sueno_vigilia/rubrica_sv.md`.
 Los textos de los papers no van en git: `python3 sueno_vigilia/bajar_textos.py` los vuelve a bajar a `papers/`.

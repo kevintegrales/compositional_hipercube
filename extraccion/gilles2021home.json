@@ -1,0 +1,45 @@
+{
+  "paper_id": "gilles2021home",
+  "titulo": "HOME: Heatmap Output for future Motion Estimation",
+  "enlace": "https://arxiv.org/abs/2105.10968",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "gilles2021home_heatmap",
+      "descripcion": "HOME con salida de mapa de calor (heatmap) multimodal sobre Argoverse",
+      "locus": "objetivo",
+      "bits": "00?100",
+      "dudas": {
+        "2": "na: salida final",
+        "3": "pérdida del heatmap no verificada en el registro de Fase 1 (CE/focal vs regresión)",
+        "5": "trayectorias continuas muestreadas desde heatmap",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "gilles2021home_c1",
+      "eje": "tamaño",
+      "a": "gilles2021home_heatmap",
+      "b": "gilles2021home_heatmap",
+      "contexto_a": "evaluación best-of-K con K=6",
+      "contexto_b": "evaluación single-shot con K=1",
+      "tarea": "Predicción multimodal de trayectorias en Argoverse",
+      "dominio": "predicción multimodal de trayectorias (Argoverse)",
+      "metrica": "minFDE (m) / MR (%, menos es mejor)",
+      "valor_a": "1.28 m / 6.8%",
+      "valor_b": "3.02 m / 50.7%",
+      "resultado": "a mejor que b",
+      "magnitud": "−1.74 m / −43.9 pp",
+      "ubicacion": "Tabla II; Sec. IV-C.1",
+      "solo_figura": false,
+      "confusores": [
+        "solo cambia el número K en el protocolo de evaluación best-of-K sobre la misma salida heatmap"
+      ],
+      "certeza": "sugerido",
+      "nota": "Clasificado como eje (no piezas): no es una ablación del predictor ni evidencia causal de mejora del modelo."
+    }
+  ],
+  "notas_generales": "Incluido como eje en ampliacion20_modos.csv: compara K=1 vs K=6 en evaluación best-of-K sobre la misma salida. Registrado con eje='tamaño' para no generar aristas en el hipercubo."
+}

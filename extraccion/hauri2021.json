@@ -1,0 +1,77 @@
+{
+  "paper_id": "hauri2021",
+  "titulo": "Multi-Modal Trajectory Prediction of NBA Players",
+  "enlace": "https://arxiv.org/abs/2008.07870",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "hauri2021_mbt4l",
+      "descripcion": "MBT₄ₗ (M=4 modos, L=10, con función de distancia l): predictor multimodal de trayectorias",
+      "locus": "objetivo",
+      "bits": "000100",
+      "dudas": {
+        "2": "na: salida final de trayectorias",
+        "5": "sin redondeo (trayectorias continuas)",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "hauri2021_mbt1",
+      "descripcion": "MBT₁ (M=1 modo, L=10, sin función de distancia l): predictor unimodal",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final de trayectorias",
+        "5": "sin redondeo",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "hauri2021_c1",
+      "eje": "piezas",
+      "a": "hauri2021_mbt4l",
+      "b": "hauri2021_mbt1",
+      "contexto_a": "M=4, L=10, con función de distancia l",
+      "contexto_b": "M=1, L=10",
+      "tarea": "Predicción de trayectorias de jugadores NBA (H=40)",
+      "dominio": "predicción multimodal de trayectorias (NBA)",
+      "metrica": "ADE (pies, menos es mejor)",
+      "valor_a": "4.89",
+      "valor_b": "6.59",
+      "resultado": "a mejor que b",
+      "magnitud": "−1.70 pies",
+      "ubicacion": "Tabla 1; Sec. 3.2.1; Sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "MBT₄ₗ usa la función de distancia l y MBT₁ no la usa"
+      ],
+      "certeza": "sugerido",
+      "nota": "Arista 000000-000100 (bit 4, modos) con confusor explícito de la función de distancia l."
+    },
+    {
+      "id": "hauri2021_c2",
+      "eje": "piezas",
+      "a": "hauri2021_mbt4l",
+      "b": "hauri2021_mbt1",
+      "contexto_a": "M=4, L=10, con función de distancia l",
+      "contexto_b": "M=1, L=10",
+      "tarea": "Predicción de trayectorias de jugadores NBA (H=40)",
+      "dominio": "predicción multimodal de trayectorias (NBA)",
+      "metrica": "FDE (pies, menos es mejor)",
+      "valor_a": "6.39",
+      "valor_b": "11.97",
+      "resultado": "a mejor que b",
+      "magnitud": "−5.58 pies",
+      "ubicacion": "Tabla 1; Sec. 3.2.1; Sec. 4.2",
+      "solo_figura": false,
+      "confusores": [
+        "MBT₄ₗ usa la función de distancia l y MBT₁ no la usa"
+      ],
+      "certeza": "sugerido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_modos.csv y logs/parcial/ampliacion20_modos.md (2026-11-22)."
+}

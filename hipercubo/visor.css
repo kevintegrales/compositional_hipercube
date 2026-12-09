@@ -29,3 +29,8 @@ main{overflow:visible}.lienzo{flex:none;height:52vh}.lienzo.hip svg{height:auto;
 body.vista-factibilidad{grid-template-columns:minmax(0,1fr)}
 .vista-factibilidad #panel,.vista-factibilidad main>.guia,.vista-factibilidad main>.ctrl,.vista-factibilidad main>.lienzo{display:none}
 #visorConjeturas{width:100%;flex:1;min-height:580px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+
+:root{--flecha-cero:#ad3347;--flecha-uno:#087447;--flecha-sv:#28588e}
+@media(prefers-color-scheme:dark){:root{--flecha-cero:#ff8596;--flecha-uno:#69dc9a;--flecha-sv:#99cdff}}
+.leyenda-flechas{margin:0;padding:0 14px}
+.vista-factibilidad .leyenda-flechas{display:none}

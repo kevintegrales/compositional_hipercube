@@ -1,0 +1,58 @@
+{
+  "paper_id": "wang2024comparativestudyspeech",
+  "titulo": "A Comparative Study of Discrete Speech Tokens for Semantic-Related Tasks with Large Language Models",
+  "enlace": "https://arxiv.org/abs/2411.08742",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "wang2024comparativestudyspeech_dedup",
+      "descripcion": "Tokens discretos de habla como entrada al LLM con deduplicación de repeticiones consecutivas por igualdad exacta",
+      "locus": "tokens_entrada",
+      "bits": "1?0011",
+      "dudas": {
+        "2": "geometría de entrada no verificada en el registro de Fase 1",
+        "3": "na: locus de entrada, no se predice",
+        "4": "na: locus de entrada, no se predice",
+        "6": "deduplicación de tokens consecutivos por igualdad exacta"
+      }
+    },
+    {
+      "id": "wang2024comparativestudyspeech_raw",
+      "descripcion": "Tokens discretos de habla como entrada al LLM sin deduplicación",
+      "locus": "tokens_entrada",
+      "bits": "1?0010",
+      "dudas": {
+        "2": "geometría de entrada no verificada en el registro de Fase 1",
+        "3": "na: locus de entrada, no se predice",
+        "4": "na: locus de entrada, no se predice",
+        "6": "sin deduplicación por igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "wang2024comparativestudyspeech_c1",
+      "eje": "piezas",
+      "a": "wang2024comparativestudyspeech_dedup",
+      "b": "wang2024comparativestudyspeech_raw",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Representación de habla para LLMs (longitud de secuencia de tokens de entrada)",
+      "dominio": "representaciones de habla",
+      "metrica": "longitud de secuencia (cuadros/s, menos es mejor en eficiencia)",
+      "valor_a": "36.47 cuadros/s",
+      "valor_b": "50 cuadros/s",
+      "resultado": "a mejor que b",
+      "magnitud": "−13.53 cuadros/s (−27.06%)",
+      "ubicacion": "Tabla IV",
+      "solo_figura": false,
+      "confusores": [
+        "métrica de compresión/longitud de secuencia, no precisión de tarea downstream",
+        "bit 2 sin verificar"
+      ],
+      "certeza": "sugerido",
+      "nota": "El contraste discreto/continuo adicional del paper no se codifica por geometría no verificada. Cambia el bit 6 (identidad exacta)."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22). Posible arista de la pieza 6 (identidad exacta) con bit 2 indeterminado."
+}

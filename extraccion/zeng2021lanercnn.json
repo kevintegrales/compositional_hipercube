@@ -1,0 +1,45 @@
+{
+  "paper_id": "zeng2021lanercnn",
+  "titulo": "LaneRCNN: Distributed Representations for Graph-Centric Motion Forecasting",
+  "enlace": "https://arxiv.org/abs/2101.06653",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "zeng2021lanercnn_modelo",
+      "descripcion": "LaneRCNN: predictor multimodal de trayectorias en Argoverse",
+      "locus": "objetivo",
+      "bits": "00?100",
+      "dudas": {
+        "2": "na: salida final",
+        "3": "pérdida exacta de entrenamiento no verificada en el registro de Fase 1",
+        "5": "trayectorias continuas",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "zeng2021lanercnn_c1",
+      "eje": "tamaño",
+      "a": "zeng2021lanercnn_modelo",
+      "b": "zeng2021lanercnn_modelo",
+      "contexto_a": "evaluación best-of-K con K=6",
+      "contexto_b": "evaluación single-shot con K=1",
+      "tarea": "Predicción multimodal de trayectorias en Argoverse",
+      "dominio": "predicción multimodal de trayectorias (Argoverse)",
+      "metrica": "minADE / minFDE (m, menos es mejor)",
+      "valor_a": "0.90 / 1.45 m",
+      "valor_b": "1.69 / 3.69 m",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.79 / −2.24 m",
+      "ubicacion": "Tabla 1; Sec. 3.4; Sec. 4.1",
+      "solo_figura": false,
+      "confusores": [
+        "K cambia solo el protocolo de puntuación sobre el mismo modelo"
+      ],
+      "certeza": "sugerido",
+      "nota": "Clasificado como eje (no piezas): no se atribuye mejora causal al predictor."
+    }
+  ],
+  "notas_generales": "Incluido como eje en ampliacion20_modos.csv. Registrado con eje='tamaño' para no generar aristas."
+}

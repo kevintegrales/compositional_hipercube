@@ -1,6 +1,8 @@
 # Estado de la extensión «Sueño-Vigilia» · guía de traspaso
 
-Última actualización: 22-11-2026. Rama: `claude/exciting-bohr-ozosh0`. Este archivo basta para que otra
+Última actualización: 09-12-2026 (rama `main`). **Cierre:** la Tarea A está terminada y es la sección 3.3 del informe
+final; la Tarea B queda como **propuesta de experimento** en [`PROPUESTA_TAREA_B.md`](PROPUESTA_TAREA_B.md), y sus
+cifras son las de un piloto. Este archivo basta para que otra
 persona u otro modelo continúe el trabajo sin el historial de la conversación. Léelo junto con `CLAUDE.md`
 (reglas no negociables del proyecto), `sueno_vigilia/plan.md` (plan y decisiones) y
 `sueno_vigilia/puntos_de_control.md` (resumen y decisiones de cada fase).
@@ -23,7 +25,7 @@ persona u otro modelo continúe el trabajo sin el historial de la conversación.
 | 3 · Cruce y grafos | cerrada | `cruce/` (B) y `cruce/hipercubo_union/` (A); grafos `cruce/grafo.html` y `../hipercubo/grafo.html` |
 | 5 · Verificación | cerrada | `verificacion/` (`auto.csv`, `verificacion_sv.csv`) |
 | 4 · Fichas | cerrada (script) | `fichas/` (`generar_fichas.py`) |
-| **6 · Informe y resumen** | **pendiente** | ver abajo |
+| 6 · Informe | Tarea A: cerrada (informe final, sección 3.3). Tarea B: propuesta, no se redactó | `PROPUESTA_TAREA_B.md` |
 
 ## Cómo reconstruir todo (determinista, sin LLM)
 
@@ -43,7 +45,7 @@ original. El grafo de la Tarea A en `hipercubo/grafo.html` es la versión unida 
 
 ## Resultados principales (verificados en la Fase 5; resumen en `puntos_de_control.md`)
 
-- **Tarea B:** 1167 filas CMO (900 del sueño); 78 arcos posibles, 23 con comparaciones y 7 revisados (con al
+- **Tarea B (piloto, preliminar):** 1167 filas CMO (900 del sueño); 78 arcos posibles, 23 con comparaciones y 7 revisados (con al
   menos una ablación limpia).
   - D0 «hay sueño»: 341 comparaciones, 26 limpias; gana con sueño en 272, sin sueño en 28 y empatan o son
     mixtas 41. Casi nunca se igualan las actualizaciones.
@@ -51,15 +53,19 @@ original. El grafo de la Tarea A en `hipercubo/grafo.html` es la versión unida 
     como variable central.
   - D7 filtrar los sueños frente a no filtrar: 26 frente a 3 (2 limpias).
   - D3 (función del aprendiz) no tiene ninguna comparación.
-  - 282 filas sin dimensión. Grupos candidatos a dimensiones nuevas (**conjetura**): arquitectura del
+  - 290 filas sin dimensión (282 en el recuento de la Fase 3). Grupos candidatos a dimensiones nuevas (**conjetura**): arquitectura del
     generador, qué se elige soñar, estimador del valor, corrección o penalización de lo soñado, regla
     sináptica, espacio del replay y tipo de etiqueta.
-- **Tarea A:** la unión tiene 152 papers; vértices firmes de 14 a 17, aristas limpias siguen en 5. El SV agrega
+- **Tarea A:** con el corpus general ampliado a 79 papers, la unión tiene 172 papers (93 de SV que no estaban en el
+  general); vértices firmes de 14 a 17, aristas limpias siguen en 5. El SV agrega
   los vértices `000011` y `001111` (identidad exacta; firmes por DreamCoder, CodeIt y ShapeCoder; MWS solo vía «?»). MWS frente a RWS es
   la primera comparación que puede caer en una arista de la pieza 6: es dudosa y `sugerido` (apoya H-A1 sin
   establecerla).
 
-## Qué falta y cómo hacerlo
+## Qué faltaba al 22-11-2026 (histórico)
+
+La Fase 4 se cerró después con `fichas/generar_fichas.py`. La Fase 6 se resolvió así: la Tarea A entró al informe
+final y la Tarea B quedó como propuesta (`PROPUESTA_TAREA_B.md`).
 
 **Fase 4 · Fichas** (`sueno_vigilia/fichas/`). Se pueden escribir **sin subagentes** a partir de los CSV de
 `cruce/`:

@@ -1,0 +1,83 @@
+{
+  "paper_id": "makhzani2013ksparse",
+  "titulo": "k-Sparse Autoencoders",
+  "enlace": "https://arxiv.org/abs/1312.5663",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "makhzani2013ksparse_ksparse",
+      "descripcion": "k-Sparse Autoencoder: activación top-k impone esparsidad explícita en la representación latente",
+      "locus": "representacion",
+      "bits": "100000",
+      "dudas": {
+        "1": "esparsidad top-k impuesta explícitamente (bit 1 = 1 según rúbrica)",
+        "2": "vector continuo con métrica",
+        "3": "na: reconstrucción con MSE, no se predice el locus con CE",
+        "4": "na: punto determinista",
+        "5": "valores continuos no redondeados en las k unidades activas",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "makhzani2013ksparse_dae",
+      "descripcion": "Denoising Autoencoder shallow sin límite explícito de esparsidad/capacidad",
+      "locus": "representacion",
+      "bits": "000000",
+      "dudas": {
+        "2": "vector continuo con métrica",
+        "3": "na",
+        "4": "na",
+        "6": "na"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "makhzani2013ksparse_c1",
+      "eje": "piezas",
+      "a": "makhzani2013ksparse_ksparse",
+      "b": "makhzani2013ksparse_dae",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Clasificación en MNIST",
+      "dominio": "representaciones dispersas",
+      "metrica": "tasa de error de clasificación (%, menos es mejor)",
+      "valor_a": "1.08%",
+      "valor_b": "1.20%",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.12 puntos porcentuales",
+      "ubicacion": "Tabla 3",
+      "solo_figura": false,
+      "confusores": [
+        "regularización de entrada (denoising en baseline)",
+        "fine-tuning"
+      ],
+      "certeza": "sugerido",
+      "nota": "Distancia exacta 1 en bit 1 (capacidad por esparsidad top-k), con confusores de regularización y fine-tuning."
+    },
+    {
+      "id": "makhzani2013ksparse_c2",
+      "eje": "piezas",
+      "a": "makhzani2013ksparse_ksparse",
+      "b": "makhzani2013ksparse_dae",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Clasificación en NORB",
+      "dominio": "representaciones dispersas",
+      "metrica": "tasa de error de clasificación (%, menos es mejor)",
+      "valor_a": "7.8%",
+      "valor_b": "7.9%",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.1 puntos porcentuales",
+      "ubicacion": "Tabla 4",
+      "solo_figura": false,
+      "confusores": [
+        "regularización de entrada (denoising en baseline)",
+        "fine-tuning"
+      ],
+      "certeza": "sugerido",
+      "nota": "Diferencia pequeña sin intervalos de error reportados en el registro."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22)."
+}

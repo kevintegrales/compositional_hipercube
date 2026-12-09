@@ -1,0 +1,61 @@
+{
+  "paper_id": "czech2021mcgs",
+  "titulo": "Monte-Carlo Graph Search for AlphaZero",
+  "enlace": "https://arxiv.org/abs/2012.11045",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "czech2021mcgs_mcgs",
+      "descripcion": "MCGS: detecta estados idénticos mediante hash de transposición y comparte estadísticas en subárboles",
+      "locus": "estado",
+      "bits": "?000?1",
+      "dudas": {
+        "1": "no verificado si la clave hash de estado impone cuello de botella <= 16 bits por unidad",
+        "2": "na: el estado del tablero se usa en el grafo de búsqueda, no como one-hot entre redes",
+        "3": "na: no se predice el estado con CE",
+        "4": "na: búsqueda en grafo sobre estados deterministas del tablero",
+        "5": "no verificado si se considera redondeo o estado discreto por construcción en el locus",
+        "6": "detección de estados idénticos por igualdad exacta del hash de transposición (Sección 4)"
+      }
+    },
+    {
+      "id": "czech2021mcgs_mcts",
+      "descripcion": "MCTS en árbol (AlphaZero estándar) sin tabla de transposiciones ni fusión por igualdad de estados",
+      "locus": "estado",
+      "bits": "?000?0",
+      "dudas": {
+        "1": "misma duda que en MCGS sobre el locus de estado",
+        "2": "na",
+        "3": "na",
+        "4": "na",
+        "5": "misma duda que en MCGS sobre el locus de estado",
+        "6": "sin fusión de nodos por igualdad exacta de estado"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "czech2021mcgs_c1",
+      "eje": "piezas",
+      "a": "czech2021mcgs_mcgs",
+      "b": "czech2021mcgs_mcts",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Búsqueda y planificación estilo AlphaZero (uso de memoria)",
+      "dominio": "búsqueda y planificación",
+      "metrica": "uso de memoria respecto del árbol MCTS (menos es mejor)",
+      "valor_a": "reducción de 30–70% respecto del árbol",
+      "valor_b": "referencia (árbol MCTS)",
+      "resultado": "a mejor que b",
+      "magnitud": "−30% a −70% memoria",
+      "ubicacion": "Sección 4; Sección 4.3",
+      "solo_figura": false,
+      "confusores": [
+        "cambia además el respaldo del valor (confusor algorítmico)"
+      ],
+      "certeza": "sugerido",
+      "nota": "Posible arista de la pieza 6 (identidad exacta mediante hash de transposición), con confusor en el respaldo del valor."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22)."
+}

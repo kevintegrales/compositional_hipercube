@@ -1,0 +1,79 @@
+{
+  "paper_id": "wan2023socs",
+  "titulo": "SOCS: Semantically-Aware Object Coordinate Space for Category-Level 6D Object Pose Estimation under Large Shape Variations",
+  "enlace": "https://openaccess.thecvf.com/content/ICCV2023/papers/Wan_SOCS_Semantically-Aware_Object_Coordinate_Space_for_Category-Level_6D_Object_Pose_ICCV_2023_paper.pdf",
+  "version_leida": "ICCV 2023 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "wan2023socs_cls",
+      "descripcion": "Predicción de coordenadas del objeto por clasificación con 128 bins (CE)",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins son soporte de pérdida en coordenadas de salida",
+        "2": "na: salida de coordenadas para estimación de pose",
+        "4": "reduccion: coordenada única estimada",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "wan2023socs_reg",
+      "descripcion": "Baseline de regresión continua sobre el mismo locus de coordenadas del objeto",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "wan2023socs_c1",
+      "eje": "piezas",
+      "a": "wan2023socs_cls",
+      "b": "wan2023socs_reg",
+      "contexto_a": "128 bins",
+      "contexto_b": "regresión",
+      "tarea": "Estimación de pose 6D de objetos a nivel de categoría",
+      "dominio": "estimación de pose 6D de objetos",
+      "metrica": "IoU75 (más es mejor)",
+      "valor_a": "0.75",
+      "valor_b": "0.69",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.06",
+      "ubicacion": "Tabla 5; sección 4.5 (Number of classification bins)",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: ablación del número de bins vs regresión sobre mismo locus"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    },
+    {
+      "id": "wan2023socs_c2",
+      "eje": "piezas",
+      "a": "wan2023socs_cls",
+      "b": "wan2023socs_reg",
+      "contexto_a": "128 bins",
+      "contexto_b": "regresión",
+      "tarea": "Estimación de pose 6D de objetos a nivel de categoría",
+      "dominio": "estimación de pose 6D de objetos",
+      "metrica": "5°2cm / 10°2cm (más es mejor)",
+      "valor_a": "0.49 / 0.72",
+      "valor_b": "0.43 / 0.66",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.06 / +0.06",
+      "ubicacion": "Tabla 5; sección 4.5 (Number of classification bins)",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}

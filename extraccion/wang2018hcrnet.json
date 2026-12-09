@@ -1,0 +1,79 @@
+{
+  "paper_id": "wang2018hcrnet",
+  "titulo": "HCR-Net: A Hybrid of Classification and Regression Network for Object Pose Estimation",
+  "enlace": "https://ijcai.org/Proceedings/2018/0141.pdf",
+  "version_leida": "IJCAI 2018 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "wang2018hcrnet_cls",
+      "descripcion": "Rama CLS con entropía cruzada por eje para orientación 3D de objetos",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins angulares en salida final",
+        "2": "na: salida final",
+        "4": "reduccion: orientación única predicha",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "wang2018hcrnet_reg",
+      "descripcion": "Rama REG con regresión suave Euclidiana por eje, misma arquitectura base",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "wang2018hcrnet_c1",
+      "eje": "piezas",
+      "a": "wang2018hcrnet_cls",
+      "b": "wang2018hcrnet_reg",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de orientación 3D de objetos (ablación principal)",
+      "dominio": "estimación de pose 3D de objetos",
+      "metrica": "mAcc (más es mejor)",
+      "valor_a": "0.77",
+      "valor_b": "0.75",
+      "resultado": "a mejor que b",
+      "magnitud": "+0.02",
+      "ubicacion": "Tabla 1; §4.3 'Analysis of Classification and Regression'",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma arquitectura salvo la cabeza de salida por eje"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    },
+    {
+      "id": "wang2018hcrnet_c2",
+      "eje": "piezas",
+      "a": "wang2018hcrnet_cls",
+      "b": "wang2018hcrnet_reg",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de orientación 3D de objetos (ablación principal)",
+      "dominio": "estimación de pose 3D de objetos",
+      "metrica": "error angular mediano (grados, menos es mejor)",
+      "valor_a": "12.9°",
+      "valor_b": "14.3°",
+      "resultado": "a mejor que b",
+      "magnitud": "−1.4°",
+      "ubicacion": "Tabla 1; §4.3 'Analysis of Classification and Regression'",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma arquitectura salvo la cabeza de salida por eje"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}

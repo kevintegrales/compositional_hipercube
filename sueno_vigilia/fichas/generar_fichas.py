@@ -195,10 +195,23 @@ def ficha_tarea_a():
     sv_ids = {r["paper_id"] for r in csv.DictReader(open(SV / "corpus" / "corpus_sv.csv", encoding="utf-8")) if r["incluido"] == "sí"}
     contr = list(csv.DictReader(open(U / "contrastes.csv", encoding="utf-8")))
     sv_c = [c for c in contr if c["paper_id"] in sv_ids and c["eje"] == "piezas"]
+    # Papers SV que no están ya en el corpus general: es el conjunto que el informe final llama «los 93 artículos de sueño-vigilia».
+    gen_ids = {r["paper_id"] for r in csv.DictReader(open(G / "condiciones.csv", encoding="utf-8"))}
+    solo_cond = [r for r in csv.DictReader(open(U / "condiciones.csv", encoding="utf-8")) if r["paper_id"] not in gen_ids]
+    solo_c = [c for c in contr if c["paper_id"] not in gen_ids]
+    solo_p = [c for c in solo_c if c["eje"] == "piezas"]
+    directos = [c for c in solo_p if c["dist_exacta"] == "sí" and c["dist_max"] == "1"]
+    union_ids = {r["paper_id"] for r in csv.DictReader(open(U / "condiciones.csv", encoding="utf-8"))}
     L = ["# Tarea A · el paquete de 6 piezas en el sueño-vigilia", "",
          "Generado por script desde `cruce/hipercubo_union/` (corpus general + SV) y `hipercubo/` (solo general).", "",
+         f"- Papers con condiciones: general {len(gen_ids)}, unión {len(union_ids)}.",
          f"- Vértices con evidencia firme: general {len(g)}, unión {len(u)}.",
-         f"- Contrastes de piezas aportados por papers SV: {len(sv_c)}; limpios: {sum(c['limpia'] == 'sí' for c in sv_c)}.", "",
+         f"- Papers SV que no están en el corpus general: {len({r['paper_id'] for r in solo_cond})}, con "
+         f"{len(solo_cond)} condiciones ({sum(r['ambigua'] == 'sí' for r in solo_cond)} con «?») y {len(solo_c)} comparaciones "
+         f"codificadas con los seis bits ({len(solo_p)} del eje piezas); limpias: {sum(c['limpia'] == 'sí' for c in solo_p)}; "
+         f"contrastes directos (distancia exacta 1): {len(directos)} ({', '.join(c['comparacion_id'] for c in directos) or '—'}).",
+         f"- Contrastes de piezas de todos los papers del corpus SV, incluidos los {len(sv_ids & gen_ids)} que también están en el "
+         f"general: {len(sv_c)}; limpios: {sum(c['limpia'] == 'sí' for c in sv_c)}.", "",
          "## Vértices firmes nuevos (solo los alcanza el corpus SV)", "", "| Vértice | Papers |", "|---|---|"]
     for v in sorted(set(u) - set(g)):
         L.append(f"| `{v}` | {esc(corto(u[v], 160))} |")

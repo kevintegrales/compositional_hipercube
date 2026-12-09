@@ -1,4 +1,6 @@
 paper_id,condicion_id,locus,bits,ambigua,n_vertices,vertices,descripcion
+alemi2017vib,alemi2017vib_vib,representacion,100000,no,1,100000,VIB (β=10⁻³): encoder gaussiano con término KL ponderado que controla explícitamente tasa/capacidad del locus latente
+alemi2017vib,alemi2017vib_det,representacion,000000,no,1,000000,Baseline determinista sin cuello de botella variacional
 assran2023ijepa,assran2023ijepa_repr,representacion,000000,no,1,000000,"I-JEPA: el predictor regresa las representaciones del target-encoder (vectores continuos) con distancia L2 promedio; sin cuello de bits, sin redondeo"
 assran2023ijepa,assran2023ijepa_pixeles,representacion,000000,no,1,000000,Variante de la ablación: la pérdida se calcula en espacio de píxeles en vez de sobre la salida del target-encoder
 baek2025discretejepa,baek2025discretejepa_djepa_bb,representacion,111?10,sí,2,111010;111110,"Discrete-JEPA en Blinking-Ball: tokens semánticos cuantizados por VQ (SVQ, codebook 1024, 32 tokens por imagen, dim. 96); modelo de mundo I2I (índices re-embebidos con embedding aprendido, predice índices con entropía cruzada), rollout autoregresivo"
@@ -6,6 +8,8 @@ baek2025discretejepa,baek2025discretejepa_djepa_ds,representacion,1?1?10,sí,4,1
 baek2025discretejepa,baek2025discretejepa_ijepa_bb,representacion,000000,no,1,000000,"I-JEPA continuo en Blinking-Ball: modelo de mundo R2R sobre tokens-parche continuos (dim. 768), pérdida MSE, rollout autoregresivo"
 baek2025discretejepa,baek2025discretejepa_ijepa_ds_concat,representacion,000000,no,1,000000,"I-JEPA continuo en Dancing-Sprites: R2R-Concat, 64 tokens-parche como entrada, MSE"
 baek2025discretejepa,baek2025discretejepa_ijepa_ds_avgpool,representacion,000000,no,1,000000,"I-JEPA continuo en Dancing-Sprites: R2R-AvgPool, un token promedio, MSE"
+baevski2019effectiveness,baevski2019effectiveness_vq,tokens_entrada,1?0010,sí,2,100010;110010,"Entrada discreta vq-wav2vec (vocabulario acotado y redondeo duro), sin BERT"
+baevski2019effectiveness,baevski2019effectiveness_cont,tokens_entrada,000000,no,1,000000,"Entrada continua wav2vec, sin BERT"
 baevski2020wav2vec2,baevski2020wav2vec2_obj_cuant,objetivo,100010,no,1,100010,"Objetivo contrastivo cuantizado: salida del codificador z pasa por cuantización de producto (G=2 libros, V=320 entradas, Gumbel softmax duro con straight-through; hacia delante se toma argmax), q_t = concatenación lineal de entradas; la pérdida InfoNCE (cos. similitud) identifica q_t entre K=100 distractores. Entrada del Transformer continua (Baseline de la Tabla 4) o cuantizada según contexto."
 baevski2020wav2vec2,baevski2020wav2vec2_obj_cont,objetivo,000000,no,1,000000,"Objetivo contrastivo continuo: se usan directamente las representaciones latentes z (continuas) como objetivos de la pérdida contrastiva, sin módulo de cuantización. Entrada del Transformer continua o cuantizada según contexto."
 baevski2020wav2vec2,baevski2020wav2vec2_in_cuant,entrada_contexto,100010,no,1,100010,Entrada del Transformer (red de contexto) cuantizada: el q_t discretizado por cuantización de producto sustituye a z como entrada de la red de contexto (como en vq-wav2vec). Objetivos cuantizados o continuos según contexto.
@@ -31,6 +35,8 @@ chen2025softvq,chen2025softvq_soft,tokens_imagen,000100,no,1,000100,"SoftVQ-S (4
 chen2025softvq,chen2025softvq_tau0001,tokens_imagen,0001?0,sí,2,000100;000110,"SoftVQ-S con temperatura tau = 0.001 (asignación casi dura, aproxima vecino más cercano)"
 cohen2025simulus,cohen2025simulus_rac,objetivo,001000,no,1,001000,"Simulus completo: critico (y predictor de recompensa) con cabeza de m=128 bins exponenciales (symexp), entrenada con perdida HL-Gauss (CE); el valor usado es la esperanza symexp(softmax(Wh)^T b)"
 cohen2025simulus,cohen2025simulus_mse,objetivo,000000,no,1,000000,Simulus con la regresion-como-clasificacion desactivada: prediccion de recompensa y valor por regresion MSE (rotulo 'MSE Regression' en Figura 6)
+czech2021mcgs,czech2021mcgs_mcgs,estado,?000?1,sí,4,000001;000011;100001;100011,MCGS: detecta estados idénticos mediante hash de transposición y comparte estadísticas en subárboles
+czech2021mcgs,czech2021mcgs_mcts,estado,?000?0,sí,4,000000;000010;100000;100010,MCTS en árbol (AlphaZero estándar) sin tabla de transposiciones ni fusión por igualdad de estados
 dhariwal2020jukebox,dhariwal2020jukebox_vq2048,tokens_audio,100010,no,1,100010,"VQ-VAE de audio crudo, nivel inferior (hop 8), codebook de 2048 códigos (11 bits por token), vecino más cercano, EMA, con restart de códigos muertos; decoder no autorregresivo recibe los vectores del codebook"
 dhariwal2020jukebox,dhariwal2020jukebox_vq256,tokens_audio,100010,no,1,100010,Igual que vq2048 pero con codebook de 256 códigos (8 bits por token)
 dhariwal2020jukebox,dhariwal2020jukebox_continuo,tokens_audio,000000,no,1,000000,"Mismo autoencoder sin cuantización: representación continua entregada al decoder (equivalente, según el paper, a un codebook enorme con todos los embeddings del encoder)"
@@ -51,11 +57,19 @@ farebrother2024,farebrother2024_mse_softmax,objetivo,000000,no,1,000000,Misma pa
 farebrother2024,farebrother2024_onehot,objetivo,001000,no,1,001000,"Objetivo one-hot (Ruoss et al. 2024) con CE sobre bins, para destilar Q de Stockfish"
 fifty2025rotation,fifty2025rotation_ste,tokens_imagen,100010,no,1,100010,VQ-VAE/VQGAN con estimador straight-through (STE) en la capa de cuantización; mismo modelo e hiperparámetros que la variante rotation
 fifty2025rotation,fifty2025rotation_rot,tokens_imagen,100010,no,1,100010,"VQ-VAE/VQGAN con rotation trick (gradiente transportado por rotación, q̃ = (||q||/||e||) R e); forward idéntico al STE"
+fu2018dorn,fu2018dorn_mccud,objetivo,001000,no,1,001000,MCC-UD: clasificación multiclase con CE sobre profundidad discretizada
+fu2018dorn,fu2018dorn_mse,objetivo,000000,no,1,000000,"Regresión MSE sobre profundidad continua, misma arquitectura base"
 garrido2026,garrido2026_sparse,accion,100000,no,1,100000,"Acción latente continua de 128 dim con regularización de esparsidad (L1 + VCM, varía λ1 para regular la información). IDM infiere z_t desde (s_t, s_{t+1}); world model ViT-L condiciona con AdaLN-zero."
 garrido2026,garrido2026_noisy,accion,100000,no,1,100000,"Acción latente continua de 128 dim con ruido tipo VAE: KL(q(z|s_t,s_t+1)||N(0,1)) con peso β que se barre explícitamente para regular la capacidad."
 garrido2026,garrido2026_vq,accion,100010,no,1,100010,"Acción latente discreta por VQ clásico (esquema de UniVLA), commitment β=0.25, |C| en {16, 1024, 4096, 32768}, reinicio de códigos no usados. Es el baseline de discretización."
 garrido2026,garrido2026_sin_restriccion,accion,000000,no,1,000000,"Acción latente continua 128 dim sin regularización de información ('No constraint', Figura 4): todo el espacio continuo."
 garrido2026,garrido2026_sin_condicionamiento,accion,000000,no,1,000000,"Modelo de mundo determinista sin acción latente ('No conditioning', Figura 4)."
+ghahremani2018age,ghahremani2018age_cls,objetivo,001000,no,1,001000,Red x-vector entrenada con objetivo de clasificación (entropía cruzada) para edad desde voz
+ghahremani2018age,ghahremani2018age_reg,objetivo,000000,no,1,000000,Misma red x-vector entrenada con objetivo de regresión para edad desde voz
+gilles2021home,gilles2021home_heatmap,objetivo,00?100,sí,2,000100;001100,HOME con salida de mapa de calor (heatmap) multimodal sobre Argoverse
+girase2021loki,girase2021loki_ours,objetivo,00?100,sí,2,000100;001100,LOKI (Ours): predictor multimodal de trayectorias para vehículos y peatones
+guo2021softthenhard,guo2021softthenhard_hard,tokens_imagen,100010,no,1,100010,Compresión neuronal de imágenes con redondeo duro sobre el locus latente (λ=192)
+guo2021softthenhard,guo2021softthenhard_soft,tokens_imagen,100000,no,1,100000,Mismo locus latente con cuantización suave en lugar de redondeo duro (λ=192)
 hafner2021dreamerv2,hafner2021dreamerv2_cat,estado,111110,no,1,111110,"DreamerV2: estado estocástico z = 32 variables categóricas de 32 clases (vector binario de 1024 con 32 unos), gradientes straight-through, prior y posterior categóricos con KL, se muestrea z en la imaginación; KL balancing activo (α=0.8)"
 hafner2021dreamerv2,hafner2021dreamerv2_gauss,estado,000000,no,1,000000,"DreamerV1/PlaNet-style: z gaussiana diagonal con gradientes de reparametrización, KL gaussiano (versión ligeramente anterior de DreamerV2, con KL balancing); etiquetada 'No Discrete Latents' en Tabla 2 y 'Gaussian' en Figura 5"
 hafner2021dreamerv2,hafner2021dreamerv2_cat_nokl,estado,111110,no,1,111110,DreamerV2 con z categórica pero sin KL balancing (regularizador KL estándar)
@@ -66,6 +80,8 @@ hansen2024tdmpc2,hansen2024tdmpc2_regr_continua,objetivo,000000,no,1,000000,Abla
 hansen2024tdmpc2,hansen2024tdmpc2_estado_sinnorm,estado,000000,no,1,000000,Latente z sin normalización (ablación 'No Norm' de Figura 9)
 hansen2024tdmpc2,hansen2024tdmpc2_estado_simnorm,estado,?10000,sí,2,010000;110000,"Latente z proyectado a L simplex de dimensión V=8 con softmax (SimNorm, tau=1), sin LayerNorm previo (barra 'SimNorm' de Figura 9)"
 hansen2024tdmpc2,hansen2024tdmpc2_estado_ln_simnorm,estado,?10000,sí,2,010000;110000,"TD-MPC2 por defecto: LayerNorm + SimNorm en las capas del modelo, latente en simplex (barra 'LN + SimNorm' de Figura 9)"
+hauri2021,hauri2021_mbt4l,objetivo,000100,no,1,000100,"MBT₄ₗ (M=4 modos, L=10, con función de distancia l): predictor multimodal de trayectorias"
+hauri2021,hauri2021_mbt1,objetivo,000000,no,1,000000,"MBT₁ (M=1 modo, L=10, sin función de distancia l): predictor unimodal"
 imani2018,imani2018_l2,objetivo,000000,no,1,000000,"Red feed-forward con salida escalar y pérdida L2 (regresión estándar); objetivos normalizados a [0,1]"
 imani2018,imani2018_hlgauss,objetivo,?01000,sí,2,001000;101000,"HL-Gaussian: salida softmax sobre 100 bins, pérdida KL/CE contra distribución objetivo gaussiana truncada (σ² = radio del bin); predicción = esperanza del histograma"
 imani2018,imani2018_onebin,objetivo,?01000,sí,2,001000;101000,HL-OneBin: igual que HL con objetivo delta (todo el peso en un bin); CE sobre 100 bins
@@ -111,6 +127,8 @@ lin2026latentactionsupervision,lin2026latentactionsupervision_direct_cont,objeti
 lin2026latentactionsupervision,lin2026latentactionsupervision_tok_disc,objetivo,101000,no,1,101000,"LA-Tok: el VLM predice los tokens VQ de la acción latente basada en acciones (K_act=256, un token por paso, H tokens) con CE (Ec. 10, 7); cabeza de acción continua; el token no se propaga en inferencia"
 lin2026latentactionsupervision,lin2026latentactionsupervision_tok_cont,objetivo,000000,no,1,000000,LA-Tok (C): el VLM regresa el embedding continuo c_act (R^128) con MLP de 2 capas y MSE
 lin2026latentactionsupervision,lin2026latentactionsupervision_align,objetivo,000000,no,1,000000,"LA-Align: alineación implícita; proyección lineal del estado oculto del placeholder en la capa 17 de 29 hacia el embedding continuo c_img, con similitud coseno (Ec. 5)"
+liu2023etmvsnet,liu2023etmvsnet_ce,objetivo,001000,no,1,001000,ET-MVSNet entrenada con entropía cruzada sobre bins de profundidad
+liu2023etmvsnet,liu2023etmvsnet_l1,objetivo,000000,no,1,000000,Misma ET-MVSNet entrenada con regresión L1 sobre profundidad
 lpwm2026,lpwm2026_lpwm,estado,100000,no,1,100000,"LpWM: JEPA con RDMReg (objetivo Laplace rectificado, p=1, mu=0, sigma=1/2) y salida (Rep)ReLU en codificador y predictor; latente continuo no negativo con ceros exactos (~28-63% de coordenadas activas, Tabla 3 del Apéndice A)"
 lpwm2026,lpwm2026_lpwm_tj,estado,100000,no,1,100000,LpWM + regularizador Temporal-Jaccard (TJ) opcional que estabiliza el soporte entre fotogramas
 lpwm2026,lpwm2026_lewm,estado,000000,no,1,000000,"LeWM: JEPA con SIGReg (objetivo gaussiano isotrópico, p=2); latente denso, salida identidad. En los barridos (Apéndice H.1) SIGReg se sustituye por distancia de Wasserstein cortada con objetivo gaussiano"
@@ -126,6 +144,8 @@ macfarlane2026nli,macfarlane2026nli_sin_perdida_encoder,programa,110?00,sí,2,11
 macfarlane2026nli,macfarlane2026nli_interp,estado_interprete,?10?00,sí,4,010000;010100;110000;110100,"Estado intermedio del intérprete de NLI: distribución π_t sobre tokens de salida (Gumbel-Softmax con ruido h_t y temperatura τ, sin straight-through), re-embebida como s_t = E_io^T π_t (Alg. 1, líneas 7-9)."
 macfarlane2026nli,macfarlane2026nli_interp_sin_gumbel,estado_interprete,?10?00,sí,4,010000;010100;110000;110100,Ablación «no interpreter gumbel» (Figura 3): sin ruido Gumbel en el intérprete.
 macfarlane2026nli,macfarlane2026nli_interp_sin_capa_discreta,estado_interprete,?????0,sí,32,000000;000010;000100;000110;001000;001010;001100;001110;010000;010010;010100;010110;011000;011010;011100;011110;100000;100010;100100;100110;101000;101010;101100;101110;110000;110010;110100;110110;111000;111010;111100;111110,"Ablación «no discrete layer» (Figura 3). El paper no la define; la sec. 4.2 la asocia con la discreción de la representación del intérprete (τ_layer, Apéndice D)."
+makhzani2013ksparse,makhzani2013ksparse_ksparse,representacion,100000,no,1,100000,k-Sparse Autoencoder: activación top-k impone esparsidad explícita en la representación latente
+makhzani2013ksparse,makhzani2013ksparse_dae,representacion,000000,no,1,000000,Denoising Autoencoder shallow sin límite explícito de esparsidad/capacidad
 mao2022,mao2022_pixel,tokens_entrada,000000,no,1,000000,ViT (AugReg) estándar: tokens de parche como proyección lineal continua de los píxeles (ecuación 1); sin tokens discretos
 mao2022,mao2022_discrete_only,tokens_entrada,1?0010,sí,2,100010;110010,"Dr. ViT «discrete only»: cada parche pasa por el codificador VQ-GAN congelado (vecino más cercano, K=1024, dc=256; K=8192 en ImageNet-21K); el ViT recibe solo el embedding del índice entero (ecuación 6 sin término de píxel). En ViT-Ti se proyecta 256→192 con una capa lineal"
 mao2022,mao2022_discrete_pixel,tokens_entrada,??00?0,sí,8,000000;000010;010000;010010;100000;100010;110000;110010,"Dr. ViT («Ours»): concatenación del embedding discreto (256 dim) con un embedding de píxel continuo de baja dimensión (32 por defecto; A.9, Tabla 13), con relleno de ceros hasta la dimensión del ViT"
@@ -158,6 +178,8 @@ nikulin2025lapdistractors,nikulin2025lapdistractors_lapo_fsq,accion,100010,no,1,
 nikulin2025lapdistractors,nikulin2025lapdistractors_lapo_sinfsq,accion,000000,no,1,000000,"LAPO sin cuantización: acción latente continua de 128 dimensiones, misma arquitectura y pérdida"
 nikulin2025lapdistractors,nikulin2025lapdistractors_laom_fsq,accion,100010,no,1,100010,"LAOM (multi-step IDM, acciones latentes de 8192 dims, FDM en espacio latente con consistencia temporal MSE, augmentations) re-entrenado con cuantización FSQ de la acción latente"
 nikulin2025lapdistractors,nikulin2025lapdistractors_laom,accion,000000,no,1,000000,LAOM sin cuantización: acción latente continua de 8192 dimensiones
+niu2016ordinalcnn,niu2016ordinalcnn_or,objetivo,001000,no,1,001000,"OR-CNN: clasificación ordinal binaria (subproblemas de clasificación con CE binaria), mismo backbone convolucional"
+niu2016ordinalcnn,niu2016ordinalcnn_mr,objetivo,000000,no,1,000000,"MR-CNN: regresión con pérdida L2 sobre edad, mismo backbone convolucional"
 okada2022dreamingv2,okada2022dreamingv2_dreamingv2,estado,111110,no,1,111110,"DreamingV2: latente z de 32 categóricas de 32 clases (one-hot), gradiente straight-through, entrenamiento sin reconstrucción (InfoNCE + KL + InfoNCE auxiliar)"
 okada2022dreamingv2,okada2022dreamingv2_dreamerv2,estado,111110,no,1,111110,"DreamerV2: latente categórico 32x32 con reconstrucción, KL categórico"
 okada2022dreamingv2,okada2022dreamingv2_dreaming,estado,000000,no,1,000000,"Dreaming: latente gaussiano/continuo sobre la hiperesfera, sin reconstrucción (InfoNCE+KL), reimplementado sobre el código de DreamingV2"
@@ -237,8 +259,15 @@ tang2017simhash,tang2017simhash_trpo,clave_conteo,000000,no,1,000000,"TRPO base,
 tang2017simhash,tang2017simhash_pixel,clave_conteo,100001,no,1,100001,"TRPO + conteo por SimHash estático sobre píxeles (k = 256; Tabla 2 del suplemento), bono r+ = beta/sqrt(n(phi(s))) sumado a la recompensa. El estado que ve la política sigue siendo continuo; solo se discretiza una copia auxiliar (la clave de la tabla de conteos)."
 tang2017simhash,tang2017simhash_bass,clave_conteo,100001,no,1,100001,"TRPO + conteo sobre BASS (celdas C = 20, B = 20 bins por canal; Ec. 4) convertido a código entero, con la misma tabla de conteos."
 tang2017simhash,tang2017simhash_ae,clave_conteo,100001,no,1,100001,"TRPO + conteo sobre código aprendido por autoencoder (capa binaria redondeada, 256 bits reducidos a 64 por SimHash; Sección 2.3, Tabla 2)."
+tang2021socialcollapse,tang2021socialcollapse_scvae,objetivo,000100,no,1,000100,Social-CVAE para predicción de trayectorias multiagente en Argoverse
+wan2023socs,wan2023socs_cls,objetivo,001000,no,1,001000,Predicción de coordenadas del objeto por clasificación con 128 bins (CE)
+wan2023socs,wan2023socs_reg,objetivo,000000,no,1,000000,Baseline de regresión continua sobre el mismo locus de coordenadas del objeto
+wang2018hcrnet,wang2018hcrnet_cls,objetivo,001000,no,1,001000,Rama CLS con entropía cruzada por eje para orientación 3D de objetos
+wang2018hcrnet,wang2018hcrnet_reg,objetivo,000000,no,1,000000,"Rama REG con regresión suave Euclidiana por eje, misma arquitectura base"
 wang2024ad3,wang2024ad3_categorico,accion,110?10,sí,2,110010;110110,"IAG de AD3: acción implícita del distractor como d variables categóricas (one-hot) de tamaño d, muestreadas con softmax y gradiente straight-through (Apéndice B.2, ec. 22); entra a los modelos de mundo como vector multi-one-hot aplanado de d²"
 wang2024ad3,wang2024ad3_vq,accion,100010,no,1,100010,"Ablación «No Categorical Variables»: la acción implícita se cuantiza con VQ (libro de 20 códigos, vectores de dimensión d)"
+wang2024comparativestudyspeech,wang2024comparativestudyspeech_dedup,tokens_entrada,1?0011,sí,2,100011;110011,Tokens discretos de habla como entrada al LLM con deduplicación de repeticiones consecutivas por igualdad exacta
+wang2024comparativestudyspeech,wang2024comparativestudyspeech_raw,tokens_entrada,1?0010,sí,2,100010;110010,Tokens discretos de habla como entrada al LLM sin deduplicación
 wang2025speechdisc,wang2025speechdisc_disc,tokens_entrada,110011,no,1,110011,Tokens discretos de entrada al LLM: características de la última capa de HuBERT-Large/WavLM-Large -> K-means (2000 centroides) -> de-duplicación -> BPE (vocabulario 6000) -> índices de token que entran al LLM (Qwen1.5-0.5B ajuste completo; Llama3.1-8B con LoRA).
 wang2025speechdisc,wang2025speechdisc_cont,tokens_entrada,000000,no,1,000000,"Características continuas de entrada al LLM: mismas características SSL de la última capa, submuestreo concatenando k=2 tramas consecutivas + un adaptador lineal de una capa hacia el espacio de entrada del LLM."
 wang2026highfreqlatent,wang2026highfreqlatent_vae,accion,000000,no,1,000000,"VAE continuo (gaussiana diagonal, dz=10, KL beta=1e-6, compresión temporal 4 por defecto en Tabla 7) que comprime el chunk de acciones de alta frecuencia; la política predice el latente y el decodificador lo expande. Se varía el ratio de submuestreo temporal en Fig. 8."
@@ -246,6 +275,8 @@ wang2026highfreqlatent,wang2026highfreqlatent_vqvae,accion,???0?0,sí,16,000000;
 wong2026probdream,wong2026probdream_base,estado,000000,no,1,000000,"BaseDreamer: Dreamer-v3 con latente z_t gaussiano (como Dreamer-v1/v2) en vez de categorico; imaginacion con una sola muestra de z por paso (K=1, N=1); perdidas de dinamica/representacion = KL (gaussiano)."
 wong2026probdream,wong2026probdream_lite,estado,000100,no,1,000100,"ProbDreamer Lite: BaseDreamer + filtro de particulas (K en {2,4} particulas {h_t^k, z_t^k} propagadas en paralelo, remuestreo), sin latent beam search (N=1). Cada transicion de particula sigue siendo gaussiana; la creencia es una distribucion empirica que puede aproximar multimodalidad."
 wong2026probdream,wong2026probdream_full,estado,000100,no,1,000100,"ProbDreamer Full: Lite + latent beam search (cada particula se ramifica en N acciones del actor, K*N ramas) + poda por 'free energy' (valor del critico + beta * varianza de ensemble de priors)."
+xing2017diagnosing,xing2017diagnosing_cls,objetivo,001000,no,1,001000,"NetOH: clasificación one-hot con entropía cruzada sobre edades, misma CNN base"
+xing2017diagnosing,xing2017diagnosing_reg,objetivo,000000,no,1,000000,"NetMAE: regresión escalar (MAE/L1) sobre edad, misma CNN base"
 xu2025gaussianq,xu2025gaussianq_gvae,tokens_imagen,000000,no,1,000000,"Gaussian VAE continuo sin restricción de tasa, latente muestreado z~q(Z|X) (Tabla 1 fila 'Gaussian VAE'; bpp '≈', sin K)"
 xu2025gaussianq,xu2025gaussianq_gvae_mean,tokens_imagen,000000,no,1,000000,"Gaussian VAE (con TDC) decodificando la media posterior µ, 16 bits por latente (Tabla 16)"
 xu2025gaussianq,xu2025gaussianq_gvae_tdc,tokens_imagen,100000,no,1,100000,"Gaussian VAE entrenado con Target Divergence Constraint (TDC, Ec. 7/9: Ri ≈ log K por dimensión), latente muestreado z~q(Z|X); bpp '≈'"
@@ -256,6 +287,7 @@ xu2025gaussianq,xu2025gaussianq_lfq,tokens_imagen,100010,no,1,100010,"LFQ, K=2^8
 xu2025gaussianq,xu2025gaussianq_bsq,tokens_imagen,100010,no,1,100010,"BSQ, K=2^1, m=1, n=16/32/64 (Tabla 1, 13)"
 xu2025gaussianq,xu2025gaussianq_tokenbridge,tokens_imagen,100010,no,1,100010,TokenBridge: PTQ de un Gaussian VAE vanilla (sin TDC) a centroides gaussianos equiprobables (Tabla 3)
 xu2025gaussianq,xu2025gaussianq_tokenbridge_tdc,tokens_imagen,100010,no,1,100010,TokenBridge aplicado a un Gaussian VAE entrenado con TDC (Tabla 3)
+ye2023misc,ye2023misc_modelo,objetivo,00?100,sí,2,000100;001100,Predictor de trayectorias con restricciones autoconsistentes (última fila de Tabla 3)
 yu2022vitvqgan,yu2022vitvqgan_base,tokens_imagen,100010,no,1,100010,"ViT-VQGAN Base/Base, ViT, discriminador StyleGAN, dim. de búsqueda 32, l2-normalizado, 8192 códigos (fila 1 de la Tabla 4)"
 yu2022vitvqgan,yu2022vitvqgan_ss,tokens_imagen,100010,no,1,100010,ViT-VQGAN Small/Small (resto como base)
 yu2022vitvqgan,yu2022vitvqgan_sl,tokens_imagen,100010,no,1,100010,ViT-VQGAN Small enc./Large dec. (resto como base)
@@ -280,12 +312,15 @@ yu2024multitask,yu2024multitask_tok_lfq_large,tokens_imagen,?11110,sí,2,011110;
 zeghidour2021soundstream,zeghidour2021soundstream_rvq8x1024,tokens_audio,100010,no,1,100010,"SoundStream, RVQ con Nq=8 cuantizadores de N=1024 códigos (6 kbps, 80 bits/frame); el decoder recibe la suma de los vectores de diccionario; entrenado con pérdidas de reconstrucción y adversarias"
 zeghidour2021soundstream,zeghidour2021soundstream_rvq16x32,tokens_audio,100010,no,1,100010,"SoundStream, RVQ con Nq=16 cuantizadores de N=32 códigos (6 kbps)"
 zeghidour2021soundstream,zeghidour2021soundstream_rvq80x2,tokens_audio,100010,no,1,100010,"SoundStream, RVQ con Nq=80 cuantizadores de N=2 códigos (1 bit cada uno, 6 kbps)"
+zeng2021lanercnn,zeng2021lanercnn_modelo,objetivo,00?100,sí,2,000100;001100,LaneRCNN: predictor multimodal de trayectorias en Argoverse
 zhang2024vfclass,zhang2024vfclass_rebrac_mse,objetivo,000000,no,1,000000,rebrac con valor entrenado con MSE sobre el objetivo TD (implementación original)
 zhang2024vfclass,zhang2024vfclass_rebrac_ce,objetivo,001000,no,1,001000,"rebrac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits"
 zhang2024vfclass,zhang2024vfclass_iql_mse,objetivo,000000,no,1,000000,iql con valor entrenado con MSE sobre el objetivo TD (implementación original)
 zhang2024vfclass,zhang2024vfclass_iql_ce,objetivo,001000,no,1,001000,"iql con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits"
 zhang2024vfclass,zhang2024vfclass_lbsac_mse,objetivo,000000,no,1,000000,lbsac con valor entrenado con MSE sobre el objetivo TD (implementación original)
 zhang2024vfclass,zhang2024vfclass_lbsac_ce,objetivo,001000,no,1,001000,"lbsac con valor entrenado con cross-entropy HL-Gauss (m=101 bins, sigma/zeta=0.75, vmin/vmax del dataset); Q = esperanza de la distribución; variantes CE+AT/CE+CT/CE+MT comparten bits"
+zhao2021tnt,zhao2021tnt_cvae,objetivo,000100,no,1,000100,Estimador de movimiento CVAE que muestrea 10 trayectorias por objetivo
+zhao2021tnt,zhao2021tnt_huber,objetivo,000000,no,1,000000,Estimador de movimiento determinista con pérdida Huber (1 trayectoria por objetivo)
 zhu2025contrec,zhu2025contrec_sigmavae,tokens_entrada,?00100,sí,2,000100;100100,"ContRec completo: tokenizador sigma-VAE continuo (K sub-encoders MLP, enmascarado Bernoulli, ruido z_k = mu_k + sigma_k*eps, perdida MSE + (beta/K) sum ||mu_k||^2), tokens continuos entregados como embeddings al LLM (Llama-3.2-1B con LoRA); cabeza de difusion condicional con CFG y Ldisp"
 zhu2025contrec,zhu2025contrec_vqvae,tokens_entrada,?0??10,sí,8,000010;000110;001010;001110;100010;100110;101010;101110,"Ablacion 'w/ VQ-VAE': el sigma-VAE se sustituye por un VQ-VAE 'vanilla' (argmin al codebook, Eqs. 2-4; token = embedding del codeword c_s)"
 zhu2025contrec,zhu2025contrec_rqvae,tokens_entrada,?0??10,sí,8,000010;000110;001010;001110;100010;100110;101010;101110,"Ablacion 'w/ RQ-VAE': el sigma-VAE se sustituye por un RQ-VAE discreto (cuantizacion residual, como en TIGER)"

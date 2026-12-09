@@ -1,0 +1,79 @@
+{
+  "paper_id": "xing2017diagnosing",
+  "titulo": "Diagnosing deep learning models for high accuracy age estimation from a single image",
+  "enlace": "https://kli-casia.github.io/static/report/Diagnosing.pdf",
+  "version_leida": "Pattern Recognition 2017 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "xing2017diagnosing_cls",
+      "descripcion": "NetOH: clasificación one-hot con entropía cruzada sobre edades, misma CNN base",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins/clases son soporte de la pérdida en salida final",
+        "2": "na: salida final, no se entrega a otra red",
+        "4": "reduccion: salida reducida a una estimación escalar de edad",
+        "5": "na: salida final sin rollout ni propagación",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "xing2017diagnosing_reg",
+      "descripcion": "NetMAE: regresión escalar (MAE/L1) sobre edad, misma CNN base",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin propagación",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "xing2017diagnosing_c1",
+      "eje": "piezas",
+      "a": "xing2017diagnosing_cls",
+      "b": "xing2017diagnosing_reg",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de edad en Morph II",
+      "dominio": "estimación de edad",
+      "metrica": "MAE (años, menos es mejor)",
+      "valor_a": "3.87",
+      "valor_b": "3.40",
+      "resultado": "b mejor que a",
+      "magnitud": "+0.47 años (regresión mejor)",
+      "ubicacion": "Tablas 3-4; pp. 111-112",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma arquitectura CNN base y locus edad"
+      ],
+      "certeza": "establecido",
+      "nota": "Resultado a favor de regresión frente a clasificación one-hot (NetLDL logra 3.49)."
+    },
+    {
+      "id": "xing2017diagnosing_c2",
+      "eje": "piezas",
+      "a": "xing2017diagnosing_cls",
+      "b": "xing2017diagnosing_reg",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de edad en WebFace",
+      "dominio": "estimación de edad",
+      "metrica": "MAE (años, menos es mejor)",
+      "valor_a": "6.67",
+      "valor_b": "6.12",
+      "resultado": "b mejor que a",
+      "magnitud": "+0.55 años (regresión mejor)",
+      "ubicacion": "Tablas 3-4; pp. 111-112",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma arquitectura CNN base y locus edad"
+      ],
+      "certeza": "establecido",
+      "nota": "Resultado a favor de regresión frente a clasificación one-hot (NetLDL logra 6.20)."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22). Arista limpia 000000-001000 (pieza 3, pérdida)."
+}

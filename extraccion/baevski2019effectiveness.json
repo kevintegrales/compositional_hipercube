@@ -1,0 +1,80 @@
+{
+  "paper_id": "baevski2019effectiveness",
+  "titulo": "Effectiveness of Self-Supervised Pre-Training for Speech Recognition",
+  "enlace": "https://arxiv.org/abs/1911.03912",
+  "version_leida": "desconocida (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "baevski2019effectiveness_vq",
+      "descripcion": "Entrada discreta vq-wav2vec (vocabulario acotado y redondeo duro), sin BERT",
+      "locus": "tokens_entrada",
+      "bits": "1?0010",
+      "dudas": {
+        "2": "omitido por falta de evidencia de entrada one-hot vs vector de diccionario",
+        "3": "na: locus de entrada al modelo acústico",
+        "4": "na: locus de entrada",
+        "6": "na: sin igualdad exacta en el modelo acústico"
+      }
+    },
+    {
+      "id": "baevski2019effectiveness_cont",
+      "descripcion": "Entrada continua wav2vec, sin BERT",
+      "locus": "tokens_entrada",
+      "bits": "000000",
+      "dudas": {
+        "3": "na: locus de entrada",
+        "4": "na: locus de entrada",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "baevski2019effectiveness_c1",
+      "eje": "piezas",
+      "a": "baevski2019effectiveness_vq",
+      "b": "baevski2019effectiveness_cont",
+      "contexto_a": "sin BERT",
+      "contexto_b": "sin BERT",
+      "tarea": "Reconocimiento de habla LibriSpeech test-clean (sin BERT)",
+      "dominio": "habla autosupervisada",
+      "metrica": "WER (%, menos es mejor)",
+      "valor_a": "99.3",
+      "valor_b": "28.4",
+      "resultado": "b mejor que a",
+      "magnitud": "+70.9 puntos WER",
+      "ubicacion": "Tabla 3",
+      "solo_figura": false,
+      "confusores": [
+        "arquitecturas de representación distintas (vq-wav2vec vs wav2vec)",
+        "cambian al menos bits 1 y 5"
+      ],
+      "certeza": "sugerido",
+      "nota": "Sin BERT, la entrada discreta vq-wav2vec degrada severamente frente a wav2vec continuo."
+    },
+    {
+      "id": "baevski2019effectiveness_c2",
+      "eje": "piezas",
+      "a": "baevski2019effectiveness_vq",
+      "b": "baevski2019effectiveness_cont",
+      "contexto_a": "sin BERT",
+      "contexto_b": "sin BERT",
+      "tarea": "Reconocimiento de habla LibriSpeech test-other (sin BERT)",
+      "dominio": "habla autosupervisada",
+      "metrica": "WER (%, menos es mejor)",
+      "valor_a": "99.4",
+      "valor_b": "48.5",
+      "resultado": "b mejor que a",
+      "magnitud": "+50.9 puntos WER",
+      "ubicacion": "Tabla 3",
+      "solo_figura": false,
+      "confusores": [
+        "arquitecturas de representación distintas (vq-wav2vec vs wav2vec)",
+        "cambian al menos bits 1 y 5"
+      ],
+      "certeza": "sugerido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_cuant.csv y logs/parcial/ampliacion20_cuant.md (2026-11-22). Contraste multipieza (bits 1 y 5; bit 2 indeterminado)."
+}

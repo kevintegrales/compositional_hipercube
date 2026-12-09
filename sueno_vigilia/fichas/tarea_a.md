@@ -2,8 +2,10 @@
 
 Generado por script desde `cruce/hipercubo_union/` (corpus general + SV) y `hipercubo/` (solo general).
 
+- Papers con condiciones: general 79, unión 172.
 - Vértices con evidencia firme: general 14, unión 17.
-- Contrastes de piezas aportados por papers SV: 57; limpios: 2.
+- Papers SV que no están en el corpus general: 93, con 191 condiciones (83 con «?») y 39 comparaciones codificadas con los seis bits (26 del eje piezas); limpias: 0; contrastes directos (distancia exacta 1): 1 (alonso2024diamond_c1).
+- Contrastes de piezas de todos los papers del corpus SV, incluidos los 8 que también están en el general: 57; limpios: 2.
 
 ## Vértices firmes nuevos (solo los alcanza el corpus SV)
 

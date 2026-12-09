@@ -1,0 +1,57 @@
+{
+  "paper_id": "liu2023etmvsnet",
+  "titulo": "When Epipolar Constraint Meets Non-Local Operators in Multi-View Stereo",
+  "enlace": "https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_When_Epipolar_Constraint_Meets_Non-Local_Operators_in_Multi-View_Stereo_ICCV_2023_paper.pdf",
+  "version_leida": "ICCV 2023 + suplemento (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "liu2023etmvsnet_ce",
+      "descripcion": "ET-MVSNet entrenada con entropía cruzada sobre bins de profundidad",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins de profundidad como soporte de la pérdida",
+        "2": "na: salida final de profundidad",
+        "4": "reduccion: mapa de profundidad único",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "liu2023etmvsnet_l1",
+      "descripcion": "Misma ET-MVSNet entrenada con regresión L1 sobre profundidad",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "liu2023etmvsnet_c1",
+      "eje": "piezas",
+      "a": "liu2023etmvsnet_ce",
+      "b": "liu2023etmvsnet_l1",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estéreo multi-vista en DTU",
+      "dominio": "profundidad estéreo multi-vista",
+      "metrica": "error global de profundidad (mm, menos es mejor)",
+      "valor_a": "0.291 mm",
+      "valor_b": "0.306 mm",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.015 mm",
+      "ubicacion": "Suplemento, Tabla A5; sección C.3 (Loss Function)",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma ET-MVSNet"
+      ],
+      "certeza": "establecido",
+      "nota": ""
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}

@@ -1,0 +1,55 @@
+{
+  "paper_id": "zhao2021tnt",
+  "titulo": "TNT: Target-driven Trajectory Prediction",
+  "enlace": "https://proceedings.mlr.press/v155/zhao21b.html",
+  "version_leida": "CoRL 2020 / PMLR 2021 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "zhao2021tnt_cvae",
+      "descripcion": "Estimador de movimiento CVAE que muestrea 10 trayectorias por objetivo",
+      "locus": "objetivo",
+      "bits": "000100",
+      "dudas": {
+        "2": "na: salida final de trayectorias",
+        "5": "trayectorias continuas sin redondeo",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "zhao2021tnt_huber",
+      "descripcion": "Estimador de movimiento determinista con pérdida Huber (1 trayectoria por objetivo)",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final de trayectorias",
+        "5": "sin redondeo",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "zhao2021tnt_c1",
+      "eje": "piezas",
+      "a": "zhao2021tnt_cvae",
+      "b": "zhao2021tnt_huber",
+      "contexto_a": "CVAE (10 trayectorias por objetivo)",
+      "contexto_b": "Huber determinista (1 trayectoria por objetivo)",
+      "tarea": "Predicción de trayectorias en Argoverse (evaluación K=6)",
+      "dominio": "predicción multimodal de trayectorias (Argoverse)",
+      "metrica": "minADE₆@S3 (m, menos es mejor)",
+      "valor_a": "0.71 m",
+      "valor_b": "0.73 m",
+      "resultado": "a mejor que b",
+      "magnitud": "−0.02 m",
+      "ubicacion": "Tabla 5; Sec. 5.3",
+      "solo_figura": false,
+      "confusores": [
+        "cambia el estimador (CVAE con objetivo variacional vs regresión Huber determinista); no aísla todos los demás cambios"
+      ],
+      "certeza": "sugerido",
+      "nota": "Arista 000000-000100 (bit 4, modos). El log advierte no atribuir el 0.02 m solo a modos."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_modos.csv y logs/parcial/ampliacion20_modos.md (2026-11-22)."
+}

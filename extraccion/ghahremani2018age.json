@@ -1,0 +1,57 @@
+{
+  "paper_id": "ghahremani2018age",
+  "titulo": "End-to-End Deep Neural Network Age Estimation",
+  "enlace": "https://www.isca-archive.org/interspeech_2018/ghahremani18b_interspeech.pdf",
+  "version_leida": "Interspeech 2018 (extraído desde registro verificado 2026-11-22)",
+  "condiciones": [
+    {
+      "id": "ghahremani2018age_cls",
+      "descripcion": "Red x-vector entrenada con objetivo de clasificación (entropía cruzada) para edad desde voz",
+      "locus": "objetivo",
+      "bits": "001000",
+      "dudas": {
+        "1": "0 por decisión: bins de edad en salida final",
+        "2": "na: salida final",
+        "4": "reduccion: predicción escalar única de edad",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    },
+    {
+      "id": "ghahremani2018age_reg",
+      "descripcion": "Misma red x-vector entrenada con objetivo de regresión para edad desde voz",
+      "locus": "objetivo",
+      "bits": "000000",
+      "dudas": {
+        "2": "na: salida final",
+        "5": "na: sin rollout",
+        "6": "na: sin igualdad exacta"
+      }
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "ghahremani2018age_c1",
+      "eje": "piezas",
+      "a": "ghahremani2018age_cls",
+      "b": "ghahremani2018age_reg",
+      "contexto_a": "",
+      "contexto_b": "",
+      "tarea": "Estimación de edad desde voz (SRE08→SRE10)",
+      "dominio": "estimación de edad desde voz",
+      "metrica": "MAE (años, menos es mejor)",
+      "valor_a": "5.1",
+      "valor_b": "11.9",
+      "resultado": "a mejor que b",
+      "magnitud": "−6.8 años",
+      "ubicacion": "Tabla 2; sección 5.1 (Regression vs. classification)",
+      "solo_figura": false,
+      "confusores": [
+        "ninguno relevante declarado: misma red x-vector y locus edad"
+      ],
+      "certeza": "establecido",
+      "nota": "Una combinación de clasificación + regresión logra MAE 4.9 en la misma tabla."
+    }
+  ],
+  "notas_generales": "Extraído desde ampliacion20_perdida.csv y logs/parcial/ampliacion20_perdida.md (2026-11-22)."
+}
